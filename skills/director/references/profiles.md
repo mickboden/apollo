@@ -16,7 +16,7 @@ The profiles root is `~/.design-profiles`, or `$APOLLO_PROFILES_DIR` if set. It 
 | Layer | File | Holds |
 |---|---|---|
 | personal / brand | `profile.md` | Front-matter: `kind`, `name`, `topReference`, `dials`, `never` (slop-rule ids). Body: References, Main decisions, Never, Brand values (brand only) |
-| personal / brand / project | `refs.jsonl` | One reference per line: `{src, title, love, score, why, at}`. The board appends here (project: `.design/refs.jsonl`) |
+| personal / brand / project | `refs.jsonl` | One reference per line: `{src, title, love, score, why, at}`, optionally `type` (or `types`) naming an artifact type from [bar/README.md](bar/README.md) and `borrow` (the move to take). The board appends here (project: `.design/refs.jsonl`). ♥ or 4–5 lines with a `type` lead `cli.mjs bar <type>`, ahead of the public library |
 | personal / brand | `ratings.jsonl` | Raw rating history, append-only |
 | personal / brand / project | `lessons.md` | `- YYYY-MM-DD · <rule> — <evidence>` lines |
 | project | `.design/project.md` | Front-matter: `brands: [..]`, `dials`, `topReference`. Body: what the project is, who uses it, what success looks like |

@@ -22,6 +22,7 @@ A local page where the person looks at cards and rates them: ♥ or ✕, 1–5, 
 |---|---|
 | `kind` | `refs` (references to rate), `concepts` (our mockups), `dials` (pick one option per group), `blind` (titles hidden, Option A/B/…) |
 | `layer` | For `refs`: where ♥/✕ references are saved (`personal`, `brand:<name>`, `project`) |
+| `type` | For `refs`, optional: the artifact type the references are for (`landing`, `portfolio`, `email`…; [bar/README.md](bar/README.md)). Saved with each rated reference, so ♥ ones lead `cli.mjs bar <type>`. A card may set its own `type` |
 | `src` | A file path relative to the deck (html or image) or a URL |
 | `image` | A screenshot to show for URL cards (most sites refuse to be framed). Make one with the render command |
 | `why` | One line: what is good about it. Required for refs and concepts |

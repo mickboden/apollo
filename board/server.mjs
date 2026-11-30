@@ -102,7 +102,7 @@ export function startBoard(deckPath, { port = 0, host = '127.0.0.1', root = prof
         if (deck.kind === 'refs' && deck.layer && body.love !== undefined && body.love !== null) {
           const card = deck.cards.find((c) => c.id === body.cardId);
           try {
-            appendRef({ root, layer: deck.layer, projectDir: projectDirFor(deckPath) || undefined, ref: { src: card.src, title: card.title, love: line.love, score: line.score, why: line.note || card.why || '', at: line.at } });
+            appendRef({ root, layer: deck.layer, projectDir: projectDirFor(deckPath) || undefined, ref: { src: card.src, title: card.title, ...((card.type || deck.type) && { type: card.type || deck.type }), love: line.love, score: line.score, why: line.note || card.why || '', at: line.at } });
           } catch (e) {
             return send(res, 200, { ok: true, saved: line, warning: e.message });
           }

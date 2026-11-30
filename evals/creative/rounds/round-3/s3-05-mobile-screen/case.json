@@ -1,0 +1,23 @@
+{
+  "id": "s3-05-mobile-screen",
+  "seed": 3,
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "axes": {
+    "artifact": "mobile-screen",
+    "domain": "lighthouse-stays",
+    "brand": {
+      "name": "Traitis",
+      "premise": "Traitis rents out decommissioned lighthouses as holiday homes."
+    },
+    "quirk": "It is family-run, now in its third generation.",
+    "audience": "birdwatchers",
+    "tone": "futurist",
+    "constraint": null
+  },
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "summary": "[New] mobile app screen · Traitis (lighthouse holiday stays) · for birdwatchers · futurist"
+}

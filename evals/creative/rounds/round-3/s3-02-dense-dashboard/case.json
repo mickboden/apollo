@@ -1,0 +1,23 @@
+{
+  "id": "s3-02-dense-dashboard",
+  "seed": 3,
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "axes": {
+    "artifact": "dense-dashboard",
+    "domain": "court-interpreters",
+    "brand": {
+      "name": "Paror House",
+      "premise": "Paror House supplies certified interpreters to courts and tribunals."
+    },
+    "quirk": "It is funded by a city grant.",
+    "audience": "immigration lawyers",
+    "tone": "sporty and fast",
+    "constraint": null
+  },
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "summary": "[New] data-dense dashboard · Paror House (court interpreting) · for immigration lawyers · sporty and fast"
+}

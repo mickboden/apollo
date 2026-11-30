@@ -1,0 +1,24 @@
+{
+  "id": "s3-03-app-home",
+  "seed": 3,
+  "index": 3,
+  "track": "creative",
+  "lane": "fix",
+  "axes": {
+    "artifact": "app-home",
+    "domain": "community-fridge",
+    "brand": {
+      "name": "Bamwick Collective",
+      "premise": "Bamwick Collective runs a network of public fridges where anyone can leave or take food."
+    },
+    "quirk": "It operates in a windy harbour town.",
+    "audience": "students on a tight budget",
+    "tone": "industrial",
+    "constraint": null,
+    "defect": "contrast-targets"
+  },
+  "output": "out/index.html",
+  "fixture": "fixtures/site/index.html",
+  "generator": 2,
+  "summary": "[Fix] app home · Bamwick Collective (community fridges) · for students on a tight budget · industrial · defect: contrast-targets"
+}

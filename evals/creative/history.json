@@ -100,6 +100,85 @@
       "tone": "theatrical",
       "constraint": null,
       "brand": "Beame Studio"
+    },
+    {
+      "seed": 3,
+      "id": "s3-01-micro-interaction",
+      "lane": "new",
+      "artifact": "micro-interaction",
+      "domain": "falconry",
+      "tone": "exuberant",
+      "constraint": "320px first: design for a 320px-wide screen, then scale up",
+      "brand": "Faven Field",
+      "generator": 2
+    },
+    {
+      "seed": 3,
+      "id": "s3-02-dense-dashboard",
+      "lane": "new",
+      "artifact": "dense-dashboard",
+      "domain": "court-interpreters",
+      "tone": "sporty and fast",
+      "constraint": null,
+      "brand": "Paror House",
+      "generator": 2
+    },
+    {
+      "seed": 3,
+      "id": "s3-03-app-home",
+      "lane": "fix",
+      "artifact": "app-home",
+      "domain": "community-fridge",
+      "tone": "industrial",
+      "constraint": null,
+      "brand": "Bamwick Collective",
+      "generator": 2
+    },
+    {
+      "seed": 3,
+      "id": "s3-04-onboarding",
+      "lane": "new",
+      "artifact": "onboarding",
+      "domain": "foraging-tours",
+      "tone": "solemn and respectful",
+      "constraint": null,
+      "brand": "Lothly Field",
+      "generator": 2
+    },
+    {
+      "seed": 3,
+      "id": "s3-05-mobile-screen",
+      "lane": "new",
+      "artifact": "mobile-screen",
+      "domain": "lighthouse-stays",
+      "tone": "futurist",
+      "constraint": null,
+      "brand": "Traitis",
+      "generator": 2
+    },
+    {
+      "seed": "round-3-hand",
+      "id": "h3-01-landing",
+      "lane": "new",
+      "artifact": "landing",
+      "domain": "kinetic-installations",
+      "tone": "precise and hypnotic",
+      "constraint": null,
+      "brand": "Ostrel Studio",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-3-hand",
+      "id": "h3-02-event-poster",
+      "lane": "new",
+      "artifact": "event-poster",
+      "domain": "winter-lido",
+      "tone": "playful and hand-made",
+      "constraint": null,
+      "brand": "Brennick Lido",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

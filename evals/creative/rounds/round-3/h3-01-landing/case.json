@@ -1,0 +1,31 @@
+{
+  "id": "h3-01-landing",
+  "seed": "round-3-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "landing",
+    "domain": "kinetic-installations",
+    "brand": {
+      "name": "Ostrel Studio",
+      "premise": "Ostrel Studio designs and builds kinetic installations (slow-turning mirrors, wind-driven blades, pendulums of light) for the atriums of public buildings."
+    },
+    "quirk": "Its workshop is a former tram depot.",
+    "audience": "architects commissioning public art for new buildings",
+    "tone": "precise and hypnotic",
+    "constraint": null
+  },
+  "motion": {
+    "file": "out/index.html",
+    "trigger": {
+      "type": "load"
+    },
+    "durationMs": 4500
+  },
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "summary": "[New] landing page, motion-led · Ostrel Studio (kinetic installation studio) · for architects commissioning public art · precise and hypnotic"
+}

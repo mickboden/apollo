@@ -1,0 +1,41 @@
+{
+  "round": 3,
+  "count": 7,
+  "cases": [
+    {
+      "id": "h3-01-landing",
+      "summary": "[New] landing page, motion-led · Ostrel Studio (kinetic installation studio) · for architects commissioning public art · precise and hypnotic",
+      "source": "hand-written"
+    },
+    {
+      "id": "h3-02-event-poster",
+      "summary": "[New] event poster page · Brennick Lido (volunteer winter lido) · for neighbourhood families and cold-water swimmers · playful and hand-made",
+      "source": "hand-written"
+    },
+    {
+      "id": "s2-01-portfolio",
+      "summary": "[New] portfolio · Dearar Works (glacier research station) · for other researchers · clinical and trustworthy",
+      "source": "seed 2 rerun, --generator 2"
+    },
+    {
+      "id": "s2-05-email",
+      "summary": "[New] email · Beame Studio (soil carbon testing) · for regenerative farmers · theatrical",
+      "source": "seed 2 rerun, --generator 2"
+    },
+    {
+      "id": "s3-02-dense-dashboard",
+      "summary": "[New] data-dense dashboard · Paror House (court interpreting) · for immigration lawyers · sporty and fast",
+      "source": "seed 3, generator v2"
+    },
+    {
+      "id": "s3-03-app-home",
+      "summary": "[Fix] app home · Bamwick Collective (community fridges) · for students on a tight budget · industrial · defect: contrast-targets",
+      "source": "seed 3, generator v2"
+    },
+    {
+      "id": "s3-05-mobile-screen",
+      "summary": "[New] mobile app screen · Traitis (lighthouse holiday stays) · for birdwatchers · futurist",
+      "source": "seed 3, generator v2"
+    }
+  ]
+}

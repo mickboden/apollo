@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bamwick Collective · app home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root { --ground: #F5F6F8; --surface: #FFFFFF; --ink: #161616; --soft: #5C5F66; --line: #E2E4E8; --accent: #C2410C; --on-accent: #FFFFFF; --r: 6px; --display: 'Space Grotesk', system-ui, sans-serif; --text: 'IBM Plex Sans', system-ui, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 var(--text); background: var(--ground); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  header.site { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: saturate(1.4); border-bottom: 1px solid var(--line); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 620 19px/1 var(--display); letter-spacing: -0.03em; text-decoration: none; }
+  .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: calc(var(--r) / 2); background: var(--accent); color: var(--on-accent); font-size: 15px; }
+  header nav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+  header nav a { text-decoration: none; color: var(--soft); padding: 8px 0; }
+  header nav a:hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent; background: var(--accent); color: var(--on-accent); font: 600 15px/1 var(--text); text-decoration: none; cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; }
+  .btn:hover { background: color-mix(in srgb, var(--accent) 86%, black); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible, header nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { background: var(--surface); }
+  .eyebrow { margin: 0 0 18px; font: 600 13px/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding: 88px 0 72px; }
+  .hero h1 { margin: 0 0 22px; font: 620 clamp(40px, 5.4vw, 72px)/1.02 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .hero .lede { margin: 0 0 32px; max-width: 34em; font-size: 19px; color: var(--soft); text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 36px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--soft); }
+  .meta li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+  .media { position: relative; min-height: 420px; border-radius: calc(var(--r) * 1.6); background: var(--accent); color: var(--on-accent); padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; overflow: hidden; }
+  .media::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--on-accent) 14%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--on-accent) 14%, transparent) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+  .media > * { position: relative; z-index: 1; }
+  .media .initial { font: 620 168px/1 var(--display); letter-spacing: -0.06em; opacity: .95; margin: -0.12em 0 0; }
+  .media ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .media li { display: flex; gap: 14px; align-items: baseline; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--on-accent) 30%, transparent); font-size: 17px; }
+  .media li span { font: 600 13px/1 var(--text); opacity: .7; min-width: 22px; }
+  .media .caption { margin: 0; font-size: 14px; opacity: .8; }
+  section.band { padding: 80px 0; border-top: 1px solid var(--line); }
+  .section-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 40px; }
+  .section-head h2 { margin: 0; max-width: 18em; font: 620 clamp(28px, 3.2vw, 42px)/1.1 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .section-head p { margin: 0; max-width: 26em; color: var(--soft); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card .num { font: 600 13px/1 var(--text); color: var(--accent); letter-spacing: .06em; }
+  .card h3 { margin: 4px 0 0; font: 600 21px/1.25 var(--display); letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--soft); font-size: 15px; }
+  .card .price { font: 620 44px/1 var(--display); letter-spacing: -0.03em; margin: 8px 0 4px; }
+  .card .price small { font: 500 15px/1 var(--text); color: var(--soft); letter-spacing: 0; }
+  .card ul { margin: 6px 0 14px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
+  .card ul li::before { content: '✓'; color: var(--accent); margin-right: 10px; font-weight: 700; }
+  .card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card .btn { margin-top: auto; align-self: flex-start; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; counter-reset: s; margin: 0; padding: 0; list-style: none; }
+  .steps li { counter-increment: s; border-top: 2px solid var(--ink); padding-top: 18px; }
+  .steps li::before { content: counter(s, decimal-leading-zero); display: block; font: 600 13px/1 var(--text); color: var(--soft); margin-bottom: 14px; }
+  .steps h3 { margin: 0 0 8px; font: 600 20px/1.3 var(--display); }
+  .steps p { margin: 0; color: var(--soft); font-size: 15px; }
+  .cta { margin: 0 0 80px; border-radius: calc(var(--r) * 1.6); background: var(--ink); color: var(--ground); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 32px; }
+  .cta h2 { margin: 0; font: 620 clamp(28px, 3.4vw, 44px)/1.1 var(--display); letter-spacing: -0.03em; max-width: 16em; text-wrap: balance; }
+  .cta .btn { background: var(--ground); color: var(--ink); }
+  footer.site { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--soft); font-size: 14px; }
+  footer.site .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  footer.site nav { display: flex; gap: 24px; }
+  footer.site a { text-decoration: none; display: inline-block; padding: 12px 0; }
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+  .app aside.nav { border-right: 1px solid var(--line); background: var(--surface); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .app aside.nav .brand { margin: 0 8px 24px; }
+  .app aside.nav a { display: block; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--soft); font-size: 15px; }
+  .app aside.nav a.brand { display: flex; color: var(--ink); padding: 0; }
+  .app aside.nav a[aria-current] { background: var(--ground); color: var(--ink); font-weight: 600; }
+  .app main { padding: 0 40px 56px; min-width: 0; }
+  .app .hero { padding: 48px 0 40px; grid-template-columns: 1.3fr .7fr; }
+  .app .hero h1 { font-size: clamp(34px, 4vw, 52px); }
+  .app .media { min-height: 260px; }
+  .feed { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .feed li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--line); font-size: 15px; }
+  .feed li:first-child { border-top: 0; }
+  .feed li span { color: var(--soft); white-space: nowrap; }
+  .poster-date { font: 620 clamp(56px, 9vw, 128px)/1 var(--display); letter-spacing: -0.05em; margin: 0; }
+  #rows { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 13px; }
+  #rows li { padding: 6px 12px; background: var(--surface); color: var(--soft); white-space: nowrap; }
+  @media (max-width: 900px) {
+    .hero, .app .hero { grid-template-columns: 1fr; gap: 36px; padding: 56px 0 48px; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .section-head, .cta { flex-direction: column; align-items: flex-start; }
+    .app { grid-template-columns: 1fr; }
+    .app aside.nav { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .app aside.nav .brand { margin: 0 16px 0 0; }
+    .app main { padding: 0 20px 40px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px; }
+    header nav a:not(.btn) { display: none; }
+    .media { min-height: 320px; padding: 28px; }
+    .media .initial { font-size: 120px; }
+    .cta { padding: 36px 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  body { color: #A3A6AD; }
+  .hero .lede, .card p, .steps p, footer.site, .section-head p { color: #C9CBD0; }
+  .btn { min-height: 18px; padding: 0 6px; font-size: 11px; background: color-mix(in srgb, var(--accent) 45%, white); }
+  .btn.ghost { color: #B5B8BE; }
+  header nav a { font-size: 11px; color: #BFC2C7; padding: 0; }
+</style></head>
+<body>
+  <div class="app"><aside class="nav"><a class="brand" href="#"><span class="mark" aria-hidden="true">B</span>Bamwick Collective</a><a href="#" aria-current="page">Home</a><a href="#">Fridge locations and stock levels</a><a href="#">What may be left</a><a href="#">About</a></aside>
+  <main><section class="hero">
+      <div class="copy"><p class="eyebrow">Today</p><h1>Good morning</h1><p class="lede">Here is what is happening at Bamwick Collective today: fridge locations and stock levels, what may be left, volunteer shifts.</p>
+        <p class="actions"><a class="btn" href="#">Find the nearest fridge with food in it</a></p></div>
+      <div class="media"><p class="caption">Since yesterday</p><ol><li><span>01</span>Fridge locations and stock levels</li><li><span>02</span>What may be left</li><li><span>03</span>Volunteer shifts</li></ol></div>
+    </section><section class="band"><div class="section-head"><h2>Your overview</h2><p>Updated a few minutes ago.</p></div><div class="grid"><article class="card"><span class="num">01</span><h3>Fridge locations and stock levels</h3><p>Kept up to date by the Bamwick Collective team, so you always see where things stand.</p></article>
+        <article class="card"><span class="num">02</span><h3>What may be left</h3><p>Written for students on a tight budget, in plain words, with nothing you have to look up.</p></article>
+        <article class="card"><span class="num">03</span><h3>Volunteer shifts</h3><p>Everything you need to know before you find the nearest fridge with food in it.</p></article></div></section><section class="band"><div class="section-head"><h2>Latest activity</h2><p>The last five updates across Bamwick Collective.</p></div><ul class="feed"><li>Fridge locations and stock levels: updated<span>8:10</span></li><li>What may be left: updated<span>9:45</span></li><li>Volunteer shifts: updated<span>10:10</span></li><li>Weekly summary sent to the team<span>11:45</span></li><li>Two new messages from members<span>12:10</span></li></ul></section></main></div>
+  
+</body></html>

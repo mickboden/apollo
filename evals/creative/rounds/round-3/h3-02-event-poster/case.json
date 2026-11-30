@@ -1,0 +1,24 @@
+{
+  "id": "h3-02-event-poster",
+  "seed": "round-3-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "event-poster",
+    "domain": "winter-lido",
+    "brand": {
+      "name": "Brennick Lido",
+      "premise": "Brennick Lido is a 1930s open-air swimming pool, run by volunteers, that stays open all winter."
+    },
+    "quirk": "The event is a night swim on the longest night of the year.",
+    "audience": "families from the neighbourhood and cold-water swimmers",
+    "tone": "playful and hand-made",
+    "constraint": null
+  },
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "summary": "[New] event poster page · Brennick Lido (volunteer winter lido) · for neighbourhood families and cold-water swimmers · playful and hand-made"
+}

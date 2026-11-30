@@ -60,7 +60,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function shotHtml(shot, vp, side) {
   if (!shot || shot.error) return `<div class="missing" style="width:${vp.shownWidth}px">${esc(shot?.error || 'No output')}</div>`;
   const cut = shot.fullHeight > shot.height ? `<p class="cut">Page continues: ${shot.fullHeight}px tall, cut at ${shot.height}px</p>` : '';
-  return `<img src="${esc(shot.src)}" alt="${side} ${vp.label}" style="width:${vp.shownWidth}px">${cut}`;
+  const im = shot.images; const missing = im ? im.failed + im.pending : 0;
+  const imgNote = missing ? `<p class="cut">${missing} of ${im.total} images did not load${im.timedOut ? ' in time' : ''}</p>` : '';
+  return `<img src="${esc(shot.src)}" alt="${side} ${vp.label}" style="width:${vp.shownWidth}px">${cut}${imgNote}`;
 }
 
 function framesHtml(frames, vp, side) {

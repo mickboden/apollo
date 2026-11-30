@@ -52,11 +52,11 @@ async function build(root, flags) {
             if (info.motion) {
               const m = await shootMotion(browser, file, vp, info.motion, { prefix });
               s.frames = { ...s.frames, [vp.name]: m.frames.map((f) => ({ src: rel(f.path), at: f.at })) };
-              s[vp.name] = { src: rel(m.end.path), height: m.end.height, fullHeight: m.end.fullHeight };
+              s[vp.name] = { src: rel(m.end.path), height: m.end.height, fullHeight: m.end.fullHeight, images: m.end.images };
               if (m.note) console.error(`${c} ${side} ${vp.name}: ${m.note}`);
             } else {
               const r = await shootStatic(browser, file, vp, `${prefix}.png`);
-              s[vp.name] = { src: rel(r.path), height: r.height, fullHeight: r.fullHeight };
+              s[vp.name] = { src: rel(r.path), height: r.height, fullHeight: r.fullHeight, images: r.images };
             }
           } catch (e) { s[vp.name] = { error: `Capture failed: ${e.message}` }; }
         }

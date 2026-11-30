@@ -80,10 +80,11 @@ class Page {
     return p;
   }
   onEvent(method, fn) { return this.conn.on((m) => { if (m.sessionId === this.sessionId && m.method === method) fn(m.params); }); }
-  async goto(url, { timeoutMs = 30000 } = {}) {
+  // until: 'load' (default) waits for the load event; 'dom' only for DOMContentLoaded, so slow images can't fail it.
+  async goto(url, { timeoutMs = 30000, until = 'load' } = {}) {
     let status = null;
     const offResp = this.onEvent('Network.responseReceived', (p) => { if (p.type === 'Document' && p.frameId === this.mainFrameId) status = p.response.status; });
-    const loaded = this.waitFor('Page.loadEventFired', timeoutMs);
+    const loaded = this.waitFor(until === 'dom' ? 'Page.domContentEventFired' : 'Page.loadEventFired', timeoutMs);
     try {
       const r = await this.send('Page.navigate', { url }, timeoutMs).catch((e) => {
         if (e instanceof ChromeError && /timed out/.test(e.message)) throw new TargetError(`page did not finish loading in ${Math.round(timeoutMs / 1000)}s: ${url}`);
@@ -96,7 +97,10 @@ class Page {
       }
     } finally { loaded.cancel(); offResp(); }
     if (status !== null && status >= 400) throw new TargetError(`${url} answered HTTP ${status}; check the route and that the dev server is running`);
-    await this.eval('document.fonts ? document.fonts.ready.then(() => true) : true');
+    // fonts.ready waits for the whole document load, so with until 'dom' wait only for faces already loading, capped.
+    await this.eval(until === 'dom'
+      ? `document.fonts ? Promise.race([Promise.all([...document.fonts].filter((f) => f.status === 'loading').map((f) => f.loaded.catch(() => null))), new Promise((r) => setTimeout(r, ${Math.min(timeoutMs, 10000)}))]).then(() => true) : true`
+      : 'document.fonts ? document.fonts.ready.then(() => true) : true');
   }
   async eval(expression) {
     const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });

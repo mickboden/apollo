@@ -1,4 +1,5 @@
-// A plain, deliberately generic starting page for Refine and Fix cases, built from the case's facts.
+// Generator v1 (rounds 1-2): a plain, deliberately generic starting page for Refine and Fix cases, built from
+// the case's facts. Kept byte-for-byte so seeds 1 and 2 reproduce; v2 cases use fixture-v2.mjs.
 // Fix cases get one planted problem (see DEFECTS in axes.mjs).
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

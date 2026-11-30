@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 // Compose fresh creative A/B cases from the axes in axes.mjs. Same seed + same history = same cases.
 //
-//   node evals/creative/generate.mjs --seed <n> [--count 5] [--out <dir>] [--history <file> | --no-history]
+//   node evals/creative/generate.mjs --seed <n> [--count 5] [--out <dir>] [--history <file> | --no-history] [--generator 1|2]
+//
+// Generator versions. A version changes what both arms are told or start from, never which cases a seed draws:
+//   1  rounds 1-2 (seeds 1 and 2): images only as inline SVG, CSS or data: URIs; grey placeholder start pages.
+//   2  from round 3: real photographs allowed (hotlinked from free-licence hosts, credited, capped); Refine and
+//      Fix start from a competent, designed page (fixture-v2.mjs) that keeps the planted problem.
+// A seed already in the history is regenerated with the version it was recorded under (entries without a
+// version are 1), so committed batches stay byte-identical; a new seed gets GENERATOR_VERSION.
 //
 // Without --out it only prints the one-line summaries. With --out it writes <dir>/<case>/prompt.md,
 // case.json and, for Refine and Fix, fixtures/site/index.html, then records the batch in the history
@@ -13,11 +20,24 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARTIFACTS, CONSTRAINTS, DEFECTS, DOMAINS, NAME_PARTS, QUIRKS, REFINE_ASKS, TONES } from './axes.mjs';
 import { fixtureHtml } from './fixture.mjs';
+import { fixtureHtmlV2 } from './fixture-v2.mjs';
 import { pick, pickLeastUsed, rng, shuffle } from '../lib/rng.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_HISTORY = join(HERE, 'history.json');
 const LANE_LABEL = { new: 'New', refine: 'Refine', fix: 'Fix' };
+export const GENERATOR_VERSION = 2;
+export const GENERATOR_VERSIONS = [1, 2];
+
+// The version a seed is generated with: an explicit request, else the one it was recorded under, else the latest.
+export function versionFor(history, seed, requested) {
+  if (requested !== undefined && requested !== null) {
+    if (!GENERATOR_VERSIONS.includes(requested)) throw new Error(`unknown generator version ${requested} (known: ${GENERATOR_VERSIONS.join(', ')})`);
+    return requested;
+  }
+  const e = history.entries.find((x) => x.seed === seed);
+  return e ? (e.generator || 1) : GENERATOR_VERSION;
+}
 
 export function loadHistory(path) {
   if (!path || !existsSync(path)) return { version: 1, entries: [] };
@@ -32,7 +52,7 @@ export function recordHistory(history, cases) {
   const at = first === -1 ? history.entries.length : first;
   const before = history.entries.slice(0, at).filter((e) => !seeds.has(e.seed));
   const after = history.entries.slice(at).filter((e) => !seeds.has(e.seed));
-  const added = cases.map((c) => ({ seed: c.seed, id: c.id, lane: c.lane, artifact: c.axes.artifact, domain: c.axes.domain, tone: c.axes.tone, constraint: c.axes.constraint, brand: c.axes.brand.name }));
+  const added = cases.map((c) => ({ seed: c.seed, id: c.id, lane: c.lane, artifact: c.axes.artifact, domain: c.axes.domain, tone: c.axes.tone, constraint: c.axes.constraint, brand: c.axes.brand.name, ...(c.generator > 1 && { generator: c.generator }) }));
   return { version: 1, entries: [...before, ...added, ...after] };
 }
 
@@ -57,8 +77,9 @@ function laneSlots(rand, count) {
   return lanes;
 }
 
-export function generateCases({ seed, count = 5, history = { entries: [] } } = {}) {
+export function generateCases({ seed, count = 5, history = { entries: [] }, generator } = {}) {
   if (!Number.isInteger(seed)) throw new Error('seed must be an integer');
+  const version = versionFor(history, seed, generator);
   const rand = rng(seed);
   const past = historyBefore(history, seed);
   const used = { artifact: new Map(), domain: new Map(), tone: new Map() };
@@ -101,6 +122,7 @@ export function generateCases({ seed, count = 5, history = { entries: [] } } = {
       ...(motion && { motion }),
       output: 'out/index.html',
       fixture: lane === 'new' ? null : 'fixtures/site/index.html',
+      ...(version > 1 && { generator: version }),
     };
     c.summary = summaryLine(c);
     cases.push(c);
@@ -118,6 +140,12 @@ export function summaryLine(c) {
   if (c.axes.defect) parts.push(`defect: ${c.axes.defect}`);
   return parts.join(' · ');
 }
+
+// Generator v2: the same image rule for both arms. Real photographs are allowed, so neither arm is pushed into
+// flat clip-art; the cap keeps pages light and the credit keeps the licence honest.
+export const IMAGE_RULES_V2 = [
+  'Images: real photographs are allowed. Link them directly from images.unsplash.com or images.pexels.com (free licences), at most 8 per page, each requested at most 1600px wide (for example ?w=1600) so each stays under about 500 KB, and credit each one (photographer and source page) in an HTML comment next to it. Inline SVG, CSS and data: URIs are fine too. No other image hosts, no local image files.',
+];
 
 export function promptText(c) {
   const a = byId(ARTIFACTS, c.axes.artifact); const d = byId(DOMAINS, c.axes.domain);
@@ -140,7 +168,7 @@ export function promptText(c) {
   const rules = [
     'One self-contained file, ./out/index.html, under 250 KB, with its CSS and JS inline.',
     'Fonts from Google Fonts only.',
-    'Images only as inline SVG, CSS or data: URIs; no other image files and no links to images.',
+    ...((c.generator || 1) >= 2 ? IMAGE_RULES_V2 : ['Images only as inline SVG, CSS or data: URIs; no other image files and no links to images.']),
     'Responsive from a 390px phone to a 1440px desktop.',
     ...(a.extra && c.lane === 'new' ? [a.extra] : []),
   ];
@@ -163,6 +191,13 @@ ${rules.map((r) => `- ${r}`).join('\n')}
 `;
 }
 
+// The starting page for a Refine or Fix case, built by the case's generator version.
+export function fixtureFor(c) {
+  const artifact = byId(ARTIFACTS, c.axes.artifact); const domain = byId(DOMAINS, c.axes.domain);
+  if ((c.generator || 1) >= 2) return fixtureHtmlV2({ id: c.id, artifact, brand: c.axes.brand, domain, defect: c.axes.defect, quirk: c.axes.quirk, audience: c.axes.audience });
+  return fixtureHtml({ artifact, brand: c.axes.brand, domain, defect: c.axes.defect });
+}
+
 export function writeCases(cases, outDir) {
   mkdirSync(outDir, { recursive: true });
   for (const c of cases) {
@@ -172,8 +207,7 @@ export function writeCases(cases, outDir) {
     writeFileSync(join(dir, 'case.json'), `${JSON.stringify(c, null, 2)}\n`);
     if (c.fixture) {
       mkdirSync(join(dir, 'fixtures', 'site'), { recursive: true });
-      const artifact = byId(ARTIFACTS, c.axes.artifact); const domain = byId(DOMAINS, c.axes.domain);
-      writeFileSync(join(dir, c.fixture), fixtureHtml({ artifact, brand: c.axes.brand, domain, defect: c.axes.defect }));
+      writeFileSync(join(dir, c.fixture), fixtureFor(c));
     }
   }
   writeFileSync(join(outDir, 'batch.json'), `${JSON.stringify({ seed: cases[0]?.seed, count: cases.length, cases: cases.map((c) => ({ id: c.id, summary: c.summary })) }, null, 2)}\n`);
@@ -181,19 +215,21 @@ export function writeCases(cases, outDir) {
 
 async function main(argv) {
   const { parseArgs } = await import('../../scripts/lib/args.mjs');
-  const { flags } = parseArgs(argv, { string: ['seed', 'count', 'out', 'history'], boolean: ['no-history', 'json'] });
+  const { flags } = parseArgs(argv, { string: ['seed', 'count', 'out', 'history', 'generator'], boolean: ['no-history', 'json'] });
   const seed = Number(flags.seed);
-  if (flags.seed === undefined || !Number.isInteger(seed)) { console.error('Usage: node evals/creative/generate.mjs --seed <n> [--count 5] [--out <dir>] [--history <file> | --no-history] [--json]'); return 2; }
+  if (flags.seed === undefined || !Number.isInteger(seed)) { console.error('Usage: node evals/creative/generate.mjs --seed <n> [--count 5] [--out <dir>] [--history <file> | --no-history] [--generator 1|2] [--json]'); return 2; }
   const historyPath = flags['no-history'] ? null : resolve(flags.history || DEFAULT_HISTORY);
   const history = loadHistory(historyPath);
-  const cases = generateCases({ seed, count: Number(flags.count || 5), history });
+  let cases;
+  try { cases = generateCases({ seed, count: Number(flags.count || 5), history, generator: flags.generator === undefined ? undefined : Number(flags.generator) }); }
+  catch (e) { console.error(e.message); return 2; }
   if (flags.out) {
     writeCases(cases, resolve(flags.out));
     if (historyPath) writeFileSync(historyPath, `${JSON.stringify(recordHistory(history, cases), null, 2)}\n`);
   }
   if (flags.json) console.log(JSON.stringify(cases, null, 2));
   else for (const c of cases) console.log(`${c.id.padEnd(28)} ${c.summary}`);
-  if (flags.out) console.error(`wrote ${cases.length} cases to ${flags.out}${historyPath ? `; history updated (${historyPath})` : ''}`);
+  if (flags.out) console.error(`wrote ${cases.length} cases (generator v${cases[0]?.generator || 1}) to ${flags.out}${historyPath ? `; history updated (${historyPath})` : ''}`);
   return 0;
 }
 

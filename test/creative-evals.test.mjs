@@ -40,10 +40,11 @@ test('lanes are mostly New with some Refine or Fix, which get a starting fixture
 });
 
 test('prompts give facts only: no pre-filled taste answers, same output rules everywhere', () => {
-  for (let s = 1; s <= 30; s++) for (const c of generateCases({ seed: s })) {
+  for (let s = 1; s <= 30; s++) for (const generator of [1, 2]) for (const c of generateCases({ seed: s, generator })) {
     const p = promptText(c);
     assert.doesNotMatch(p, /toned down|creativity dial|dial:\s*\d|concept pick|option pick|keep the defaults/i, c.id);
-    for (const rule of ['./out/index.html', 'under 250 KB', 'Google Fonts only', 'inline SVG, CSS or data: URIs', 'Responsive']) assert.ok(p.includes(rule), `${c.id}: ${rule}`);
+    const imageRule = generator === 1 ? 'Images only as inline SVG, CSS or data: URIs' : 'Images: real photographs are allowed';
+    for (const rule of ['./out/index.html', 'under 250 KB', 'Google Fonts only', imageRule, 'Responsive']) assert.ok(p.includes(rule), `${c.id}: ${rule}`);
     assert.match(p, /Audience: .+/);
     assert.match(p, /Main action: .+/);
     assert.match(p, /is yours as the designer/);

@@ -45,7 +45,7 @@ Rules for picking:
 
 ## 3. Rigor and lean mode
 
-How much checking a lane gets is fixed in [references/gates.md](references/gates.md), **Rigor by lane**. In short: Tweak and Explore get no critics; Fix, Refine and Replicate get **one combined critic**; New gets the full panel on the final build only; Review gets the full panel. Fix loops are capped at 1 or 2 per lane. "Thorough" or "full review" buys the full panel in any build lane.
+How much checking a lane gets is fixed in [references/gates.md](references/gates.md), **Rigor by lane**. In short: Tweak and Explore get no critics; Fix, Refine and Replicate get **one combined critic**; New gets the full panel on the final build only; Review gets the full panel. Fix loops are capped at 1 or 2 per lane. New, Refine and Explore also get the **bar check**: `critic-bar` puts the build next to two best-in-class references, and a fail buys one **craft loop** (composition, type, imagery), separate from fix loops (gates.md, "Bar check and craft loop"). Tweak, Fix and Replicate get none. "Thorough" or "full review" buys the full panel in any build lane.
 
 Switch to lean mode when the person says lean, quick, cheap, "native", "don't spend too much", or gives a tight time budget:
 - 2 concepts instead of 3 plus a wild card.
@@ -73,7 +73,7 @@ Before New, Explore and any routed work (decks, Figma, figures, imagery), give o
 
 ## 5. Briefing agents
 
-Specialists (plugin agents): **screens** (web, app and native UI), **motion** (animation, transitions, openings). Critics: **critic-slop**, **critic-motion**, **critic-break**, **critic-contract**.
+Specialists (plugin agents): **screens** (web, app and native UI), **motion** (animation, transitions, openings). Critics: **critic-slop**, **critic-motion**, **critic-break**, **critic-contract**, and **critic-bar** (the bar check).
 
 Every brief contains:
 0. The plugin root as an absolute path (`${CLAUDE_PLUGIN_ROOT}`), so the agent can run the CLI and read the references.
@@ -81,6 +81,7 @@ Every brief contains:
 2. The request in the person's words, plus your one-line restatement.
 3. The project root, the target files or URL, and how to run it (dev server command and URL).
 4. The contract path (`.design/contract.md`) and, for builds, the agreed picks.
+4a. For specialists in New, Refine and Explore: the artifact type (nearest one in [references/bar/README.md](references/bar/README.md)). They aim at the bar before building: 2–3 references from `cli.mjs bar <type>`, the moves to borrow and the one ownable move, written into the contract's **Bar** section. Imagery follows [references/imagery.md](references/imagery.md); an email follows [references/email.md](references/email.md).
 4b. For critics: the **quality words** from the request ("vibey", "catchy", "less generic", "premium", "calmer"…) for the brief-fit check, and before-screenshots on a refine.
 5. The gates the agent must run before returning ([references/gates.md](references/gates.md)).
 5b. For critics: the gate artifact folders from this round (render folder with `render.json`, each motion folder with `motion.json` and the flipbook), so they judge instead of re-measuring.
@@ -117,12 +118,13 @@ Don't save trivia. Save corrections, rating patterns and explicit rules.
 Nothing is handed over before the gates for the lane have run. The hand-over message, in this order:
 
 1. **What was asked, in one line,** and the lane.
-2. **Anything missing from the contract, and any brief-fit miss,** first and plainly ("You asked for vibey; the critic says it isn't yet, because…", plus the bolder move you'd make). Never bury it.
+2. **Anything missing from the contract, any brief-fit miss and any bar fail,** first and plainly ("You asked for vibey; the critic says it isn't yet, because…", plus the bolder move you'd make). Never bury it.
 3. **Screenshots:** phone and desktop, light and dark (paths from the render gate). Open or link them.
 4. **Motion:** the flipbook path for each animation that matters.
-5. **Gates:** one line each: passed, failed (with what remains), or **not run** (with why). Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
-6. **What changed:** a short list.
-7. **Next:** "It runs locally at <url>. Say go and I'll commit/push."
+5. **Bar:** the references it was judged against and the verdict; if it still fails after the craft loop, the gap goes up in point 2.
+6. **Gates:** one line each: passed, failed (with what remains), or **not run** (with why). Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
+7. **What changed:** a short list.
+8. **Next:** "It runs locally at <url>. Say go and I'll commit/push."
 
 If Superpowers is installed, follow `superpowers:verification-before-completion`: every "passed" cites its gate output (exit code, findings, artifact path). In a real repo, beyond Tweak, `superpowers:using-git-worktrees` keeps the design work on its own branch and `superpowers:finishing-a-development-branch` closes it after the go.
 
@@ -136,7 +138,7 @@ Push, deploy or publish only on an explicit go.
 - Copy one reference closely, or paste a liked treatment onto every page.
 - Hand over a gate that exited 2 as passed.
 - Override a finding without a written reason recorded with `cli.mjs progress override` and stated in the hand-over (gates.md, "Overrides").
-- Hand over a result that failed brief-fit as if it were done.
+- Hand over a result that failed brief-fit or the bar check as if it were done.
 - Hand over a surface without its one bold move (base-taste.md §0). Clean and forgettable is a failure.
 - Put profile content, brand values or private names into anything public. Run `cli.mjs privacy <folder>` before publishing.
 

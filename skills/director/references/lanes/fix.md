@@ -18,7 +18,7 @@ Something is broken: an animation stutters, text overflows, elements overlap, a 
 4. **Measure again** with the same command. The "after" must be clean at the same widths, themes and triggers.
 5. **Check neighbours:** run render on the whole page (the fix must not break something else).
 6. **One combined critic** (gates.md, "Combined critic"), focused on break and contract, given the before and after evidence and the render folder. At most 2 fix loops.
-7. **Hand over:** the cause in one sentence, the change, and before/after evidence.
+7. **Hand over:** the cause in one sentence, the change, and before/after evidence. If the page around the fix is clearly unfinished (placeholder copy or boxes, grey stand-ins, default system styling, no imagery where the page needs it), say so in one line after the evidence and offer a Refine: "Fixed. The page itself still reads as a placeholder (grey boxes, system font); say Refine and I'll take it to the bar." Don't widen the fix to cover it.
 
 ## Don't
 

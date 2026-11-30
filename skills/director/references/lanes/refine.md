@@ -16,9 +16,14 @@ Make an existing screen better while keeping its identity. The person should rec
 5. **Board.** Write a `concepts` deck (`.design/board/<round>/deck.json`), serve it, and let the person rate. Read the results.
 6. **Learn.** Save what won and why (`cli.mjs learn`), and say it in one line.
 7. **Contract.** Add the picked changes as contract lines, with values and the round as source.
-8. **Build.** Brief **screens** to apply the pick to the real code (output dial: usually `prototype`, or `production` if the project is code). Include the contract and the gate list.
-9. **Gates.** All of them ([gates.md](../gates.md)): lint, render, motion if anything animates, then **one combined critic** (gates.md, "Combined critic") with the before-screenshots, the quality words and this round's gate folders. At most 2 fix loops. The full panel only if the person asked for thorough.
+8. **Build.** Brief **screens** to apply the pick to the real code (output dial: usually `prototype`, or `production` if the project is code). Include the contract, the artifact type and the gate list; screens writes the contract's **Bar** section (2–3 references from `cli.mjs bar <type>`, the moves to borrow, the ownable move) before building ([bar/README.md](../bar/README.md)).
+9. **Gates.** All of them ([gates.md](../gates.md)): lint, render, motion if anything animates, then the **bar check** (`critic-bar` with the before-screenshots and two Bar references; a fail buys one craft loop, separate from fix loops), then **one combined critic** (gates.md, "Combined critic") with the before-screenshots, the quality words and this round's gate folders. At most 2 fix loops. The full panel only if the person asked for thorough.
 10. **Hand over** (SKILL.md §8).
+
+## Special surfaces
+
+- **Email:** follow [email.md](../email.md); the bar is [bar/email.md](../bar/email.md).
+- **Imagery:** a refine that adds pictures follows [imagery.md](../imagery.md). A page with no imagery where its bar references all lead with pictures is a gap worth naming in the quick critique.
 
 ## Shortcuts
 

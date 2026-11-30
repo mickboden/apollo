@@ -16,6 +16,7 @@ const MUST_RUN = {
   'critic-motion': ['motion'],
   'critic-break': ['render'],
   'critic-contract': ['render'],
+  'critic-bar': ['bar'],
 };
 const toolsOf = (data) => (Array.isArray(data.tools) ? data.tools : String(data.tools || '').split(',')).map((t) => t.trim()).filter(Boolean);
 

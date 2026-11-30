@@ -13,6 +13,12 @@ The contract is the list of everything agreed. It is written before the build, k
 
 ## Round 2026-11-20 · Home redesign
 
+### Bar
+- References: Linear <https://linear.app/>, Things 3 <https://culturedcode.com/things/> (dashboard bar, picked by screens)
+- [ ] Borrow from Linear: the app rebuilt in HTML at full width instead of a framed screenshot
+- [ ] Borrow from Things 3: one quiet colour per list, everything else monochrome
+- [ ] Ownable move: the team colour fills the logo tile on open, and that colour marks today's row all page long
+
 ### Colours
 - [ ] Ground: #F4F4F5 light / #131517 dark (from dials round)
 - [ ] Team colour on the logo tile, identical in both themes (from concept C pick)
@@ -48,4 +54,5 @@ The contract is the list of everything agreed. It is written before the build, k
 4. **Hand-over ticks every line** with evidence: a screenshot, a flipbook, a file and line. A missing line is reported first in the hand-over, in plain words.
 5. **Agreed colours hold in every theme** unless the contract says otherwise.
 6. **Overrides are written down.** Each gate finding the Director overrides gets one line under **Overrides**: the gate, the finding as reported, the reason, who and when. The same line goes into `cli.mjs progress override` and the hand-over. An override never covers something the person asked for (gates.md, "Overrides").
-7. **Earlier versions can come back.** When a liked version is replaced, keep it reachable (a file, a branch, a toggle) until the person lets it go.
+7. **The Bar section is written before the build** (New and Refine; Explore has no contract, so each direction's notes carry it) by the specialist: 2–3 references from `cli.mjs bar <type>` ([bar/README.md](bar/README.md)), one concrete move borrowed from each, and the one ownable move that belongs to this product. Borrowed moves are rebuilt in the product's own material, never copied. Tweak and Fix have no Bar section. The bar critic checks the build against these references (gates.md, "Bar check and craft loop").
+8. **Earlier versions can come back.** When a liked version is replaced, keep it reachable (a file, a branch, a toggle) until the person lets it go.

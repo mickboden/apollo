@@ -21,6 +21,7 @@ Nothing reaches the person until it has passed the gates. Gates run on the **ren
    - `critic-break`: worst-case data plus accessibility.
    - `critic-contract`: ticks every line of `.design/contract.md`.
    - **Brief-fit** (inside `critic-slop`): the Director passes the quality words from the request ("vibey", "less generic", "catchy", "premium", "calmer", "bolder", "more exciting", or the lane's goal line). The critic answers each with **met** or **not met**, plus the evidence and the missing move. Any **not met** is a failed gate, exactly like a slop finding. "Cleaner, but not yet vibey" means not met.
+5b. **Bar check** (New, Refine, Explore; Review as a panel member): `critic-bar` puts the build next to two of the contract's bar references and asks whether a top studio would ship it beside them. See **Bar check and craft loop**.
 6. **Privacy** (only before publishing anything public): `cli.mjs privacy <folder>`
 
 ## Exit codes
@@ -59,6 +60,27 @@ The CLI gates are cheap and always run where they apply. Critics are the expensi
 | Review | render, lint, motion on the target | full panel in parallel; no builder, no fixes unless asked | none |
 
 The person asking for "thorough", "full review" or similar gets the full panel in any build lane.
+
+## Bar check and craft loop
+
+The rules above catch what is wrong. They don't catch work that is correct and still not good enough: dense, small, imageless, safe. The bar check does, and the craft loop is its only remedy. It is separate from fix loops and never uses one up.
+
+- **Before the build:** the specialist reads `cli.mjs bar <type> --project <root>` ([bar/README.md](bar/README.md)), picks 2–3 references and writes the contract's **Bar** section: the references, one move to borrow from each, and the one ownable move.
+- **After the CLI gates pass, before the other critics:** a fresh `critic-bar` runs `cli.mjs bar compare <build> --refs <two of the Bar references, plus one top-tier reference when the type has one> --type <type> --out .apollo/bar/<round>` and answers two questions: *Would a top studio ship this next to these?* (pass / fail) and *What is the single biggest visual gap?* It returns the gap and a craft brief, limited to composition, type and imagery.
+- **On a fail, one craft loop:** the craft brief goes back to the specialist, who reworks the composition, type scale or imagery (not a list of small fixes), then the CLI gates run again and `critic-bar` looks once more. Its second answer is recorded either way; there is no second craft loop.
+- **Then the lane's critics and fix loops run as usual,** on the reworked build, with the caps in the table above unchanged.
+- **Still failing after the craft loop:** the hand-over opens with the gap, plainly, like a brief-fit miss ("Next to Linear and Stripe this still reads as a data sheet: the type never gets bigger than 18px"), with the move you'd make next. Never handed over as at the bar.
+- **References that can't be shot** (a site down, blocked or changed): `critic-bar` judges against the written analysis in the bar file and says so. A build that can't be rendered is **not run**.
+
+| Lane | Bar check | Craft loops |
+|---|---|---|
+| New | on the final build | 1 |
+| Refine | on the built pick (with the before-screenshots) | 1 |
+| Explore | on the concept mockups, before they go on the board | 1 |
+| Review | `critic-bar` joins the panel and reports the gap | none |
+| Tweak, Fix, Replicate | none | none |
+
+In lean mode the bar check stays (it is one agent), but it may run in this thread after stepping back from the build. Record it with `cli.mjs progress add --gate "bar=passed"` (or `"bar=failed: <gap>"`) and the craft loop with `--phase craft`.
 
 ## Lean mode
 

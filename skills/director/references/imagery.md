@@ -1,0 +1,55 @@
+# Imagery
+
+Most of what separates a studio page from a competent one is the pictures. A page with real, art-directed imagery reads as a product; the same page with icons, blobs or SVG scenes reads as a template. This file says where images come from and how to direct them. The `imagery` dial ([dials.md](dials.md)) sets the kind; this sets the standard.
+
+## Where images come from, in order
+
+1. **The person's own assets.** Product shots, screenshots, photography, logos, illustration they own. Look in the project (`public/`, `assets/`, `static/`, the CMS) and ask once if nothing is there and the surface needs pictures. Their assets always beat anything sourced.
+2. **Licensed stock photography** when there are none. Unsplash or Pexels, used under their licences:
+   - Hotlink the direct image URL with a size cap (Unsplash: `https://images.unsplash.com/photo-…?w=1600&q=80&auto=format&fit=crop`; Pexels: `https://images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&w=1600`). Check each URL loads before using it.
+   - Credit every photo: photographer and source, in a visible credit line where the design allows (a caption, the footer) and always in an HTML comment next to the image (`<!-- Photo: Name / Unsplash -->`).
+   - Width at most 1600px (800px for thumbnails), `width`/`height` or `aspect-ratio` set, `loading="lazy"` below the fold, meaningful `alt`.
+   - In production work, tell the person which images are stock placeholders to replace with their own.
+3. **Generated or abstract imagery**, art-directed, when photography would be wrong (an invented world, a texture, an abstract field): a generated photograph only when it is fully convincing; otherwise a deliberate abstract system (type as image, a colour field with grain, a cropped macro texture, a data-driven pattern from the product's own numbers). Label generated people or places as such where a visitor could take them for real.
+4. **Interface as image.** For software, the product itself, rebuilt in HTML at full width or as a real screenshot, is usually the best picture there is.
+
+Inline SVG and CSS are for diagrams, charts, icons and UI, not for scenes. **No clip-art:** no flat-vector people, isometric offices, blob characters, hand-drawn doodles standing in for a photograph, or emoji scenes. When the dial is `stylised`, the style is commissioned-looking and consistent (one illustrator's hand, one palette, one line weight), never a mixed bag of generic vectors.
+
+## Art direction
+
+Pick images like a photo editor, not a search box:
+- **One subject, specific to this product.** Rope-access cleaners on glass at height, not "teamwork"; a hand rehairing a bow, not a violin on a table. Search for the activity, the material, the place, the tool.
+- **Light and palette that agree.** All images on a page share a temperature and contrast level; grade them together (one CSS filter or overlay for all, or choose by palette). One cold blue image among warm ones breaks the page.
+- **People doing, not posing.** Hands, work, mid-action, looking away from the camera. Faces only when the face is the point.
+- **Detail and scale.** Mix one wide establishing image with tight crops of texture and hands; a page of medium shots is flat.
+
+## Cropping and scale
+
+- **Commit to scale.** A hero image is full bleed or a confident block (at least 50–70% of the first viewport), not a 300px card thumbnail. Small images everywhere is the most common weak version.
+- **Crop with intent.** `object-fit: cover` plus `object-position` on the subject; crop tight enough to cut into the subject rather than float it in empty space. Re-check the crop at 390: a landscape hero usually needs a different `object-position` or a portrait source on the phone (`<picture>` with a `media` source).
+- **Consistent ratios.** Pick two or three ratios for the page (for example 3:2, 4:5, 21:9) and stick to them.
+- **Text on images** only where the image has a calm area, with a scrim or gradient that keeps text at 4.5:1; never centred white text over a busy photo.
+
+## Treatment
+
+- At most one treatment for the whole page: natural, or a single grade (duotone in the brand colours, monochrome with one accent, a slight grain). Never a different filter per image.
+- Corners, borders and shadows follow the page's system; photographs rarely need shadows.
+- Hover zooms on images are small (scale ≤1.03) and slow, or absent.
+
+## Expressive treatments (from the top tier)
+
+These are art direction, not filters; use one when the brief and the dials ask for it ([bar/top.md](bar/top.md), base-taste rules 34, 35 and 39).
+- **Pen line over photo.** One thin hand-drawn stroke in a single colour (often red) that traces or annotates the subject of a photograph, as on DGVS "Gegen das Vergessen". Draw it as one SVG path over the image with a hand-made wobble and an even, thin stroke; it may continue into the layout to link sections, and may draw itself on scroll (`stroke-dashoffset`, reduced motion shows it drawn). One line, one colour; never several decorative squiggles.
+- **Naive marks.** Childlike paint, crayon or marker marks and hand-drawn characters, held by strict type on a real grid. Best from real hand-made scans (the person's own, or commissioned); generated or drawn ones need pressure, overlap and imperfect fills to read as made by hand. Generic vector blobs and doodles are still `clip-art-illustration`.
+- **Hyperbloom field.** Two or three large, heavily blurred colour blooms with fine grain, as a static image (or a very slow drift), under crisp wide caps. Render it as an image or a CSS layer of blurred shapes plus an SVG noise texture; the type on top never blurs, and the blur never moves as a transition (`blur-motion`).
+- **Products as objects.** Covers or products standing on a simple shelf with soft shadows (Shopify Editions): a **single section** for an archive or collection, never the whole page.
+
+## Stock clichés to avoid
+
+Handshakes, people pointing at laptops, diverse teams laughing at a whiteboard, headset smiles, lightbulbs, puzzle pieces, glowing brains and circuit boards for "AI", generic city skylines, a laptop on a wooden desk with a plant, mountain summits for "success", and any image you would expect from the category word alone. If the image could sit on a competitor's page unchanged, choose another.
+
+## Checks
+
+- Every image loads (a dead hotlink is a broken page) and has `alt`, a fixed box and a credit.
+- At most 8 photographs on a page unless it is a gallery or portfolio; each one earns its place.
+- `critic-slop` checks `half-real-imagery`, `icon-standin` and `clip-art-illustration` ([slop-list.md](slop-list.md)); `critic-bar` compares the imagery with the bar references.

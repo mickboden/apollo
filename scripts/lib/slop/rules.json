@@ -433,6 +433,13 @@
     "severity": "fail"
   },
   {
+    "id": "clip-art-illustration",
+    "title": "Clip-art illustration",
+    "why": "Generic vector scenes (flat people, isometric offices, blob characters, doodles, SVG landscapes) read as a template and stand in for the pictures the page needs.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
     "id": "close-copy",
     "title": "Close copy of one reference",
     "why": "Copies of one admired site read as cheap; recombine several in the product's own material.",

@@ -35,11 +35,11 @@ These lanes route to upstream skills until their own specialists exist. In every
 
 | Work | Route | Gates |
 |---|---|---|
-| References and competitors (Scout) | Done inline by the Director: Mobbin MCP (`search_screens`, `search_flows`) if connected; otherwise Chrome or web browsing. Screenshot each with `cli.mjs render <url> --widths 1440 --themes light --zoom ""`, then build a `refs` deck | none (it is research); the board does the rating |
+| References and competitors (Scout) | Done inline by the Director: Mobbin MCP (`search_screens`, `search_flows`) if connected; otherwise Chrome or web browsing. For mood, light and colour: ShotDeck (film stills) and Cosmos (cosmos.so moodboards). Screenshot each with `cli.mjs render <url> --widths 1440 --themes light --zoom ""`, then build a `refs` deck | none (it is research); the board does the rating |
 | Slides and slide masters | `pptx` skill (and `winston-talk` for talk structure) | one new idea per layout; render the exported deck pages; contract |
 | Figma read/write | Figma MCP and its skills (`figma-use` before any write, `figma-design-to-code` before reading designs) | use library variables, not hard-coded values; contract |
 | Isometric figures, explainer drawings | `anatomy` | anatomy's own checks; render; motion if animated |
-| Images (generated or edited) | Figma image tools, `design-taste-frontend` assets | half-real check by critic-slop; licence and credit noted |
+| Images (sourced, generated or edited) | The order in [imagery.md](imagery.md): the person's assets, then Unsplash/Pexels (direct URLs, credited), then generated imagery via Figma image tools or `design-taste-frontend` assets | half-real and clip-art checks by critic-slop; licence and credit noted; imagery compared by critic-bar |
 
 ## Reading an upstream skill
 

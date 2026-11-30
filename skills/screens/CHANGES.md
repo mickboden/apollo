@@ -13,4 +13,5 @@ The `screens` skill is a modified fork of Impeccable's text (SKILL.md and refere
 - layout.md and polish.md start from the density budget; critique.md and polish.md compare against the profile's top reference.
 - init.md records workflow defaults in the Apollo project layer instead of `.impeccable/config.json`; live-mode setup removed.
 - colorize.md, layout.md and typeset.md lost their live-mode parameter sections.
+- new-work.md: "author illustrative material at full fidelity" became the Director's imagery order (the person's assets, then licensed photography, then art-directed generated imagery; no clip-art), pointing to the Director's imagery.md.
 - `/impeccable <command>` references became `screens <command>`; `.impeccable/design.json` became `.design/design.json`.

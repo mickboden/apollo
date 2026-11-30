@@ -306,6 +306,14 @@ Why: Realism must be fully convincing or clearly stylised; the middle looks chea
 
 Instead: Go fully real (footage, photography, real physics) or clearly stylised (flat graphic). Never the uncanny middle.
 
+### clip-art-illustration
+
+**Clip-art illustration** · fail · checked by critic
+
+Why: Generic vector scenes (flat people, isometric offices, blob characters, doodles, SVG landscapes) read as a template, and they stand in for the pictures the page needs.
+
+Instead: The person's own images, licensed photography or art-directed generated imagery ([imagery.md](imagery.md)); if the style is `stylised`, one consistent, commissioned-looking system. Deliberate naive design is not clip-art: hand-made marks held by strict type on a real grid (base-taste rule 34, imagery.md "Expressive treatments").
+
 ### close-copy
 
 **Close copy of one reference** · fail · checked by critic

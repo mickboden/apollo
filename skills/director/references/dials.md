@@ -57,8 +57,8 @@ Colour proposals always come from the references and brand tokens, never from no
 | Value | Output |
 |---|---|
 | `ui-only` | No imagery beyond the interface itself and real screenshots. |
-| `real-photos` | Strong real photography and real product screenshots. |
-| `stylised` | A deliberate graphic style (flat illustration, diagrams). Never half-real. |
+| `real-photos` | Strong real photography and real product screenshots: the person's own, else licensed stock, art-directed ([imagery.md](imagery.md)). |
+| `stylised` | A deliberate, commissioned-looking graphic style: one hand, one palette (type as image, abstract fields, diagrams, a consistent illustration system). Never half-real, never generic clip-art. |
 | `3d` | Real 3D renders or convincing physical objects. Only when it can be fully convincing. |
 
 ## output (default `prototype`)

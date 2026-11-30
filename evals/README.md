@@ -69,7 +69,7 @@ node evals/ledger.mjs trend [--track regression|creative]
 
 ### Scoring
 
-Per case: **winner** A, B or tie; optional **both-weak** when neither output is good; and **ship** yes or no: is the winner good enough to ship as it is? The ship answer is the absolute signal: round 1 showed that even winning outputs were not good enough, which a relative pick cannot show.
+Per case: **winner** A, B or tie; optional **both-weak** when neither output is good; and **ship** yes or no: is the winner good enough to ship as it is? The ship answer is the absolute signal: round 1 showed that even winning outputs were not good enough, which a relative pick cannot show. Answer ship against the top of the bar ([`bar/top.md`](../skills/director/references/bar/top.md)): would the winner sit next to Atlas Motion, Oryzo, Lusion, Igloo, Rauno Freiberg or the top-tier posters without embarrassment? Round 2 showed why: the critics said outputs "hold up" against the rules while the human verdict on the worst case was "not good at all".
 
 The score command prints each case with its arms revealed and a line such as `new won 4, old won 1, ties 0; both weak 1; new good enough to ship in 2/5`. "Good enough to ship" counts cases Apollo won or tied that were marked ship: yes.
 

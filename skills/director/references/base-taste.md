@@ -8,7 +8,7 @@ Read this before every proposal. The goal is simple: **the first version should 
 
 The target, in the words of the person this taste comes from: *artsy, cool, non-AI and special. You don't get exhausted by seeing too much. Simple but still complex, and you get excited staying on it. Clean and exciting animation. Strong, high-quality images.*
 
-Before showing anything, ask: *would this hold up next to the profile's top reference?* If the honest answer is no, it is not ready.
+Before showing anything, ask: *would this hold up next to the profile's top reference?* If the honest answer is no, it is not ready. The top references are in [bar/top.md](bar/top.md): **Atlas Motion** for site craft (layout, pacing, type and motion as one piece), **Oryzo** for motion craft, **Lusion** and **Igloo** for 3D and interactive heroes, **Rauno Freiberg** for minimal personal sites and writing, **DGVS "Gegen das Vergessen"** for the pen line over a photograph, and three posters for naive design and hyperbloom. Section 8 turns them into rules.
 
 ## 0. The bold move
 
@@ -38,7 +38,7 @@ Restraint is how you frame the work, not the goal. The most common way this tast
 
 7. **Neutral ground, ink, one accent.** A cool light grey or white ground, near-black ink (never pure black), and one accent used for actions or meaning. *Why:* every project ended here, whatever it started with.
 8. **Colour must mean something.** Identity, perspective, state. A tile's colour can tell you whose view you're in; a dot can say "staffed". Decoration alone is not a reason. *Why:* the colour details that were praised all carried meaning.
-9. **No beige, no washes.** No warm-paper grounds, no tinted card fills, no gradient vibe layers. *Why:* they were rejected every single time they were tried.
+9. **No beige, no washes.** No warm-paper grounds, no tinted card fills, no gradient vibe layers. (A hyperbloom field, rule 35, is a picture with grain and depth, chosen as the piece's image; it is not a wash behind everything.) *Why:* they were rejected every single time they were tried.
 10. **Identity colours stay identical in light and dark.** Don't darken agreed colours for dark mode. *Why:* changed colours in dark mode read as "not what we agreed".
 11. **Dark full pages are a choice, not a default.** Use dark when it is the stage of the piece (an opening, a showcase), not as a mood. *Why:* dark pages felt "a little too drastic" when they weren't the point.
 
@@ -50,7 +50,7 @@ Restraint is how you frame the work, not the goal. The most common way this tast
 
 ## 4. Imagery and depth
 
-15. **Use real things.** Real photographs (subjects with life in them), real product screenshots, real logos, real system icons. Never an icon standing in for the thing itself. *Why:* "the photograph is the interface"; hand-drawn stand-ins were rejected.
+15. **Use real things.** Real photographs (subjects with life in them), real product screenshots, real logos, real system icons. Never an icon or a clip-art scene standing in for the thing itself (naive marks drawn as the piece's own art direction, rule 34, are not stand-ins); where images come from and how to direct them is in [imagery.md](imagery.md). *Why:* "the photograph is the interface"; hand-drawn stand-ins were rejected.
 16. **Fully real or clearly stylised, never half-real.** A CSS imitation of water, a semi-realistic 3D laptop: these fail. Either convincing (real footage, believable physics) or deliberately graphic. *Why:* half-real looked "awful" and "unreal".
 17. **Flat by default.** No shadows on cards, no rotated badges, no 3D tilt. Depth is reserved for the single interactive hero object, where flat would look cheap. *Why:* decoration was stripped in almost every project; the one exception was an interactive centrepiece.
 
@@ -78,3 +78,17 @@ Restraint is how you frame the work, not the goal. The most common way this tast
 31. **Real content only.** No sample people, no fake events, no claims that aren't true.
 32. **Let them touch it.** A clickable local prototype beats static frames. Push or deploy only on an explicit go.
 33. **Ask about taste, decide engineering.** Questions are welcome when the answer changes the look or the feel. Technical choices are yours.
+
+## 8. Expressive styles (seeds from the top tier)
+
+These come from the top tier ([bar/top.md](bar/top.md)). Use them when the brief, the dials (creativity 4–5, `stylised` imagery) or the person's references point that way; they are styles to reach for, not defaults for every page.
+
+34. **Naive design: raw marks, strict type.** Childlike paint, crayon or marker marks (or hand-drawn characters with wobbly outlines and flat primaries) carry the feeling; one Swiss grotesk on a real grid carries the meaning: small set text blocks, one or two huge words, info in ordered columns. The marks are made by hand (or drawn to look truly hand-made, with pressure and overlap), never generic vector blobs. *Why:* the best naive work gets its energy from the tension between the scribble and the system; without the system it is just mess, and stock blob characters are clip-art.
+35. **Hyperbloom: soft field, hard type.** Two or three large, heavily blurred colour blooms with fine film grain over the whole field, as a static image or a slow drift, under wide heavy grotesk caps that stay perfectly sharp on clear left and right axes. Blur belongs to the picture only, never to type or to transitions (slop `blur-motion` still applies). *Why:* the grain and blur carry the mood; the crisp type is what makes it designed rather than a wallpaper.
+36. **Site craft at the Atlas Motion level.** Type, image, grid and motion are designed together, not added in passes: the grid is felt (or drawn as hairlines) in every line break, full-bleed imagery is graded as one, scroll hands one scene to the next, and nothing moves without a reason. One statement per screen. *Why:* the gap between good and top is how well the parts work together, not any one part.
+37. **3D at the Lusion or Igloo level, or none.** When a page has 3D, it is fully real (lighting, materials, physics), it answers the pointer and scroll, and its one colour and depth carry into the type and images around it. A static or half-real 3D object in a card is worse than a good photograph (rule 16). *Why:* 3D only reads as premium when it is convincing and part of the page.
+38. **Motion craft at the Oryzo level.** Carry one object through the scenes by motion instead of cutting between sections: drawn, rendered, placed, lifted, each handover timed on the object itself. Text can travel the same way (a text match cut, [motion-standard.md](motion-standard.md)). *Why:* the best motion is the storytelling, not a reveal added to each block.
+39. **Pen line over photo.** One thin hand-drawn stroke in a single colour that traces or annotates the subject of a photograph, and may continue into the layout to link sections (DGVS "Gegen das Vergessen"). One line, one colour, drawn by hand; never several decorative squiggles. *Why:* a single human gesture over a real image adds meaning and warmth that a graphic overlay can't.
+40. **Writing pages are set, not decorated.** A blog, essay or minimal personal site gets one narrow column (60–70 characters) at a small, comfortable size, a margin table of contents, hairlines instead of cards, and the work shown inline (Rauno Freiberg). *Why:* on a writing page, craft is the setting of the text; cards and gradients read as a template.
+
+Shopify Editions' shelf of products as objects is a **single section** pattern for an archive or collection, never a whole-page template ([bar/top.md](bar/top.md)).

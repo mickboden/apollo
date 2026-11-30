@@ -42,6 +42,7 @@ Apollo: Lane: Refine. Say if you meant something else.
 | **Rating board** | A local page to ♥ / ✕ and score references and concepts 1–5. Your ratings flow back into your profile. |
 | **Specialists** | `screens` (web, app and native UI, built on a modified fork of Impeccable) and `motion`. |
 | **Critics** | Fresh agents that never saw the build: `critic-slop`, `critic-motion`, `critic-break`, `critic-contract`. How many run depends on the lane: none for a tweak, one combined critic for a refine or fix, the full panel for a new build's final version and for reviews. They read the gates' saved results instead of measuring again. |
+| **The bar** | A public reference library for 12 kinds of artifact (landing, product, portfolio, editorial, dataviz, dashboard, settings, pricing, email, opening, poster, deck): 4–5 best-in-class references each, stored as URLs plus a concrete analysis (`cli.mjs bar <type>`). Your own ♥ references for a type come first, then a **top tier** above every type (Atlas Motion for site craft, Oryzo for motion, Lusion and Igloo for 3D, Rauno Freiberg for writing sites, DGVS for the pen line over a photo, a Shopify Editions section pattern, and three posters described in words), then the library. Before building, the specialist picks 2–3 and writes the moves to borrow and the one ownable move into the contract; after, `critic-bar` shoots the build next to two of them (plus one top-tier reference where the type has one) and asks whether a top studio would ship it beside them. A fail buys one craft loop (composition, type, imagery) in New, Refine and Explore. |
 | **Resumable runs** | Each phase is checkpointed in `.design/progress.json`; an interrupted session picks up where it stopped. |
 | **Measured gates** | A slop linter, a real-Chrome render matrix, and real-browser motion measurement with flipbooks. |
 
@@ -170,7 +171,7 @@ base taste        ships with the plugin
 
 Later layers override earlier ones. Each profile has these files:
 - `profile.md`: front-matter for the dials, the never-list and your top reference, then Markdown for references, main decisions and brand values
-- `refs.jsonl`: your rated references
+- `refs.jsonl`: your rated references (add `"type": "portfolio"` and the like to put a reference at the top of the bar for that kind of work)
 - `lessons.md`: what Apollo has learned from your corrections
 
 See [`profiles/example/`](profiles/example/) for a fictional personal and brand profile.

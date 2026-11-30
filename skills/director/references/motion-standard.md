@@ -20,6 +20,7 @@ The motion CLI enforces exactly this table.
 **Openings default to `showcase` energy and creativity 4,** whatever the project's dial says for its working UI. An opening is a showcase moment: it's the one place the product gets to perform. A calm fade is not an opening.
 
 - Tell a tiny story in 2–4 beats: a question typed and sent, statements cut hard one after another, an identity colour filling the mark, a real object arriving where it belongs.
+- **Text match cut:** a word or letterform morphs or cuts into the next scene on a matching shape or position (the O of a word becomes the lens of the next shot; a headline's letters reshape into the next headline in place, as on Lusion). It joins two beats without a fade and makes the type itself the transition.
 - Use the product's own material (its composer, its logo, its data, its people) rather than abstract shapes.
 - One confident hero beat that is big, fast or surprising, then a clean hand-off to the page.
 - About 2–3s in total, once per session, skippable, `data-motion="opening"`.
@@ -63,6 +64,8 @@ Wins (meaningful motion):
 - A logo tile that fills from the bottom in the team colour.
 - A chart that draws itself, a little slower than feels necessary, and replays on return.
 - A small hop that shows where an item went.
+- A text match cut: a word or letterform carries into the next scene on a matching shape or position.
+- One object carried through scenes by scroll (sketched, rendered, placed), each handover timed on the object (Oryzo, [bar/top.md](bar/top.md)).
 - Hover dimming of everything except the hovered row.
 
 Loses (decorative motion):

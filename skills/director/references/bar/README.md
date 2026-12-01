@@ -21,6 +21,8 @@ Each file: what the best examples share, the tell-tale moves of weak versions, t
 
 **Top tier.** [top.md](top.md) sits above every type: the work the person this taste comes from holds up as best in class. Atlas Motion is the bar for site craft (landing, product, portfolio), Lusion for 3D, WebGL and interactive heroes (opening, and any page with a 3D centrepiece), and three posters, described in words only, for naive design and hyperbloom. Each entry names the types it raises; `cli.mjs bar <type>` lists those entries after the person's own references and before the type's library, and the bar critic always also judges against them. A reserved slot waits for the person's own blog and website.
 
+**Calibration.** [calibration.md](calibration.md) is not a type: it holds the real verdicts from a blind round, in words, as gold examples of what fails. The bar critic reads it before judging, so "holds up" means it would sit next to the top tier, not that it is good for a prototype.
+
 **Nearest type.** Not every request has its own file; take the nearest and say so: app home, dense dashboard and mobile app screen → dashboard; onboarding, empty and error states → settings (plus the product's own dashboard refs); micro-interaction, intro animation, 3D, WebGL and immersive heroes → opening; event page → poster. `cli.mjs bar <name>` resolves these aliases.
 
 ## How to use it

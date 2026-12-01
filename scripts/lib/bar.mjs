@@ -67,6 +67,8 @@ export function readBar(type, dir = BAR_DIR) {
 // The top tier: best-in-class work above every type file. Each entry has a "Types:" line; poster entries are
 // described in words only and have no URL.
 export const TOP_FILE = 'top.md';
+// Not a type: the gold verdicts critic-bar calibrates against.
+export const CALIBRATION_FILE = 'calibration.md';
 export const TOP_FIELDS = ['Types', 'Bar for'];
 export function readTop(dir = BAR_DIR) {
   const f = join(dir, TOP_FILE);
@@ -122,4 +124,4 @@ export function listBar(dir = BAR_DIR) {
   });
 }
 
-export const barFiles = (dir = BAR_DIR) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md' && f !== TOP_FILE) : []);
+export const barFiles = (dir = BAR_DIR) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md' && f !== TOP_FILE && f !== CALIBRATION_FILE) : []);

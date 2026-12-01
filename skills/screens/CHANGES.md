@@ -15,3 +15,4 @@ The `screens` skill is a modified fork of Impeccable's text (SKILL.md and refere
 - colorize.md, layout.md and typeset.md lost their live-mode parameter sections.
 - new-work.md: "author illustrative material at full fidelity" became the Director's imagery order (the person's assets, then licensed photography, then art-directed generated imagery; no clip-art), pointing to the Director's imagery.md.
 - `/impeccable <command>` references became `screens <command>`; `.impeccable/design.json` became `.design/design.json`.
+- quieter.md and distill.md point to the Director's quiet pass (restraint.md) and the density gate; polish.md points to the finish pass (finish.md).

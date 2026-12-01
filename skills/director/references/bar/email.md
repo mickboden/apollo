@@ -4,6 +4,8 @@ The best brand emails are built as one 560-720px table column that still reads w
 
 **Weak versions do:** a whole email as one sliced image with no live text; four competing CTAs in four colours; centred 14px grey body on white with no hierarchy; a stock hero with the headline baked into the JPEG; web-only CSS (flex, grid, custom fonts with no fallback stack) that collapses in Outlook.
 
+**Character through imagery and hierarchy.** The emails below get their character from one strong image and a clear hierarchy, not from volume: one headline, one photograph or product shot, one CTA, a short body. A dozen blocks, three CTAs and puns on the brief's personality word make an email generic and tiring ([../copy.md](../copy.md), "Tone"; [calibration.md](calibration.md)).
+
 ## Apple · iPhone 15 pre-order guide (2023)
 <https://emaillove.com/apple-iphone-15-launch-email-design>
 

@@ -76,6 +76,20 @@ Loses (decorative motion):
 - Looping ambient hints.
 - Glowing, pulsing or running dots.
 
+## Image-level motion
+
+The strongest pages move *inside* their pictures, not just their blocks. In round 3 a landing page whose motion was all block reveals lost to one whose images moved within their frames (critic rule `reveal-only-motion`). On expressive and showcase pages, prefer one of these over any fade-up:
+
+- **Parallax inside the frame:** the image moves slower than its fixed-size frame while scrolling (`transform: translateY()` on the image, frame `overflow: hidden`), at most about 8–12% of the frame height.
+- **Mask reveal:** the frame opens with `clip-path: inset()` or a scaling mask while the image inside stays still or counter-scales.
+- **Push-in:** a slow scale from 1.0 to about 1.06 on the image over 1.2–2.4s, once, on arrival or tied to scroll.
+- **Pen-line draw:** one SVG stroke draws over the photograph with `stroke-dashoffset` ([imagery.md](imagery.md), "Pen line over photo").
+- **Product turn:** an image sequence or 3D model turns a few degrees on scroll, scrubbed, never on a loop.
+
+Rules: compositor-only properties (transform, opacity, clip-path), scroll-driven or played once, never looping. Under reduced motion the image sits still in its final state. Measure with `cli.mjs motion`.
+
+**No ambient motion on dense or all-day screens.** Dashboards, tools, settings and phone app screens never loop: no tickers, marquees, pulsing dots or drifting backgrounds (`ambient-loop`, lint and critic). Spinners and progress indicators while something loads are fine.
+
 ## Small-step tuning
 
 When the person says "a little faster" or "a little more time":

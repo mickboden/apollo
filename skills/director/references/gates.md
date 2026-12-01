@@ -4,6 +4,12 @@ Nothing reaches the person until it has passed the gates. Gates run on the **ren
 
 ## Order
 
+0. **Round-4 passes** (New, Refine, Explore; Fix on a page below the bar; never Tweak), in this order, before everything below:
+   - **Quiet pass** ([restraint.md](restraint.md)): one focal point per view, a written cut list.
+   - **Flow** (any build with a core task; [core-task.md](core-task.md)): `cli.mjs flow <url or file> --steps .design/flow.json --app --width 390` walks the core task tap by tap on a phone and writes `flow.json` plus a screenshot per step. **Hard gate** on phone apps.
+   - **Density**: `cli.mjs density <url or file> --type <type>` checks fold and page budgets per type, type sizes and families, colour as signal on data screens, ambient motion, measure and leading. Writes `density.json`.
+   - **Change** (Fix, and Refine on a page that started below the bar): `cli.mjs change <before> <after> --weak` fails with `minimal-diff` when under 35% of the page changed.
+   - **Finish** ([finish.md](finish.md)): type scale, measure, leading, rag, spacing rhythm, two or three micro-animations.
 1. **Self-review** (the building specialist): put a screenshot next to the profile's top reference. Would it hold up? Fix before continuing.
 2. **Lint**: `cli.mjs lint <changed files or folders> --project <project>`
 3. **Render**: `cli.mjs render <url or html file> --out .apollo/render/<round>`
@@ -51,21 +57,38 @@ The CLI gates are cheap and always run where they apply. Critics are the expensi
 
 | Lane | CLI gates | Critics | Fix loops |
 |---|---|---|---|
-| Tweak | lint on the changed file; render (or motion, if the tweak was motion); the touched contract line | none | 1 |
-| Fix | the gate that showed the bug, before and after; render on the whole page | one combined critic, focused on break and contract | 2 |
-| Refine | lint, render, motion if anything animates | one combined critic (with before-screenshots and brief-fit) | 2 |
-| New | concepts: lint and render only. Final build: lint, render, motion | full panel (four in parallel) on the **final build only** | 2 |
-| Explore | lint and render on the concept mockups | none (no build; the ratings are the check) | 1 |
+| Tweak | none of the round-4 passes. Lint on the changed file; render (or motion, if the tweak was motion); the touched contract line | none | 1 |
+| Fix | the gate that showed the bug, before and after; render on the whole page; on a weak start page also the round-4 passes | one combined critic, focused on break and contract | 2 |
+| Refine | quiet pass, flow (if a core task), density, finish; `change --weak` on a weak start page; lint, render, motion if anything animates | one combined critic (with before-screenshots and brief-fit) | 2 |
+| New | concepts: lint and render only. Final build: quiet pass, flow, density, finish, then lint, render, motion | full panel (four in parallel) on the **final build only** | 2 |
+| Explore | quiet pass and density, lint and render on the concept mockups | none (no build; the ratings are the check) | 1 |
 | Replicate | lint, render, motion | one combined critic with the replica note (fidelity and the twist) | 2 |
 | Review | render, lint, motion on the target | full panel in parallel; no builder, no fixes unless asked | none |
 
 The person asking for "thorough", "full review" or similar gets the full panel in any build lane.
+
+## Round-4 passes and hard gates
+
+Blind round 3 failed on overload, a core task that couldn't be walked on a phone, monochrome data, over-literal copy, an unfinished finish and a Fix that changed nothing visible. The round-4 passes (Order, step 0) catch those before the critics:
+
+| Lane | Quiet pass | Flow | Density | Change | Finish |
+|---|---|---|---|---|---|
+| New | yes | any core task; `--app` on phone apps | yes | no | yes |
+| Refine | yes, the core of "less sloppy" | any core task | yes | `--weak` when the start page was weak | yes |
+| Explore | on the concepts | no | on the concepts | no | no |
+| Fix | only on a weak start page | when the bug is on the core task | only on a weak start page | `--weak` on a weak start page | only on a weak start page |
+| Review | reports | reports | reports | no | reports |
+| Tweak, Replicate | no | no | no | no | no |
+
+**Hard gates, never overridable:** a `flow` failure on a build with a core task (and always on a phone app at 390), and a `minimal-diff` from `change --weak`. Either one blocks the hand-over as done and blocks the bar check from passing.
 
 ## Bar check and craft loop
 
 The rules above catch what is wrong. They don't catch work that is correct and still not good enough: dense, small, imageless, safe. The bar check does, and the craft loop is its only remedy. It is separate from fix loops and never uses one up.
 
 - **Before the build:** the specialist reads `cli.mjs bar <type> --project <root>` ([bar/README.md](bar/README.md)), picks 2–3 references and writes the contract's **Bar** section: the references, one move to borrow from each, and the one ownable move.
+- **Calibration.** `critic-bar` reads [bar/calibration.md](bar/calibration.md) first: the real verdicts of a blind round, where every page it had passed as "holds up" was judged not ready. Pass means it would sit next to the top tier without excuses.
+- **Automatic fails,** before any comparison: a flow gate that failed or didn't run on a build with a core task; density findings left open (overload, monochrome data, ambient motion); non-native phone UI; copy in the wrong tone; an unchanged Fix (`minimal-diff`); a missing finish pass.
 - **After the CLI gates pass, before the other critics:** a fresh `critic-bar` runs `cli.mjs bar compare <build> --refs <two of the Bar references, plus one top-tier reference when the type has one> --type <type> --out .apollo/bar/<round>` and answers two questions: *Would a top studio ship this next to these?* (pass / fail) and *What is the single biggest visual gap?* It returns the gap and a craft brief, limited to composition, type and imagery.
 - **On a fail, one craft loop:** the craft brief goes back to the specialist, who reworks the composition, type scale or imagery (not a list of small fixes), then the CLI gates run again and `critic-bar` looks once more. Its second answer is recorded either way; there is no second craft loop.
 - **Then the lane's critics and fix loops run as usual,** on the reworked build, with the caps in the table above unchanged.
@@ -78,7 +101,8 @@ The rules above catch what is wrong. They don't catch work that is correct and s
 | Refine | on the built pick (with the before-screenshots) | 1 |
 | Explore | on the concept mockups, before they go on the board | 1 |
 | Review | `critic-bar` joins the panel and reports the gap | none |
-| Tweak, Fix, Replicate | none | none |
+| Fix | only when the start page was below the bar and was lifted | 1 |
+| Tweak, Replicate | none | none |
 
 In lean mode the bar check stays (it is one agent), but it may run in this thread after stepping back from the build. Record it with `cli.mjs progress add --gate "bar=passed"` (or `"bar=failed: <gap>"`) and the craft loop with `--phase craft`.
 
@@ -97,7 +121,7 @@ A gate can be wrong. When a specific finding is a false positive, or the design 
 2. Record it: `cli.mjs progress override --gate <gate> --finding "<the finding as reported>" --reason "<the sentence>"`, and add it to the contract's **Overrides** section.
 3. State it in the hand-over's gate line: "render: passed, 1 override (reason)".
 
-Never override: a gate that exited 2 (that is **not run**), a brief-fit miss, contrast below the minimum, horizontal scroll, or anything the person asked for by name. If the same override recurs across projects, the gate is what needs fixing: say so.
+Never override: a gate that exited 2 (that is **not run**), a **flow** failure on a core task (the hard gate, [core-task.md](core-task.md)), a `minimal-diff` from `change --weak`, a brief-fit miss, contrast below the minimum, horizontal scroll, or anything the person asked for by name. If the same override recurs across projects, the gate is what needs fixing: say so.
 
 ## Dev servers
 

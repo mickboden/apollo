@@ -2,6 +2,8 @@
 
 Polish is refinement, never concealed redesign. Preserve the incumbent visual world, content, behavior, and everything outside scope. If the concept itself is wrong, say so and recommend redesign or `bolder` instead of smuggling in a replacement.
 
+Apollo: the type, spacing and micro-animation checks of the Director's finish pass (`skills/director/references/finish.md`) are the core of polish; run them on every polish.
+
 A detector result is defect evidence, not proof of quality. Inspect the rendered experience and real interaction path.
 
 ## 1. Establish the system

@@ -18,6 +18,7 @@ A named change in one place. Fast, exact, nothing else touched.
 
 ## Don't
 
+- Don't run the quiet pass, the flow, density or change gates, or the finish pass. Tweak stays light: those belong to New, Refine and Explore.
 - Don't run agents. Do it in this thread.
 - Don't "improve" neighbouring things, even obvious ones. Mention them in one line at most.
 - Don't jump more than one step because "it'll probably need more".

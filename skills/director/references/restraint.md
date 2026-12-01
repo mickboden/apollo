@@ -1,0 +1,48 @@
+# Restraint: the quiet pass
+
+The most common round-3 failure was not ugliness. It was **too much**: an email with eleven blocks, a dashboard with over a hundred items above the fold, a mobile screen with seven type sizes and a looping ticker. Each piece was decent; the sum was tiring. The quiet pass removes the excess before anyone sees the work.
+
+It is **mandatory before hand-over in New, Refine and Explore** (on the concepts in Explore), after the build and before the flow, density, finish and bar gates. Tweak and Fix never run it.
+
+## How it fits base taste
+
+Base taste §0 says: one bold move, everything else quiet. The quiet pass is the second half of that sentence. It never removes the bold move; it removes what competes with it. A quiet pass that leaves the page clean and forgettable has gone too far (base-taste.md §0, "the memory test").
+
+## The pass
+
+1. **Name the focal point of each view** in one line ("the lighthouse photograph and its date", "today's revenue"). One per view. If you can't name one, or you name two, the view is not done.
+2. **Write the cut list.** Go element by element and ask: would anyone miss it? Would a first-time viewer know what to do with it? Is it here twice? Write every cut down, with where it went: deleted, merged, behind a click, onto a detail page. The cut list goes into the progress log (`cli.mjs progress add --phase quiet --finding "<cuts>"`) and the hand-over's "What changed".
+3. **Cut at least a fifth** of the elements on a first build, unless the density gate already passes with room to spare. Cut whole things (a module, a row of badges, a second CTA), not padding.
+4. **One voice per level.** One accent colour, one display size, one weight for body, one icon style. Every extra variant needs a reason you can write in one line.
+5. **Motion is quiet too.** Working UI never loops (`ambient-loop`). One signature moment per page; everything else is feedback.
+6. **Measure it.** `cli.mjs density <url or file> --type <type>` checks the first-screen and page budgets per artifact type, the number of type sizes and families, colour as signal on data screens, ambient motion, line length and leading. It writes `density.json`. A fail goes back into the cut list, never into a smaller font.
+
+## Budgets per artifact type
+
+`cli.mjs density` counts items (text blocks, controls, media) above the fold at desktop and phone, and on the whole page. The limits:
+
+| Type | Fold items (desktop / phone) | Page items | Type sizes | Notes |
+|---|---|---|---|---|
+| landing, product | 22–24 / 14–16 | 120 | 7 | |
+| portfolio | 20 / 14 | 110 | 7 | |
+| editorial | 18 / 12 | 260 | 6 | long reads may run long; the fold stays calm |
+| poster | 26 / 18 | 60 | 7 | |
+| opening | 16 / 12 | 40 | 6 | |
+| pricing | 40 / 22 | 120 | 6 | |
+| email | 16 / 12 | 60 | 6 | |
+| dashboard | 70 / 28 | 150 | 6 | still motion, colour as signal |
+| dataviz | 45 / 25 | 160 | 6 | still motion, colour as signal |
+| settings | 45 / 24 | 100 | 5 | still motion |
+| app (phone screens) | 30 / 18 | 45 | 6 | still motion |
+
+These are ceilings, not targets. The best references in [bar/](bar/README.md) sit well under them.
+
+## "Make this look less sloppy"
+
+The quiet pass is the core of a Refine like "less sloppy", "cleaner", "calmer" or "less busy". Run it first, on the existing page:
+1. The cut list (above).
+2. Snap every size and gap to one scale, and every colour to the palette ([finish.md](finish.md)).
+3. Align everything to one grid; fix the ragged edges.
+4. Then add the one move back, so the result is calmer *and* more memorable (base-taste.md §0.3: a refine that only removes is a failed refine).
+
+When the page started below the bar, `cli.mjs change <before> <after> --weak` must pass: a page that barely changed has not been lifted ([lanes/refine.md](lanes/refine.md)).

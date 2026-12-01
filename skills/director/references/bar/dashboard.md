@@ -4,6 +4,8 @@ The best product UIs are built from a tight type scale (body 13-15px, a handful 
 
 **Weak versions do:** a row of four identical KPI cards with icons in tinted circles and "+12%" pills; drop shadows and 16px+ radii on every panel; purple-blue gradient accents; 16px body text with loose padding that shows half the data; charts with legends, gridlines and a different colour per series for no reason.
 
+**Colour as signal.** Every reference below keeps colour for meaning: status, trend, alert, selection. A dashboard in one brand colour plus black reads as monochrome data, however elegant: nothing can be scanned at a glance. Use a semantic status set (healthy, watch, broken, neutral) distinct from the accent, label every colour, and keep the screen still (no ticker, no pulsing "live" dot). See [../density.md](../density.md), "Data-dense screens", and [calibration.md](calibration.md).
+
 ## Linear
 <https://linear.app/>
 

@@ -30,6 +30,7 @@ The URL or files, the source paths, the dials, the contract, and this round's re
    ```
    Every finding (h-scroll, text-overflow, overlap, small-target) is a finding. Then **open the screenshots**: clipped text with an ellipsis where the full text matters, broken alignment, empty states that look like errors, dark-mode white fills, images stretched or missing.
 5. **Accessibility:** text contrast (body ≥4.5:1, large ≥3:1) in both themes; visible focus on every interactive element (tab through in the browser); every control has an accessible name; touch targets ≥24px (44px preferred on touch screens); zoom to 200% without loss.
+5a. **Walk the core task.** When the brief names a core task, read this round's `flow.json`, or run `cli.mjs flow <url or file> --steps <the contract's flow file> --width 390 --out .apollo/break/flow` (add `--app` for a phone app). Every finding (no-tab-bar, small-target, buried-start, out-of-reach, covered, no-effect, missing-step, no-outcome) is a break finding; a dead-end tap is the worst kind. Also try the task one way the flow file doesn't: back mid-way, change a choice, submit empty.
 6. **States:** loading, empty, error (stays visible, red, with a reason and a dismiss), disabled, and success, for every interactive surface you can reach.
 
 ## Return

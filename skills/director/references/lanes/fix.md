@@ -18,9 +18,17 @@ Something is broken: an animation stutters, text overflows, elements overlap, a 
 4. **Measure again** with the same command. The "after" must be clean at the same widths, themes and triggers.
 5. **Check neighbours:** run render on the whole page (the fix must not break something else).
 6. **One combined critic** (gates.md, "Combined critic"), focused on break and contract, given the before and after evidence and the render folder. At most 2 fix loops.
-7. **Hand over:** the cause in one sentence, the change, and before/after evidence. If the page around the fix is clearly unfinished (placeholder copy or boxes, grey stand-ins, default system styling, no imagery where the page needs it), say so in one line after the evidence and offer a Refine: "Fixed. The page itself still reads as a placeholder (grey boxes, system font); say Refine and I'll take it to the bar." Don't widen the fix to cover it.
+7. **Hand over:** the cause in one sentence, the change, and before/after evidence.
+
+## Start-page check
+
+Before step 3, look at the page around the bug next to the bar (`cli.mjs bar <type>`, [bar/calibration.md](../bar/calibration.md)). In round 3 a Fix repaired the bug on a generic app home, changed about 37 lines, and lost to a baseline that fixed the bug *and* lifted the page.
+
+- **At the bar:** fix the cause only. The steps above are the whole job.
+- **Generic or below the bar** (placeholder copy or boxes, grey stand-ins, default system styling, no imagery where the page needs it, monochrome data, overload): fixing the bug alone is a failed Fix. Fix the cause, then lift the page in the same pass: the quiet pass ([restraint.md](../restraint.md)), the core task ([core-task.md](../core-task.md)), colour as signal, the finish pass ([finish.md](../finish.md)) and one bold move. Say so in one line first: "Fixing the overflow; the page is below the bar, so I'm lifting it too."
+  - `cli.mjs change <before> <after> --weak` must pass (at least 35% of the page's statements changed; `minimal-diff` is never overridable).
+  - Then the **bar check** runs, as in Refine, with one craft loop (gates.md, "Bar check and craft loop").
 
 ## Don't
 
-- Don't redesign while fixing. If the design itself is the problem, say so and offer the Refine lane.
 - Don't stack guesses. If the first hypothesis fails, go back to step 2 with the new information.

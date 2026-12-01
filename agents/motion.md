@@ -27,6 +27,7 @@ You make things move, or decide they shouldn't. Smooth is non-negotiable; purpos
    4. Curve and duration: from the standard's table, within the dial.
    5. Interruption: retargetable transitions for anything the user can trigger repeatedly.
    6. Exit: faster than the entrance, never more movement than it entered with.
+4a. **Motion inside the picture.** On expressive and showcase pages, prefer image-level motion (parallax inside the frame, mask reveal, push-in, pen-line draw, product turn; motion-standard.md, "Image-level motion") over block reveals: compositor-only, scroll-driven or played once, still under reduced motion. Never loop on working UI, dashboards or phone app screens (`ambient-loop`).
 5. **Exemptions:** mark openings `data-motion="opening"` (≤3s, once per session) and data reveals `data-motion="reveal"` (line draws, bars; may stagger; replay when the view opens again).
 6. **Platform physics:** when replicating a platform that uses springs, match its physics and note that the project needs `motion: showcase` or a platform-physics lesson.
 7. **Reduced motion:** keep the fades, drop transform, filter and clip-path movement under `prefers-reduced-motion: reduce`.

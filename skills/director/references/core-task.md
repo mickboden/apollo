@@ -1,0 +1,50 @@
+# Core task first
+
+A screen exists so someone can do one thing. In round 3 a phone app for booking stays in lighthouses looked better than the baseline and still lost: there was no bottom tab bar, the "Book" button floated over a long page, and the path from picking a lighthouse to a confirmed booking skipped steps and doubled back. The baseline was plainer, but you could book a stay with your thumb. **A beautiful screen whose core task can't be walked is a failed screen.**
+
+## In the contract
+
+The contract names the **core task** in one line, as a verb and an outcome ("find a lighthouse for two nights in May and book it"), and the **flow**: 3–5 steps, each with one primary action and what the person sees after it. Write the flow before building. Every other element on the screen is judged by whether it helps or distracts from the flow.
+
+## Build it as a flow
+
+- **One primary action per step,** visibly the strongest control on screen. Secondary actions are quieter (text buttons, icons with labels).
+- **The first step starts on the first screen.** The control that begins the task is above the fold at 390, not 1.5 screens down.
+- **Each step answers "where am I?"**: a step indicator, a sheet title, a summary of the choices so far ("2 nights · 14–16 May · 2 guests").
+- **No dead ends.** Every tap changes something visible: a new view, a sheet, a selected state, a confirmation. A primary action that does nothing is a broken screen.
+- **An outcome.** The last step ends on a clear result (a confirmation with the booking reference and the next thing to do), not on the same page with a toast.
+- **Errors stay** next to the field, in words, with the fix.
+
+## Phone-native patterns
+
+On a phone screen or app (artifact type `app`, or anything the brief calls mobile):
+
+- **A bottom tab bar** with 3–5 labelled items (icon plus a word), the current one marked. Not a hamburger, not a top nav squeezed down.
+- **Thumb zone.** The primary action sits in the lower half of the screen, ideally a sticky full-width button above the tab bar or at the bottom of a sheet, padded by `env(safe-area-inset-bottom)`.
+- **Sheets for choices** (dates, guests, filters): a bottom sheet that rises over the context, with its own primary action at the bottom, instead of a new long page.
+- **Targets of at least 44px.**
+- **Lists and cards you can tap whole,** not a small link inside a big card.
+- **Native rhythm:** large title that collapses, system-like spacing, back where the platform puts it. When the `mobile-native` or `apple-design` skill is installed (`cli.mjs locate <name>`), follow its patterns.
+
+## The hard gate
+
+`cli.mjs flow <url or file> --steps <flow.json> --app --width 390` walks the core task tap by tap on a 390px phone. `flow.json` lists the steps from the contract:
+
+```json
+{ "task": "Book two nights at a lighthouse", "steps": [
+  { "do": "click", "target": "[data-tab=explore]", "label": "Explore tab" },
+  { "do": "click", "target": ".stay:first-child", "label": "Pick a lighthouse" },
+  { "do": "click", "target": "#dates", "label": "Choose dates", "primary": true },
+  { "do": "click", "target": "#book", "label": "Book", "primary": true },
+  { "do": "expect", "target": ".confirmation", "label": "Booking confirmed" }
+] }
+```
+
+Steps may also be short strings ("click #book"). The gate writes `flow.json` and one screenshot per step to `--out`, and fails on: `no-tab-bar` (with `--app`), `tab-bar-unlabelled`, `small-target` (under 44px), `buried-start` (the first step more than 1.5 screens down), `out-of-reach` (a primary action off screen or in the top half), `covered` (something sits on top of the target), `no-effect` (a tap that changes nothing), `missing-step` and `expect-missing` (a target that isn't there), `too-many-steps` (`--max-taps`) and `no-outcome`.
+
+It is a **hard gate** for any build with a core task on a phone, and always for type `app`:
+- It is **never overridable.** A flow failure is fixed or the work is handed over as failed, first line.
+- **`critic-bar` cannot pass a build** whose flow gate failed or did not run; it reads `flow.json` first.
+- Exit 2 (a selector the builder never wrote, no Chrome) is **not run**, which also blocks the bar pass.
+
+For desktop products with a core task (checkout, sign-up, a booking form), run the same gate without `--app` at 1440 and at 390.

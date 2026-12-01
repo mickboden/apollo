@@ -15,6 +15,8 @@ Ask only what the profile and the project can't answer, and only what would chan
 
 Write the answers into `.design/project.md` (body), with the surface mode (Persuade, Operate, Read, Experience).
 
+**Name the core task** in the brief: the one thing a person comes to do, as a verb and an outcome ("book two nights at a lighthouse"), and sketch it as a flow of 3–5 steps with one primary action each ([core-task.md](../core-task.md)). Pages with no task (a poster, an opening) say so in one line.
+
 If Superpowers is installed, `superpowers:brainstorming` shapes this step (its questions fold into the one message above; a clear brief gets none) and, for multi-screen builds, `superpowers:writing-plans` turns the contract into a short build plan before §6.
 
 ## 2. Dials
@@ -48,7 +50,7 @@ Before showing, run lint and render on the mockups; fix what fails. Then a `conc
 
 ## 5. Contract
 
-Write `.design/contract.md` ([contract.md](../contract.md)): the **Bar** section (the picked concept's references, borrowed moves and ownable move, from the specialist), then every agreed colour, type decision, motion, element, copy line and pick, each with its value and source. Show it to the person in a short list; their go is the approval.
+Write `.design/contract.md` ([contract.md](../contract.md)): the **Core task** (one line, plus its 3–5 step flow, saved as `.design/flow.json` for the flow gate), the **Bar** section (the picked concept's references, borrowed moves and ownable move, from the specialist), then every agreed colour, type decision, motion, element, copy line and pick, each with its value and source. Show it to the person in a short list; their go is the approval.
 
 ## 6. Build
 
@@ -56,7 +58,13 @@ Brief **screens** (and **motion**) with the contract (including its Bar section)
 
 ## 7. Gates
 
-All gates ([gates.md](../gates.md)): self-review against the top reference, lint, render, motion for every animation that matters (and `--reduced`), then the **bar check** on the final build: `critic-bar` against two of the Bar references; a fail buys **one craft loop** (the craft brief back to the specialist, CLI gates again, `critic-bar` once more; gates.md, "Bar check and craft loop"). Then **critic-slop**, **critic-motion**, **critic-break** and **critic-contract** in parallel, on the **final build only** (concept mockups get lint and render, nothing more). Give the critics this round's render and motion folders. Failures go back to the specialist; at most 2 fix loops (the craft loop doesn't count against them). In lean mode, one combined critic instead of the panel.
+First the three round-4 passes, in this order, on the final build:
+1. **Quiet pass** ([restraint.md](../restraint.md)): name the focal point per view, write the cut list, cut.
+2. **Flow** ([core-task.md](../core-task.md)): `cli.mjs flow <url> --steps .design/flow.json --app --width 390` for phone apps (without `--app`, at 390 and 1440, for other pages with a core task). Hard gate: never overridden.
+3. **Density**: `cli.mjs density <url> --type <type>`.
+4. **Finish** ([finish.md](../finish.md)): type, measure, leading, rag, spacing rhythm, two or three micro-animations.
+
+Then all gates ([gates.md](../gates.md)): self-review against the top reference, lint, render, motion for every animation that matters (and `--reduced`), then the **bar check** on the final build: `critic-bar` against two of the Bar references; a fail buys **one craft loop** (the craft brief back to the specialist, CLI gates again, `critic-bar` once more; gates.md, "Bar check and craft loop"). Then **critic-slop**, **critic-motion**, **critic-break** and **critic-contract** in parallel, on the **final build only** (concept mockups get lint and render, nothing more). Give the critics this round's render and motion folders. Failures go back to the specialist; at most 2 fix loops (the craft loop doesn't count against them). In lean mode, one combined critic instead of the panel.
 
 ## 8. Hand over
 

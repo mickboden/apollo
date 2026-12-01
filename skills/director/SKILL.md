@@ -45,7 +45,9 @@ Rules for picking:
 
 ## 3. Rigor and lean mode
 
-How much checking a lane gets is fixed in [references/gates.md](references/gates.md), **Rigor by lane**. In short: Tweak and Explore get no critics; Fix, Refine and Replicate get **one combined critic**; New gets the full panel on the final build only; Review gets the full panel. Fix loops are capped at 1 or 2 per lane. New, Refine and Explore also get the **bar check**: `critic-bar` puts the build next to two best-in-class references, and a fail buys one **craft loop** (composition, type, imagery), separate from fix loops (gates.md, "Bar check and craft loop"). Tweak, Fix and Replicate get none. "Thorough" or "full review" buys the full panel in any build lane.
+How much checking a lane gets is fixed in [references/gates.md](references/gates.md), **Rigor by lane**. In short: Tweak and Explore get no critics; Fix, Refine and Replicate get **one combined critic**; New gets the full panel on the final build only; Review gets the full panel. Fix loops are capped at 1 or 2 per lane. New, Refine and Explore also get the **bar check**: `critic-bar` puts the build next to two best-in-class references, and a fail buys one **craft loop** (composition, type, imagery), separate from fix loops (gates.md, "Bar check and craft loop"). Tweak and Replicate get none; Fix gets one only when the start page was below the bar and was lifted. "Thorough" or "full review" buys the full panel in any build lane.
+
+**Round-4 passes** (New, Refine, Explore; Fix on a weak start page; never Tweak), before the bar check, in this order: the **quiet pass** ([references/restraint.md](references/restraint.md)), the **flow** gate on the core task ([references/core-task.md](references/core-task.md); hard and never overridable on phone apps), the **density** gate, the **finish** pass ([references/finish.md](references/finish.md)). A Fix or Refine that lifts a weak page also passes `cli.mjs change --weak`.
 
 Switch to lean mode when the person says lean, quick, cheap, "native", "don't spend too much", or gives a tight time budget:
 - 2 concepts instead of 3 plus a wild card.
@@ -81,6 +83,7 @@ Every brief contains:
 2. The request in the person's words, plus your one-line restatement.
 3. The project root, the target files or URL, and how to run it (dev server command and URL).
 4. The contract path (`.design/contract.md`) and, for builds, the agreed picks.
+3a. The **core task** from the contract (one line plus its flow file, `.design/flow.json`), for specialists and critics alike.
 4a. For specialists in New, Refine and Explore: the artifact type (nearest one in [references/bar/README.md](references/bar/README.md)). They aim at the bar before building: 2–3 references from `cli.mjs bar <type>`, the moves to borrow and the one ownable move, written into the contract's **Bar** section. Imagery follows [references/imagery.md](references/imagery.md); an email follows [references/email.md](references/email.md).
 4b. For critics: the **quality words** from the request ("vibey", "catchy", "less generic", "premium", "calmer"…) for the brief-fit check, and before-screenshots on a refine.
 5. The gates the agent must run before returning ([references/gates.md](references/gates.md)).
@@ -122,7 +125,7 @@ Nothing is handed over before the gates for the lane have run. The hand-over mes
 3. **Screenshots:** phone and desktop, light and dark (paths from the render gate). Open or link them.
 4. **Motion:** the flipbook path for each animation that matters.
 5. **Bar:** the references it was judged against and the verdict; if it still fails after the craft loop, the gap goes up in point 2.
-6. **Gates:** one line each: passed, failed (with what remains), or **not run** (with why). Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
+6. **Gates:** one line each, including quiet pass (the cut list), flow, density and finish: passed, failed (with what remains), or **not run** (with why). A failed flow gate is never handed over as done; it goes up in point 2. Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
 7. **What changed:** a short list.
 8. **Next:** "It runs locally at <url>. Say go and I'll commit/push."
 
@@ -139,6 +142,7 @@ Push, deploy or publish only on an explicit go.
 - Hand over a gate that exited 2 as passed.
 - Override a finding without a written reason recorded with `cli.mjs progress override` and stated in the hand-over (gates.md, "Overrides").
 - Hand over a result that failed brief-fit or the bar check as if it were done.
+- Hand over a screen whose core task can't be walked on a phone (the flow gate failed or didn't run), however polished it looks.
 - Hand over a surface without its one bold move (base-taste.md §0). Clean and forgettable is a failure.
 - Put profile content, brand values or private names into anything public. Run `cli.mjs privacy <folder>` before publishing.
 
@@ -146,12 +150,16 @@ Push, deploy or publish only on an explicit go.
 
 - [references/base-taste.md](references/base-taste.md): the default eye
 - [references/density.md](references/density.md): the information budget
+- [references/restraint.md](references/restraint.md): the quiet pass and budgets per artifact type
+- [references/core-task.md](references/core-task.md): core task first, phone-native patterns, the flow gate
+- [references/finish.md](references/finish.md): the final fine-tuning pass
 - [references/slop-list.md](references/slop-list.md): every slop rule, with what to do instead
 - [references/motion-standard.md](references/motion-standard.md): motion dial, numbers, decision order
 - [references/copy.md](references/copy.md): words
 - [references/dials.md](references/dials.md): the seven dials
 - [references/contract.md](references/contract.md): the agreed-items list
 - [references/gates.md](references/gates.md): checks, exit codes, rigor by lane, loop caps, overrides
+- [references/bar/calibration.md](references/bar/calibration.md): gold verdicts the bar check calibrates against
 - [references/profiles.md](references/profiles.md): layers, files, learning, privacy
 - [references/board.md](references/board.md): decks and ratings
 - [references/upstream.md](references/upstream.md): which installed skills specialists use, and phase-2 routes

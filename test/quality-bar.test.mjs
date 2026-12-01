@@ -188,11 +188,12 @@ test('gates: a separate bar check and craft loop section; caps and the Rigor tab
   assert.match(sec, /^\| Refine \|[^\n]*\| 1 \|$/m);
   assert.match(sec, /^\| Explore \|[^\n]*\| 1 \|$/m);
   assert.match(sec, /^\| Review \|[^\n]*\| none \|$/m);
-  assert.match(sec, /^\| Tweak, Fix, Replicate \| none \| none \|$/m);
+  assert.match(sec, /^\| Tweak, Replicate \| none \| none \|$/m);
+  assert.match(sec, /^\| Fix \| only when the start page was below the bar and was lifted \| 1 \|$/m, 'round 4: a Fix that lifts a weak page gets the bar check');
   assert.match(sec, /caps in the table above unchanged/);
 });
 
-test('lanes: bar check and craft loop in New, Refine, Explore; Review reports only; Tweak, Fix, Replicate untouched', () => {
+test('lanes: bar check and craft loop in New, Refine, Explore; Review reports only; Fix only on a weak start page; Tweak, Replicate untouched', () => {
   for (const l of ['new', 'refine', 'explore']) {
     assert.match(lane(l), /critic-bar/, l);
     assert.match(lane(l), /craft loop/, l);
@@ -200,7 +201,8 @@ test('lanes: bar check and craft loop in New, Refine, Explore; Review reports on
   }
   assert.match(lane('review'), /critic-bar/);
   assert.match(lane('review'), /no craft loop in Review/);
-  for (const l of ['tweak', 'fix', 'replicate']) assert.doesNotMatch(lane(l), /critic-bar|craft loop|cli\.mjs bar|bar check/i, l);
+  for (const l of ['tweak', 'replicate']) assert.doesNotMatch(lane(l), /critic-bar|craft loop|cli\.mjs bar|bar check/i, l);
+  assert.match(lane('fix'), /below the bar[\s\S]*\*\*bar check\*\*/, 'Fix: bar check only after lifting a weak page');
   assert.doesNotMatch(lane('tweak'), /\bbar\b/i, 'Tweak stays lean');
 });
 
@@ -253,12 +255,12 @@ test('email craft reference covers the build rules and is wired in when the arti
   assert.match(read('skills/director/SKILL.md'), /references\/email\.md/);
 });
 
-test('Fix lane flags an unfinished page in the hand-over and offers a Refine, without widening the fix', () => {
+test('Fix lane checks the start page: a page below the bar is lifted in the same pass (round 4 replaced "don\'t widen the fix")', () => {
   const f = lane('fix');
-  assert.match(f, /clearly unfinished/);
+  assert.match(f, /Start-page check/);
   assert.match(f, /placeholder/);
-  assert.match(f, /offer a Refine/);
-  assert.match(f, /Don't widen the fix/);
+  assert.match(f, /cli\.mjs change <before> <after> --weak/);
+  assert.doesNotMatch(f, /Don't widen the fix|Don't redesign while fixing/);
 });
 
 test('every bar listing resolves', () => {

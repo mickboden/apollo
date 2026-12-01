@@ -24,6 +24,9 @@ Screenshot paths (phone, desktop, light, dark), before-screenshots when it was a
 5. **The guess test.** Could someone guess this design from the category alone ("it's a SaaS dashboard, so...")? If yes, name what makes it guessable.
 6. **The reference test.** Next to the top reference, does it hold up? Name the biggest gap in concrete terms (spacing, type, imagery, finish), not adjectives.
 7. **Copy.** Read every visible word. Filler, process talk, inflated claims, assistant phrasing, filler subtitles, exclamation marks.
+7a. **Tone.** Do headlines and CTAs act out the brief's personality words instead of speaking to the audience ("theatrical" → "your soil takes the stage")? That's `literal-personality-copy` (copy.md, "Tone").
+7b. **Overload.** Read `density.json` from the brief (or run `cli.mjs density <url> --type <type>`): open fold, page or type-size findings are `overload`. Name the cut list you'd make.
+7c. **Colour as signal.** On a dashboard or data screen, does each status have its own colour, separate from the accent? If not, `monochrome-data`. Anything looping on working UI is `ambient-loop`.
 8. **Close copies.** If it closely resembles one known site or one reference, say which.
 9. **The bold move.** Name the surface's one bold, ownable move (base-taste.md §0). If there isn't one, or it's too timid to survive the memory test ("what would someone describe an hour later?"), that's a `no-signature-move` finding.
 10. **Brief-fit.** For each quality word you were given ("vibey", "catchy", "less generic", "premium", "calmer", "bolder"…), answer **met** or **not met** honestly, as the person would. Compare with the before state if you have it: a change that only removed things rarely meets "vibey" or "less generic". For every not met, name the move that's missing.

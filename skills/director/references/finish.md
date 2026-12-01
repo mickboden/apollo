@@ -1,0 +1,38 @@
+# Finish: the fine-tuning pass
+
+Two round-3 pages (a portfolio and an event poster) came back as "almost": the idea was right, the craft stopped one pass short. Type sat at default leading, lines ran too long, gaps came from five different scales, and nothing small moved. The finish pass is that last pass. It runs in New and Refine after the quiet pass and the flow gate, before the bar check. Tweak never runs it.
+
+## Type
+
+- **Scale.** One modular scale (for example 1.25 or 1.333) from a 15–17px body; every size on the page is a step of it. At most 5–7 sizes (`cli.mjs density` counts them).
+- **Measure.** Body text 45–75 characters per line (`max-width: 65ch` is a good default). Over 90 is a fail (`measure-long`).
+- **Leading.** Body 1.4–1.6; large display lines 1.0–1.15; never body under 1.3 (`leading-tight`).
+- **Rag.** `text-wrap: pretty` on paragraphs, `text-wrap: balance` on headings, a non-breaking space before the last word of a headline. No single word alone on a heading's last line.
+- **Tracking.** Slightly negative on large display sizes (−0.01 to −0.03em), slightly positive on small caps labels (.06–.12em), zero on body.
+- **Figures.** Tabular figures in tables and numbers that update; old-style or proportional in prose when the face has them.
+
+## Spacing rhythm
+
+- One spacing scale (4 or 8px base) and nothing off it. Check every margin, padding and gap.
+- Related things close, groups further apart, sections furthest (density.md, "Structure floor").
+- Optical alignment: icons and text on one baseline, hanging punctuation in large quotes, images aligned to the text column edge.
+
+## Colour and edges
+
+- Every colour comes from the palette tokens, in both themes.
+- One radius family and one border weight; shadows only where something actually floats.
+
+## Micro-animations
+
+Two or three small, purposeful details, no more ([motion-standard.md](motion-standard.md)):
+- press feedback on the primary action (scale .97, ~120ms);
+- one state change that orients (a sheet rising, a selected card settling, a tab underline moving);
+- where it fits the dial, one small moment of character tied to the content (a number ticking once on arrival, a pen line finishing its stroke).
+
+Never a loop on working UI, never a stagger for its own sake.
+
+## Check before the bar
+
+- `cli.mjs density <url> --type <type>`: no `measure-long`, `leading-tight`, `type-sizes` or `type-families` finding.
+- Screenshot at 1440 and 390, zoom in on the hero and one body paragraph: rag, leading and spacing look deliberate.
+- `critic-bar` marks a missing finish pass as `unfinished-finish` (slop-list.md), which fails the bar check.

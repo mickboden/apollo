@@ -1,5 +1,7 @@
 Strip a design to its essence. Remove anything that doesn't earn its place: redundant elements, repeated information, decorative noise, cosmetic complexity.
 
+Apollo: this is the Director's quiet pass (`skills/director/references/restraint.md`). Write the cut list, measure with `cli.mjs density <url> --type <type>`, and never cut the core task's flow (`core-task.md`).
+
 
 ---
 

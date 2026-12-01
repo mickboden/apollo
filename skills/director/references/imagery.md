@@ -44,6 +44,8 @@ These are art direction, not filters; use one when the brief and the dials ask f
 - **Hyperbloom field.** Two or three large, heavily blurred colour blooms with fine grain, as a static image (or a very slow drift), under crisp wide caps. Render it as an image or a CSS layer of blurred shapes plus an SVG noise texture; the type on top never blurs, and the blur never moves as a transition (`blur-motion`).
 - **Products as objects.** Covers or products standing on a simple shelf with soft shadows (Shopify Editions): a **single section** for an archive or collection, never the whole page.
 
+Images can also move inside their frames (parallax in the frame, mask reveal, push-in, pen-line draw, product turn): see [motion-standard.md](motion-standard.md), "Image-level motion".
+
 ## Stock clichés to avoid
 
 Handshakes, people pointing at laptops, diverse teams laughing at a whiteboard, headset smiles, lightbulbs, puzzle pieces, glowing brains and circuit boards for "AI", generic city skylines, a laptop on a wooden desk with a plant, mountain summits for "success", and any image you would expect from the category word alone. If the image could sit on a competitor's page unchanged, choose another.

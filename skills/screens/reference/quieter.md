@@ -1,5 +1,7 @@
 Quiet design is harder than bold design. Subtlety needs precision. Reduce visual intensity in designs that are too loud, aggressive, or overstimulating without losing personality or making the result generic.
 
+Apollo: run the Director's quiet pass first (`skills/director/references/restraint.md`: one focal point per view, a written cut list, `cli.mjs density`), then the finish pass (`finish.md`). Keep the one bold move.
+
 ---
 
 ## Visitor mode

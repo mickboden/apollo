@@ -68,3 +68,12 @@ A module that is empty *because the data does not exist yet* stays (with one qui
 ## When the person says "too much"
 
 Remove what they named, keep what they liked, and show the result. Do not swing to an empty screen. When they say "too plain", add back *information*, not decoration.
+
+## Data-dense screens
+
+Dashboards, analytics and all-day operational tools hold more than an overview screen, and still have a budget (`cli.mjs density --type dashboard`: about 70 items above the fold at 1440, 28 on a phone, 150 on the page). In round 3 a dashboard in black and one orange accent failed with over a hundred items above the fold and every status in the same orange.
+
+- **Colour as signal.** A semantic status set, distinct from the brand accent: for example green for healthy, amber for watch, red for broken, blue or grey for neutral information. At least three colour families on a data screen, each with one meaning, used the same way everywhere, with a text label or icon so colour is never the only cue. The accent stays for the one primary action and the current selection (critic rule `monochrome-data`; the density gate flags `monochrome-data` on dashboard and dataviz types).
+- **Legible hierarchy.** One primary view per screen; KPIs larger than table rows; labels quieter than values; tabular figures; strict alignment of numbers on the right.
+- **No ambient motion.** No tickers, marquees, pulsing "live" dots or looping charts on a screen people look at all day (`ambient-loop`). Data that updates changes in place with a short colour flash at most. Show "live" as a quiet static label with the last-updated time.
+- **Measure it:** `cli.mjs density <url> --type dashboard` writes `density.json` with fold and page counts, type sizes, colour families and ambient motion. The quiet pass ([restraint.md](restraint.md)) cuts what fails.

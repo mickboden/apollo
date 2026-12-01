@@ -33,6 +33,7 @@ The URL, the list of animations in scope with their triggers (selectors), the mo
    - Interruption: trigger it twice quickly (`--eval` with two clicks); does it retarget or stutter?
    - Openings: does it tell a small story (a word, a statement, an identity fill)? Is it short and once per session?
 5. **Contract:** is every agreed motion present, with its agreed timing?
+5a. **Image-level motion and ambient loops** (motion-standard.md, "Image-level motion"): on an expressive or showcase page whose motion is only block reveals while its pictures sit still, flag `reveal-only-motion` and name the image-level move (parallax in the frame, mask reveal, push-in, pen-line draw). Any loop on working UI, a dashboard or a phone app screen (tickers, marquees, pulsing dots) is `ambient-loop`, a fail.
 6. **Missing motion:** a state change that jumps where a short fade would orient the user is also a finding.
 
 ## Return

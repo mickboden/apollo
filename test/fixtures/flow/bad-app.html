@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stays</title>
+<style>
+  body{margin:0;font:16px/1.4 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+  header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
+  #book{min-height:32px;font:inherit}
+  .story{height:2400px;padding:16px}
+  .stay{display:block;margin:8px 16px;min-height:64px;width:calc(100% - 32px);font:inherit}
+</style></head>
+<body>
+<header><strong>Stays</strong><button id="book">Book</button></header>
+<div class="story"><h1>A long story about the coast</h1><p>Scroll a long way first.</p></div>
+<button class="stay" id="stay-2">Lundøy · sleeps 2</button>
+<script>document.getElementById('stay-2').addEventListener('click', (e) => e.target.textContent = 'Lundøy · selected');</script>
+</body></html>

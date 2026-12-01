@@ -1,0 +1,11 @@
+{
+  "task": "find and book a stay",
+  "app": true,
+  "maxTaps": 4,
+  "steps": [
+    { "do": "click", "target": "#stay-2", "label": "pick a stay" },
+    { "do": "click", "target": "#d1", "label": "pick dates" },
+    { "do": "click", "target": "#book", "label": "book", "primary": true },
+    { "expect": "#done", "label": "confirmation" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "task": "find and book a stay",
+  "app": true,
+  "steps": [
+    "click #stay-2",
+    { "do": "click", "target": "#book", "label": "book", "primary": true },
+    "expect #done"
+  ]
+}

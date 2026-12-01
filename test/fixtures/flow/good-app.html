@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stays</title>
+<style>
+  body{margin:0;font:16px/1.4 system-ui,sans-serif;color:#1d1d1f;background:#fff;padding-bottom:96px}
+  h1{font-size:28px;margin:16px}
+  .stay{display:block;width:calc(100% - 32px);margin:8px 16px;min-height:64px;text-align:left;font:inherit;border:1px solid #ddd;border-radius:12px;background:#fff;padding:12px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs a{flex:1;min-height:56px;display:flex;align-items:center;justify-content:center;color:#1d1d1f;text-decoration:none;font-size:12px}
+  .sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -1px 0 #ddd;padding:16px 16px 24px;display:none}
+  .sheet.open{display:block}
+  .dates button{min-height:44px;min-width:88px;margin:4px;font:inherit}
+  #book{display:block;width:100%;min-height:52px;margin-top:12px;font:inherit;background:#1d1d1f;color:#fff;border:0;border-radius:12px}
+  #done{display:none;padding:16px}
+</style></head>
+<body>
+<h1>Stays</h1>
+<button class="stay" id="stay-1">Skarvholm · sleeps 4</button>
+<button class="stay" id="stay-2">Lundøy · sleeps 2</button>
+<p id="done" role="status">Booked: Lundøy, 4–7 Dec</p>
+<nav class="tabs" aria-label="Main"><a href="#">Explore</a><a href="#">Trips</a><a href="#">Saved</a><a href="#">Profile</a></nav>
+<div class="sheet" id="sheet" role="dialog" aria-label="Book a stay">
+  <div class="dates"><button id="d1">4–7 Dec</button><button id="d2">11–14 Dec</button></div>
+  <button id="book">Book 3 nights</button>
+</div>
+<script>
+  const sheet = document.getElementById('sheet');
+  document.querySelectorAll('.stay').forEach((b) => b.addEventListener('click', () => sheet.classList.add('open')));
+  document.querySelectorAll('.dates button').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', 'true')));
+  document.getElementById('book').addEventListener('click', () => { sheet.classList.remove('open'); document.getElementById('done').style.display = 'block'; });
+</script>
+</body></html>

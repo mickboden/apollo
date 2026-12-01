@@ -14,6 +14,7 @@ export const COMMANDS = {
   learn: 'Save a lesson to a layer: learn --layer <l> --rule "<text>" [--evidence "<text>"]',
   lint: 'Scan source files for slop patterns: lint <paths...> [--project dir] [--json]',
   render: 'Render widths × themes × zoom and find overflow/overlap: render <url|file>',
+  flow: 'Walk the core task tap by tap on a phone (tab bar, thumb reach, dead ends): flow <url|file> --steps <flow.json> [--app]',
   motion: 'Measure frame timing and animated properties: motion <url|file> [--click sel]',
   privacy: 'Scan a folder for private data before publishing: privacy [dir]',
   board: 'Rating board: board serve <deck.json> | board results <deck.json>',

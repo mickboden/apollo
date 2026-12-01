@@ -74,3 +74,13 @@ test('cli flow without Chrome → exit 2, not run', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /flow not run/);
 });
+
+test('a tap that scrolls to a section counts; a late effect of the last tap is not credited to a dead button', { skip, timeout: 60000 }, async () => {
+  const r1 = await walkFlow(join(FX, 'timing-app.html'), { steps: ['click #jump'], outDir: out() });
+  assert.ok(!r1.findings.some((f) => f.rule === 'no-effect'), JSON.stringify(r1.findings));
+  const r2 = await walkFlow(join(FX, 'timing-app.html'), { steps: ['click #hold', 'click #dead'], outDir: out() });
+  const dead = r2.findings.find((f) => f.rule === 'no-effect');
+  assert.ok(dead, JSON.stringify(r2.findings));
+  assert.equal(dead.label, 'click #dead');
+  assert.ok(!r2.findings.some((f) => f.rule === 'no-effect' && f.label === 'click #hold'), 'the slow hold still counts for its own tap');
+});

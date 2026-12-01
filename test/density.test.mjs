@@ -78,3 +78,8 @@ test('cli density without Chrome → exit 2', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /density not run/);
 });
+
+test('an opening marked data-motion="opening" plays once and is not ambient motion', { skip, timeout: 60000 }, async () => {
+  const r = await measureDensity(join(FX, 'opening-app.html'), { type: 'app', widths: [390], outDir: out() });
+  assert.ok(!rules(r).includes('ambient-motion'), JSON.stringify(r.findings));
+});

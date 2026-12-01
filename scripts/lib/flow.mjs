@@ -36,10 +36,17 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 // In-page helpers, installed once per document.
 const HELPERS = String.raw`(() => {
   if (window.__apolloFlow) return true;
+  // Count short pending timers, so the walk can wait for a step's delayed effect to land before the next tap.
+  const live = new Set(); const st = window.setTimeout, ct = window.clearTimeout;
+  window.setTimeout = function (fn, ms, ...a) { if ((+ms || 0) > 3000 || typeof fn !== 'function') return st.call(window, fn, ms, ...a); const id = st.call(window, () => { live.delete(id); fn(...a); }, ms); live.add(id); return id; };
+  window.clearTimeout = function (id) { live.delete(id); return ct.call(window, id); };
+  const pending = () => live.size;
   const visible = (el) => { if (!el) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const pinned = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
   const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ');
-  const sig = () => location.href + '|' + document.body.innerHTML.length + '|' + (() => { let h = 0; const s = document.body.innerHTML; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; })() + '|' + [...document.querySelectorAll('input,select,textarea')].map((e) => e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value).join(',');
+  // Scroll counts: a tap that jumps to a section has an effect.
+  const scrolls = () => [scrollX, scrollY, ...[...document.querySelectorAll('body *')].filter((e) => e.scrollTop || e.scrollLeft).map((e) => e.scrollTop + ',' + e.scrollLeft)].join(';');
+  const sig = () => location.href + '|' + scrolls() + '|' + document.body.innerHTML.length + '|' + (() => { let h = 0; const s = document.body.innerHTML; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; })() + '|' + [...document.querySelectorAll('input,select,textarea')].map((e) => e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value).join(',');
   const info = (selector) => {
     const el = document.querySelector(selector);
     if (!el) return { found: false };
@@ -53,18 +60,19 @@ const HELPERS = String.raw`(() => {
   };
   const tabBar = () => {
     const vw = document.documentElement.clientWidth, vh = innerHeight;
-    const cands = [...document.body.querySelectorAll('*')].filter((el) => { const p = getComputedStyle(el).position; if (p !== 'fixed' && p !== 'sticky') return false; if (!visible(el)) return false; const r = el.getBoundingClientRect(); return r.bottom >= vh - 4 && r.top >= vh * 0.7 && r.width >= vw * 0.85; });
+    const cands = [...document.body.querySelectorAll('*')].filter((el) => { if (!pinned(el)) return false; if (!visible(el)) return false; const r = el.getBoundingClientRect(); return r.bottom >= vh - 4 && r.top >= vh * 0.7 && r.width >= vw * 0.85; });
     let best = null;
     for (const bar of cands) {
       const items = [...bar.querySelectorAll('a[href], button, [role=tab], [role=link], [role=button]')].filter((x) => visible(x) && !(x.parentElement && x.parentElement.closest('a[href], button, [role=tab], [role=link], [role=button]') && bar.contains(x.parentElement.closest('a[href], button, [role=tab], [role=link], [role=button]'))));
       const xs = new Set(items.map((x) => Math.round(x.getBoundingClientRect().left / 8)));
-      const row = xs.size === items.length;
+      const ys = items.map((x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; });
+      const row = xs.size === items.length && Math.max(...ys) - Math.min(...ys) <= 12;
       const c = { items: items.map((x) => ({ name: name(x).slice(0, 30), w: Math.round(x.getBoundingClientRect().width), h: Math.round(x.getBoundingClientRect().height) })), row };
       if (items.length >= 3 && items.length <= 6 && row && (!best || items.length > best.items.length)) best = c;
     }
     return best;
   };
-  window.__apolloFlow = { info, sig, hitOk, tabBar };
+  window.__apolloFlow = { info, sig, hitOk, tabBar, pending };
   return true;
 })()`;
 
@@ -132,11 +140,15 @@ export async function walkFlow(target, { steps, task = 'core task', width = PHON
         else if (cy < at.vh * 0.5) add('out-of-reach', step, `primary action ${s.target} sits in the top half (centre y ${Math.round(cy)} of ${at.vh}); move it to the thumb zone, the lower half, ideally pinned`);
       }
       if (at.rect.w < MIN_TOUCH || at.rect.h < MIN_TOUCH) add('small-target', step, `${s.target} is ${Math.round(at.rect.w)}×${Math.round(at.rect.h)}px; touch targets need ${MIN_TOUCH}px`);
-      if (!inView) {
-        await page.eval(`document.querySelector(${JSON.stringify(s.target)}).scrollIntoView({block:'center',behavior:'instant'})`);
+      // Off screen, or its centre past a side edge (a card in a horizontal rail): bring it in, as a swipe would.
+      const cx = at.rect.x + at.rect.w / 2;
+      if (!inView || cx < 0 || cx > at.vw) {
+        await page.eval(`document.querySelector(${JSON.stringify(s.target)}).scrollIntoView({block:'center',inline:'center',behavior:'instant'})`);
         await sleep(250);
       }
-      const before = await page.eval('window.__apolloFlow.sig()');
+      // Let the previous step finish (timers, smooth scrolls), so its late effect isn't credited to this tap.
+      let before = await page.eval('window.__apolloFlow.sig()');
+      for (let t = 0; t < 2500; t += 200) { await sleep(200); const again = await page.eval('window.__apolloFlow.sig()'); const busy = await page.eval('window.__apolloFlow.pending()'); if (again === before && !busy) break; before = again; }
       const hit = await page.eval(`window.__apolloFlow.hitOk(${JSON.stringify(s.target)})`);
       if (!hit) { add('covered', step, `something else sits on top of ${s.target}, so a tap there doesn't reach it`); walked.push({ ...step, ok: false }); broken = true; break; }
       const r = await page.eval(`(() => { const r = document.querySelector(${JSON.stringify(s.target)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
@@ -156,7 +168,9 @@ export async function walkFlow(target, { steps, task = 'core task', width = PHON
       }
       await sleep(settleMs);
       await page.eval(HELPERS); // a navigation drops the helpers
-      const after = await page.eval('window.__apolloFlow.sig()');
+      let after = await page.eval('window.__apolloFlow.sig()');
+      // A slow response (a hold, a fetch) still belongs to this tap: give it up to 1.5s more.
+      for (let t = 0; after === before && t < 1500; t += 150) { await sleep(150); after = await page.eval('window.__apolloFlow.sig()'); }
       const shot = join(outDir, `step-${String(n).padStart(2, '0')}-${slug(s.label)}.png`);
       await page.screenshot(shot, { captureBeyondViewport: false });
       if (after === before) { add('no-effect', step, `${s.do} on ${s.target} changed nothing on the page: the step is a dead end`); walked.push({ ...step, ok: false, shot }); broken = true; break; }

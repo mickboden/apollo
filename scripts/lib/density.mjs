@@ -81,7 +81,8 @@ const PROBE = String.raw`(() => {
 })()`;
 
 // Positions of visible elements, sampled twice with no input: anything that moved on its own is ambient motion.
-const SAMPLE = String.raw`(() => { const out = {}; let i = 0; for (const el of document.body.querySelectorAll('*')) { if (i > 3000) break; const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue; out[i++] = [el.tagName + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), Math.round(r.left), Math.round(r.top), cs.transform]; } return out; })()`;
+// An opening marked data-motion="opening" plays once per session (motion-standard.md) and is not ambient.
+const SAMPLE = String.raw`(() => { const out = {}; let i = 0; for (const el of document.body.querySelectorAll('*')) { if (i > 3000) break; const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue; if (el.closest('[data-motion=opening]')) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue; out[i++] = [el.tagName + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), Math.round(r.left), Math.round(r.top), cs.transform]; } return out; })()`;
 
 export function judge(m, { type, width, phone }) {
   const t = resolveType(type);

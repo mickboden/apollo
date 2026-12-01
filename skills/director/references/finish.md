@@ -1,6 +1,6 @@
 # Finish: the fine-tuning pass
 
-Two round-3 pages (a portfolio and an event poster) came back as "almost": the idea was right, the craft stopped one pass short. Type sat at default leading, lines ran too long, gaps came from five different scales, and nothing small moved. The finish pass is that last pass. It runs in New and Refine after the quiet pass and the flow gate, before the bar check. Tweak never runs it.
+In blind round 4, "sloppy" was the main complaint in five of seven notes: uneven spacing, cheap-looking cards, mismatched scales. Two round-3 pages (a portfolio and an event poster) came back as "almost": the idea was right, the craft stopped one pass short. Type sat at default leading, lines ran too long, gaps came from five different scales, and nothing small moved. The finish pass is that last pass. It runs in New and Refine after the quiet pass and the flow gate, before the bar check. Tweak never runs it.
 
 ## Type
 
@@ -32,6 +32,8 @@ Two or three small, purposeful details, no more ([motion-standard.md](motion-sta
 Never a loop on working UI, never a stagger for its own sake.
 
 ## Check before the bar
+
+- `cli.mjs finish <url> --widths 1440,390` (a hard gate in New and Refine): `radius-mix` (more than three corner radii), `shadow-mix` (more than two shadows), `section-rhythm` (section padding from more than three scales), `near-miss-edges` (left edges a few pixels apart that should be one), `type-steps` (two sizes too close to read as a step), `image-stretched`, `image-upscaled` (more than 1.6× its source) and `no-states` (controls with no hover or focus style). In round 4 it failed every baseline the rater called sloppy and passed the Apollo pages that weren't. Fix each finding, or override one in writing (gates.md, "Overrides").
 
 - `cli.mjs density <url> --type <type>`: no `measure-long`, `leading-tight`, `type-sizes` or `type-families` finding.
 - Screenshot at 1440 and 390, zoom in on the hero and one body paragraph: rag, leading and spacing look deliberate.

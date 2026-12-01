@@ -69,3 +69,38 @@ test('cli change --structure: a recoloured copy on the old skeleton fails as a r
   assert.match(ok.stdout, /skeleton cards · table · quotes · form → bleed;/);
   assert.equal(cliRun('change', 'https://example.invalid/a', join(SX, 'redesign.html')).status, 2, 'URLs need --structure');
 });
+
+const doc5 = (p) => readFileSync(join(here, '..', p), 'utf8');
+const REF5 = 'skills/director/references/';
+
+test('round-5 docs: gates name finish, scroll, change --structure, a second craft loop for a concrete gap, and progress verify', () => {
+  const g = doc5(REF5 + 'gates.md');
+  for (const s of ['cli.mjs finish ', 'cli.mjs scroll ', '--structure', '`reskin`', 'second craft loop only when the remaining gap is concrete', 'Re-run the bar after every change', 'cli.mjs progress verify', '## Before hand-over']) assert.ok(g.includes(s), `gates: ${s}`);
+  const s = doc5('skills/director/SKILL.md');
+  assert.match(s, /progress verify/);
+  assert.match(s, /references\/three-d\.md/);
+  assert.match(doc5(REF5 + 'lanes/refine.md'), /--structure[\s\S]*Worked example/);
+  assert.match(doc5(REF5 + 'lanes/refine.md'), /Re-derive, don't tidy/);
+  assert.match(doc5(REF5 + 'lanes/new.md'), /cli\.mjs scroll/);
+  assert.match(doc5(REF5 + 'finish.md'), /cli\.mjs finish/);
+  assert.match(doc5('README.md'), /`scroll <url or \.html>`[\s\S]*`progress verify/);
+});
+
+test('round-5 docs: motion works everywhere or not at all; 3D looks real or is not the hero; size follows importance', () => {
+  const m = doc5(REF5 + 'motion-standard.md');
+  assert.match(m, /## Works everywhere or not at all/);
+  assert.match(m, /smaller idea done perfectly/);
+  const t = doc5(REF5 + 'three-d.md');
+  for (const s of ['HDR', 'material maps', 'Silhouette', 'against a photo', 'Fallback', 'samples or careful synthesis', 'three-d-below-bar']) assert.ok(t.includes(s), `three-d: ${s}`);
+  assert.match(doc5(REF5 + 'core-task.md'), /## Size follows importance[\s\S]*oversized-media/);
+  assert.match(doc5(REF5 + 'imagery.md'), /Real photographs for physical products/);
+});
+
+test('round-5 calibration and critics: rater scale, no narrow verdicts, sloppiness and half-working motion fail', () => {
+  const k = doc5(REF5 + 'bar/calibration.md');
+  for (const s of ['Round 4', '4, ships', 'half-working-motion', 'unearned-scale', 'reskin-refine', 'three-d-below-bar', 'typical AI generated', 'no "narrow" fail']) assert.ok(k.includes(s), `calibration: ${s}`);
+  const b = doc5('agents/critic-bar.md');
+  for (const s of ['**5** top tier', '**4** ships with fine-tuning', 'no "narrow" fail', 'sloppy-detail', 'half-working-motion', 'cli.mjs scroll', 'three-d-below-bar', 'reskin-refine', 'score:']) assert.ok(b.includes(s), `critic-bar: ${s}`);
+  assert.match(doc5('agents/critic-motion.md'), /contact sheet[\s\S]*half-working-motion/);
+  assert.doesNotMatch(k + b, /\bowner\b/i, 'package says the rater');
+});

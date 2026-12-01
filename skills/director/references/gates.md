@@ -8,8 +8,9 @@ Nothing reaches the person until it has passed the gates. Gates run on the **ren
    - **Quiet pass** ([restraint.md](restraint.md)): one focal point per view, a written cut list.
    - **Flow** (any build with a core task; [core-task.md](core-task.md)): `cli.mjs flow <url or file> --steps .design/flow.json --app --width 390` walks the core task tap by tap on a phone and writes `flow.json` plus a screenshot per step. **Hard gate** on phone apps.
    - **Density**: `cli.mjs density <url or file> --type <type>` checks fold and page budgets per type, type sizes and families, colour as signal on data screens, ambient motion, measure and leading. Writes `density.json`.
-   - **Change** (Fix, and Refine on a page that started below the bar): `cli.mjs change <before> <after> --weak` fails with `minimal-diff` when under 35% of the page changed.
-   - **Finish** ([finish.md](finish.md)): type scale, measure, leading, rag, spacing rhythm, two or three micro-animations.
+   - **Change** (Fix, and Refine on a page that started below the bar): `cli.mjs change <before> <after> --weak` fails with `minimal-diff` when under 35% of the page changed. **Every Refine** also runs `cli.mjs change <before url> <after url> --structure`: it reads both pages' skeletons (section kinds in order: form, table, quotes, cards, full-bleed, split, text) and fails with `reskin` when the after keeps 60% or more of the before's middle sections in the same order, and `reskin-cards` when the old card sections survive. New words in the old layout is not a refine.
+   - **Finish** ([finish.md](finish.md)): `cli.mjs finish <url or file>` at 1440 and 390 counts what reads as sloppy: more than three corner radii (`radius-mix`), more than two shadows (`shadow-mix`), section padding from more than three scales (`section-rhythm`), edges that almost line up (`near-miss-edges`), type sizes too close to be a step (`type-steps`), stretched or blown-up images, controls with no hover or focus state (`no-states`). Then the by-eye pass: measure, leading, rag, two or three micro-animations. **A hard gate in New and Refine:** each finding is fixed or carries a written override.
+   - **Scroll** (anything that moves, reveals or pins on scroll): `cli.mjs scroll <url or file>` scrubs the whole scroll range at 1440, 1024 and 390 and writes a contact sheet per size. It fails blank frames (`empty-frame`), reveals that never fire (`hidden-content`), animated layers that run through text, hang across section seams, get cut or collapse (`layer-off`), and motion that works in some sections and looks off in the rest (`half-working`). **Open the contact sheets**: the moving element has to be legible and placed in every frame, at every size. Where it can't be, cut it from that section; never leave it half there. A hard gate like finish.
    - **Style** (New, Refine, Explore; [style.md](style.md)): `cli.mjs direction --project <project>` before building, then `cli.mjs style <url or file> --project <project>` on the build. Fails a Direction with no reason for its ground or tools, a build that drifts from its ground or type, and a two-tone headline the Direction didn't choose. In evals, `cli.mjs variety <folder>` on a round's outputs fails a house look across different briefs.
 1. **Self-review** (the building specialist): put a screenshot next to the profile's top reference. Would it hold up? Fix before continuing.
 2. **Lint**: `cli.mjs lint <changed files or folders> --project <project>`
@@ -81,6 +82,8 @@ Blind round 3 failed on overload, a core task that couldn't be walked on a phone
 | Review | reports | reports | reports | no | reports | reports `style` and `house-style` |
 | Tweak, Replicate | no | no | no | no | no | no |
 
+**Round 5 adds** (blind round 4: "sloppy" in five of seven notes, a kite animation that worked in a few places, a Refine that stayed the same template): `finish` in New and Refine (and on a Fix that lifts a weak page), `scroll` on any page with scroll-driven motion, and `change --structure` on every Refine. All three block the hand-over until each finding is fixed or carries a written override (`cli.mjs progress override`); `cli.mjs progress verify` checks that before hand-over.
+
 **Hard gates, never overridable:** a `flow` failure on a build with a core task (and always on a phone app at 390), and a `minimal-diff` from `change --weak`. Either one blocks the hand-over as done and blocks the bar check from passing.
 
 ## Bar check and craft loop
@@ -91,21 +94,27 @@ The rules above catch what is wrong. They don't catch work that is correct and s
 - **Calibration.** `critic-bar` reads [bar/calibration.md](bar/calibration.md) first: the real verdicts of a blind round, where every page it had passed as "holds up" was judged not ready. Pass means it would sit next to the top tier without excuses.
 - **Automatic fails,** before any comparison: a flow gate that failed or didn't run on a build with a core task; density findings left open (overload, monochrome data, ambient motion); non-native phone UI; copy in the wrong tone; an unchanged Fix (`minimal-diff`); a missing finish pass.
 - **After the CLI gates pass, before the other critics:** a fresh `critic-bar` runs `cli.mjs bar compare <build> --refs <two of the Bar references, plus one top-tier reference when the type has one> --type <type> --out .apollo/bar/<round>` and answers two questions: *Would a top studio ship this next to these?* (pass / fail) and *What is the single biggest visual gap?* It returns the gap and a craft brief, limited to composition, type and imagery.
-- **On a fail, one craft loop:** the craft brief goes back to the specialist, who reworks the composition, type scale or imagery (not a list of small fixes), then the CLI gates run again and `critic-bar` looks once more. Its second answer is recorded either way; there is no second craft loop.
+- **On a fail, a craft loop:** the craft brief goes back to the specialist, who reworks the composition, type scale or imagery (not a list of small fixes), then the CLI gates run again and `critic-bar` looks once more.
+- **A second craft loop only when the remaining gap is concrete** (a named element, a size, a picture: "the bell still reads as plastic at hero size", "section 3 is still a 50/50 stock card"). A vague gap ("needs more polish") gets no second loop; there is no third. In blind round 4 five of seven builds handed over with the bar still failing after one loop.
+- **Re-run the bar after every change.** Any edit after the last bar verdict makes it stale: run `critic-bar` again on the current build before hand-over. Round 4 handed over its only shipped page on a verdict about an older version. `cli.mjs progress verify --files <build files>` fails a gate or bar result older than the files.
 - **Then the lane's critics and fix loops run as usual,** on the reworked build, with the caps in the table above unchanged.
 - **Still failing after the craft loop:** the hand-over opens with the gap, plainly, like a brief-fit miss ("Next to Linear and Stripe this still reads as a data sheet: the type never gets bigger than 18px"), with the move you'd make next. Never handed over as at the bar.
 - **References that can't be shot** (a site down, blocked or changed): `critic-bar` judges against the written analysis in the bar file and says so. A build that can't be rendered is **not run**.
 
 | Lane | Bar check | Craft loops |
 |---|---|---|
-| New | on the final build | 1 |
-| Refine | on the built pick (with the before-screenshots) | 1 |
+| New | on the final build | 2 (the second for a concrete gap) |
+| Refine | on the built pick (with the before-screenshots) | 2 (the second for a concrete gap) |
 | Explore | on the concept mockups, before they go on the board | 1 |
 | Review | `critic-bar` joins the panel and reports the gap | none |
 | Fix | only when the start page was below the bar and was lifted | 1 |
 | Tweak, Replicate | none | none |
 
 In lean mode the bar check stays (it is one agent), but it may run in this thread after stepping back from the build. Record it with `cli.mjs progress add --gate "bar=passed"` (or `"bar=failed: <gap>"`) and the craft loop with `--phase craft`.
+
+## Before hand-over
+
+`cli.mjs progress verify --files <the build's files, comma-separated>` (add `--require scroll` when anything moves on scroll). It fails when a gate the lane needs has no result (New: lint, render, density, finish, bar; Refine adds change; Fix: lint, render, change), when a recorded result failed with no written override, or when any result, the bar verdict included, is older than the last change to the files. Exit 1 means not ready: run what it names. Never hand over past it.
 
 ## Lean mode
 

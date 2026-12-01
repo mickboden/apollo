@@ -27,6 +27,8 @@ Pick images like a photo editor, not a search box:
 
 - **Commit to scale.** A hero image is full bleed or a confident block (at least 50–70% of the first viewport), not a 300px card thumbnail. Small images everywhere is the most common weak version.
 - **Crop with intent.** `object-fit: cover` plus `object-position` on the subject; crop tight enough to cut into the subject rather than float it in empty space. Re-check the crop at 390: a landscape hero usually needs a different `object-position` or a portrait source on the phone (`<picture>` with a `media` source).
+- **Real photographs for physical products.** A drill, a bell, a van, a chair: photograph it (the person's own, or licensed stock of the real kind of object), never an icon, a vector or a 3D stand-in unless that render holds up next to a photo ([three-d.md](three-d.md)). The real photos were what round-4 raters praised on three different pages.
+- **Scale follows importance, especially on the phone.** In a product or app screen an image is as big as its role in the task, not as big as it is beautiful: a listing thumbnail is a thumbnail. In round 4 a borrow-a-drill app led its Home with a drill photo taking a fifth of the phone screen, 22 times its neighbours, and the rater asked why it was that big. `cli.mjs density --type app` fails it (`oversized-media`). Check proportion at 390: one image dominating a utility screen is a hero the task didn't ask for.
 - **Consistent ratios.** Pick two or three ratios for the page (for example 3:2, 4:5, 21:9) and stick to them.
 - **Text on images** only where the image has a calm area, with a scrim or gradient that keeps text at 4.5:1; never centred white text over a busy photo.
 

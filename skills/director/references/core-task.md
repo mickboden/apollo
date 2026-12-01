@@ -26,6 +26,10 @@ On a phone screen or app (artifact type `app`, or anything the brief calls mobil
 - **Lists and cards you can tap whole,** not a small link inside a big card.
 - **Native rhythm:** large title that collapses, system-like spacing, back where the platform puts it. When the `mobile-native` or `apple-design` skill is installed (`cli.mjs locate <name>`), follow its patterns.
 
+## Size follows importance
+
+Every element is as large as its job in the core task, and no larger. The primary action and the thing being chosen are the biggest things on a step; promotions, features and decoration are smaller than the list the person came to scroll. In round 4 a neighbourhood borrowing app opened on an oversized feature card for one cordless drill: the rater's note was that there was no reason for it to be that big. A utility Home has no hero; it has the start of the task. `cli.mjs density --type app` fails a single image or card that takes 15% or more of a phone screen at six times its peers (`oversized-media`), and critic rule `unearned-scale` (slop-list.md) catches the rest.
+
 ## The hard gate
 
 `cli.mjs flow <url or file> --steps <flow.json> --app --width 390` walks the core task tap by tap on a 390px phone. `flow.json` lists the steps from the contract:

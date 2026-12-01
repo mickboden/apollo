@@ -90,6 +90,16 @@ Rules: compositor-only properties (transform, opacity, clip-path), scroll-driven
 
 **No ambient motion on dense or all-day screens.** Dashboards, tools, settings and phone app screens never loop: no tickers, marquees, pulsing dots or drifting backgrounds (`ambient-loop`, lint and critic). Spinners and progress indicators while something loads are fine.
 
+## Works everywhere or not at all
+
+In blind round 4 a landing page's idea, a kite carried through the page by scroll, was liked, and the page still didn't ship: the kite "works on very few parts, the rest of the time looks off". It hung across section seams, ran through text on the phone, and floated unanchored in empty space between scenes. Half-working motion is worse than none.
+
+- **A smaller idea done perfectly beats a big idea done in places.** If the carried object can't be placed well in every section, carry it through three sections that are built for it, and let it land and stop.
+- **Plan every frame.** For each section, write where the moving element sits, what it's anchored to (a line of type, the edge of a picture, a horizon) and what it does at 1440 and at 390. A section with no answer gets no motion.
+- **Cut where it can't work,** above all on the phone. Swap a scrubbed scene for a still at its best frame rather than shrink it until it collides.
+- **Check it with the scroll gate:** `cli.mjs scroll <url>` samples the whole scroll range at 1440, 1024 and 390, writes a contact sheet per size, and fails blank frames, reveals that never fire, layers that run through text, hang across seams, get cut or collapse, and motion that works in some sections and looks off in others (`half-working-motion`, slop-list.md). Then open the sheets and look at every frame: the gate can't tell an unanchored object in empty space from a placed one.
+- **3D and sound** follow [three-d.md](three-d.md): real-looking or not the hero.
+
 ## Small-step tuning
 
 When the person says "a little faster" or "a little more time":

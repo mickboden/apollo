@@ -183,9 +183,10 @@ test('gates: a separate bar check and craft loop section; caps and the Rigor tab
   const sec = g.match(/## Bar check and craft loop\n([\s\S]*?)\n## /)[1];
   assert.match(sec, /cli\.mjs bar compare/);
   assert.match(sec, /separate from fix loops/);
-  assert.match(sec, /no second craft loop/);
-  assert.match(sec, /^\| New \|[^\n]*\| 1 \|$/m);
-  assert.match(sec, /^\| Refine \|[^\n]*\| 1 \|$/m);
+  assert.match(sec, /second craft loop only when the remaining gap is concrete/, 'round 5: a second loop for a concrete gap');
+  assert.match(sec, /there is no third/);
+  assert.match(sec, /^\| New \|[^\n]*\| 2 \(the second for a concrete gap\) \|$/m);
+  assert.match(sec, /^\| Refine \|[^\n]*\| 2 \(the second for a concrete gap\) \|$/m);
   assert.match(sec, /^\| Explore \|[^\n]*\| 1 \|$/m);
   assert.match(sec, /^\| Review \|[^\n]*\| none \|$/m);
   assert.match(sec, /^\| Tweak, Replicate \| none \| none \|$/m);

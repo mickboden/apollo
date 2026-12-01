@@ -7,7 +7,7 @@ Apollo is measured on two tracks.
 | **Regression** | Is this Apollo better or worse than earlier Apollo? | The 8 fixed cases below, never edited | After any change to rules, lanes or agents, to compare against earlier rounds on exactly the same prompts |
 | **Creative A/B** | Does Apollo beat no Apollo, across its whole range? | Fresh cases generated each round | To see what Apollo does with briefs it has never met, instead of the same eight things again |
 
-Both tracks are judged on static, blind A/B sheets and recorded in a results ledger (`evals/ledger/<track>.jsonl`). Regression rounds compare Apollo with its own past through that ledger: same prompts, same baseline, one line per round.
+Both tracks are judged blind in the HTML rater (live pages, A/B) and recorded in a results ledger (`evals/ledger/<track>.jsonl`). Regression rounds compare Apollo with its own past through that ledger: same prompts, same baseline, one line per round.
 
 ## Regression track: the fixed cases
 
@@ -55,15 +55,31 @@ Runs happen outside the eval sandbox so Chrome works and both arms can check the
 ```bash
 node evals/run-blind.mjs <runRoot> [--cases-dir <dir>] [--cases a,b] [--concurrency 4]   # no --cases-dir: the regression cases
 node evals/collect.mjs <runRoot>
-node evals/sheets.mjs <runRoot>                     # one PNG per case in <runRoot>/sheets/, key in <runRoot>/sheets-key.json
-# fill in <runRoot>/sheets/scores.md while looking only at the sheets
-node evals/sheets.mjs --score <runRoot> [--label v0.2.0]   # reveals the key, tallies, appends to evals/ledger/<track>.jsonl
+node evals/rater.mjs build <runRoot> --round round4          # <runRoot>/rater/rate-round4.html (blind), key in <runRoot>/sheets-key.json
+# the owner rates in that page and pastes back its "Export results" text, saved as <runRoot>/rater/results.md
+node evals/rater.mjs score <runRoot> [--label round4-fixes]   # reveals the key, tallies, flags swapped scores, appends to evals/ledger/<track>.jsonl
+node evals/rater.mjs build <runRoot> --round round4 --reveal # <runRoot>/rater/round4-revealed.html: the same page labelled Apollo / No Apollo
 node evals/ledger.mjs trend [--track regression|creative]
 ```
 
+### The rater (the standard rating format)
+
+One self-contained HTML page per round, built by `evals/rater.mjs` from `evals/rater/app.html`. Live pages, not screenshots: every arm's page is inlined into a persistent iframe (`srcdoc`), so the file works when opened from anywhere (project files, a download, a laptop); only fonts, photos and pinned CDN libraries load from the network.
+
+- Blind A/B, sides drawn per case (shared key with sheets: `<runRoot>/sheets-key.json`). The blind file holds no arm names; `build` warns when a page itself names a tool and could give its side away.
+- Single page view, **Space** flips A/B, **S** side by side, **←/→** case, **R** replays intro motion. Desktop 1440, Laptop 1024 and Phone 390 (cases can default to phone, or a narrow width for emails).
+- Fix and Refine cases add the start page: a **Before** view and **Before | A | B** (key **D**), three panes with how much of the start page each side changed (share of statements, from `scripts/lib/change.mjs`, and the size before and after). Under 35% is marked: on a weak start page that is a failed lift.
+- Per case: winner (A, tie, B; keys A, T, B), both weak, comment. Per side: a 1–5 score (5 = sits next to the top tier), "weak on" chips and a would-ship toggle.
+- **Score check:** when the picked winner has a lower score than the loser (round 3 had one, probably swapped), the case shows a warning with a one-click "Swap the two scores", its tab turns amber, the export dialog lists it, and the export carries a `check:` line. `rater.mjs score` prints the same check.
+- Autosaves in localStorage; **Export results** gives the text the owner pastes back. `score` parses it (winner, both weak, ship, note, both sides' scores, ship toggles and tags), maps scores to arms and records mean score, would-ship counts and tags per arm in the ledger.
+
+### Sheets (static screenshots)
+
+`node evals/sheets.mjs <runRoot>` still makes one PNG per case (desktop 1440 above phone 390, A left, B right) for a quick look or a record, and `sheets.mjs --score` still scores a filled-in `sheets/scores.md`. The rater replaced them for rating.
+
 - **new** arm: the installed Apollo plugin. **old** arm: Apollo's Skill tool blocked; the session follows Impeccable and design-taste-frontend read from disk (change with `--old-skills`). Install the plugin from the checkout you are measuring: `run.json` records that checkout's version and commit.
 - `run-blind` copies the cases into `<runRoot>/cases/` and writes `<runRoot>/run.json` (track, commit, arms), so collect, sheets and the ledger know what was run.
-- **Sheets** are static screenshots, because live previews were laggy to compare. Each sheet shows desktop 1440 on top and phone 390 below, A on the left and B on the right, with A and B shuffled per case. Pages are captured settled: scrolled through once so reveals fire, then left until their entrance animations finish. Motion cases (opening animations, micro-interactions, stutter fixes) show four frames over the recording and then the end state. Before a shot, lazy images are made eager and every image (and CSS background image) gets up to 10 s to load; navigation waits only for the DOM, so a slow or dead image host never fails a shot, and the sheet notes under the shot when N of M images did not load. Chrome comes from `CHROME_PATH` or the usual install places. Re-running `sheets.mjs` keeps the existing key and scores; `--reshuffle` draws new sides.
+- **Sheets** are static screenshots (the rater replaced them for rating). Each sheet shows desktop 1440 on top and phone 390 below, A on the left and B on the right, with A and B shuffled per case. Pages are captured settled: scrolled through once, with instant scrolls so `scroll-behavior: smooth` cannot hold the scroll back, so reveals fire, then left until their entrance animations finish. Motion cases (opening animations, micro-interactions, stutter fixes) show four frames over the recording and then the end state. Before a shot, lazy images are made eager and every image (and CSS background image) gets up to 10 s to load; navigation waits only for the DOM, so a slow or dead image host never fails a shot, and the sheet notes under the shot when N of M images did not load. Chrome comes from `CHROME_PATH` or the usual install places. Re-running `sheets.mjs` keeps the existing key and scores; `--reshuffle` draws new sides.
 - Sheets work for any two arm folders in `<runRoot>/arms/`, so two Apollo versions can also be compared head to head on the regression cases; the ledger then records those arm names.
 - The board (`scripts/cli.mjs eval-deck … --cases-dir <runRoot>/cases`, then `board serve`) still works for live, interactive comparison.
 

@@ -21,9 +21,13 @@ const NAV = { until: 'dom', timeoutMs: 45000 };
 const pageHeight = (page) => page.eval('Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)');
 
 // Scroll through once (so scroll reveals fire), return to the top, then wait until finite animations finish.
+// Every scroll is instant: on a page with `scroll-behavior: smooth`, a plain scrollTo(0, y) starts a smooth scroll
+// that barely moves in 90 ms, so reveals further down never fire and the shot shows them blank.
+export const SCROLL_THROUGH = `(async () => { const go = (y) => scrollTo({ top: y, left: 0, behavior: 'instant' }); const h = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0); for (let y = 0; y < h; y += innerHeight * 0.8) { go(y); await new Promise((r) => setTimeout(r, 90)); } go(h); await new Promise((r) => setTimeout(r, 90)); go(0); return true; })()`;
+
 export async function settle(page, { maxMs = 6000, minMs = 1200 } = {}) {
   const t0 = Date.now();
-  await page.eval(`(async () => { const h = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0); for (let y = 0; y < h; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 90)); } scrollTo(0, 0); return true; })()`);
+  await page.eval(SCROLL_THROUGH);
   while (Date.now() - t0 < maxMs) {
     const busy = await page.eval(`document.getAnimations().filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)).length`);
     if (!busy && Date.now() - t0 >= minMs) break;
@@ -92,7 +96,7 @@ export async function shootMotion(browser, file, vp, motion, { prefix }) {
       writeFileSync(path, Buffer.from(f.data, 'base64'));
       return { path, at: f.at, ms: Math.round(f.ms) };
     });
-    if (!load) await page.eval('scrollTo(0, 0)');
+    if (!load) await page.eval("scrollTo({ top: 0, left: 0, behavior: 'instant' })");
     await settle(page, { maxMs: 4000, minMs: 300 });
     const images = await waitForImages(page);
     const end = { ...(await fullShot(page, vp, `${prefix}-end.png`)), images };

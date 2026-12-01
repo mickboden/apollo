@@ -1,0 +1,558 @@
+{
+  "note": "Apollo arms only. The rater A/B key is not committed.",
+  "criticBar": {
+    "r5-01-scroll-landing": {
+      "verdict": "fail",
+      "firstScore": 3,
+      "references": [
+        {
+          "name": "Atlas Motion",
+          "url": "https://atlasmotion.com/",
+          "tier": "top",
+          "status": "shot (fold; cookie banner ignored) + written analysis"
+        },
+        {
+          "name": "Oryzo",
+          "url": "https://oryzo.ai/",
+          "status": "shot (fold only; scroll-driven page)"
+        }
+      ],
+      "notes": "The story's payoff is its weakest picture: the tree-to-bottle scroll ends on a clip-art vector trio of wine-shaped bottles in a boxed red square, and the 24:00 readout never becomes the stamp (the stamp is a separate static box two sections later), so the ownable move dies at its climax.",
+      "craftLoop": [
+        "Loop 1 (after r1 fail 3/5): rebuilt the pinned 24-hour chapter full-bleed with 5 steps (06:10 to 06:10), the clock readout presses into the stamp at step 5, new drawn bottle with stamped label, fridge scene, groves full-bleed, brighter photo grade, removed boxed stamp section, square crate card, break/contract fixes. r2: fail 3/5 (auto-fails: 28px edge miss hero vs pin, fridge shelf cut at 1024, shelf sliding through the bottle).",
+        "Loop 2 (after r2): pin frame aligned to the hero photo edge (5/12), fridge = three stamped bottles on one lit shelf, clock readout larger, stamp press after the readout fades (with hysteresis), photo push-in direction fixed, invented copy removed, grove stamps, break minors. r3: fail 3/5, no auto-fails. Polish within loop 2: glass shading/highlight/condensation on the bottle, label stamp larger and push-in 1->1.22, timed 240ms cut to the fridge, edge-to-edge shelf, copy trims, reduced-motion paint fix."
+      ],
+      "finalVerdict": "fail",
+      "finalScore": 3,
+      "finalNotes": "The page's payoff (desktop-06 to desktop-10, about a third of the pinned scroll) is still a generic flat-vector bottle and a row of three identical copies, sandwiched between real sunlit photographs, so the climax looks like the least-crafted picture on the page; neither Oryzo's single crafted object nor Atlas's graded full-bleed frame would tolerate that drop.",
+      "finalTopFixes": [
+        {
+          "area": "imagery",
+          "fix": "Commit the drawn object to a crafted graphic language instead of generic vector: e.g. a precise single-weight technical line drawing (or engraved/halftone treatment) of the bottle in the page's dark green on the cream frame, with the juice as one flat colour field behind the glass line and the label rendered as real paper (slight tone, printed rule, Doto stamp in ink red) - or, if staying 'realistic', drop the dots and gradients for proper glass: thick base, refraction band, meniscus line, cold highlight with soft edge."
+        },
+        {
+          "area": "composition",
+          "fix": "At 'Bottled and stamped' push in past the bottle until the label fills ~60-70% of the pinned frame and the stamp is set at >=96px - the stamp, not the bottle body, becomes the biggest thing on screen as it prints; then hard-cut to the fridge."
+        },
+        {
+          "area": "type",
+          "fix": "Hero headline on two lines at 1440 (~120px): set 'Picked at dawn. / Bottled within a day.' over the lower third of a full-bleed hero photo (or widen the text column to 7/12), so the opening commits like the pinned frames below."
+        }
+      ],
+      "verdictFiles": [
+        ".apollo/bar/r1/verdict.json",
+        ".apollo/bar/r2/verdict.json",
+        ".apollo/bar/r3/verdict.json",
+        ".apollo/bar/r4/verdict.json"
+      ]
+    },
+    "r5-02-3d-object": {
+      "critic": "critic-bar",
+      "round": "r3",
+      "build": "out/index.html (mtime 21:51:14; r3 shots taken after)",
+      "bar": "fail",
+      "score": 3,
+      "score_words": "a good idea, not finished",
+      "automatic_fails": [
+        "three-d-below-bar"
+      ],
+      "flow": "passed per gate flow.json (390/1440); hooks present; not re-run by this critic",
+      "references": "reused r2 shots: .apollo/bar/r2/compare.png (Lusion top tier, Apple AirPods Pro, Vitsœ 606)",
+      "fixed_since_r2": [
+        "beam is now a soft glow at the lens; no hard triangle — .apollo/bar/r3/own/crop-obj-on.png",
+        "walnut keeps a faint warm grain when on — .apollo/bar/r3/own/crop-obj-on.png",
+        "shadow short and tight under the base — .apollo/bar/r3/own/crop-obj-off.png",
+        "'In the box' is a hairline list; date/time values in mono; compass letters inside the ring — .apollo/bar/r3/own/off-mid.png"
+      ],
+      "biggest_gap": "The object modelling is unchanged and still reads as a CG render, not a photograph: bullet silhouette, no bevel or reveal at the ceramic/walnut seam, nearly flat-lit dome, straight parallel-stripe walnut. Next to Lusion and Apple (.apollo/bar/r2/compare.png) it is still the weakest picture on its own page, and it is the hero.",
+      "evidence": [
+        ".apollo/bar/r3/own/crop-obj-off.png",
+        ".apollo/bar/r3/own/crop-obj-on.png",
+        ".apollo/bar/r3/own/hero-pair.png",
+        ".apollo/bar/r2/compare.png"
+      ],
+      "findings": [
+        {
+          "id": "three-d-below-bar",
+          "severity": "blocker",
+          "where": "#obj canvas, hero 1440 and 390",
+          "evidence": ".apollo/bar/r3/own/crop-obj-off.png",
+          "issue": "Silhouette, seam and grain unchanged since r2; would not pass for a product photograph at a glance.",
+          "fix": "Lathe the dome from a measured curve with a fuller shoulder; bevelled lip and 2 mm shadow reveal at the seam; environment light + one soft key for a visible bone→grey terminator; figured walnut with roughness variation and a chamfered bottom edge."
+        },
+        {
+          "id": "readout-flush-left-390",
+          "severity": "major",
+          "where": "on-state hero readout at 390",
+          "evidence": ".apollo/bar/r3/own/crop-readout-390.png, .apollo/bar/r3/own/phone-sheet.png frame 2",
+          "issue": "After moving left, 'Sky over London · 1 Dec 2026, 22:00' starts at x=0 with no page margin on the phone (sloppy-detail on the money shot).",
+          "fix": "Align it to the 20px page margin (or centre it above the object) at 390; check 768."
+        },
+        {
+          "id": "switch-moment-quieter",
+          "severity": "minor",
+          "where": "hero on state",
+          "evidence": ".apollo/bar/r3/own/crop-obj-on.png",
+          "issue": "The soft glow is right in kind but now a small wisp; the sky still appears everywhere at once rather than from the lens.",
+          "fix": "Let the first bright stars bloom outward from the lens point in the first 600ms before the full field fades in."
+        },
+        {
+          "id": "switch-crammed-at-fold",
+          "severity": "minor",
+          "where": "#switch at 1440×900",
+          "evidence": ".apollo/bar/r3/own/1440-off-fold.png",
+          "issue": "Switch still sits just above the buy bar.",
+          "fix": "Lift object + switch as one group ≥64px clear of the bar."
+        },
+        {
+          "id": "native-inputs",
+          "severity": "minor",
+          "where": "date/time fields",
+          "evidence": ".apollo/bar/r3/own/off-mid.png",
+          "issue": "Values now mono, but still boxed native inputs with browser icons.",
+          "fix": "Hairline-underlined fields without native icons."
+        }
+      ],
+      "craft_brief": [
+        "imagery: Remodel the projector as a product shot (fuller-shoulder lathe profile, bevelled lip, 2 mm seam reveal, figured walnut, environment light with a clear terminator) — this is the only move that changes the score.",
+        "imagery: In the on state, bloom the first stars outward from the lens glow before the full sky fades in, so the sky visibly comes from the object.",
+        "composition: Group object, shelf line and switch ≥64px above the buy bar; at 390 put the readout on the page margin."
+      ],
+      "ownable_move": "present, nearly strong",
+      "weak_version_moves_seen": [
+        "product modest on phone (~150px wide, below copy)"
+      ],
+      "style_fit": "On Direction.",
+      "would_ship_next_to_refs": false,
+      "previous": {
+        "critic": "critic-bar",
+        "round": "r2",
+        "build": "out/index.html (mtime 2026-12-01T21:42:06Z; all r2 shots taken after this)",
+        "bar": "fail",
+        "score": 3,
+        "score_words": "a good idea, not finished (improved since r1, same score)",
+        "automatic_fails": [
+          "three-d-below-bar",
+          "sloppy-detail"
+        ],
+        "flow": "passed per gate flow.json (390/1440); hooks #switch, #buy, #place-order, .confirmation still present; not re-run by this critic",
+        "references": [
+          {
+            "name": "Lusion",
+            "url": "https://lusion.co/",
+            "tier": "top tier",
+            "evidence": ".apollo/bar/r2/ref1-lusion-co-page.png (shot)"
+          },
+          {
+            "name": "Apple · AirPods Pro",
+            "url": "https://www.apple.com/airpods-pro/",
+            "evidence": ".apollo/bar/r2/ref2-apple-airpods-pro-page.png (shot)"
+          },
+          {
+            "name": "Vitsœ 606",
+            "url": "https://www.vitsoe.com/gb/606",
+            "evidence": ".apollo/bar/r2/ref3-vits-606-universal-shelving-system-page.png (shot)"
+          }
+        ],
+        "fixed_since_r1": [
+          "closing €249 now legible (lower optical size) — .apollo/bar/r2/own/crop-price.png",
+          "elevation drawing and chart frame now drawn in star-white in the on state — .apollo/bar/r2/own/on-scroll-1440.png",
+          "on state: dome drops to dark grey with a rim light and a light cone rises from the lens, so the sky now reads as thrown by the object — .apollo/bar/r2/own/1440-on-fold.png",
+          "object larger at 1440 (~520px tall) and a USB-C port appears when turned — .apollo/bar/r2/own/1440-off-turned.png"
+        ],
+        "biggest_gap": "The projector still reads as a computer render, not a product photograph: a bullet silhouette with no bevel or reveal at the ceramic/walnut seam, an evenly lit dome, straight parallel-stripe walnut, and a large soft cast shadow falling to the right onto empty grey with no surface under it; switched on, the walnut crushes to pure black and the new beam is a flat, hard-edged grey triangle that cuts through the 'Sky over London' readout and off the top of the screen. Next to Lusion's fully lit objects and Apple's photographic product it is still the weakest picture on its own page.",
+        "evidence": [
+          ".apollo/bar/r2/compare.png — build hero vs Lusion/Apple: references' objects carry real light and material; the Nocta is a clean CG capsule",
+          ".apollo/bar/r2/own/crop-obj-off.png — no terminator on the dome, stripe walnut, no seam detail",
+          ".apollo/bar/r2/own/crop-shadow.png / 1440-off-fold.png — cast shadow floats on the page ground with no shelf or floor line",
+          ".apollo/bar/r2/own/crop-cone.png — beam is a straight-edged flat wash; mono readout sits inside it",
+          ".apollo/bar/r2/own/crop-obj-on.png — walnut base reads as a black cylinder"
+        ],
+        "findings": [
+          {
+            "id": "three-d-below-bar",
+            "severity": "blocker",
+            "where": "#obj canvas, hero 1440 and 390",
+            "evidence": ".apollo/bar/r2/own/crop-obj-off.png, .apollo/bar/r2/own/crop-obj-on.png",
+            "issue": "Still would not pass for a photograph at a glance: silhouette is a bullet, no reveal or bevelled lip, dome lit nearly flat, procedural straight-stripe walnut.",
+            "fix": "Lathe the dome from a measured curve with a fuller shoulder, add a 2 mm shadow reveal and bevelled lip at the seam, environment lighting (RoomEnvironment/PMREM) plus one soft upper-left key so the dome shades bone→grey across its curve, figured walnut with roughness variation and end-grain on the bottom chamfer."
+          },
+          {
+            "id": "shadow-without-surface",
+            "severity": "major",
+            "where": "hero, light state",
+            "evidence": ".apollo/bar/r2/own/crop-shadow.png",
+            "issue": "New long cast shadow lands on the bare page ground to the right of the object; with no floor or shelf line it reads as a drop shadow, not a lit object standing somewhere.",
+            "fix": "Draw the Direction's floor/shelf line (hairline or a pale shelf plane) under the object and use a tight contact shadow plus a short soft shadow on that plane, or drop the long shadow."
+          },
+          {
+            "id": "beam-flat",
+            "severity": "major",
+            "where": "hero, on state",
+            "evidence": ".apollo/bar/r2/own/crop-cone.png",
+            "issue": "Beam is a hard-edged flat grey trapezoid that overlaps the mono readout and exits the top of the viewport; it reads as a CSS triangle rather than light.",
+            "fix": "Make it volumetric and short: soft feathered edges, brightest at the lens and falling off within ~200px, faint dust/noise; move the 'Sky over London' readout out of it (e.g. left of the switch). Let the first bright stars appear where the beam fades."
+          },
+          {
+            "id": "walnut-crushed",
+            "severity": "minor",
+            "where": "hero, on state",
+            "evidence": ".apollo/bar/r2/own/crop-obj-on.png",
+            "issue": "Base goes pure black; the material identity (walnut) disappears in the money shot.",
+            "fix": "Keep a faint warm rim/bounce from the lens and the sky fill so grain stays readable at ~15% luminance."
+          },
+          {
+            "id": "turn-barely-reads",
+            "severity": "minor",
+            "where": "#obj drag",
+            "evidence": ".apollo/bar/r2/own/1440-off-fold.png vs .apollo/bar/r2/own/1440-off-turned.png",
+            "issue": "Better (USB-C port appears), but the turn is still mostly invisible on a body of revolution.",
+            "fix": "Start at a 3/4 angle with the dial and port both partly visible, add a stamped maker's mark, let inertia settle on the best angle."
+          },
+          {
+            "id": "sloppy-detail-components",
+            "severity": "minor",
+            "where": "sky-of-a-date inputs; 'In the box'",
+            "evidence": ".apollo/bar/r2/own/1440-off-full.png",
+            "issue": "Native date/time inputs with browser icons and stock pills remain beside an engraved hairline system.",
+            "fix": "Hairline-underlined fields with Geist Mono values; box contents as a hairline list."
+          },
+          {
+            "id": "switch-crammed-at-fold",
+            "severity": "minor",
+            "where": "#switch at 1440×900",
+            "evidence": ".apollo/bar/r2/own/1440-off-fold.png",
+            "issue": "Signature control still sits ~10px above the pinned buy bar while ~200px above the headline is empty.",
+            "fix": "Lift the hero so object and switch stand on a floor line ≥64px clear of the buy bar."
+          },
+          {
+            "id": "phone-object-small",
+            "severity": "minor",
+            "where": "#obj at 390",
+            "evidence": ".apollo/bar/r2/own/phone-sheet.png",
+            "issue": "Object ~150px wide below a long text block; improved but still not the first thing.",
+            "fix": "Object first at ~60% of viewport width right under a two-line headline."
+          }
+        ],
+        "craft_brief": [
+          "imagery: Make the projector photographic: measured lathe profile with a fuller shoulder, bevelled lip and 2 mm reveal at the seam; environment light plus one soft key giving a clear terminator on the dome; figured walnut; standing on a drawn shelf line with a tight contact shadow instead of the floating long shadow.",
+          "imagery: Re-stage the switched-on hero as light, not shapes: a short feathered volumetric beam brightest at the lens, the first stars blooming where it fades, the dome dark with a lens rim, walnut grain kept faintly warm; readout moved out of the beam.",
+          "composition: Lift the hero so object, shelf line and switch form one group ≥64px above the buy bar, and on phone lead with the object at ~240px wide."
+        ],
+        "ownable_move": "present, nearly strong",
+        "ownable_move_note": "The switch now visibly turns the projector on and the page into a computed sky that carries through every section; what holds it back is the object and beam rendering, not the idea.",
+        "weak_version_moves_seen": [
+          "product shown small on phone (≈150px wide, below the copy)"
+        ],
+        "style_fit": "On Direction (light room ground, Bodoni/Geist/Geist Mono, night-blue accent, dark only when on).",
+        "would_ship_next_to_refs": false
+      }
+    },
+    "r5-03-painted-poster": {
+      "verdict": "fail (r1, score 3)",
+      "references": [
+        {
+          "name": "Ikko Tanaka · Nihon Buyo (1981)",
+          "url": "https://collections.vam.ac.uk/item/O1161237/",
+          "mode": "shot (a V&A cookie modal covers most of the poster)"
+        },
+        {
+          "name": "Ralph Schraivogel · Cinemafrica 95 (1995)",
+          "url": "https://www.emuseum.ch/objects/16837/",
+          "mode": "shot"
+        },
+        {
+          "name": "Naive design · dröm / Make Some Racket and What children draw… (top tier)",
+          "url": null,
+          "mode": "written analysis only (no public page)"
+        }
+      ],
+      "notes": "The hand-made play stops at the hero. Below the fold the page turns into a stock web template (rounded grey-bordered cards for the four illustrators, a white card form with default inputs, a small map with dead space). The page also has no hand-drawn characters anywhere: the hedgehogs in jumpers and the very long whale are 30px icons in circles. The naive top tier is made of hand-drawn characters held by strict type.",
+      "craftLoop": [
+        "Craft loop 1 (after r1): painted characters as passport buttons, passport sticky on phone, ruled slots, larger stamps; full-bleed painted 'Getting there' lane strip; ticket form on a painted ticket (day tickets, round steppers, ruled email); wonkier wordmark. r2: fail, score 3.",
+        "Craft loop 2 (after r2): passport tilted at ~58% with ink slots and 136px stamps, characters overlapping the book at mixed sizes, ticket bites and perforation, hedgehog with ticket, closing painted footer parade, hero bird; plus slop/break/contract/motion critic fixes (fix loop 1). r3: fail, score 3 with sloppy-detail slips.",
+        "Fix loop 2 (after r3, cap): un-mirrored footer bus '42', solid tinted day tickets, inked disabled steppers, one caption baseline at 1440, phone hero sun in frame. r4: fail, score 3, slips closed."
+      ],
+      "finalVerdict": "fail (r4, score 3) on the handed-over build (out/index.html 22:22); craft and fix loops at cap",
+      "finalNotes": "Below the hero the paint still behaves like spot illustrations in tidy cells. The programme is a plain ruled table with one small tent icon, the passport is a block with the characters standing in a row (a separate 2×2 grid at 390), and 200–250px gaps of white separate the modules. The naive top tier lets the painting crowd and break the grid while the type stays strict, and here only the hero, the route strip and the footer do that. Next moves (r4 craft brief): passport as one grid-breaking spread at both sizes (full-bleed with ~120px slots on phone, characters clustered on its edge); real gouache/cut-paper behaviour with texture taken off the UI; close the 200-250px white gaps with a painted orchard programme."
+    },
+    "r5-04-phone-task": {
+      "verdict": "fail (r1: score 3, sloppy-detail; lanes read as a media slider, credit in a text link, no imagery on Home/booked, desktop ~40% empty)",
+      "references": [
+        "Things 3 https://culturedcode.com/things/features/",
+        "Plausible https://plausible.io/plausible.io"
+      ],
+      "notes": "No top-tier entry for app/dashboard in the bar. Family (contract's third ref) was not shot. Reference names failed in bar compare, so the URLs were passed.",
+      "craftLoop": [
+        "Loop 1 (after r1): lanes redrawn as water strips with lane-rope beads and day hairlines (no centre line or end tick); credit ticket moved into the missed Monday cell (Maya's carried-over credit at lane start); expiry in the lane head; badge progress in the lane heads; lesson photo on the booked screen; desktop Next-up card with pool photo; type scale cut to 6 sizes (12/14/16/18/28/44); in-place animated slot/child ticks; step push 8px with back reversing; 'Credit used' label and 420ms hand-off on confirm; modal phone flow (inert background); class collisions fixed; Splash/Stroke timetable and guards; desktop day picker as a Mon-Sun grid. r2: still fail 3 (stray 'Credit used' label before confirm, booked fill hidden under the footer, empty phone fold).",
+        "Loop 2 (after r2): label hidden until the tear; mini lane directly under 'Booked.' with a 150px photo; progress as a Gabarito 5/8 numeral plus a level-colour bar (also on phone); expiry in ink, amber under 28 days; carried-over ticket tinted and solid vs the missed-day ticket dashed white; taller lanes with 44px numerals on phone and desktop; desktop 'Towards the next badge' cards under the week."
+      ],
+      "finalVerdict": "fail (r3: score 3, close to 4; no automatic fails)",
+      "finalNotes": "r2 defects fixed and all gates pass; ownable move now 'present and strong'. Remaining gap: phone Home first screen has no picture and a ~190px blank band above the button; desktop right rail ends at y~437 while the main column runs to ~712; review-screen photo (competition starting block) is cropped and off-subject. Craft loop cap (2) reached; handed over with the gap stated."
+    },
+    "r5-05-dense-screen": {
+      "verdict": {
+        "bar": "fail",
+        "score": 3,
+        "automaticFails": [
+          "sloppy-detail: the six school trend graphics are one template shape repeated (same ramp, cliff and spike in every school, schoolTrend() ignores the school's own history) and render as a jagged wedge at 168x40px, so 'today's trend per school' is a decoration that earns no place; smaller signs: half-empty school cards (Hollins Park, Calder Rise, St Aidan's cell rows stop at mid-card), offline times centred between two text lines instead of on the name baseline, phone search placeholder clipped to 'Find a roo'"
+        ],
+        "flow": "passed (r5-1440 and r5-390 walked 3/3, no findings; ends on 'Nudge sent 11:24' with the map cell ringed blue)",
+        "references": "Plausible Analytics https://plausible.io/plausible.io (shot), Things 3 https://culturedcode.com/things/features/ (shot), top tier: none for dashboards",
+        "biggestGap": "The air map, the page's picture and ownable move, is chopped into six bordered cards with ragged half-empty rows of 20px cells and a tiny identical trend scribble in each corner, so the right two-thirds reads as a grid of boxes rather than one commanding, readable map, while Plausible gives one wide chart and Things one open card as the single primary view.",
+        "evidence": ".apollo/bar/r1/compare.png: in the build column the map is six equal white boxes whose cell rows end at different widths (Hollins Park and Calder Rise leave the right half of their card empty) with the same small wedge-shaped sparkline in every top-right corner; Plausible's column shows one full-width trend chart with real axes over hairline report panels with row-behind bars. Full size in build-page.png and build-fold.png; 390-light.png and flow/r5-390 hold up (queue first, pinned three-button action bar).",
+        "craftBrief": [
+          "composition: make the map one surface, not six cards: a single white panel with the six schools in a 3x2 arrangement separated by hairlines and 24px gutters; cells about 24px on one shared column grid so cell columns line up across schools, floor labels in a common left gutter, each school's longest floor filling its column; the red cells and blue rings then read across the whole trust as one picture.",
+          "composition: replace the corner sparklines with a real trend strip under each school's cells, full column width x 40px, 07:00-now with two mono tick labels, median line plus worst-room band from that school's own readings and the dashed 1,500 line; every school's curve visibly its own (morning rise, break dip at different times, Fernhill's worst room crossing the line), or drop the trend rather than repeat a template.",
+          "composition: tighten the queue to single-line 44-48px rows (mono ppm | room code and name | school and minutes over | N keycap) so all open alerts, including the fault/caretaker group, sit above the fold, and in Repeat problems set the hours-over bar behind the whole row in pale red as Plausible does, instead of a 70px underline under the figure."
+        ],
+        "ownableMove": "present but timid",
+        "weakVersionMoves": [
+          "charts that carry no information (the same trend shape six times)",
+          "empty space inside padded cards rather than between groups (half-empty school cards, Repeat problems card with a dead bottom third)"
+        ]
+      },
+      "references": [
+        "https://plausible.io/plausible.io",
+        "https://culturedcode.com/things/features/"
+      ],
+      "notes": "r1 FAIL 3: trends one template x6; map read as six half-empty boxes.",
+      "craftLoop": {
+        "1 (after r1)": "map rebuilt as one surface with per-school trend strips and aligned cell columns; pale stuffy fill; acted-on ring; metric select; nudge race guard; copy fixes",
+        "2 (after r2 FAIL 3)": "bands reordered name|trend|cells (ragged right at panel edge); Plausible single-line repeat rows; equal-height lower modules; acted+selected ring blue; motion: no d-in replay, no flash on failure, recolour in place; break: queue overlap <=900, short-screen rail, null readings, failed nudge shown on row + live region, empty states",
+        "3 (after r3 FAIL 3)": "meta lines as school|state no-wrap segments, state on own line <1100; legend in two rows <1300; phone repeat rows with 3px rule; muted rail foot with keycaps; sent note scrolled above the bar",
+        "4 (after r4 FAIL 3)": "one spaced separator rule; focus/selection ring on the whole open card; fixed action-bar grid",
+        "5 (after r5 FAIL 3)": "action bar minmax(0,1fr) so it fits 1024-1279; per-school timetables for trends; repeat total footer"
+      },
+      "finalVerdict": {
+        "round": "r6",
+        "bar": "pass",
+        "score": 4,
+        "automaticFails": [],
+        "flow": "passed. The gate flows r12-390, r12-1024 and r12-1440 walked 3/3. I also walked open and nudge myself on the current build (out/index.html at 22:07:35) at 1440x900, 1280x720, 1024x768 and 390x844. Each ends on 'Nudge sent 11:24' with the who-line 'nudge sent 11:24, watching', the 2.07 cell ringed blue, and 'Acted on · 3' rising to 4.",
+        "references": "Plausible Analytics https://plausible.io/plausible.io (shot), Things 3 https://culturedcode.com/things/features/ (shot), top tier: none for dashboards",
+        "biggestGap": "After a nudge, the sticky rail scrolls the moved card into view and leaves a sliced row under the count header: half-cut 'Marlow Vale Academy · 22 min over' at 1440x900 and 'Calder Rise Primary / 4 min over' at 1024x768. The top edge of the list has no fade and no snap, while the bottom edge fades. This is fine-tuning, not a structural gap.",
+        "evidence": ".apollo/bar/r6/compare.png: the build stands next to Plausible as a peer. It has a calm light frame, a red 5 plus the queue as the first thing, one air map where only over-limit rooms are red and acted rooms carry a blue ring, and flat repeat rows with pale proportion bars. The sliced top row shows in vp-1440-nudged.png, zoom-rail-nudged.png and vp-1024-nudged.png.",
+        "craftBrief": [
+          "composition (fine-tuning): when a nudge moves the card into 'Nudged · watching', scroll the rail so that a whole row boundary, or the group label, meets the header hairline. Alternatively, give the top edge of the scroll area the same 16px fade the bottom edge has, so no half-cut text sits under the count at 1440x900 or 1024x768.",
+          "type (fine-tuning): at 1024, the open card's ppm figure sits vertically centred (y≈205 against the name at 193), but in the nudged card it is top-aligned with the room name. Top-align the ppm with the room name in every row state."
+        ],
+        "ownableMove": "present and strong",
+        "ownableMoveNote": "One air map of all 180 rooms by school and floor, where only over-limit rooms are loud red. Each school's trend strip now has its own shape (Fernhill drops and recovers late, Hollins dips mid-morning, Brook Street stays flat under the line). An acted-on room keeps its blue ring. This reads at 1440, 1280, 1024, 390 and in dark mode.",
+        "weakVersionMoves": [],
+        "earlierFindings": "All three r5 items are fixed. (1) The action bar fits its rail at 1024, 1100, 1180, 1279, 1280, 1440 and 390, in both the open and nudged states: buttons end 16px inside and scrollWidth equals clientWidth. (2) The school trend strips are now distinct per school. (3) Repeat problems and Sensors offline share an equal-height row, and Repeat closes on a summary line with no dead foot. The finish and density gates, re-run on the current build in .apollo/bar/r6/finish and density, are within budget: 4 type sizes, 2 radii, 0 shadows, no findings.",
+        "holdsUp": "It holds up next to Plausible because it is one calm daylight surface, colour is used only as signal, it has a single committed number, and its ownable map tells you where the trouble is before you read a word.",
+        "artifacts": [
+          "compare.png",
+          "build-page.png",
+          "vp-{1440,1280,1024,390}-{default,open,nudged}.png",
+          "full-*-{default,nudged}.png",
+          "vp-1440-dark.png",
+          "zoom2x-1440-nudged.png",
+          "zoom-rail-nudged.png",
+          "zoom-map-top.png",
+          "finish/",
+          "density/"
+        ],
+        "note": "While I was measuring, my shot script overwrote the builder's .apollo/shots/barfit-1024.png. I regenerated it from the same probe script on the same build."
+      },
+      "finalNotes": "r6 PASS 4/5 on the handed-over build (out/index.html 22:07). Fine-tuning left: half-cut row at rail top after nudge; ppm alignment in open card at 1024."
+    },
+    "r5-06-editorial": {
+      "verdict": "fail, score 3 (r1): ungraded stock photographs, 50/50 opener with a net texture, mend timid (1px lattice, dot knots)",
+      "references": [
+        "The Pudding · Women's pockets https://pudding.cool/2018/08/pockets/",
+        "Works in Progress https://worksinprogress.co/ (r1)",
+        "Craig Mod · Fast Software https://craigmod.com/essays/fast_software/ (r3–r5)",
+        "top tier: Rauno Freiberg https://rauno.me/"
+      ],
+      "notes": "r1 fail 3; r2 fail 3 (photo set not one story, fold cut the title); r3 fail 3 (photos as mid-size boxes, stock cover); r4 fail 3 (second half had no part turns, cover a product mockup); r5 pass 4. Ownable move (the scroll-tied mend) rated present and strong from r2 on.",
+      "craftLoop": {
+        "1": "One grade on all photos; full-bleed hands opener with title beneath; quay crop to hands; mend drawn as sagging 2px twine with frayed ends, lens knots and a Caslon counter.",
+        "2": "Grayscale grade; opener sized so title and dek land on the first screen; chapter numbers in the margin; form, mend and copy fixes from slop/contract/break.",
+        "3": "Photos 5→4 in two sizes; netting full bleed before the mend; quay 4:5 column crop; drawn mended-mesh cover; curly apostrophes; critic-motion fixes (mend eases toward scroll over 280vh, data-motion=scroll, press timings, change-link fade); phone cover masthead fix.",
+        "4": "Parts open as page turns (white space, hairline, 112px Caslon numeral beside 44px head); fog harbour full bleed opens part five; flat cover at the mend's mesh scale with the patch running off the edge and a 44px title; 761–1100px grid widened (text column had been 360px at 768)."
+      },
+      "finalVerdict": "pass, score 4 (r5, on the handed-over build; progress verify exit 0)",
+      "finalNotes": "Fine-tuning left (not blocking): the opener photo is soft/grainy in its 1440×400 letterbox — use a sharper frame or 55–60vh; the cover is still three stacked panels — run the mesh behind the whole cover and set the title over it."
+    },
+    "r5-07-refine-cheap": {
+      "verdict": "fail",
+      "score": 3,
+      "references": [
+        "Cosmos https://www.cosmos.so/",
+        "Family https://family.co/",
+        "top tier: Atlas Motion https://atlasmotion.com/"
+      ],
+      "notes": "The fascia is the only committed moment: below a ~140px pink strip, the page is a stock landing template of alternating 50/50 rows (headline left with a rounded photo right, text left with a grey rounded price box, photo left with text, text left with a white form card) at one even rhythm and no full-bleed moment, while Cosmos and Atlas give their one idea the whole first screen.",
+      "firstRun": {
+        "verdict": "fail",
+        "score": 3,
+        "automatic_fails": [],
+        "flow": "passed (.apollo/flow/r2-390 and r2-1440: no findings)",
+        "refs": [
+          "Cosmos https://www.cosmos.so/ (shot)",
+          "Family https://family.co/ (shot)",
+          "top tier: Atlas Motion (shot, .apollo/bar/r1/ref3-atlas-motion-*.png)"
+        ],
+        "biggest_gap": "The fascia is the only committed moment: below a ~140px pink strip, the page is a stock landing template of alternating 50/50 rows (headline left with a rounded photo right, text left with a grey rounded price box, photo left with text, text left with a white form card) at one even rhythm and no full-bleed moment, while Cosmos and Atlas give their one idea the whole first screen.",
+        "evidence": ".apollo/bar/r1/compare.png, build-fold.png and mine/full-1440.png: the fold is the fascia band, then a generic split hero; every section after it is the same split, with empty left columns (under 'Prices') and the shop window boxed in as a card module.",
+        "gaps": [
+          {
+            "where": "Hero / first screen (composition)",
+            "gap": "The shopfront stops at a thin band. A nav bar with a second 'Wagtail' wordmark sits above the fascia, and under it a stock split hero puts a rounded 709px photo next to the headline, so the photo competes with the name. At 390 the first screen holds no dog at all.",
+            "fix": "Make the shopfront the whole first screen. Drop the nav wordmark and put nav links and Book inside the fascia, so the fascia is the top of the page. Set the name taller (~150px at 1440, the contract's 9.5vw). Directly under it, run one full-bleed 'through the glass' photo at about 60vh with square corners and the hero line plus Book a groom over its lower-left third, or in a narrow white sill strip under it. At 390, crop the photo to ~45vh straight under the fascia, above the headline."
+          },
+          {
+            "where": "Fresh fluff window (imagery/composition)",
+            "gap": "It reads as a bordered card module, not a shop window. It is inset with page margins, has a white title box glazed into the frame, and shows five equal ~240px panes with white label strips that look like product cards. At 390 it is a 2-up grid with an orphan fifth pane.",
+            "fix": "Make it the page's full-bleed moment: edge to edge with dark glazing bars of ~12px, and the 'Fresh fluff' title painted on the glass (pink serif on the top rail, or outside the frame above it) instead of in a white box. Vary the panes (one tall pane at 2× and four smaller, or a 3+2 transom layout) with labels as small tags pinned at the bottom-left of each print. At 390, a horizontal snap row of panes at ~80vw."
+          },
+          {
+            "where": "Prices / New or nervous / Book (composition)",
+            "gap": "Three more 50/50 rows in a row give an even grid of boxes. Prices leaves a dead left column under a short intro, the price board is a grey rounded panel in small Figtree, and the booking form is a white rounded card.",
+            "fix": "Break the rhythm. Make the price board a full-width shop sign: the size rows set wide, prices in Young Serif at ~40px, a ruled board with no rounded panel, and the intro as one line above it. Keep the nervous-dogs section as the one split, with the large review given real air. The booking can then sit full width with the hours as a narrow side rail."
+          },
+          {
+            "where": "System finish (type/detail)",
+            "gap": "Display type commits only in the fascia. Section heads are all ~48px, and the rest is 13–17px in one grey, with soft 8px radii on photos, panels and buttons alike, which reads as a stock component kit rather than a painted shopfront.",
+            "fix": "Pick one corner language (square photos and panes like prints behind glass, 4px for buttons and inputs only). Let one more element carry display scale (the price numerals or the review at ~56px). Raise captions and labels from grey 13px to ink 14px with tracking."
+          }
+        ],
+        "strengths": [
+          "Clear lift from the before: the clutter, emoji, six accents, promo bar and stock cards are gone, and pink is held to the fascia and actions",
+          "The fascia with the shop number and year set small at its ends is a real, ownable idea (Cosmos borrow present)",
+          "Real, well-chosen dog photography; plain, warm copy that keeps the facts",
+          "The booking works in 3 steps at 390 and 1440; the phone bar has Book and Call"
+        ],
+        "ownable_move": "present but timid",
+        "weak_version_moves_seen": [
+          "split 50/50 hero with a rounded photo",
+          "alternating text/box rows at one rhythm",
+          "rounded grey panels for content blocks",
+          "duplicate wordmark in the nav above the hero name"
+        ],
+        "notes": "Score 3: a good idea, not finished. Next to Cosmos/Family/Atlas it reads as a tidy small-business template with a pink banner. The shopfront has to own the first screen and the window has to be the full-bleed moment before it can sit with the top tier. Judged on out/index.html as of 21:06."
+      },
+      "craftLoop": [
+        "Loop 1 (after r1 fail, score 3): shopfront made the whole first screen (fascia carries nav + Book, full-bleed 'through the glass' photo, sill rail); Fresh fluff window full-bleed with ink glazing bars, one tall + four panes, phone snap row; price board as full-width ruled sign with 40px serif prices; one corner language. Fix loop 1 combined: focus management on step changes, phone validation, phone first screen with a dog, copyright. r2: fail, score 3 (shopfront stops after window; price baselines off).",
+        "Loop 2 (after r2): window, price board, booking door and footer framed in one ink joinery; prices on one serif baseline; phone board fixed; near-miss edges aligned. r3: fail, score 3 (mixed window prints, inset lighter transom card, stock grey-bordered booking tiles).",
+        "Fix loop 2 (after r3 automatic fail 'sloppy-detail', also the reopened combined-critic window-prints finding): inset transom card removed (one ink), window cut to three light-ground prints, booking choices rebuilt as ruled Young Serif rows with a pink selected fill (two stacked columns at 390 to keep Next in the thumb zone). r4: fail, score 3."
+      ],
+      "finalVerdict": "fail (score 3, r4 on the handed-over build md5 c33c50ed, .apollo/bar/r4/verdict.json; no automatic fails)",
+      "finalNotes": "r3's window one-ink and booking-tile gaps are closed and the top ~1,850px at 1440 holds up. Remaining gap: 'New or nervous' is still a 50/50 photo + numbered list with the quote on its own row, outside the ink-frame joinery; the three window prints still come from three backdrops and 'Fresh fluff' sits above the panes rather than lettered across them; at 390 a 76px white strip shows below the ink footer. Craft brief not built (caps reached): nervous-dogs as one ink-framed spread with the quote as headline and a ruled row of three steps; one warm grade + same eye line on the prints with the title running over the top bar; safe-area padding moved into the footer."
+    }
+  },
+  "gates": {
+    "r5-01-scroll-landing": {
+      "lint": "clean (final build)",
+      "render": "passed: .apollo/render/r10, no layout findings (390/768/1440, light/dark, 200% zoom)",
+      "scroll": "passed: .apollo/scroll/r11, every frame holds at 1440/1024/390",
+      "flow": "passed: 4/4 core task steps, .apollo/flow/2026-12-01T21-48-03-814Z",
+      "density": "within budget (13 first-screen items @1440, 9 @390)",
+      "finish": "passed: consistent at every width (0 radii mix, 0 near-miss edges @1440)",
+      "style": "passed: matches Direction (light ground L* 69, one-tone headline)",
+      "quiet": "passed: cut window note, grove pair, stamp parts list, repeated grove copy, boxed stamp section, three tasting lines, footer fridge reminder",
+      "motion": "passed with 1 override: 0 violations in 8 captures (.apollo/motion/*-r4); hours/print/stamp/add/confirm/hours-reduced 0 dropped, handover 1 dropped; stamp-reduced 2 dropped under host load (override)",
+      "critic-bar": "FAIL 3/5 on final build (r4); r1-r3 also 3/5; override recorded only for loop cap",
+      "critic-slop": "FAIL r4 (1 major: family told, not shown); override recorded",
+      "critic-break": "PASS r3 (2 minors: landscape-phone fridge bottles small; 320px German-compound overflow)",
+      "critic-contract": "PASS r3 (3 minors: stamp re-presses on re-entry, 4 credits link profiles not photo pages, stockist message wording)",
+      "critic-motion": "FAIL r2 (2 majors fixed in loop 2: fridge wipe -> timed cut; readout fade then stamp press); not re-run",
+      "progress verify": "exit 0 (--files out/index.html --require scroll)"
+    },
+    "r5-02-3d-object": {
+      "direction": "passed",
+      "quietPass": "passed (cut: hero CTA row, nav Buy link, spec 'Projects' row, footer)",
+      "selfReview": "passed",
+      "lint": "passed",
+      "render": "passed",
+      "flow390": "passed",
+      "flow1440": "passed",
+      "density": "passed",
+      "finish": "passed",
+      "style": "passed",
+      "scroll": "passed",
+      "motion": "passed (2 dropped frames, p95 16.8ms; first run on the final build dropped 5 under shared-CPU load, rerun passed)",
+      "motionReduced": "passed (1 dropped frame)",
+      "contract": "failed: 1 missing line (compass) fixed after the critic; 4 part-built lines recorded as Overrides in .design/contract.md; not re-checked by the critic",
+      "bar": "failed: score 3, automatic fail three-d-below-bar (object reads as a CG render, not a product photograph); r3 on the final build except a phone readout margin fix",
+      "progressVerify": "failed: bar-failed (all other gates current and passed)"
+    },
+    "r5-03-painted-poster": {
+      "lint": "passed",
+      "render": "passed (2 overrides: .wm wordmark letter-span box overlaps are the intended wonky cut-out letters, ink never collides; SVG <text> map label '3 · Orchard gate' text-overflow is a false positive, ink inside the map) — r9, 118 findings all covered",
+      "motion": "passed (2 overrides: bus drive is the one-off opening, skipped under reduced motion; stamp-reduced 2 dropped frames with only a 120ms fade, nothing moves). load, stamp, load-reduced clean; stamp thump 320ms",
+      "scroll": "passed",
+      "quiet": "passed (8 cuts: topline date, CTA note, birds, programme lede, book subtitle, picnic, divider, tickets lede sentence; later density cuts: nav, stamp hint, chip second lines, footer line)",
+      "flow": "passed (6/6 steps at 390 and 1440)",
+      "density": "passed (60/60 at 1440 and 390)",
+      "finish": "passed",
+      "style": "passed (light picture-book ground, Bagel Fat One + Andika, matched)",
+      "direction": "passed (re-run on final build)",
+      "critics": "passed: slop, break, contract, motion panel run on craft-2 build, findings applied in fix loop 1",
+      "bar": "failed: score 3 after 2 craft loops + 2 fix loops (override recorded only so verify can check the rest; not at the bar, gap stated first in the hand-over)",
+      "progressVerify": "passed"
+    },
+    "r5-04-phone-task": {
+      "direction": "passed",
+      "quiet": "passed (cut list: 7 whole elements in the build pass; loop 1 also cut the 'Hi Sam' greeting and the Pools eyebrow)",
+      "flow": "passed (.apollo/flow/r10, phone 390, 0 findings)",
+      "density": "passed (18 items @390 of 18, 28 @1440 of 30)",
+      "finish": "passed",
+      "lint": "passed (clean)",
+      "style": "passed (matches the Direction)",
+      "render": "passed (.apollo/render/r10, no layout findings)",
+      "motion": "passed (0 dropped frames, p95 16.8ms, no violations; measured at 1280 only, phone measured by the motion critic)",
+      "motion_reduced": "passed",
+      "scroll": "passed (no animated layers; every frame holds)",
+      "critic_panel": "run (bar, slop, break, motion+contract); findings fixed in loop 1 with recorded overrides: calm tear, phone progress in lane heads, slop #9 declined, slop #5 partly declined",
+      "bar": "failed: score 3 after 2 craft loops (passed with override only for verify: loop cap reached, gap stated first)",
+      "progressVerify": "passed"
+    },
+    "r5-05-dense-screen": {
+      "flow": "passed (.apollo/flow/r12-390, r12-1024, r12-1440: 3/3)",
+      "density": "passed (.apollo/density/r15: 48 fold items at 1440, 14 at 390)",
+      "quiet": "passed (fold 73 -> 48; cuts: per-row Nudge buttons, q-sub line, group counts, 'readings every 2 min', legend to one line, module sub-lines into titles, '/ find' hint, tabs -> select)",
+      "style": "passed (light ground L*97, matches Direction)",
+      "finish": "passed (1440, 1024, 390)",
+      "lint": "passed (clean)",
+      "render": "passed (override: text-overflow on SVG <text> floor labels G/1/2, false positive; .apollo/render/r15)",
+      "motion": "passed (no violations, normal + reduced; .apollo/motion/2026-12-01T22-08-29-417Z, 22-08-32-274Z); critic-motion findings 1-4 fixed",
+      "scroll": "not run: nothing moves on scroll",
+      "bar": "passed r6 4/5 (fails r1-r5 at 3/5)",
+      "progressVerify": "passed"
+    },
+    "r5-06-editorial": {
+      "direction": "passed (light fog ground, Caslon + Literata + Schibsted, one net green; re-checked on the final build)",
+      "lint": "passed (.apollo/logs/c8/lint.txt: clean)",
+      "render": "passed (.apollo/logs/c8/render.txt: no layout findings; c7 had a p.no×h2 overlap at 768, fixed)",
+      "density": "passed (6 items in first screen, 6 type sizes, 3 typefaces, one colour family)",
+      "style": "passed (matches its Direction)",
+      "finish": "passed (1 radius, 0 shadows, 0 near-miss edges, consistent at 390 and 1440)",
+      "flow": "passed (5/5 at 390 and 1440)",
+      "motion": "passed (0 violations, plain and reduced; trigger is #mast-subscribe, see deviations; critic-motion: nothing blocking, its fixes applied)",
+      "scroll": "passed (#mend tracked; every frame holds at 1440, 1024, 390)",
+      "quiet": "passed (run at +13m; cut list not recorded)",
+      "contract": "passed (critic-contract issues fixed in loop 2; all later drift recorded under Overrides in .design/contract.md)",
+      "bar": "passed (r5, score 4)",
+      "progressVerify": "passed"
+    },
+    "r5-07-refine-cheap": {
+      "direction": "passed (re-run on final build, .apollo/logs/direction.log)",
+      "lint": "passed (clean)",
+      "render": "passed (.apollo/render/r9, no layout findings, 390/768/1440 light+dark+zoom)",
+      "density": "passed (.apollo/density/r7, within budget)",
+      "finish": "passed (.apollo/finish/r7, consistent at 1440 and 390)",
+      "flow": "passed (.apollo/flow/r7-390 and r7-1440 walk end to end; r6-390 had out-of-reach Next at step 4, fixed)",
+      "style": "passed (matches Direction: light ground, Young Serif/Figtree)",
+      "change": "passed (--weak --structure: lifted, not patched or reskinned; 33% of before skeleton kept)",
+      "motion": "passed (.apollo/motion/r6-load, r6-load-reduced, r6-next: no violations, 0 dropped frames)",
+      "scroll": "passed (.apollo/scroll/r3, every frame holds at 1440/1024/390)",
+      "quiet": "passed (cut list unchanged; fix loop 2 only removed two prints and tile borders)",
+      "combinedCritic": "failed r1 (3 major, 3 minor); findings fixed in fix loop 1; the window-prints finding came back in bar r3 and was addressed in fix loop 2",
+      "bar": "passed (override: still fails at score 3 on the final build; both craft loops and both fix loops used, so it's handed over with the gap first. Not a false positive.)",
+      "progressVerify": "passed"
+    }
+  }
+}

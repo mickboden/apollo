@@ -1,0 +1,162 @@
+{
+  "at": "2026-12-01T22:34:21.537Z",
+  "pages": 7,
+  "grounds": {
+    "light": 7
+  },
+  "darkLed": 0,
+  "twoTone": 0,
+  "faces": {
+    "doto": 1,
+    "bodoni moda": 1,
+    "bagel fat one": 1,
+    "gabarito": 1,
+    "atkinson hyperlegible next": 1,
+    "libre caslon display": 1,
+    "young serif": 1
+  },
+  "accents": {
+    "red": 4,
+    "purple": 1
+  },
+  "findings": [
+    {
+      "rule": "ground-monoculture",
+      "detail": "7 of 7 pages are light; the briefs differ, the ground didn't. Each direction picks light, mid or dark from its own brief (style.md)"
+    },
+    {
+      "rule": "same-accent",
+      "detail": "4 of 7 pages lead with the same accent (red); colour comes from each brief's subject and brand, not a house accent"
+    }
+  ],
+  "styles": [
+    {
+      "target": "r5-01-scroll-landing",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "mid",
+      "dark": 0.17,
+      "light": 0.56,
+      "meanL": 69,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "doto",
+      "displayCase": "caps",
+      "displayWeight": 900,
+      "body": "bricolage grotesque",
+      "pairing": "doto / bricolage grotesque",
+      "accent": "red"
+    },
+    {
+      "target": "r5-02-3d-object",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.04,
+      "light": 0.93,
+      "meanL": 89,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "bodoni moda",
+      "displayCase": "mixed",
+      "displayWeight": 400,
+      "body": "geist",
+      "pairing": "bodoni moda / geist",
+      "accent": "none"
+    },
+    {
+      "target": "r5-03-painted-poster",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.03,
+      "light": 0.78,
+      "meanL": 87,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "bagel fat one",
+      "displayCase": "mixed",
+      "displayWeight": 400,
+      "body": "andika",
+      "pairing": "bagel fat one / andika",
+      "accent": "red"
+    },
+    {
+      "target": "r5-04-phone-task",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.01,
+      "light": 0.95,
+      "meanL": 94,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "gabarito",
+      "displayCase": "mixed",
+      "displayWeight": 700,
+      "body": "figtree",
+      "pairing": "gabarito / figtree",
+      "accent": "red"
+    },
+    {
+      "target": "r5-05-dense-screen",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0,
+      "light": 0.98,
+      "meanL": 97,
+      "headline": "none",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "atkinson hyperlegible next",
+      "displayCase": "mixed",
+      "displayWeight": 700,
+      "body": "atkinson hyperlegible next",
+      "pairing": "atkinson hyperlegible next / atkinson hyperlegible next",
+      "accent": "red"
+    },
+    {
+      "target": "r5-06-editorial",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "mid",
+      "dark": 0.09,
+      "light": 0.78,
+      "meanL": 82,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "libre caslon display",
+      "displayCase": "mixed",
+      "displayWeight": 400,
+      "body": "literata",
+      "pairing": "libre caslon display / literata",
+      "accent": "none"
+    },
+    {
+      "target": "r5-07-refine-cheap",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "mid",
+      "dark": 0.08,
+      "light": 0.69,
+      "meanL": 78,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "young serif",
+      "displayCase": "mixed",
+      "displayWeight": 400,
+      "body": "figtree",
+      "pairing": "young serif / figtree",
+      "accent": "purple"
+    }
+  ],
+  "note": "cli.mjs variety on the 7 Apollo outputs (round-5 cases at 3c2909f). Six of the seven briefs ask for a light page; r5-02 allows dark (it is light until the projector is switched on).",
+  "result": "fail"
+}

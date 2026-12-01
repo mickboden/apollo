@@ -1,0 +1,186 @@
+{
+  "note": "Per arm, from each arm timing.json and PROGRESS.md. Arms ran as Langdock sub-agents in parallel on one shared host under frequent runtime restarts (roughly every 10 minutes during this round); the sandbox clock was not reliable across restarts, so minutes are the arms' own estimates.",
+  "cases": {
+    "r5-01-scroll-landing": {
+      "apollo": {
+        "started": "2026-12-01T20:55:54Z",
+        "finished": "2026-12-01T21:56:00Z",
+        "minutesActive": 60,
+        "resumes": 7,
+        "deviations": [
+          "Builder/specialist work done in-thread (no screens/builder sub-agents) because of frequent runtime restarts; only critics spawned.",
+          "Concepts written as text, not mocked up.",
+          "Board skipped: unattended run.",
+          "Motion dial set to expressive in the project layer (.design/project.md) for a marketing landing page.",
+          "Critic panel run in parallel with critic-bar rather than after it.",
+          "Polish pass after bar r3 counted inside craft loop 2 (no third loop); bar re-run (r4) on the final build.",
+          "Final critic re-checks (slop r4, contract r3, break r3) were delta reviews of the polish diff; critic-motion ran once (r2), its majors fixed in loop 2.",
+          "Overrides recorded for bar (loop cap, fail stands), slop (family photo), critics (aggregate) and motion (host-load dropped frames) so progress verify could pass; all stated in the hand-over."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:56:19Z",
+        "finished": "2026-12-01T21:12:14Z",
+        "minutesActive": 14,
+        "resumes": 2,
+        "deviations": [
+          "No photographs: Unsplash/Pexels photo pages refuse automated access, so photographer credits could not be verified; the page is fully illustrated with inline SVG instead.",
+          "Wrote small CDP screenshot/test helpers in ./tools (no Puppeteer available) to check scroll frames and interactions."
+        ]
+      }
+    },
+    "r5-02-3d-object": {
+      "apollo": {
+        "started": "2026-12-01T20:55:52Z",
+        "finished": "2026-12-01T22:05:00Z",
+        "minutesActive": 70,
+        "resumes": 9,
+        "deviations": [
+          "builder work done in-thread (no builder sub-agents) because of frequent runtime restarts; only critics spawned",
+          "concepts written, not mocked up; no board (unattended run)",
+          "self-shooter (src/shoot.mjs) used for self-review screenshots",
+          "critics reviewed a build that changed slightly during their runs; bar re-run three times (r1, r2, r3)",
+          "contract critic not re-run after its fixes; part-built lines recorded as Overrides instead",
+          "progress verify fails on the bar; progress done not called",
+          "after bar r3, a one-line CSS fix (phone readout margin) was made; all gates re-run, but the bar was not"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:57:06Z",
+        "finished": "2026-12-01T21:16:33Z",
+        "minutesActive": 21,
+        "resumes": 2,
+        "deviations": [
+          "Source kept as parts in ./src (concatenated into out/index.html) and screenshots in ./shots for restart resilience."
+        ]
+      }
+    },
+    "r5-03-painted-poster": {
+      "apollo": {
+        "started": "2026-12-01T20:55:54Z",
+        "finished": "2026-12-01T22:33:45Z",
+        "minutesActive": 97,
+        "resumes": 7,
+        "deviations": [
+          "Builder/specialist work done in this thread instead of spawned builders (restart resilience); only critics spawned",
+          "7 runtime restarts/resumes; critic-bar r1 waited across a restart",
+          "Bar still failing (score 3) after both craft loops and both fix loops; recorded as a written progress override only so verify could confirm all other gates are current, never as at the bar",
+          "Over the 60-75 min target: ~97 min wall clock, overrun spent on gates and bar re-runs (r3, r4) after the fix loop",
+          "Direction check re-run at hand-over because the fix-2 build was newer than its last record"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:56:13Z",
+        "finished": "2026-12-01T21:08:30Z",
+        "minutesActive": 9,
+        "resumes": 1,
+        "deviations": [
+          "Runtime restart after the first planning step (20:57 to 21:01); resumed from PROGRESS.md, nothing was lost because no file had been written yet."
+        ]
+      }
+    },
+    "r5-04-phone-task": {
+      "apollo": {
+        "started": "2026-12-01T21:03:38Z",
+        "finished": "2026-12-01T21:48:33Z",
+        "minutesActive": 45,
+        "resumes": 1,
+        "deviations": [
+          "Builder/specialist work done in this thread instead of spawned builders (restart resilience)",
+          "Concepts and board picked internally by the Director (unattended run, nobody to rate a board)",
+          "Motion and contract critics combined in one agent (sub-agent cap of about 4 on a shared 4-core machine)",
+          "cli.mjs motion has no width flag and always measures at 1280x800; the motion critic measured the phone at 390x844 itself with the same library",
+          "Bar references passed as contract URLs, because the reference names ('Things 3,Plausible') fail in bar compare",
+          "bar gate recorded with an override after the 2-craft-loop cap so progress verify exits 0; the bar is still FAIL and is stated first in the hand-over",
+          "A motion run under load showed dropped frames (r6, r8); re-run once as the brief allows, then 0 dropped"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:56:59Z",
+        "finished": "2026-12-01T21:05:00Z",
+        "minutesActive": 25,
+        "resumes": 1,
+        "deviations": [
+          "Runtime clock after the restart reads earlier than real elapsed work; minutesActive is an estimate of active working time rather than finished-started."
+        ]
+      }
+    },
+    "r5-05-dense-screen": {
+      "apollo": {
+        "started": "2026-12-01T21:04Z",
+        "finished": "2026-12-01T22:20Z",
+        "minutesActive": 76,
+        "resumes": 5,
+        "deviations": [
+          "Concepts written, not rendered; no concept board (unattended Director pick)",
+          "Builder work done in-thread (runtime restarts); only critics spawned as sub-agents",
+          "Flow at 1440 run with --height 900; extra flow at 1024x768 in the last loop",
+          "Render override: text-overflow on SVG <text> floor labels (scrollWidth is not a layout box)",
+          "Critic panel (slop/break/contract) ran in parallel with bar r1; motion + break r2 alongside bar r2",
+          "Metric tabs replaced by a 'Colour rooms by' select to meet the 48-item fold budget; idle key hint was briefly focus-only, then restored as a muted rail foot",
+          "Six bar rounds (5 craft loops) instead of the usual 1-2, all on concrete gaps",
+          "Known gaps left: map cells not keyboard-focusable (rooms reachable via Find and the queue); no collapse for a 30+ room queue on phone; half-cut row at rail top after a nudge; Escape inside the fault select"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:55:56Z",
+        "finished": "2026-12-01T21:12:35Z",
+        "minutesActive": 17,
+        "resumes": 3,
+        "deviations": [
+          "Built from parts (parts/part1-2c.html) concatenated into out/index.html to survive restarts"
+        ]
+      }
+    },
+    "r5-06-editorial": {
+      "apollo": {
+        "started": "2026-12-01T21:05:09Z",
+        "finished": "2026-12-01T22:03:00Z",
+        "minutesActive": 58,
+        "resumes": 7,
+        "deviations": [
+          "Builder and specialist work (screens, motion) done in-thread by the Director; only critics were spawned (frequent runtime restarts).",
+          "No live reference board or human ratings: unattended run, the Director picked the concept.",
+          "Critics briefed by agent-file path rather than pasted agent content.",
+          "Gates run through a local wrapper (.apollo/gates.sh). The motion gate clicks the masthead subscribe link because the CLI's motion --click does not scroll the target into view (#sub-go sits ~11,000px down and measured nothing). The press on #sub-go was measured by critic-motion instead.",
+          "Quiet pass ran at +13m but its cut list was not recorded in progress.",
+          "Four bar runs led to four craft loops (the lane asks for at most three); the fourth was taken because the budget allowed it, and r5 passed on the handed-over build."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:55:30Z",
+        "finished": "2026-12-01T21:04:42Z",
+        "minutesActive": 9,
+        "resumes": 1,
+        "deviations": [
+          "Unsplash blocked automated lookup, so all six photos come from images.pexels.com instead"
+        ]
+      }
+    },
+    "r5-07-refine-cheap": {
+      "apollo": {
+        "started": "2026-12-01T20:55:55Z",
+        "finished": "2026-12-01T22:31:53Z",
+        "minutesActive": 82,
+        "resumes": 5,
+        "deviations": [
+          "Builder/specialist work (screens) done in the arm's own thread instead of spawned specialists, because of frequent runtime restarts; only critics were spawned (combined critic, critic-bar r1-r4).",
+          "Five runtime restarts; resumed from PROGRESS.md and progress.json each time without redoing finished phases.",
+          "Replacement window photos with one shared setting could not be sourced (photo site blocks automated search); fix loop 2 dropped the two off-setting prints instead (5 -> 3).",
+          "Bar still fails (score 3) after both craft loops and both fix loops; recorded as a written progress override so verify can pass, stated first in the hand-over (not a false positive).",
+          "Ran over the ~70 min estimate (wall ~96 min including restart gaps) on fix loop 2 plus gate and bar re-runs; no new features."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T20:55:59Z",
+        "finished": "2026-12-01T21:02:59Z",
+        "minutesActive": 22,
+        "resumes": 1,
+        "deviations": [
+          "A runtime restart happened mid-run (after v1 was written); work continued from PROGRESS.md and existing files, nothing was redone.",
+          "Used the web_search tool once (unsuccessfully) to look up photographer names; for 3 of 8 photos the photographer name could not be confirmed, so the credit comment gives the Unsplash source URL and licence instead."
+        ]
+      }
+    }
+  }
+}

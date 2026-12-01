@@ -1,0 +1,26 @@
+{
+  "track": "creative",
+  "round": "round5",
+  "label": "round5-fixes",
+  "casesDir": "evals/creative/rounds/round-5",
+  "cases": [
+    "r5-01-scroll-landing",
+    "r5-02-3d-object",
+    "r5-03-painted-poster",
+    "r5-04-phone-task",
+    "r5-05-dense-screen",
+    "r5-06-editorial",
+    "r5-07-refine-cheap"
+  ],
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "3c2909f",
+    "branch": "langdock/apollo-round5-fixes",
+    "dirty": false
+  },
+  "arms": {
+    "new": "apollo (langdock/apollo-round5-fixes @ 3c2909f)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "startedAt": "2026-12-01T21:00:00Z"
+}

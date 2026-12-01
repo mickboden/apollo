@@ -12,7 +12,9 @@ Base taste §0 says: one bold move, everything else quiet. The quiet pass is the
 
 1. **Name the focal point of each view** in one line ("the lighthouse photograph and its date", "today's revenue"). One per view. If you can't name one, or you name two, the view is not done.
 2. **Write the cut list.** Go element by element and ask: would anyone miss it? Would a first-time viewer know what to do with it? Is it here twice? Write every cut down, with where it went: deleted, merged, behind a click, onto a detail page. The cut list goes into the progress log (`cli.mjs progress add --phase quiet --finding "<cuts>"`) and the hand-over's "What changed".
-3. **Cut at least a fifth** of the elements on a first build, unless the density gate already passes with room to spare. Cut whole things (a module, a row of badges, a second CTA), not padding.
+3. **Cut at least a fifth** of the elements on a first build, unless the density gate already passes with room to spare. **Cut whole elements**: a module, a column, a row of badges, a second CTA, a secondary chart, a sidebar. Trimming inside every element (shorter labels, smaller padding, a lighter border) leaves the same number of things competing and is not a quiet pass. Round 4's dense ops screen trimmed inside its modules and the rater still called it "too much, overloading a little": the cut list must name whole elements removed, merged or moved behind a click.
+   - **Size follows importance.** After the cuts, check that the biggest thing on each view is the thing the person came to do. On a utility screen (a phone Home, a list, settings) no single item among peers gets a hero-sized card: round 4's tool-library Home drew one drill five times the size of the other tools with no reason in the task, and the rater asked why. The density gate flags this as `oversized-media` on app, dashboard and settings types at phone width.
+   - **On a phone, run the pass twice.** Once at desktop and again at 390: what fits beside other things at 1440 stacks into a long scroll on a phone, so a phone view usually cuts more (a second paragraph, a decorative image, a secondary stat).
 4. **One voice per level.** One accent colour, one display size, one weight for body, one icon style. Every extra variant needs a reason you can write in one line.
 5. **Motion is quiet too.** Working UI never loops (`ambient-loop`). One signature moment per page; everything else is feedback.
 6. **Measure it.** `cli.mjs density <url or file> --type <type>` checks the first-screen and page budgets per artifact type, the number of type sizes and families, colour as signal on data screens, ambient motion, line length and leading. It writes `density.json`. A fail goes back into the cut list, never into a smaller font.
@@ -30,10 +32,10 @@ Base taste §0 says: one bold move, everything else quiet. The quiet pass is the
 | opening | 16 / 12 | 40 | 6 | |
 | pricing | 40 / 22 | 120 | 6 | |
 | email | 16 / 12 | 60 | 6 | |
-| dashboard | 70 / 28 | 150 | 6 | still motion, colour as signal |
+| dashboard | 48 / 22 | 90 | 6 | still motion, colour as signal; one problem pops |
 | dataviz | 45 / 25 | 160 | 6 | still motion, colour as signal |
-| settings | 45 / 24 | 100 | 5 | still motion |
-| app (phone screens) | 30 / 18 | 45 | 6 | still motion |
+| settings | 45 / 24 | 100 | 5 | still motion; size follows importance |
+| app (phone screens) | 30 / 18 | 45 | 6 | still motion; size follows importance |
 
 These are ceilings, not targets. The best references in [bar/](bar/README.md) sit well under them.
 

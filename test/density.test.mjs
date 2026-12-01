@@ -83,3 +83,14 @@ test('an opening marked data-motion="opening" plays once and is not ambient moti
   const r = await measureDensity(join(FX, 'opening-app.html'), { type: 'app', widths: [390], outDir: out() });
   assert.ok(!rules(r).includes('ambient-motion'), JSON.stringify(r.findings));
 });
+
+test('judge: size follows importance: a hero-sized picture among peers on a utility phone screen fails; a landing or a peer-sized list passes', () => {
+  const base = { vw: 390, vh: 844, fold: 10, pageItems: 20, screens: 1, sizes: [[17, 1]], families: ['a'], chroma: [], prose: [], anims: [], moved: [] };
+  const media = [{ sel: 'img.drill', area: 350 * 197, top: 230 }, { sel: 'img.t', area: 56 * 56, top: 500 }, { sel: 'img.t', area: 56 * 56, top: 580 }, { sel: 'img.t', area: 56 * 56, top: 660 }];
+  const rules = (type, m, phone = true) => judge({ ...base, media: m }, { type, width: phone ? 390 : 1440, phone }).findings.map((f) => f.rule);
+  assert.deepEqual(rules('app', media), ['oversized-media']);
+  assert.deepEqual(rules('app', media, false), [], 'desktop has room for a feature');
+  assert.deepEqual(rules('landing', media), [], 'an expressive page may lead with a picture');
+  assert.deepEqual(rules('app', media.map((x) => ({ ...x, area: 56 * 56 }))), []);
+  assert.ok(LIMITS.dashboard.fold[0] <= 48 && LIMITS.dashboard.page <= 90, 'round 4: 56 fold items and 95 on the page was still too much');
+});

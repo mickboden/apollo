@@ -71,7 +71,10 @@ Remove what they named, keep what they liked, and show the result. Do not swing 
 
 ## Data-dense screens
 
-Dashboards, analytics and all-day operational tools hold more than an overview screen, and still have a budget (`cli.mjs density --type dashboard`: about 70 items above the fold at 1440, 28 on a phone, 150 on the page). In round 3 a dashboard in black and one orange accent failed with over a hundred items above the fold and every status in the same orange.
+Dashboards, analytics and all-day operational tools hold more than an overview screen, and still have a budget (`cli.mjs density --type dashboard`: about 48 items above the fold at 1440, 22 on a phone, 90 on the page). In round 3 a dashboard in black and one orange accent failed with over a hundred items above the fold and every status in the same orange. In round 4 the dense ops screen sat at 56 items above the fold and 95 on the page, under the old budget, and the rater still found it "too much, overloading a little" and asked for "less irrelevant stuff"; the budget was tightened to match.
+
+- **One problem pops.** An ops screen exists so someone notices what is wrong. The one item that needs action now (the van that is late, the failed job) is the loudest thing on the screen: the only red, the largest row, placed first. Everything healthy is quiet and can collapse to a count ("36 on time"). If three things are equally loud, nothing pops.
+- **Cut whole elements.** Secondary charts, duplicate KPIs, a second filter bar, a sidebar of stats: the quiet pass removes or moves them behind a click rather than shrinking each one ([restraint.md](restraint.md)).
 
 - **Colour as signal.** A semantic status set, distinct from the brand accent: for example green for healthy, amber for watch, red for broken, blue or grey for neutral information. At least three colour families on a data screen, each with one meaning, used the same way everywhere, with a text label or icon so colour is never the only cue. The accent stays for the one primary action and the current selection (critic rule `monochrome-data`; the density gate flags `monochrome-data` on dashboard and dataviz types).
 - **Legible hierarchy.** One primary view per screen; KPIs larger than table rows; labels quieter than values; tabular figures; strict alignment of numbers on the right.

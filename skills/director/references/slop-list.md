@@ -425,3 +425,51 @@ Instead: Build what the Direction picked (style.md). If the build reads as the h
 Why: A style that could be pasted onto any other brief was not chosen. The Direction's WHY line has to name what in this prompt (audience, subject, mood, medium, assets) the ground, type and tools answer.
 
 Instead: One sentence that ties the picks to the brief's own words: "a children's bakery for parents on a phone: bright, warm, round type, the pastries as photographs". Generic praise (modern, clean, premium, bold) is not a reason. `cli.mjs direction` checks it.
+
+### overused-font
+
+**Training-data default typeface** · warn · checked by lint and critic
+
+Why: Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter as display, DM Sans, DM Serif, Outfit, Plus Jakarta Sans and Instrument Sans are what generated pages reach for. On a Persuade or Experience surface they mean the search for a face stopped early, and together with a stock palette they are what makes a page read as "typical AI generated".
+
+Instead: Choose the face like an object from the subject's world (the screens playbook, new-work.md). Exceptions, written in the Direction's TYPE line: the brand already uses it, or the surface is a working tool (Operate, Read) where a workhorse face is right. `cli.mjs direction` flags `direction-overused-face` and `cli.mjs style` flags `overused-face` when the reason is missing.
+
+### half-working-motion
+
+**Motion that only half works** · fail · checked by critic
+
+Why: A scroll scene or hero animation that reads at a few scroll positions and looks off at the rest is worse than no animation: the idea is visible, and so is its failure. Round 4's kite landing had a liked idea and lost the ship because the kite "just works on very few parts, rest of the time looks off".
+
+Instead: `cli.mjs scroll` scrubs the whole range at 1440, 1024 and 390 and writes a contact sheet; every frame has to hold. Where the move can't work (a section seam, a text column, a phone width), cut the motion from that stretch. Prefer a smaller idea done perfectly (motion-standard.md).
+
+### three-d-below-bar
+
+**3D that doesn't hold up at hero size** · fail · checked by critic
+
+Why: Flat or plastic material, no environment light, a lumpy silhouette or wrong proportions look cheap next to a photograph of the real thing, and at hero size every flaw is the first thing seen.
+
+Instead: Meet the 3D bar (three-d.md): physically based material with real maps, an HDR environment, a clean silhouette, judged side by side with a photo at hero size. If it can't reach that, a photograph or a still render is the hero and the 3D shrinks to a small interaction.
+
+### reskin-refine
+
+**A Refine that only reskinned** · fail · checked by critic
+
+Why: New colours, fonts and copy on the same skeleton (same section order, same columns, same rounded 50/50 cards) change most of the code and none of the impression. Both round-4 versions of a "less sloppy" Refine changed about 92% of their code and both stayed generic.
+
+Instead: Re-derive layout, type and imagery from the brand (lanes/refine.md). `cli.mjs change <before> <after> --structure` compares the rendered skeletons and flags `reskin`.
+
+### unearned-scale
+
+**Size that doesn't follow importance** · fail · checked by critic
+
+Why: One item drawn hero-size among peers tells the person it matters most when the task says it doesn't. Round 4's tool-library Home gave one drill a card five times the size of the other tools, and the rater saw no reason for it.
+
+Instead: The biggest thing on a view is the thing the person came to do. On a utility screen, peers are drawn at one size. `cli.mjs density --type app` flags `oversized-media` at phone width.
+
+### sloppy-detail
+
+**Inconsistent spacing, alignment and components** · fail · checked by critic
+
+Why: Mixed corner radii and shadows, section padding that changes every section, edges a few pixels off each other, type sizes too close to read as steps and cheap stock components are what reads as sloppy, even when the idea is good. It was the most common word in the round-4 notes.
+
+Instead: Run the finish pass (finish.md) and `cli.mjs finish`, which fails on the measurable part; the critic judges the rest (cheap components, unearned elements).

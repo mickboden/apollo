@@ -252,7 +252,7 @@ test('cli variety flags a dark, two-tone round; cli style compares a build with 
   assert.equal(drift.status, 1, drift.stdout + drift.stderr);
   assert.match(drift.stdout, /style-drift/);
   assert.match(drift.stdout, /reflex-two-tone/);
-  writeFileSync(join(root, '.design/project.md'), GOOD.replace('one sturdy grotesk (Atkinson Hyperlegible)', 'Fraunces display with Source Serif 4 text'));
+  writeFileSync(join(root, '.design/project.md'), GOOD.replace('one sturdy grotesk (Atkinson Hyperlegible)', 'Young Serif display with Source Serif 4 text'));
   const ok = cli(['style', join(FX, 'round/light-single.html'), '--project', root]);
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
 });

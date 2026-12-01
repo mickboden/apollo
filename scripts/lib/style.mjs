@@ -219,6 +219,19 @@ const stem = (w) => w.replace(/(ing|ers|er|ies|es|s|ed|ly)$/, '');
 
 // Is the direction decided, and does it say why it fits this prompt? Returns findings
 // ({ rule, detail }); an empty list passes. `brief` (the person's words) widens the overlap check.
+// Training-data default faces (screens playbook, new-work.md): picking one for a Persuade or Experience
+// surface means the search stopped early. A brand that already uses one keeps it; Operate and Read
+// surfaces may use workhorse faces. Inter only counts as display type.
+export const OVERUSED_FACES = ['Fraunces', 'Playfair Display', 'Cormorant', 'Lora', 'Crimson', 'Newsreader', 'Syne', 'Space Grotesk', 'Space Mono', 'IBM Plex', 'Inter', 'DM Sans', 'DM Serif', 'Outfit', 'Plus Jakarta Sans', 'Instrument Sans'];
+const faceRe = (f) => new RegExp(`\\b${f.replace(/ /g, '[ +]?')}\\b`, 'i');
+// An exception is written next to the face: the brand already uses it, or the surface is a working tool.
+const FACE_EXCUSE = /\b(brand|brand's|existing|already uses|house face|logo|wordmark|operate|working tool|read surface|workhorse|system stack)\b/i;
+export function overusedFaces(type) {
+  const t = String(type || '');
+  return OVERUSED_FACES.filter((f) => f === 'Inter' ? /\binter\b(?! ?tight)[^.;]{0,40}\bdisplay\b|\bdisplay\b[^.;]{0,40}\binter\b(?! ?tight)/i.test(t) : faceRe(f).test(t));
+}
+export const isOverusedFace = (face) => !!face && OVERUSED_FACES.some((f) => faceRe(f).test(String(face)) && String(face).toLowerCase().startsWith(f.toLowerCase().split(' ')[0]));
+
 export function checkDirection(fields, { brief = '' } = {}) {
   const out = [];
   const add = (rule, detail) => out.push({ rule, detail });
@@ -238,6 +251,8 @@ export function checkDirection(fields, { brief = '' } = {}) {
     const generic = why.match(GENERIC_WHY) || [];
     if (generic.length && hits.length < 2) add('direction-why', `the WHY line leans on generic praise (${[...new Set(generic.map((x) => x.toLowerCase()))].join(', ')}); replace it with the brief's own cues`);
   }
+  const faces = overusedFaces(fields.TYPE);
+  if (faces.length && !FACE_EXCUSE.test(`${fields.TYPE} ${fields.ASSETS || ''}`)) add('direction-overused-face', `TYPE picks ${faces.join(', ')}, a training-data default (new-work.md); choose a face from the subject's world, or say that the brand already uses it`);
   // Toolbox treatments have to be earned by the brief: dark and the two-tone line most of all.
   const tools = (fields.TOOLS || '').toLowerCase();
   const earned = (re) => { const m = tools.match(re); if (!m) return true; const after = tools.slice(m.index, m.index + 160); return /(earned|because|for|since|—|–|:)\s*\S/.test(after.slice(m[0].length)); };
@@ -258,6 +273,7 @@ export function checkBuild(style, fields) {
   const declared = (fields?.GROUND || '').toLowerCase().match(/^\s*(light|mid|dark)\b/)?.[1];
   if (declared && style.ground !== 'unknown' && style.ground !== declared) add('style-drift', `the direction says a ${declared} ground; the page renders ${style.ground} (dark ${Math.round(style.dark * 100)}%, light ${Math.round(style.light * 100)}% of pixels). Build the ground that was chosen, or change the direction and its why`);
   if (style.twoToneCount && !/two[- ]tone/i.test(fields?.TOOLS || '')) add('reflex-two-tone', `${style.twoToneCount} headline(s) set two-tone (part ink, part greyed out): "${style.twoToneExamples[0]}". The direction didn't choose it; set the line in one tone, or earn it in TOOLS`);
+  if (style.display && isOverusedFace(style.display) && !FACE_EXCUSE.test(`${fields?.TYPE || ''} ${fields?.ASSETS || ''}`)) add('overused-face', `the display face is "${style.display}", a training-data default (new-work.md); pick a face from the subject's world unless the brand already uses it`);
   if (style.display && !isGenericFace(style.display) && fields?.TYPE && !fields.TYPE.toLowerCase().includes(style.display)) add('type-drift', `the display face renders as "${style.display}", which the TYPE line doesn't name; build the type that was chosen`);
   return out;
 }

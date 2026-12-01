@@ -564,5 +564,53 @@
     "why": "A style that could be pasted onto any other brief was not chosen. The Direction's WHY line has to name what in this prompt (audience, subject, mood, medium, assets) the ground, type and tools answer.",
     "detect": "critic",
     "severity": "fail"
+  },
+  {
+    "id": "overused-font",
+    "title": "Training-data default typeface",
+    "why": "Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter as display, DM Sans, DM Serif, Outfit, Plus Jakarta Sans and Instrument Sans are what generated pages reach for; on a page that should persuade or be experienced they mean the search for a face stopped early. A brand that already uses one keeps it; working tools may use workhorse faces.",
+    "detect": "both",
+    "severity": "warn",
+    "matcher": {
+      "kind": "regex",
+      "pattern": "(font-family\\s*:[^;{}]*|fonts\\.googleapis\\.com/css2?\\?[^\\\"'\\s>]*family=[^\\\"'\\s>]*|fontFamily\\s*[:=][^;,}]*)\\b(Fraunces|Playfair(?:\\+|\\s)?Display|Cormorant|Lora|Crimson|Newsreader|Syne|Space(?:\\+|\\s)?(?:Grotesk|Mono)|IBM(?:\\+|\\s)?Plex|DM(?:\\+|\\s)?(?:Sans|Serif)|Outfit|Plus(?:\\+|\\s)?Jakarta(?:\\+|\\s)?Sans|Instrument(?:\\+|\\s)?Sans)\\b",
+      "flags": "i",
+      "scope": "any"
+    }
+  },
+  {
+    "id": "half-working-motion",
+    "title": "Motion that only half works",
+    "why": "A scroll scene or hero animation that reads at a few scroll positions and looks off at the rest (an object hanging between sections, running through text, cut by the frame, blank stages) is worse than no animation: the idea is visible and so is the failure.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "three-d-below-bar",
+    "title": "3D that doesn't hold up at hero size",
+    "why": "A real-time object with flat or plastic material, no environment light, a lumpy silhouette or wrong proportions looks cheap next to a photograph of the real thing; at hero size every flaw is the first thing seen.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "reskin-refine",
+    "title": "A Refine that only reskinned",
+    "why": "New colours, fonts and copy on the same skeleton (same section order, same columns, same stock cards) change most of the code and none of the impression; the page stays generic.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "unearned-scale",
+    "title": "Size that doesn't follow importance",
+    "why": "One item drawn hero-size among peers (a drill card five times the other tools on a utility Home) tells the person it matters most when the task says it doesn't.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "sloppy-detail",
+    "title": "Inconsistent spacing, alignment and components",
+    "why": "Mixed corner radii and shadows, section padding that changes every section, edges a few pixels off each other, type sizes too close to read as steps and cheap stock components are what reads as sloppy, even when the idea is good.",
+    "detect": "critic",
+    "severity": "fail"
   }
 ]

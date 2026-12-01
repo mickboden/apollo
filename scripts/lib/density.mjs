@@ -20,10 +20,13 @@ export const LIMITS = {
   email: { fold: [16, 12], page: 60, sizes: 6 },
   deck: { fold: [14, 14], page: null, sizes: 5 },
   dataviz: { fold: [45, 25], page: 160, sizes: 6, still: true, signal: true },
-  dashboard: { fold: [70, 28], page: 150, sizes: 6, still: true, signal: true },
-  settings: { fold: [45, 24], page: 100, sizes: 5, still: true },
-  app: { fold: [30, 18], page: 45, sizes: 6, still: true },
+  dashboard: { fold: [48, 22], page: 90, sizes: 6, still: true, signal: true, utility: true },
+  settings: { fold: [45, 24], page: 100, sizes: 5, still: true, utility: true },
+  app: { fold: [30, 18], page: 45, sizes: 6, still: true, utility: true },
 };
+// A picture on a utility phone screen that takes this share of the screen and this many times the
+// area of the other pictures near it is drawn hero-size among peers.
+export const OVERSIZE = { share: 0.15, peers: 6 };
 const ALIASES = { 'app-home': 'dashboard', 'dense-dashboard': 'dashboard', 'mobile': 'app', 'mobile-screen': 'app', 'phone': 'app', 'event': 'poster', 'blog': 'editorial', 'onboarding': 'settings', 'site': 'landing', 'home': 'landing' };
 export const resolveType = (t) => (t && (LIMITS[t] ? t : ALIASES[t])) || null;
 
@@ -77,7 +80,9 @@ const PROBE = String.raw`(() => {
     prose.push({ sel: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''), cpl: Math.round(text.length / lines), leading: +(lh / fs).toFixed(2), fs });
   }
   const anims = document.getAnimations ? document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity).map((a) => ({ name: a.animationName || a.id || 'animation', target: a.effect.target ? (a.effect.target.id ? '#' + a.effect.target.id : a.effect.target.tagName.toLowerCase() + (a.effect.target.classList[0] ? '.' + a.effect.target.classList[0] : '')) : '?' })) : [];
-  return { vw, vh, fold: fold.length, pageItems: items.size, screens: +(document.documentElement.scrollHeight / vh).toFixed(1), sizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]), families: [...families], chroma, prose, anims };
+  // Pictures in the first two screens and their drawn size: on a utility screen, size follows importance.
+  const media = vis.filter((el) => (el.matches('img, picture, video, canvas') || (getComputedStyle(el).backgroundImage.includes('url(') && !el.matches('body, html'))) && !el.parentElement.closest('picture')).map((el) => { const r = el.getBoundingClientRect(); return { sel: el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), area: Math.round(r.width * r.height), top: Math.round(r.top) }; }).filter((x) => x.area >= 24 * 24 && x.top < vh * 2 && x.area < vw * vh * 0.9);
+  return { vw, vh, media, fold: fold.length, pageItems: items.size, screens: +(document.documentElement.scrollHeight / vh).toFixed(1), sizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]), families: [...families], chroma, prose, anims };
 })()`;
 
 // Positions of visible elements, sampled twice with no input: anything that moved on its own is ambient motion.
@@ -93,6 +98,14 @@ export function judge(m, { type, width, phone }) {
     const cap = phone ? lim.fold[1] : lim.fold[0];
     if (m.fold > cap) add('fold-overload', `${m.fold} items in the first screen at ${width}px; the ${t} budget is ${cap}. Cut, merge or move things behind a click`);
     if (lim.page && m.pageItems > lim.page) add('page-overload', `${m.pageItems} items on the whole page at ${width}px (${m.screens} screens); the ${t} budget is ${lim.page}. Cut sections, not just spacing`);
+  }
+  // Size follows importance: on a utility screen one item drawn hero-size among peers it is listed with
+  // (a drill card ten times its neighbours) says it matters most when it doesn't.
+  if (lim?.utility && phone && m.media?.length >= 3) {
+    const sorted = [...m.media].sort((a, b) => b.area - a.area);
+    const [big, ...rest] = sorted; const med = rest[Math.floor(rest.length / 2)].area;
+    const share = big.area / (m.vw * m.vh);
+    if (share >= OVERSIZE.share && big.area >= med * OVERSIZE.peers) add('oversized-media', `${big.sel} takes ${Math.round(share * 100)}% of the phone screen, ${Math.round(big.area / med)}× the other pictures near it; on this ${t} screen size follows importance in the task: draw it at the size of its peers, or give the space to the one thing the user came to do`);
   }
   const sizeCap = lim ? lim.sizes : 7;
   if (m.sizes.length > sizeCap) add('type-sizes', `${m.sizes.length} font sizes (${m.sizes.map((s) => s[0]).join('/')}px); the budget is ${sizeCap}. Collapse to a scale`);

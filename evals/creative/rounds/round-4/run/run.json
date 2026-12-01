@@ -1,0 +1,26 @@
+{
+  "track": "creative",
+  "round": "round4",
+  "label": "round4-fixes",
+  "casesDir": "evals/creative/rounds/round-4",
+  "cases": [
+    "r4-01-motion-landing",
+    "r4-02-webgl-object",
+    "r4-03-poster",
+    "r4-04-phone-task",
+    "r4-05-dense-ops",
+    "r4-06-writing-site",
+    "r4-07-refine-sloppy"
+  ],
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "9eb3622",
+    "branch": "langdock/round4-fixes",
+    "dirty": false
+  },
+  "arms": {
+    "new": "apollo (langdock/round4-fixes @ 9eb3622)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "startedAt": "2026-12-01T10:36:44Z"
+}

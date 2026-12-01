@@ -1,0 +1,29 @@
+{
+  "id": "r4-03-poster",
+  "seed": "round-4-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "event-poster",
+    "domain": "noise-music",
+    "brand": {
+      "name": "SINTER",
+      "premise": "SINTER is a one-night festival of noise and drone music held inside a decommissioned blast furnace."
+    },
+    "quirk": "The furnace has not been lit for 31 years; the festival lights it with sound instead.",
+    "audience": "young noise and electronic music fans and the local art crowd",
+    "tone": "raw, loud and a little dangerous",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "SINTER",
+    "kind": "Event page that works like a poster"
+  },
+  "summary": "[New] event page that works like a poster · SINTER (noise music) · for young noise and electronic music fans and the local art crowd · raw, loud and a little dangerous"
+}

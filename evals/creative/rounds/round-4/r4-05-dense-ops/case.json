@@ -1,0 +1,29 @@
+{
+  "id": "r4-05-dense-ops",
+  "seed": "round-4-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "dense-dashboard",
+    "domain": "cold-chain-logistics",
+    "brand": {
+      "name": "Quarrow",
+      "premise": "Quarrow moves vaccines and insulin in refrigerated vans between distribution hubs and pharmacies."
+    },
+    "quirk": "Every van reports its cargo temperature once a minute.",
+    "audience": "shift dispatchers who watch this screen all day",
+    "tone": "calm, clear and serious",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Quarrow",
+    "kind": "Data-dense operations screen"
+  },
+  "summary": "[New] data-dense operations screen · Quarrow (cold chain logistics) · for shift dispatchers who watch this screen all day · calm, clear and serious"
+}

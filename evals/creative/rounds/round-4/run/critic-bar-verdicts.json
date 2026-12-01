@@ -1,0 +1,393 @@
+{
+  "note": "Apollo arms only. The rater A/B key is not committed.",
+  "criticBar": {
+    "r4-01-motion-landing": {
+      "verdict": "fail",
+      "references": [
+        "https://oryzo.ai/",
+        "https://atlasmotion.com/"
+      ],
+      "notes": "r1: the flying stops after the hero; the kite turns into a small flat crescent inside charts; every section uses the same text-left/figure-right split; headings are small; nothing goes full-bleed until the booking section.",
+      "craftLoop": "One loop: the power cycle became a pinned full-bleed sky scene with a large kite that comes closer when the tether is short; section titles went up to about 76px; the canopy got shading and a lit leading edge; the kite starts close and climbs away on arrival; the kite now shows over the harbour photo; the chart kite moved off the traces.",
+      "finalVerdict": "fail",
+      "finalNotes": "r2: the hero holds up, but the middle of the page still reads as a template next to Oryzo and Atlas Motion. Suggested fixes: harbour photo full-bleed, a screen of its own for 1,140 hours, power cycle with no side column. Not done, because only one craft loop is allowed."
+    },
+    "r4-02-webgl-object": {
+      "verdict": "below bar",
+      "references": [
+        "Lusion",
+        "Igloo (loader only captured; judged from written opening bar)"
+      ],
+      "notes": "r1: hero reads as real bronze, but the page turns into a pale template after the first scroll; type timid (~52px h2); inscription garbled; ownable tuner strip timid at rest.",
+      "craftLoop": "loop 1: #casting -> dark stage with bronze rib drawing; h2 to 80px; inscription removed; oak headstock + iron straps/hangers replace thin cord; 3D bell scales per size; steps reordered 01-04; lip glow softened; hint moved under the measurement. After r2 verdict: #range -> dark with a second live WebGL bell view beside the table (Hear it selects, rescales, strikes); quote heading mid-word break fixed.",
+      "finalVerdict": "below bar (critic-bar r2, judged before the #range live-bell view and quote fix; not re-judged after those)",
+      "finalNotes": "r2 remaining: range/quote still light template (range since fixed: dark + live bell), want one full-bleed pour beat at 80-100vh, quote single column on dark; headstock reads as plain boxes."
+    },
+    "r4-03-poster": {
+      "verdict": "fail",
+      "references": [
+        "Paula Scher / Pentagram, The Public Theater (shot)",
+        "Josef Müller-Brockmann, Der Film (museum page shot)",
+        "Top tier: naive and hyperbloom posters from bar/top.md (written analysis only)"
+      ],
+      "notes": "r1 (.apollo/bar/r1/verdict.json): the hero commits but the poster stops at the fold. Below it the page is an evenly ruled web list inside a safe margin. The tower is small and pushed right, and the venue is a boxed photo next to a card. Ownable move present but timid: the tabs read as a dashed strip.",
+      "craftLoop": "1 loop in-thread. Line-up is now a second poster: names 12vw at wdth 62 / wght 900, no rules, SLAG MOTHER breaks scale to 16vw and runs to the edge, times on one left axis, descriptions under each name. Hero tower 47vw, cut by the info rule, base through SINTER, coarser 10px screen with dot-size fade at the edges. Venue is a full-bleed photo band with a giant TRAM 9 and the route set as ink slabs over the halftone. Bring is a stacked word list (EARPLUGS ink band / LAYERS / BOOTS / TICKET + ID). Tabs read 'Admit one 14.03 · €28'. In fix loop 1 the torn slots became ink 'wall' showing through a ragged paper edge, and the perforation became a dot-cut. Type scale collapsed to 7 sizes.",
+      "finalVerdict": "not re-run",
+      "finalNotes": "critic-bar was not re-run after the craft loop, because the root coordinator told this arm to act on r1 and not re-run it. The post-loop panel, critic-slop with brief-fit, still failed it: the hero hits, but below the fold reads as a styled event site, and 'raw' and 'a little dangerous' were judged not met. Most of those findings were then fixed (photo edges, tabs, venue overprint, final CTA axis). The hero photo still prints as a dark tower blob rather than a crisp furnace. Self-assessment: improved, but unverified against the Bar."
+    },
+    "r4-04-phone-task": {
+      "verdict": "fail",
+      "references": [
+        "Things 3 (culturedcode.com/things/features)",
+        "Linear (linear.app)"
+      ],
+      "notes": "r1: no automatic fails; ownable locker door was timid (scaleX squash, number off the door), even 2x2 photo grid on Home.",
+      "craftLoop": "1 loop: door swings on a hinge with the number on its face, lit locker interior, Home becomes one drill feature row + compact rows, quieter section labels. r2 still failed: number unreadable once the door opened. Panel fixes then moved the 88px number and 30px code onto the locker frame (r3) and set the door to rest half open with the drill on a shelf (after r3).",
+      "finalVerdict": "fail (narrow)",
+      "finalNotes": "r3: round-2 gap fixed, number and code read at rest; remaining gap was the door vanishing at rest and the drill photo reused 3 times. Door now rests at 66deg inward with the drill inset on a shelf (not re-judged by the bar critic); the photo reuse remains."
+    },
+    "r4-05-dense-ops": {
+      "verdict": "falls short",
+      "references": [
+        "Linear https://linear.app/",
+        "Plausible https://plausible.io/plausible.io"
+      ],
+      "notes": "r1: two stacked padded cards (focus card + band card) pushed the table down so only ~5 vans showed above the fold; the range band (ownable move) was present but timid. Brief: merge focus and band into one header band, app shell with sticky rail, rescale the band. Dashboards have no top-tier reference entry.",
+      "craftLoop": true,
+      "finalVerdict": "falls short (narrow)",
+      "finalNotes": "r2: last gap fixed (one surface, table at y~415, 8 rows above the fold, sticky full-height rail). Remaining gap was the band only: in-range dots clumped in the middle, empty too-cold third, outlier tags colliding with the max tick. Those were addressed after r2 as verified findings (10/80/10 scale, two-row in-range dots, one tag baseline with leaders, tick labels below); not re-judged by critic-bar (one second look only)."
+    },
+    "r4-06-writing-site": {
+      "verdict": "fail",
+      "references": [
+        "DGVS Gegen das Vergessen https://dgvs-gegen-das-vergessen.de/",
+        "Craig Mod, Fast Software https://craigmod.com/essays/fast_software/",
+        "Rauno Freiberg https://rauno.me/ (top tier)"
+      ],
+      "notes": "r1: signature line read as a music-player visualiser pasted on the photo (dense red spikes on a flat baseline, ignoring the crack); 200px stock recorder strip and ~350px dead band between About and Contact. r2 (after craft loop): close; line now a fine trace but floated above the crack, missed it on phone, events not legible, lost on busy photo.",
+      "craftLoop": "Loop 1: waveform redrawn as one 1.25px smooth loudness outline along each photo's main line (white 55%, red when played; dark on the light photo), desktop photo full-bleed to the right window edge at 2:1, recorder photo removed, About/Contact side by side with a 32px Newsreader email. Then panel fix loop: per-crop multi-point paths (desktop + phone), raised event contrast in the drawn envelope, faint edge under the line, lower page tightened, 18px body at 29em.",
+      "finalVerdict": "pass",
+      "finalNotes": "r3 (.apollo/bar/r3/verdict.md): narrow pass. Rauno-level restraint plus one ownable move: the clip's sound drawn on the photo's own line. Remaining non-blocking gap: the played fill is subtle from a distance (stroke raised to 2px afterwards); lone Older link could be a fuller closing row."
+    },
+    "r4-07-refine-sloppy": {
+      "verdict": "fail",
+      "references": [
+        "Linear https://linear.app/",
+        "Teenage Engineering https://teenage.engineering/",
+        "Atlas Motion https://atlasmotion.com/ (top tier)"
+      ],
+      "notes": "After the hero, everything sits inside the container at small scale and an even pace. Section heads are about 32-36px, the two supporting photos are generic stock in rounded 50/50 cards, and nothing runs full bleed. The page reads as a tidy template rather than this workshop, while Teenage Engineering and Atlas carry the page on edge-to-edge, art-directed imagery.",
+      "craftLoop": "1 loop: hero arch bleeds right at ~84vh and opens the phone first screen; yellow booking door redrawn as a true semicircle; wheel builds became a full-bleed greyscale band with 64px heading; photos square; section heads 40-64px; prices 24px tabular (Inter).",
+      "finalVerdict": "fail",
+      "finalNotes": "Most of the brief landed. The hero arch now bleeds off the right edge at about 85vh, and the phone's first screen opens on the arch photo (the r5 390 render caught it mid-opening, but a settled shot shows it in place). The yellow door is a true semicircle and is the most memorable thing on the page, the greyscale wheel band runs full bleed with a 64px heading, and the section heads and tabular prices now commit to a scale. It still falls short of Atlas Motion and TE in the middle of the page: the three small fact columns under the hero, the left-head/right-list services block and especially the reviews block (small quotes, a small floating photo) keep the even, container-bound template pace between the three strong moments. Narrow fail: a studio would ship it for the client, but not yet next to the top tier."
+    }
+  },
+  "gates": {
+    "r4-01-motion-landing": {
+      "lint": {
+        "pass": true,
+        "note": "clean after the focus outline was replaced by a visible outline ring"
+      },
+      "render": {
+        "pass": true,
+        "note": "r2 clean at 390/768/1440 light/dark/zoom200 (h1 lines nested, mobile steps hidden via visibility, mobile how layout as flex column)"
+      },
+      "motion": {
+        "pass": true,
+        "note": "normal 1-4 dropped across 3 runs on a loaded host (2 of 3 within budget, first run cold image fetch); reduced 0; sheet click 0. Photo filters removed, the push-in now follows scroll, and the loop sleeps when nothing is drawn"
+      },
+      "flow": {
+        "pass": true,
+        "note": "6/6 at 390 and 1440 (sheet toggles aria-hidden/inert so the flow sees the change)"
+      },
+      "density": {
+        "pass": true,
+        "note": "within budget; type sizes collapsed from 9 to 6"
+      },
+      "change": {
+        "pass": true,
+        "note": "not applicable (New lane, no before)"
+      },
+      "finish": {
+        "pass": true,
+        "note": "leading/measure set (body 17/1.55, 62ch); micro-detail: button press, sheet rise and faster exit, confirmation kite stroke, readouts"
+      },
+      "quiet": {
+        "pass": true,
+        "note": "one focal point per view; hero tether moved off the headline and spec; SVG chart labels became HTML"
+      },
+      "contract": {
+        "pass": true,
+        "note": "critic-contract found 4 unmet lines and all were fixed (site kite layer, pen draw, loop pause, push-in on scroll); the hero copy change is recorded in the contract; mono still used for 3 small labels (minor)"
+      },
+      "critics": {
+        "pass": false,
+        "note": "1 fix loop: break (4 bugs fixed and re-verified with its own script), slop, motion and contract items fixed; bar still fails after 1 craft loop (template-like middle)"
+      }
+    },
+    "r4-02-webgl-object": {
+      "lint": {
+        "result": "pass",
+        "note": "cli lint: clean (final build)"
+      },
+      "render": {
+        "result": "pass",
+        "note": "r1 .sr overflow + #skip overlap @390 fixed; r5 final: no layout findings"
+      },
+      "motion": {
+        "result": "fail-env",
+        "note": "3D frames ~330ms in headless SwiftShader software GL after strike (raw GL 17ms, idle 17ms); cut 204k->77k tris + adaptive pixel ratio; --reduced passes; CSS motion clean"
+      },
+      "flow": {
+        "result": "pass",
+        "note": "7/7 at 390 and 1440 on final build; 390 first failed (send off-screen), fixed with sticky send row + scroll-padding"
+      },
+      "density": {
+        "result": "pass",
+        "note": "landing budget; 8th type size (quote h2) collapsed to section h2 size"
+      },
+      "change": {
+        "result": "n/a",
+        "note": "New lane, no before page"
+      },
+      "finish": {
+        "result": "pass",
+        "note": "type collapsed to 7 sizes, phone rib labels enlarged + not clipped, hidden form fixed, overflow-wrap on confirmation"
+      },
+      "quiet": {
+        "result": "pass",
+        "note": "one focal per view; cut hero sub-paragraph, quote photo and extra nav on phone"
+      },
+      "contract": {
+        "result": "pass",
+        "note": "combined critic: 11/13 lines met; the 2 partial (step order, type count) fixed"
+      },
+      "critics": {
+        "result": "partial",
+        "note": "combined critic 6 must-fix: 6 addressed; critic-bar below bar r1 and r2 (one craft loop + extra range fix, not re-judged)"
+      }
+    },
+    "r4-03-poster": {
+      "quiet": {
+        "result": "pass",
+        "note": "cut list logged in PROGRESS; one family, three inks plus bone"
+      },
+      "flow": {
+        "result": "pass",
+        "note": "core task walks end to end at 390 and 1440 (.apollo/flow/r5-390, r5-1440)"
+      },
+      "density": {
+        "result": "pass",
+        "note": "poster budget: 16/15 fold items, ~58 page items, 7 type sizes, 1 family (.apollo/density/r4)"
+      },
+      "lint": {
+        "result": "pass",
+        "note": "clean after the perforation became a dot-cut; the earlier side-stripe override is no longer needed"
+      },
+      "render": {
+        "result": "pass (override)",
+        "note": "r6: only h1.word caps content-box overlap at 200% zoom, overridden (glyphs clear; critic-break confirmed a false positive); SLAG MOTHER bleed is intentional"
+      },
+      "finish": {
+        "result": "pass",
+        "note": "4/8 spacing, type scale collapsed to 7 sizes, dot-size edge fade on hero halftone, focus rings"
+      },
+      "motion": {
+        "result": "pass",
+        "note": "opening, tear, sheet and reduced: no violations on the last runs. Route draw carries the reveal exemption. Sheet exit is 170ms against a 240ms entrance. Earlier load-time dropped-frame counts were noisy headless measurement (0-7)"
+      },
+      "bar": {
+        "result": "fail",
+        "note": "r1 failed; one craft loop applied; not re-run per root instruction"
+      },
+      "critic-slop": {
+        "result": "fail",
+        "note": "hero strong, below fold partly a web page; findings 1,3,4,5(partly),6 fixed in fix loop 1; not re-run"
+      },
+      "critic-motion": {
+        "result": "fail -> fixed",
+        "note": "route duration (reveal exemption), sheet exit, double tear, reduced fades and tick on load all fixed; motion gate re-run with no violations"
+      },
+      "critic-break": {
+        "result": "fail -> fixed",
+        "note": "unreachable Pay on short screens (flex form), focus at qty limits, inert background and focus trap, qty locked while paying, img error fallback, error copy, focus-ring contrast, noscript; verified Pay is reachable at 1440x450"
+      },
+      "critic-contract": {
+        "result": "pass",
+        "note": "34 lines: 23 present, 10 partial (recorded deviations), 1 missing (stray photo edge, since fixed)"
+      }
+    },
+    "r4-04-phone-task": {
+      "lint": {
+        "result": "pass",
+        "note": "clean on final build"
+      },
+      "render": {
+        "result": "pass-with-override",
+        "note": "only finding class: scrolling text under the overlay tab bar (390/768/1440, zoom 200); override written in contract and progress"
+      },
+      "motion": {
+        "result": "pass",
+        "note": "pass, pass-reduced, sheet, push, back: no violations (dropped-frame flake on remote images needed one retry)"
+      },
+      "flow": {
+        "result": "pass",
+        "note": "8/8 steps at 390 --app, drill to pickup pass"
+      },
+      "density": {
+        "result": "pass",
+        "note": "20 items at 1440, 14 at 390, 5 type sizes, 2 typefaces"
+      },
+      "change": {
+        "result": "n/a",
+        "note": "New lane"
+      },
+      "finish": {
+        "result": "pass",
+        "note": "type scale 88/48/30/17/15/13, 8pt spacing, rag checked at 390 and 1440"
+      },
+      "quiet": {
+        "result": "pass",
+        "note": "cut duplicate aside, colour-only dot, legend dup, pickup fact row; no hero banner or promo strip"
+      },
+      "contract": {
+        "result": "pass",
+        "note": "critic-contract minor mismatches fixed in build or contract updated with reasons (calm motion caps, AA colours, desktop stage)"
+      },
+      "critics": {
+        "result": "pass-with-minors",
+        "note": "bar fails narrowly; slop blocker (door) and break 9 majors fixed and verified; open minors: stock counts static, same-days double booking, blocked days shared by all tools, Confirm cut off at 195px-wide zoom"
+      }
+    },
+    "r4-05-dense-ops": {
+      "lint": {
+        "result": "pass",
+        "note": "clean on the final build"
+      },
+      "render": {
+        "result": "pass",
+        "note": "r9 at 390/768/1024/1280/1360/1440, light+dark, zoom 200: no real breaks; the only flags are rail text clipped by the rail's own overflow:auto at 1024/1280, which the tool counts as under the fixed dock (checked: false positive, not visible)"
+      },
+      "motion": {
+        "result": "pass",
+        "note": "sheet-r3, row-r4 and row-r4-reduced: no violations. Row expand changed from grid-template-rows to a 200ms opacity/transform; the earlier row-r2 fail is fixed"
+      },
+      "flow": {
+        "result": "pass",
+        "note": "r5 at 390 and 1440: 5/5 steps (Reroute, Leeds, confirm, outcome), no findings"
+      },
+      "density": {
+        "result": "pass",
+        "note": "r5: within the dashboard budget (56 first-screen items at 1440, 5 type sizes, 4 colour families)"
+      },
+      "change": {
+        "result": "not run",
+        "note": "New lane, not a lifted Refine"
+      },
+      "finish": {
+        "result": "pass",
+        "note": "5-size type scale (12/13/15/20/44), spacing on 4/8, press .97, sheet rise, row fade-in, flash only when a status changes"
+      },
+      "quiet": {
+        "result": "pass",
+        "note": "the worst-van sentence is the focal point; cut a band subtitle, 'Sorted by risk', the band mid-line and 'readings every minute'"
+      },
+      "contract": {
+        "result": "pass",
+        "note": "combined critic failed 2 items (row expand snapped open; cobalt on handled vans). Both fixed and checked: row animates, handled vans are neutral grey with a tag. Row actions stay in the dock (partial, by design)"
+      },
+      "critics": {
+        "result": "pass",
+        "note": "critic-bar: falls short in r1 and narrowly in r2 (band); the r2 band brief was applied afterwards. Combined critic: fail, then fix loop 1 cleared all 5 majors (1280 break, row motion, closed sheet in Tab order, focus lost on update, cobalt) and 3 minors; 3 minors deferred"
+      }
+    },
+    "r4-06-writing-site": {
+      "lint": {
+        "result": "pass",
+        "note": "clean after final edit (one outline-removed warning fixed in fix loop 1)"
+      },
+      "render": {
+        "result": "pass",
+        "note": ".apollo/render/r7: no layout findings (r6 caught a visually-hidden overflow, fixed with hidden + aria-describedby)"
+      },
+      "motion": {
+        "result": "pass",
+        "note": "switch-r4 0 dropped / play-r3 0 dropped, no violations; earlier switch-r2 was invalid (selector hit pager), re-measured with .item selector; host load noisy"
+      },
+      "flow": {
+        "result": "pass",
+        "note": ".apollo/flow/w390-r4 and w1440-r4 walk end to end"
+      },
+      "density": {
+        "result": "pass",
+        "note": ".apollo/density/r5 editorial: 18/12 fold items, 5 type sizes, 2 families"
+      },
+      "change": {
+        "result": "not run",
+        "note": "New lane; change gate applies to Refine/Fix only"
+      },
+      "finish": {
+        "result": "pass",
+        "note": "4/8 spacing, balance/pretty wrapping, NBSP in titles, 150ms list hover, 80/140ms crossfade, press .97, overflow-wrap guards"
+      },
+      "quiet": {
+        "result": "pass",
+        "note": "quiet pass cut tagline, Field notes heading, desktop Notes link, multi-line meta, about caption, small caps; later the recorder photo"
+      },
+      "contract": {
+        "result": "pass",
+        "note": "critic-contract r1 failed 7/23 (measure, red focus, crossfade, hover, phone coords, clients, overrides); all fixed in fix loop 1, overrides recorded in .design/contract.md; not re-run by the critic"
+      },
+      "critics": {
+        "result": "pass",
+        "note": "bar fail->fail->pass (r3); slop fail-close, motion fail, break fail -> all findings fixed in 1 fix loop; break re-check r2 pass; slop/motion/contract not re-run (fixes verified by gates)"
+      }
+    },
+    "r4-07-refine-sloppy": {
+      "lint": {
+        "result": "pass",
+        "note": "lint clean (r5)"
+      },
+      "render": {
+        "result": "pass",
+        "note": "no layout findings at 390/768/1440 light+dark+zoom (.apollo/render/r5)"
+      },
+      "flow-390": {
+        "result": "pass",
+        "note": "book a service end to end via pinned bar (.apollo/flow/r5-390)"
+      },
+      "flow-1440": {
+        "result": "pass",
+        "note": "book a service end to end via hero CTA (.apollo/flow/r5-1440)"
+      },
+      "density": {
+        "result": "pass",
+        "note": "within landing budget: fold 15/10 items, 7 type sizes, 2 families, yellow only (.apollo/density/r5)"
+      },
+      "change --weak": {
+        "result": "pass",
+        "note": "93% of statements changed, lifted not patched"
+      },
+      "motion": {
+        "result": "pass (noise)",
+        "note": "opening only: opacity fade + scale push-in, no violations at r4b; later dropped-frame fails were machine load (load avg 9-11; also failed with 0 animations)"
+      },
+      "motion --reduced": {
+        "result": "pass",
+        "note": "no animations under reduced motion"
+      },
+      "critic-combined": {
+        "result": "pass",
+        "note": "11 findings (7 fix, 4 nit) all fixed in fix loop 1; bike-type step cut recorded as contract override"
+      },
+      "critic-bar": {
+        "result": "fail",
+        "note": "narrow fail after 1 craft loop: fact strip and reviews block still template-paced"
+      },
+      "size": {
+        "result": "pass",
+        "note": "out/index.html 38.9 KB, self-contained, Google Fonts, 3 Pexels photos credited"
+      }
+    }
+  }
+}

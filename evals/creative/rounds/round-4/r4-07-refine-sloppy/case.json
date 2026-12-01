@@ -1,0 +1,29 @@
+{
+  "id": "r4-07-refine-sloppy",
+  "seed": "round-4-hand",
+  "index": 7,
+  "track": "creative",
+  "lane": "refine",
+  "handWritten": true,
+  "axes": {
+    "artifact": "small-business-site",
+    "domain": "bike-repair",
+    "brand": {
+      "name": "Harlow & Finch Cycle Works",
+      "premise": "Harlow & Finch Cycle Works is a two-person bike repair workshop under a railway arch, doing services, wheel builds and same-day puncture repairs."
+    },
+    "quirk": "They lend a loan bike while yours is in the shop.",
+    "audience": "commuters and weekend riders in the neighbourhood",
+    "tone": "friendly and dependable",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": "fixtures/site/index.html",
+  "generator": 2,
+  "rater": {
+    "brand": "Harlow & Finch Cycle Works",
+    "kind": "Refine: make this site look less sloppy"
+  },
+  "summary": "[Refine] refine: make this site look less sloppy · Harlow & Finch Cycle Works (bike repair) · for commuters and weekend riders in the neighbourhood · friendly and dependable"
+}

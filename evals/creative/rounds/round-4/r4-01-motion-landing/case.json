@@ -1,0 +1,35 @@
+{
+  "id": "r4-01-motion-landing",
+  "seed": "round-4-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "landing",
+    "domain": "airborne-wind-energy",
+    "brand": {
+      "name": "Kessa Aero",
+      "premise": "Kessa Aero builds tethered power kites that fly figure-eights 300 metres above the sea and generate electricity through their tether."
+    },
+    "quirk": "Its test field is a disused airfield on a windy headland.",
+    "audience": "harbour authorities and coastal councils looking for local renewable power",
+    "tone": "calm and powerful",
+    "constraint": null
+  },
+  "motion": {
+    "file": "out/index.html",
+    "trigger": {
+      "type": "load"
+    },
+    "durationMs": 4500
+  },
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Kessa Aero",
+    "kind": "Landing page, motion-led"
+  },
+  "summary": "[New] landing page, motion-led · Kessa Aero (airborne wind energy) · for harbour authorities and coastal councils looking for local renewable power · calm and powerful"
+}

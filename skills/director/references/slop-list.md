@@ -337,3 +337,75 @@ Instead: Name what made the liked page work, then give each new page its own ide
 Why: Clean but forgettable: everything removed, nothing added. Without one memorable move the surface reads as unfinished, not premium.
 
 Instead: Add exactly one move from base-taste.md §0 (a big specific line, a real photo, a meaningful colour field, a signature motion, an honest layout idea) and give it the room the calm frame creates. Apply the memory test.
+
+### ambient-loop
+
+**Ambient loop on a working screen** · fail · checked by lint and critic
+
+Why: A ticker, marquee or looping animation on a dense or all-day screen makes it nervous and pulls the eye away from the data that matters.
+
+Instead: Keep working screens still. Move only on a state change (a row that just updated may flash once, ~280ms). Live data updates in place; a seconds counter becomes a minute-level time.
+
+### overload
+
+**Overloaded: too much going on** · fail · checked by critic
+
+Why: The most frequent verdict on weak work: many elements of equal weight, several competing moves, no single focal point. It reads as sloppy however tidy each part is.
+
+Instead: Run the quiet pass (restraint.md): one focal point per view, a written cut list, the density budget for the artifact type (`cli.mjs density`). Remove, merge or move behind a click until the squint test shows one first thing.
+
+### core-task-buried
+
+**The main task is not an obvious, short flow** · fail · checked by critic
+
+Why: A screen can look good and still fail its one job: the main action is hidden, scattered across sections or a dead end. Looking good doesn't count if the core task doesn't work.
+
+Instead: Name the core task in the contract, design it first as a flow of at most 3–5 steps with one primary action per step, and walk it with `cli.mjs flow` (core-task.md).
+
+### not-native-phone
+
+**Phone app screen that isn't phone-native** · fail · checked by critic
+
+Why: A web page squeezed to 390px is not an app: no bottom tab bar, primary actions at the top out of thumb reach, no sheets, desktop asides stacked below.
+
+Instead: Bottom tab bar with 3–5 labelled destinations, the primary action pinned in the thumb zone, choices in bottom sheets, a clear step sequence, 44px targets (core-task.md, "Phone-native patterns").
+
+### monochrome-data
+
+**Monochrome data screen** · fail · checked by critic
+
+Why: A dense screen in one brand colour plus grey gives every row the same weight, so nobody can spot what needs attention.
+
+Instead: Colour as signal: a semantic status set (critical, warning, good, info) distinct from the brand accent, used only where it means something, plus weight and position for priority. `cli.mjs density --type dashboard` checks it.
+
+### literal-personality-copy
+
+**Personality words taken literally in the copy** · fail · checked by critic
+
+Why: Personality words (theatrical, playful, bold) describe the visual voice. Turned into wordplay in the copy ("your soil takes the stage") they sound odd and wrong for the audience and purpose.
+
+Instead: Let the personality shape type, image, colour and rhythm; write the copy plainly for the reader and the job (copy.md, "Tone"). Read each line aloud as the recipient: would they say it, or wince?
+
+### reveal-only-motion
+
+**Reveals are the only motion** · fail · checked by critic
+
+Why: On an expressive or showcase page, fade-and-slide reveals on scroll are the floor, not craft; the strongest work moves inside its pictures.
+
+Instead: One image-level move (motion-standard.md, "Image-level motion"): parallax inside the frame, a mask that opens on the subject, a slow push-in, a pen line drawing over the photo, the product turning. Compositor-only, reduced-motion safe.
+
+### unchanged-fix
+
+**A weak page patched, not lifted** · fail · checked by critic
+
+Why: Fixing only the reported defect on a page that is generic or below the bar hands back the same weak page; Before and After look identical.
+
+Instead: In Fix and Refine, judge the start page against the bar first. If it is below, the work also lifts it (composition, type, imagery), and `cli.mjs change <before> <after> --weak` must pass (fix.md).
+
+### unfinished-finish
+
+**Missing the final fine-tuning** · fail · checked by critic
+
+Why: Almost-there work loses on details: an arbitrary type scale, long or ragged measure, uneven spacing, no small purposeful motion on the controls.
+
+Instead: Run the finish pass (finish.md): type scale and leading, measure and rag, spacing rhythm on one scale, and two or three small purposeful micro-interactions.

@@ -459,5 +459,96 @@
     "why": "Clean but forgettable: everything removed, nothing added. Without one memorable move the surface reads as unfinished, not premium.",
     "detect": "critic",
     "severity": "fail"
+  },
+  {
+    "id": "ambient-loop",
+    "title": "Ambient loop on a working screen",
+    "why": "A ticker, marquee or looping animation on a dense or all-day screen makes it nervous and pulls the eye away from the data that matters.",
+    "detect": "both",
+    "severity": "fail",
+    "dials": {
+      "motion": [
+        "still",
+        "calm"
+      ]
+    },
+    "matcher": {
+      "kind": "regex",
+      "pattern": "animation(?:-iteration-count)?\\s*:(?![^;}]*\\b(?:spin|spinner|load|loading|progress|busy|skeleton)\\b)[^;}]*\\binfinite\\b",
+      "scope": "css"
+    },
+    "alsoMatchers": [
+      {
+        "kind": "regex",
+        "pattern": "<marquee\\b",
+        "scope": "markup"
+      },
+      {
+        "kind": "regex",
+        "pattern": "class(?:Name)?\\s*=\\s*[\"'{`][^\"'`]*\\b(?:marquee|ticker)\\b",
+        "scope": "markup"
+      },
+      {
+        "kind": "regex",
+        "pattern": "\\banimate-bounce\\b",
+        "scope": "any"
+      }
+    ]
+  },
+  {
+    "id": "overload",
+    "title": "Overloaded: too much going on",
+    "why": "The most frequent verdict on weak work: many elements of equal weight, several competing moves, no single focal point. It reads as sloppy however tidy each part is.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "core-task-buried",
+    "title": "The main task is not an obvious, short flow",
+    "why": "A screen can look good and still fail its one job: the main action is hidden, scattered across sections or a dead end. Looking good doesn't count if the core task doesn't work.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "not-native-phone",
+    "title": "Phone app screen that isn't phone-native",
+    "why": "A web page squeezed to 390px is not an app: no bottom tab bar, primary actions at the top out of thumb reach, no sheets, desktop asides stacked below.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "monochrome-data",
+    "title": "Monochrome data screen",
+    "why": "A dense screen in one brand colour plus grey gives every row the same weight, so nobody can spot what needs attention.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "literal-personality-copy",
+    "title": "Personality words taken literally in the copy",
+    "why": "Personality words (theatrical, playful, bold) describe the visual voice. Turned into wordplay in the copy (\"your soil takes the stage\") they sound odd and wrong for the audience and purpose.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "reveal-only-motion",
+    "title": "Reveals are the only motion",
+    "why": "On an expressive or showcase page, fade-and-slide reveals on scroll are the floor, not craft; the strongest work moves inside its pictures.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "unchanged-fix",
+    "title": "A weak page patched, not lifted",
+    "why": "Fixing only the reported defect on a page that is generic or below the bar hands back the same weak page; Before and After look identical.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "unfinished-finish",
+    "title": "Missing the final fine-tuning",
+    "why": "Almost-there work loses on details: an arbitrary type scale, long or ragged measure, uneven spacing, no small purposeful motion on the controls.",
+    "detect": "critic",
+    "severity": "fail"
   }
 ]

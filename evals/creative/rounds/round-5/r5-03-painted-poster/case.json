@@ -1,0 +1,29 @@
+{
+  "id": "r5-03-painted-poster",
+  "seed": "round-5-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "event-poster",
+    "domain": "picture-book-fair",
+    "brand": {
+      "name": "Muddle Hill Picture Book Fair",
+      "premise": "Muddle Hill Picture Book Fair is a two-day picture book fair in an old apple orchard and its village hall, with illustrators drawing live, readings under the trees and a swap tent where children trade books."
+    },
+    "quirk": "Every child gets a blank passport that each illustrator they meet stamps and doodles in.",
+    "audience": "families with children aged 3 to 9, and local primary schools",
+    "tone": "joyful, warm and a little silly",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Muddle Hill Picture Book Fair",
+    "kind": "Event page as a poster, painted / illustrated"
+  },
+  "summary": "[New] event page as a poster, painted / illustrated · Muddle Hill Picture Book Fair (picture book fair) · for families with children aged 3 to 9, and local primary schools · joyful, warm and a little silly"
+}

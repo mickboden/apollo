@@ -1,0 +1,30 @@
+{
+  "id": "r5-04-phone-task",
+  "seed": "round-5-hand",
+  "index": 4,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "mobile-app",
+    "domain": "childrens-swim-school",
+    "brand": {
+      "name": "Wavelet",
+      "premise": "Wavelet runs children's swimming lessons in small groups at five local pools, by level: Ripple, Splash, Dive and Stroke."
+    },
+    "quirk": "A missed lesson turns into a credit that can be used at any of the five pools within six weeks.",
+    "audience": "busy parents with one to three children in lessons",
+    "tone": "cheerful, reassuring and quick",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Wavelet",
+    "kind": "Phone app, main task end to end",
+    "defaultDevice": "phone"
+  },
+  "summary": "[New] phone app, main task end to end · Wavelet (childrens swim school) · for busy parents with one to three children in lessons · cheerful, reassuring and quick"
+}

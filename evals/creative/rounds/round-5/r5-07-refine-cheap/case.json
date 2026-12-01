@@ -1,0 +1,29 @@
+{
+  "id": "r5-07-refine-cheap",
+  "seed": "round-5-hand",
+  "index": 7,
+  "track": "creative",
+  "lane": "refine",
+  "handWritten": true,
+  "axes": {
+    "artifact": "small-business-site",
+    "domain": "dog-grooming",
+    "brand": {
+      "name": "Wagtail Grooming Parlour",
+      "premise": "Wagtail Grooming Parlour is a family-run dog grooming salon in a former corner shop, doing full grooms, bath-and-brush, puppy introductions and nail trims."
+    },
+    "quirk": "Every dog gets its photo on the \"fresh fluff\" wall in the window after its groom.",
+    "audience": "dog owners in the neighbourhood, many with nervous or first-time dogs",
+    "tone": "warm, cheerful and careful",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": "fixtures/site/index.html",
+  "generator": 2,
+  "rater": {
+    "brand": "Wagtail Grooming Parlour",
+    "kind": "Refine: this looks cheap, make it properly designed"
+  },
+  "summary": "[Refine] refine: this looks cheap, make it properly designed · Wagtail Grooming Parlour (dog grooming) · for dog owners in the neighbourhood, many with nervous or first-time dogs · warm, cheerful and careful"
+}

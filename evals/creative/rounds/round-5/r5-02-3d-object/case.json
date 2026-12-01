@@ -1,0 +1,29 @@
+{
+  "id": "r5-02-3d-object",
+  "seed": "round-5-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "product-page",
+    "domain": "home-planetarium",
+    "brand": {
+      "name": "Nocta",
+      "premise": "Nocta makes a home star projector: a matte ceramic dome on a walnut base that throws an accurate night sky, 60,000 stars and the Milky Way, onto a bedroom ceiling."
+    },
+    "quirk": "You can set it to the sky over any place on any night, for example where and when you were born.",
+    "audience": "adults buying a considered gift, and amateur stargazers",
+    "tone": "quiet, wondrous and precise",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Nocta",
+    "kind": "3D / interactive product page"
+  },
+  "summary": "[New] 3D / interactive product page · Nocta (home planetarium) · for adults buying a considered gift, and amateur stargazers · quiet, wondrous and precise"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "r5-01-scroll-landing",
+  "seed": "round-5-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "landing",
+    "domain": "cold-pressed-citrus-juice",
+    "brand": {
+      "name": "Sunnyrind",
+      "premise": "Sunnyrind presses blood oranges, lemons and pink grapefruit from two family groves in eastern Sicily within 24 hours of picking, and bottles the juice cold-pressed and unpasteurised."
+    },
+    "quirk": "Every bottle is stamped with the grove and the day its fruit was picked.",
+    "audience": "people who buy good juice at delis and farm shops, and the cafés that stock it",
+    "tone": "sunny, fresh and generous",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Sunnyrind",
+    "kind": "Landing page, scroll-led"
+  },
+  "summary": "[New] landing page, scroll-led · Sunnyrind (cold pressed citrus juice) · for people who buy good juice at delis and farm shops, and the cafés that stock it · sunny, fresh and generous"
+}

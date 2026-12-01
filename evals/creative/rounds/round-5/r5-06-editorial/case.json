@@ -1,0 +1,29 @@
+{
+  "id": "r5-06-editorial",
+  "seed": "round-5-hand",
+  "index": 6,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "editorial",
+    "domain": "net-mending",
+    "brand": {
+      "name": "Tidewright",
+      "premise": "Tidewright is an independent quarterly magazine about the people who keep coastal crafts alive."
+    },
+    "quirk": "Each issue has one long feature; this one is about the last three net menders of Brixholm harbour, who work in a loft above the fish market.",
+    "audience": "readers who love slow, well-made magazines",
+    "tone": "calm, patient and quietly proud",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Tidewright",
+    "kind": "Editorial long read"
+  },
+  "summary": "[New] editorial long read · Tidewright (net mending) · for readers who love slow, well-made magazines · calm, patient and quietly proud"
+}

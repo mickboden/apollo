@@ -263,6 +263,90 @@
       "brand": "Harlow & Finch Cycle Works",
       "generator": 2,
       "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-01-scroll-landing",
+      "lane": "new",
+      "artifact": "landing",
+      "domain": "cold-pressed-citrus-juice",
+      "tone": "sunny, fresh and generous",
+      "constraint": null,
+      "brand": "Sunnyrind",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-02-3d-object",
+      "lane": "new",
+      "artifact": "product-page",
+      "domain": "home-planetarium",
+      "tone": "quiet, wondrous and precise",
+      "constraint": null,
+      "brand": "Nocta",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-03-painted-poster",
+      "lane": "new",
+      "artifact": "event-poster",
+      "domain": "picture-book-fair",
+      "tone": "joyful, warm and a little silly",
+      "constraint": null,
+      "brand": "Muddle Hill Picture Book Fair",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-04-phone-task",
+      "lane": "new",
+      "artifact": "mobile-app",
+      "domain": "childrens-swim-school",
+      "tone": "cheerful, reassuring and quick",
+      "constraint": null,
+      "brand": "Wavelet",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-05-dense-screen",
+      "lane": "new",
+      "artifact": "dense-dashboard",
+      "domain": "classroom-air-quality",
+      "tone": "calm, clear and practical",
+      "constraint": null,
+      "brand": "Ventry",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-06-editorial",
+      "lane": "new",
+      "artifact": "editorial",
+      "domain": "net-mending",
+      "tone": "calm, patient and quietly proud",
+      "constraint": null,
+      "brand": "Tidewright",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-5-hand",
+      "id": "r5-07-refine-cheap",
+      "lane": "refine",
+      "artifact": "small-business-site",
+      "domain": "dog-grooming",
+      "tone": "warm, cheerful and careful",
+      "constraint": null,
+      "brand": "Wagtail Grooming Parlour",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

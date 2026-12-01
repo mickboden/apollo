@@ -1,0 +1,29 @@
+{
+  "id": "r5-05-dense-screen",
+  "seed": "round-5-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "dense-dashboard",
+    "domain": "classroom-air-quality",
+    "brand": {
+      "name": "Ventry",
+      "premise": "Ventry puts sensors in classrooms that report CO2, temperature and humidity every two minutes, across a trust of six schools."
+    },
+    "quirk": "When a room passes 1,500 ppm CO2, the site manager can send an 'open the windows' nudge to the small display in that room.",
+    "audience": "site and facilities managers at the trust, who keep this screen open all day",
+    "tone": "calm, clear and practical",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Ventry",
+    "kind": "Data-dense product screen"
+  },
+  "summary": "[New] data-dense product screen · Ventry (classroom air quality) · for site and facilities managers at the trust, who keep this screen open all day · calm, clear and practical"
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wagtail Grooming Parlour - Dog Grooming - Best Groomers in Town!!</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Comic+Neue:wght@400;700&family=Oswald:wght@500&display=swap" rel="stylesheet">
+<style>
+body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#f2f2f2 ; color:#333; }
+a { color:#0066cc; }
+.topbar { background:#e60000; color:white; text-align:center; padding:6px; font-size:13px; font-weight:bold; }
+.topbar a { color:yellow; }
+.header { background:white; padding:10px 20px; overflow:hidden; border-bottom:3px solid #ff66cc; }
+.logo { float:left; font-family:'Lobster', cursive; font-size:38px; color:#ff3399; text-shadow:2px 2px 0 #66ccff; }
+.logo img { vertical-align:middle; }
+.nav { float:right; margin-top:14px; }
+.nav a { color:#333; text-decoration:none; margin:0 7px; font-size:14px; text-transform:uppercase; font-family:'Oswald'; }
+.nav a:hover { color:#ff3399; text-decoration:underline; }
+.nav a.book { background:#28a745; color:white; padding:8px 14px; border-radius:20px; }
+.hero { position:relative; text-align:center; }
+.hero img { width:100%; height:420px; display:block; }
+.hero .text { position:absolute; top:90px; left:0; right:0; }
+.hero h1 { font-family:'Comic Neue', cursive; font-size:52px; margin:0; color:white; text-shadow: 3px 3px 6px black; }
+.hero p { color:white; font-size:20px; text-shadow:1px 1px 3px black; font-style:italic; }
+.btn { display:inline-block; padding:12px 26px; background:#007bff; color:white !important; text-decoration:none; border-radius:4px; font-size:17px; margin:6px; box-shadow:0 3px 8px rgba(0,0,0,.4); }
+.btn-orange { background:linear-gradient(#ffb347,#ff7b00); border-radius:30px; }
+.welcome { background:white; margin:25px auto; width:85%; padding:20px 30px; border:1px dashed #aaa; text-align:center; }
+.welcome h2 { font-family:'Lobster'; color:#9933cc; font-size:34px; margin:5px 0; }
+.welcome p { font-size:15px; line-height:1.4; }
+h2.title { text-align:center; font-family:'Oswald'; color:#0099cc; font-size:30px; text-transform:uppercase; letter-spacing:2px; }
+.services { text-align:center; padding:0 15px; }
+.card { display:inline-block; vertical-align:top; width:250px; background:white; margin:10px; padding:15px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.25); text-align:left; }
+.card:nth-child(2) { border-radius:0; border:2px solid #ffcc00; }
+.card:nth-child(3) { box-shadow:2px 2px 0 #333; border-radius:6px; }
+.card .icon { font-size:40px; text-align:center; }
+.card h3 { color:#ff3399; font-family:'Comic Neue'; font-size:22px; margin:8px 0; text-align:center; }
+.card p { font-size:13px; color:#666; }
+.price-tag { background:yellow; color:red; font-weight:bold; padding:2px 6px; transform:rotate(-3deg); display:inline-block; }
+.prices { width:80%; margin:20px auto; border-collapse:collapse; background:white; font-size:14px; }
+.prices th { background:#0099cc; color:white; padding:8px; border:1px solid #ccc; }
+.prices td { padding:7px; border:1px solid #ccc; text-align:center; }
+.prices tr:nth-child(even) { background:#e6f7ff; }
+.gallery { text-align:center; background:#fff0f8; padding:20px 10px; }
+.gallery img { margin:4px; border:5px solid white; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+.why { width:85%; margin:20px auto; overflow:hidden; }
+.why ul { list-style:none; padding:0; font-size:16px; }
+.why li { padding:6px 0; }
+.why li:before { content:"\2714  "; color:#28a745; font-weight:bold; }
+.why .left { float:left; width:55%; }
+.why .right { float:right; width:40%; background:#ffffcc; padding:15px; border:2px solid orange; box-sizing:border-box; }
+.reviews { background:#333 url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=1600') center/cover; padding:30px 10px; text-align:center; }
+.review { display:inline-block; width:280px; background:rgba(255,255,255,.85); margin:10px; padding:15px; font-style:italic; font-size:14px; vertical-align:top; border-radius:3px; }
+.stars { color:orange; font-size:20px; font-style:normal; }
+.booking { background:white; width:600px; max-width:92%; margin:30px auto; padding:20px; border:1px solid #ddd; box-shadow:0 0 10px #ccc; }
+.booking h2 { font-family:'Lobster'; color:#ff3399; text-align:center; font-size:32px; margin-top:0; }
+.booking label { display:block; font-weight:bold; font-size:13px; margin-top:10px; }
+.booking input, .booking select, .booking textarea { width:100%; padding:6px; border:1px solid #999; font-size:14px; box-sizing:border-box; }
+.booking button { margin-top:15px; width:100%; padding:14px; background:#ff3399; color:white; font-size:20px; border:none; font-family:'Comic Neue'; font-weight:bold; cursor:pointer; }
+.footer { background:#222; color:#999; padding:20px; font-size:12px; text-align:center; line-height:1.8; }
+.footer a { color:#66ccff; }
+.social span { display:inline-block; width:32px; height:32px; line-height:32px; border-radius:50%; color:white; margin:3px; font-weight:bold; }
+@media (max-width:700px) {
+  .logo { float:none; font-size:30px; text-align:center; }
+  .nav { float:none; text-align:center; }
+  .nav a { display:inline-block; margin:4px; font-size:12px; }
+  .hero img { height:300px; }
+  .hero .text { top:50px; }
+  .hero h1 { font-size:34px; }
+  .why .left, .why .right { float:none; width:100%; }
+  .prices { width:95%; font-size:12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">&#128054; NEW CUSTOMERS GET 10% OFF THEIR FIRST GROOM!!! &#128054; Call us now: <a href="tel:01632960418">01632 960418</a></div>
+
+<div class="header">
+  <div class="logo">&#128062; Wagtail Grooming Parlour</div>
+  <div class="nav">
+    <a href="#">Home</a> |
+    <a href="#services">Services</a> |
+    <a href="#prices">Prices</a> |
+    <a href="#gallery">Gallery</a> |
+    <a href="#reviews">Reviews</a> |
+    <a href="#about">About Us</a> |
+    <a href="#contact">Contact</a>
+    <a href="#book" class="book">BOOK NOW!</a>
+  </div>
+</div>
+
+<div class="hero">
+  <!-- Photo: Unsplash, https://unsplash.com/photos/golden-retriever-being-bathed (Unsplash Licence) -->
+  <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=1600" alt="dog">
+  <div class="text">
+    <h1>Welcome to Wagtail Grooming Parlour!</h1>
+    <p>&#11088; Pampering Your Pooch Since 2009 &#11088;</p>
+    <a href="#book" class="btn">Book An Appointment</a>
+    <a href="#prices" class="btn btn-orange">See Our Prices &raquo;</a>
+  </div>
+</div>
+
+<div class="welcome" id="about">
+  <h2>Hello and Welcome!!</h2>
+  <p>We are a family run dog grooming salon based in the old corner shop on Pellow Street. Mum (Sandra) and daughter (Jess) have been grooming dogs for over 15 years and we LOVE what we do! We treat every dog like one of our own and take extra care with nervous dogs and puppies. All breeds welcome, big or small!! After every groom your dog gets their photo on our famous "Fresh Fluff" wall in the window &#128248;&#128525;</p>
+  <p><b>Fully insured &bull; First aid trained &bull; Natural shampoos</b></p>
+</div>
+
+<h2 class="title" id="services">~ Our Services ~</h2>
+<div class="services">
+  <div class="card"><div class="icon">&#9986;&#65039;</div><h3>Full Groom</h3><p>Bath, blow dry, full haircut and styling, nails, ears cleaned, and a bandana or bow to finish! Our most popular service. Includes a complimentary "pawdicure".</p><span class="price-tag">From &pound;38</span></div>
+  <div class="card"><div class="icon">&#128705;</div><h3>Bath &amp; Brush</h3><p>A lovely warm bath with natural shampoo, blow dry and a good brush out. Perfect between grooms.</p><span class="price-tag">From &pound;25</span></div>
+  <div class="card"><div class="icon">&#128021;</div><h3>Puppy Intro</h3><p>A gentle first visit for puppies under 6 months to get used to the sounds, the table and the dryer. Lots of treats!!</p><span class="price-tag">&pound;18</span></div>
+  <div class="card"><div class="icon">&#128133;</div><h3>Nail Trim</h3><p>Quick nail clip and file. Walk-ins welcome Tues &amp; Thurs mornings.</p><span class="price-tag">&pound;8</span></div>
+</div>
+
+<h2 class="title" id="prices">Price List</h2>
+<table class="prices">
+  <tr><th>Size</th><th>Example breeds</th><th>Full Groom</th><th>Bath &amp; Brush</th></tr>
+  <tr><td>Small</td><td>Yorkie, Shih Tzu, Westie</td><td>&pound;38</td><td>&pound;25</td></tr>
+  <tr><td>Medium</td><td>Cocker Spaniel, Schnauzer</td><td>&pound;45</td><td>&pound;30</td></tr>
+  <tr><td>Large</td><td>Labrador, Golden Retriever</td><td>&pound;55</td><td>&pound;36</td></tr>
+  <tr><td>Giant</td><td>Newfoundland, St Bernard</td><td>&pound;70+</td><td>&pound;48</td></tr>
+</table>
+<p style="text-align:center;font-size:12px;color:#999">*Prices may vary depending on coat condition. Matted coats may be charged extra. Please ask!</p>
+
+<h2 class="title" id="gallery">Our Happy Customers &#128150;</h2>
+<div class="gallery">
+  <!-- Photos: Unsplash (Unsplash Licence) -->
+  <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600" width="260" height="200" alt="">
+  <img src="https://images.unsplash.com/photo-1625316708582-7c38734be31d?w=600" width="200" height="200" alt="">
+  <img src="https://images.unsplash.com/photo-1591946614720-90a587da4a36?w=600" width="300" height="200" alt="">
+  <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600" width="220" height="220" alt="">
+  <br><a href="#" class="btn" style="background:#9933cc">See More On Facebook!</a>
+</div>
+
+<div class="why">
+  <div class="left">
+    <h2 class="title" style="text-align:left">Why Choose Us?</h2>
+    <ul>
+      <li>Over 15 years experience</li>
+      <li>Calm, quiet salon - only one dog at a time!</li>
+      <li>Nervous dogs a speciality</li>
+      <li>Natural, hypoallergenic products</li>
+      <li>Free parking right outside</li>
+      <li>Loyalty card - every 10th groom FREE</li>
+    </ul>
+  </div>
+  <div class="right">
+    <h3 style="margin-top:0;color:#e60000">&#9888; Opening Hours</h3>
+    Monday: 9am - 5pm<br>Tuesday: 9am - 5pm<br>Wednesday: CLOSED<br>Thursday: 9am - 7pm<br>Friday: 9am - 5pm<br>Saturday: 9am - 2pm<br>Sunday: CLOSED<br><br>
+    <b>12 Pellow Street, Hartwell</b>
+  </div>
+</div>
+
+<div class="reviews" id="reviews">
+  <h2 class="title" style="color:white;text-shadow:2px 2px 4px #000">What Our Customers Say!</h2>
+  <div class="review"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>"Bella was so nervous at other groomers but Jess was amazing with her. She came back looking like a show dog!!" <br><b>- Karen P.</b></div>
+  <div class="review"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>"Best groomers in Hartwell. Always on time and so friendly. Highly recommend!" <br><b>- Dave M.</b></div>
+  <div class="review"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>"Lovely job on our cockapoo, and we loved seeing his photo in the window afterwards haha" <br><b>- The Okafor Family</b></div>
+</div>
+
+<div class="booking" id="book">
+  <h2>Book Your Groom Today!</h2>
+  <form onsubmit="alert('Thank you!! We will call you to confirm your booking :)'); return false;">
+    <label>Your Name *</label><input type="text" required>
+    <label>Phone Number *</label><input type="tel" required>
+    <label>Dog's Name</label><input type="text">
+    <label>Breed / Size</label>
+    <select><option>-- Please select --</option><option>Small</option><option>Medium</option><option>Large</option><option>Giant</option></select>
+    <label>Service</label>
+    <select><option>Full Groom</option><option>Bath &amp; Brush</option><option>Puppy Intro</option><option>Nail Trim</option></select>
+    <label>Preferred Date</label><input type="date">
+    <label>Anything we should know? (nervous, allergies etc)</label><textarea rows="3"></textarea>
+    <button type="submit">&#128062; SEND BOOKING REQUEST &#128062;</button>
+  </form>
+</div>
+
+<div class="footer" id="contact">
+  <div class="social"><span style="background:#3b5998">f</span><span style="background:#e1306c">ig</span><span style="background:#000">tt</span></div>
+  Wagtail Grooming Parlour | 12 Pellow Street, Hartwell | Tel: 01632 960418<br>
+  &copy; 2009 - 2024 Wagtail Grooming Parlour. All Rights Reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms &amp; Conditions</a><br>
+  Website by WebsiteMaker
+</div>
+
+</body>
+</html>

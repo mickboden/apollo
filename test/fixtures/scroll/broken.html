@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scroll broken</title>
+<style>
+body{margin:0;background:#F4F1EA;color:#1D1B17;font:18px/1.55 Georgia,serif}
+main{max-width:46ch;margin:0 auto;padding:12vh 24px}
+section{min-height:110vh}h2{font-size:32px;margin:0 0 16px}
+.kite{position:fixed;left:50%;top:30vh;width:120px;height:120px;margin-left:-60px;pointer-events:none}
+.kite svg{width:100%;height:100%;display:block}
+.reveal{opacity:0;transition:opacity .4s}.reveal.in{opacity:1}
+</style></head><body>
+<div class="kite" data-motion="scroll" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 2 L52 98 M2 50 L98 50" stroke="#C2410C" stroke-width="6"/></svg></div>
+<main>
+<section><h2>One</h2><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p></section>
+<section><h2>Two</h2><p class="reveal" data-never>This paragraph waits for a reveal that is never triggered, so it stays invisible in the middle of the screen.</p><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p></section>
+<section><h2>Three</h2><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p><p>The kite is pinned over the middle of the column, so as the page scrolls it runs straight through the words people are trying to read here.</p></section>
+</main>
+</body></html>

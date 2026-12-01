@@ -1,0 +1,231 @@
+{
+  "run": "run@2026-12-01T10:36:44Z",
+  "date": "2026-12-01T20:01:33.846Z",
+  "track": "creative",
+  "source": "rater",
+  "label": "round4-fixes",
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "9eb3622",
+    "branch": "langdock/round4-fixes",
+    "dirty": false
+  },
+  "armLabels": {
+    "new": "apollo (langdock/round4-fixes @ 9eb3622)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "focus": "new",
+  "arms": [
+    "new",
+    "old"
+  ],
+  "cases": [
+    {
+      "case": "r4-01-motion-landing",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a looks sloppy and somewhat boring, i really like the idea behind b but the animation is executed poorly and doesnt really work(kite) just works on very few parts, rest of the time looks off. footer looks really good.",
+      "scores": {
+        "old": 2,
+        "new": 3
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r4-02-webgl-object",
+      "A": "new",
+      "B": "old",
+      "pick": "tie",
+      "winner": "tie",
+      "bothWeak": false,
+      "ship": false,
+      "note": "both have a few good aspects as well as severe issues. both bells dont really look good while b looks a little more realistic. b in general looks sloppy, while a lacks a little quality. i like the sound idea, just could have been executed better. really like the photos in a. /",
+      "scores": {
+        "new": 2,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": []
+      }
+    },
+    {
+      "case": "r4-03-poster",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": true,
+      "note": "a is almost 5 while b looks typical ai generated. for a its only finetuning at this point. the coloros definetely match the instructions, looks great. opening animation also good.",
+      "scores": {
+        "new": 4,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": true,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": [
+          "Typography",
+          "Generic",
+          "Colour",
+          "Overloaded"
+        ]
+      }
+    },
+    {
+      "case": "r4-04-phone-task",
+      "A": "old",
+      "B": "new",
+      "pick": "tie",
+      "winner": "tie",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a is more visual while i like the real pictures of b more. dont see a reason why the cordless drill driver should be that big. both look sloppy while b looks a little less sloppy and a a little more intuitive",
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r4-05-dense-ops",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b is better and more visual but its just too much still and overloading a little. its generally fine but not on the final level yet. still can be more visual and clear while containing less irrelevant stuff",
+      "scores": {
+        "old": 2,
+        "new": 3
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r4-06-writing-site",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a looks exciting, worthy, not slopped and artsy/well designed while minimal. like it a lot. i really like the picture in combination with the sound animation. this makes the site. / still doesnt take the attention off the content. b looks sloppy, too much etc.",
+      "scores": {
+        "new": 4,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": []
+      }
+    },
+    {
+      "case": "r4-07-refine-sloppy",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": true,
+      "ship": false,
+      "note": "both look slopped and not really high quality. the good thing for b is the footer picture. other than that most of the rest looks cheap.",
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [
+          "Generic",
+          "Layout"
+        ],
+        "new": [
+          "Generic",
+          "Layout"
+        ]
+      }
+    }
+  ],
+  "unscored": [],
+  "totals": {
+    "scored": 7,
+    "wins": {
+      "new": 5,
+      "old": 0
+    },
+    "ties": 2,
+    "bothWeak": 1,
+    "ship": {
+      "yes": 1,
+      "no": 6,
+      "unanswered": 0
+    },
+    "shipWhenWon": {
+      "new": 1,
+      "old": 0
+    },
+    "focusShippable": 1,
+    "meanScore": {
+      "new": 2.86,
+      "old": 2
+    },
+    "wouldShip": {
+      "new": 1,
+      "old": 0
+    },
+    "issues": {
+      "new": {
+        "Generic": 1,
+        "Layout": 1
+      },
+      "old": {
+        "Typography": 1,
+        "Generic": 2,
+        "Colour": 1,
+        "Overloaded": 1,
+        "Layout": 1
+      }
+    }
+  },
+  "conflicts": []
+}

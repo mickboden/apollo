@@ -16,4 +16,4 @@ Recorded in `history.json` with `"seed": "round-4-hand"` and `"handWritten": tru
 
 ## Run
 
-Run on 2026-12-01: Apollo from `langdock/round4-fixes` @ 9eb3622 against a baseline with no Apollo and no design skills, same prompts, one Langdock sub-agent per arm, all 14 in parallel. `run/` holds run.json, per-arm timings and the Apollo arms' critic-bar verdicts and gate results. The arm outputs and the A/B key are not committed, so nothing here maps a rater side to an arm. The blind rater was built with `node evals/rater.mjs build <runRoot> --round round4`.
+Run on 2026-12-01: Apollo from `langdock/round4-fixes` @ 9eb3622 against a baseline with no Apollo and no design skills, same prompts, one Langdock sub-agent per arm, all 14 in parallel. `run/` holds run.json, per-arm timings and the Apollo arms' critic-bar verdicts and gate results. The arm outputs are not committed. The A/B key (`run/sheets-key.json`) and the scored result (`run/rater-result.json`, also appended to `evals/ledger/creative.jsonl`) were added after the owner rated; see `results.md`. The blind rater was built with `node evals/rater.mjs build <runRoot> --round round4`.

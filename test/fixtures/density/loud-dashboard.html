@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loud</title>
+<style>
+  body{margin:0;font:13px/1.3 Helvetica,Arial,sans-serif;color:#111;background:#fff}
+  .ticker{white-space:nowrap;overflow:hidden;background:#111;color:#f60}
+  .ticker span{display:inline-block;animation:run 8s linear infinite}
+  @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px}
+  .cell{border:1px solid #f60;padding:4px;color:#f60}
+</style></head>
+<body>
+<div class="ticker"><span>Booked · Booked · Booked · Booked · Booked · Booked · Booked · Booked</span></div>
+<div class="grid" id="g"></div>
+<script>const g = document.getElementById('g'); for (let i = 0; i < 120; i++) { const d = document.createElement('div'); d.className = 'cell'; d.textContent = 'Row ' + (i + 1); g.appendChild(d); }</script>
+</body></html>

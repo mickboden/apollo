@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { findChrome } from '../scripts/lib/cdp.mjs';
+import { measureDensity, judge, hueFamily, resolveType, LIMITS } from '../scripts/lib/density.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const FX = join(here, 'fixtures/density');
+const skip = findChrome(process.env) ? false : 'Chrome not installed';
+const out = () => mkdtempSync(join(tmpdir(), 'apollo-density-'));
+const cli = (env, ...a) => spawnSync(process.execPath, [join(here, '../scripts/cli.mjs'), ...a], { encoding: 'utf8', env: { ...process.env, ...env } });
+const rules = (r) => [...new Set(r.findings.map((f) => f.rule))].sort();
+
+test('hue families, type aliases and budgets', () => {
+  assert.equal(hueFamily(0), 'red');
+  assert.equal(hueFamily(30), 'orange');
+  assert.equal(hueFamily(120), 'green');
+  assert.equal(hueFamily(220), 'blue');
+  assert.equal(resolveType('mobile-screen'), 'app');
+  assert.equal(resolveType('app-home'), 'dashboard');
+  assert.equal(resolveType('nonsense'), null);
+  for (const t of ['dashboard', 'dataviz']) assert.ok(LIMITS[t].signal && LIMITS[t].still, t);
+  assert.ok(LIMITS.app.still, 'phone app screens stay still');
+  assert.ok(!LIMITS.landing.still, 'expressive pages may have a signature loop');
+  assert.ok(LIMITS.app.fold[1] <= 18, 'a phone screen shows little at once');
+});
+
+test('judge: monochrome data, ambient motion and overload on a data screen; a note only on a landing', () => {
+  const m = { fold: 114, pageItems: 200, screens: 1, sizes: [[22, 1], [13, 1]], families: ['a'], chroma: [30, 31, 32, 28], prose: [], anims: [{ name: 'run', target: '.ticker' }], moved: [] };
+  const d = judge(m, { type: 'dashboard', width: 1440, phone: false }).findings.map((f) => f.rule).sort();
+  assert.deepEqual(d, ['ambient-motion', 'fold-overload', 'monochrome-data', 'page-overload']);
+  const l = judge({ ...m, fold: 5, pageItems: 20 }, { type: 'landing', width: 1440, phone: false }).findings.map((f) => f.rule);
+  assert.deepEqual(l, ['ambient-motion-note']);
+  const sig = judge({ ...m, fold: 20, pageItems: 40, anims: [], chroma: [0, 2, 40, 41, 120, 121] }, { type: 'dashboard', width: 1440, phone: false }).findings;
+  assert.deepEqual(sig, []);
+});
+
+test('quiet landing → within budget', { skip, timeout: 60000 }, async () => {
+  const r = await measureDensity(join(FX, 'quiet-landing.html'), { type: 'landing', outDir: out() });
+  assert.deepEqual(r.findings, []);
+  assert.equal(r.views.length, 2);
+});
+
+test('loud dashboard → fold overload, monochrome data, ambient ticker', { skip, timeout: 60000 }, async () => {
+  const r = await measureDensity(join(FX, 'loud-dashboard.html'), { type: 'dashboard', widths: [1440], outDir: out() });
+  assert.ok(rules(r).includes('monochrome-data'));
+  assert.ok(rules(r).includes('ambient-motion'));
+  assert.ok(rules(r).includes('fold-overload'));
+});
+
+test('signal dashboard → status colours count as signal, no findings', { skip, timeout: 60000 }, async () => {
+  const r = await measureDensity(join(FX, 'signal-dashboard.html'), { type: 'dashboard', widths: [1440], outDir: out() });
+  assert.deepEqual(r.findings, []);
+  assert.ok(r.views[0].signalFamilies.length >= 3, r.views[0].signalFamilies);
+});
+
+test('sloppy type → too many sizes, long measure, tight leading', { skip, timeout: 60000 }, async () => {
+  const r = await measureDensity(join(FX, 'sloppy-type.html'), { type: 'landing', widths: [1440], outDir: out() });
+  assert.deepEqual(rules(r), ['leading-tight', 'measure-long', 'type-sizes']);
+});
+
+test('cli density: 0 within budget, 1 on findings with density.json, 2 on unknown type or no Chrome', { skip, timeout: 90000 }, () => {
+  assert.equal(cli({}, 'density', join(FX, 'quiet-landing.html'), '--type', 'landing', '--out', out()).status, 0);
+  const d = out();
+  const bad = cli({}, 'density', join(FX, 'loud-dashboard.html'), '--type', 'dashboard', '--out', d);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /FAIL monochrome-data/);
+  assert.ok(JSON.parse(readFileSync(join(d, 'density.json'), 'utf8')).findings.length);
+  assert.equal(cli({}, 'density', join(FX, 'quiet-landing.html'), '--type', 'spaceship').status, 2);
+});
+
+test('cli density without Chrome → exit 2', () => {
+  const r = cli({ CHROME_PATH: '/nonexistent' }, 'density', join(FX, 'quiet-landing.html'), '--type', 'landing', '--out', out());
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /density not run/);
+});

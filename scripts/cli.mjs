@@ -23,6 +23,9 @@ export const COMMANDS = {
   migrate: 'Move overlapping design skills aside (reversible): migrate [--dry-run] [--undo]',
   locate: 'Find an upstream skill folder: locate <skill> (or <plugin>:<skill>)',
   bar: 'The quality bar per artifact type: bar --list | bar <type> [--project dir] | bar compare <build> --refs <a,b> [--type t]',
+  direction: 'Is the style decided from the brief (ground, colour, type, tools, why)? direction [--project dir] [--file path] [--brief "..."] [--json]',
+  style: 'Read the look a build shipped and compare it with its Direction: style <url|file> [--project dir] [--json]',
+  variety: 'Does a round of outputs share one look (ground, two-tone headlines, display face)? variety <file|dir|url...> [--json]',
   'eval-deck': 'Build or score a blind A/B deck: eval-deck <dirA> <dirB> --out <dir> [--cases-dir <dir>] | --score <dir>',
 };
 

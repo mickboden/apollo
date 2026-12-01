@@ -13,7 +13,7 @@ You look at finished work with fresh eyes and one question: **what here looks AI
 
 ## Inputs you should have
 
-Screenshot paths (phone, desktop, light, dark), before-screenshots when it was a refine, the URL or files, the source paths, the dials, the never-list, the top reference, and the **quality words** from the request (for the brief-fit check). You should **not** have the build conversation. If you were given it, ignore it.
+Screenshot paths (phone, desktop, light, dark), before-screenshots when it was a refine, the URL or files, the source paths, the dials, the never-list, the top reference, the **quality words** from the request (for the brief-fit check), and the request in the person's words with the project's **Direction** (`.design/project.md`, `## Direction`) for the style check. You should **not** have the build conversation. If you were given it, ignore it.
 
 ## Method
 
@@ -28,6 +28,7 @@ Screenshot paths (phone, desktop, light, dark), before-screenshots when it was a
 7b. **Overload.** Read `density.json` from the brief (or run `cli.mjs density <url> --type <type>`): open fold, page or type-size findings are `overload`. Name the cut list you'd make.
 7c. **Colour as signal.** On a dashboard or data screen, does each status have its own colour, separate from the accent? If not, `monochrome-data`. Anything looping on working UI is `ambient-loop`.
 8. **Close copies.** If it closely resembles one known site or one reference, say which.
+8a. **Style fit** (`house-style`, `style-why`). Read the request and the Direction (`style.md` in the references folder). Does the page look like *this* prompt, or like Apollo's habit (a dark ground, a headline half in ink and half greyed out, one grotesk, an orange accent) on a brief that didn't ask for it? Does the Direction's WHY name the brief's cues, and does the build deliver them? Run `cli.mjs style <url> --project <project root>` if no style output was given. A bright brief built dark, an unchosen two-tone line, or a why that fits any brief is a fail.
 9. **The bold move.** Name the surface's one bold, ownable move (base-taste.md §0). If there isn't one, or it's too timid to survive the memory test ("what would someone describe an hour later?"), that's a `no-signature-move` finding.
 10. **Brief-fit.** For each quality word you were given ("vibey", "catchy", "less generic", "premium", "calmer", "bolder"…), answer **met** or **not met** honestly, as the person would. Compare with the before state if you have it: a change that only removed things rarely meets "vibey" or "less generic". For every not met, name the move that's missing.
 

@@ -1,16 +1,18 @@
 import { join } from 'node:path';
 import { parseArgs } from '../args.mjs';
-import { BAR_TYPES, BAR_ALIASES, resolveType, barFor, listBar } from '../bar.mjs';
+import { BAR_TYPES, BAR_ALIASES, GROUNDS, resolveType, barFor, listBar, groundOf } from '../bar.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 
 const USAGE = `Usage:
   bar --list                                   types and their references
-  bar <type> [--project dir] [--json]          the bar for a type: your liked references first, then the library
+  bar <type> [--project dir] [--ground light|mid|dark] [--json]
+                                               the bar for a type: your liked references first, then the library;
+                                               --ground puts references on the direction's ground first
   bar compare <build url|file> --refs <a,b> [--type <type>] [--out dir] [--settle ms] [--json]
                                                shoot the build and references side by side (refs: URLs or library names)`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['project', 'refs', 'type', 'out', 'settle'], boolean: ['json', 'list'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['project', 'refs', 'type', 'out', 'settle', 'ground'], boolean: ['json', 'list'] });
   if (flags.list) {
     const l = listBar();
     if (flags.json) console.log(JSON.stringify(l, null, 2));
@@ -22,16 +24,20 @@ export async function run(argv) {
   if (first === 'compare') return compare(rest[0], flags);
   const type = resolveType(first);
   if (!type) { console.error(`bar: unknown type "${first}". Types: ${BAR_TYPES.join(', ')}. Also accepted: ${Object.keys(BAR_ALIASES).join(', ')}`); return 2; }
-  const bar = barFor(type, { projectDir: flags.project || process.cwd() });
+  if (flags.ground && !GROUNDS.includes(flags.ground)) { console.error(`bar: --ground is one of ${GROUNDS.join(', ')}`); return 2; }
+  const bar = barFor(type, { projectDir: flags.project || process.cwd(), ground: flags.ground });
   if (flags.json) { console.log(JSON.stringify(bar, null, 2)); return 0; }
   const out = [`# The bar: ${bar.title}${type !== first.toLowerCase() ? ` (nearest type for "${first}")` : ''}`, '', bar.intro, '', bar.weak ? `Weak versions do: ${bar.weak}` : '', ''];
   for (const r of bar.refs) {
-    out.push(`## ${r.name}${r.layer !== 'base' ? `  [${r.layer === 'top' ? 'top tier' : r.layer}${r.love ? ', ♥' : r.score ? `, ${r.score}/5` : ''}]` : ''}`, r.url || '(described in words; no public page)');
+    const g = groundOf(r);
+    out.push(`## ${r.name}${r.layer !== 'base' ? `  [${r.layer === 'top' ? 'top tier' : r.layer}${r.love ? ', ♥' : r.score ? `, ${r.score}/5` : ''}]` : ''}${g ? `  (${g} ground)` : ''}`, r.url || '(described in words; no public page)');
     if (r.layer === 'top') { for (const k of ['Bar for', 'Signature move', 'Borrow']) if (r.fields[k]) out.push(`- ${k}: ${r.fields[k]}`); }
     else if (r.layer === 'base') { for (const k of ['Signature move', 'Borrow']) if (r.fields[k]) out.push(`- ${k}: ${r.fields[k]}`); }
     else { if (r.why) out.push(`- Why: ${r.why}`); if (r.borrow) out.push(`- Borrow: ${r.borrow}`); }
     out.push('');
   }
+  const spread = GROUNDS.map((x) => `${bar.refs.filter((r) => groundOf(r) === x).length} ${x}`).join(', ');
+  out.push(`Grounds in this bar: ${spread}. Pick references on the direction's ground (style.md), not the first famous one.`);
   out.push(`Full analysis: skills/director/references/bar/${type}.md${bar.refs.some((r) => r.layer === 'top') ? ' and bar/top.md (top tier)' : ''}`);
   console.log(out.join('\n'));
   return 0;

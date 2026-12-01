@@ -60,7 +60,7 @@ A module that is empty *because the data does not exist yet* stays (with one qui
 ## Hierarchy rules
 
 - One element may be large (40–88px). Everything else lives on a compact UI scale (11–17px body, about 24px page titles).
-- Two-tone headlines (the last word or second line at about 50% ink) are a good way to make a large line calmer.
+- A large line is set in one tone by default; calm comes from size, measure and space around it. A two-tone line (part ink, part greyed out) is a toolbox treatment the Direction has to earn ([style.md](style.md)), not a way to calm every headline.
 - Labels: 11–12px, uppercase only if the product already does it, with letter-spacing .08–.12em.
 - Numbers in tables and stats: tabular figures.
 - Wrap text rather than truncate. Raise breakpoints for two-column layouts (about 1180px) when the product is often used zoomed in.

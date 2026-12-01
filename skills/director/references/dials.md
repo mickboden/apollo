@@ -26,11 +26,11 @@ In an Explore or New round, the three main concepts sit at the chosen level; the
 |---|---|
 | `brand-exact` | Use the brand profile's tokens exactly. Nothing invented. |
 | `neutral-accent` | Neutral ground, near-black ink, one accent for action. Further colours only to encode meaning. |
-| `two-tone` | Two brand colours share the stage (for example ink and one strong colour in large fields), still no washes. |
+| `two-tone` | Two brand *colours* share the stage (for example ink and one strong colour in large fields), still no washes. Not the two-tone headline (part ink, part grey); that is a type treatment in the style toolbox. |
 | `expressive` | A richer palette, built from the references and brand, each colour with a job. For campaigns and showcase pieces. |
-| `dark-stage` | A dark ground as the deliberate stage (openings, showcases, media-heavy pages), with light ink and one accent. |
+| `dark-stage` | A dark ground with light ink and one accent, only when the Direction's GROUND is dark and the brief earns it (night, cinema, a club, the sky, a dark brand). "Opening" or "showcase" alone does not. |
 
-Colour proposals always come from the references and brand tokens, never from nothing. On the dials board, each colour option is shown as real swatches applied to a small version of the screen.
+The ground (light, mid or dark) is not a dial default: it is picked per brief in the Direction ([style.md](style.md)), and the colour dial is pre-set from it. Colour proposals always come from the references and brand tokens, never from nothing. On the dials board, each colour option is shown as real swatches applied to a small version of the screen.
 
 ## motion (default `calm`)
 

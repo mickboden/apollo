@@ -6,9 +6,9 @@ One list, one source: `scripts/lib/slop/rules.json`. The linter checks rules mar
 
 **Beige or warm-paper ground** · fail · checked by lint and critic
 
-Why: Warm beige grounds are the most common AI-template tell and read as generic, not crafted.
+Why: Warm beige grounds are the most common AI-template tell and read as generic, not crafted. Warm paper is earned only when the brief brings it (a book, a printed archive, a hand-drawn line over photographs).
 
-Instead: A cool neutral ground (light grey or white) with near-black ink. Warmth, if wanted, comes from photography and one accent.
+Instead: Pick the ground from the brief (style.md): white or a cool light grey, a mid colour field, a painted world, or dark when the subject earns it. Warmth, if wanted, comes from photography, illustration and colour, not from a tinted page.
 
 ### gradient-text
 
@@ -16,7 +16,7 @@ Instead: A cool neutral ground (light grey or white) with near-black ink. Warmth
 
 Why: Gradient-filled headlines are decoration; emphasis comes from size or weight.
 
-Instead: Solid ink. Emphasis from size, weight, or a two-tone line (second half at ~50% ink).
+Instead: Solid ink. Emphasis from size, weight, case or a second face. (The two-tone line is not a stand-in; it is a toolbox treatment the Direction has to earn, style.md.)
 
 ### side-stripe
 
@@ -148,11 +148,11 @@ Instead: One accent for action. Further colours only where each encodes a catego
 
 ### dark-page-default
 
-**Very dark full pages by default** · warn · checked by critic
+**Dark pages the brief did not ask for** · fail · checked by critic
 
-Why: Dark full pages feel drastic unless dark is the deliberate stage of the piece.
+Why: A near-black page with grey secondary text became the house look: the briefs differed, the ground did not. "Showcase" or "opening" alone does not earn dark; the subject, the medium or the scene has to.
 
-Instead: Light by default. Dark only as the deliberate stage (an opening, a showcase) or a real dark theme.
+Instead: The ground comes from the Direction (style.md), picked from this brief: light, mid or dark, with its reason. Dark when the subject lives in the dark (night, cinema, a club, the sky), the medium is a screen in a dark room, or the brand is dark; a real dark theme is a theme, not a stage. When cream and serif are spent, the answer is not automatically black: try white, a colour field or a painted world.
 
 ### serif-italic-display
 
@@ -409,3 +409,19 @@ Instead: In Fix and Refine, judge the start page against the bar first. If it is
 Why: Almost-there work loses on details: an arbitrary type scale, long or ragged measure, uneven spacing, no small purposeful motion on the controls.
 
 Instead: Run the finish pass (finish.md): type scale and leading, measure and rag, spacing rhythm on one scale, and two or three small purposeful micro-interactions.
+
+### house-style
+
+**House look instead of the brief's style** · fail · checked by critic
+
+Why: The same dark ground, two-tone headline (part ink, part greyed out), grotesk and orange accent on every brief: Apollo's habit, not this prompt's answer. Each of these is a tool; none is a default.
+
+Instead: Build what the Direction picked (style.md). If the build reads as the house look and the Direction didn't choose each piece for a reason in the brief, change the build: a bright ground, one-tone headlines, a face from the subject's world, a colour from its brand. `cli.mjs style` reports ground, headline treatment and faces; across a round, `cli.mjs variety` flags the same answer to different briefs.
+
+### style-why
+
+**No reason the style fits this prompt** · fail · checked by critic
+
+Why: A style that could be pasted onto any other brief was not chosen. The Direction's WHY line has to name what in this prompt (audience, subject, mood, medium, assets) the ground, type and tools answer.
+
+Instead: One sentence that ties the picks to the brief's own words: "a children's bakery for parents on a phone: bright, warm, round type, the pastries as photographs". Generic praise (modern, clean, premium, bold) is not a reason. `cli.mjs direction` checks it.

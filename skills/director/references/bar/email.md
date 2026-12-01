@@ -14,6 +14,7 @@ The best brand emails are built as one 560-720px table column that still reads w
 - **Density:** Long scroll but one idea per screen: headline, one paragraph, one blue pill; five numbered steps each get a heading plus two lines.
 - **Imagery:** Studio product renders on near-white, cut out with no background, one large hero pair then two small single-phone crops with colour-swatch dots.
 - **Colour:** Ground #fbfbfd/#f5f5f7, ink #1d1d1f with greys #424245 and #6e6e73, link/CTA blue #06c as the only accent.
+- **Ground:** light
 - **Motion:** None / static.
 - **Signature move:** A numbered 1-5 checklist set in big live type, turning a sales email into instructions.
 - **Borrow:** Write the email as numbered steps with a 32-40px heading per step and one CTA repeated only at top and bottom.
@@ -26,6 +27,7 @@ The best brand emails are built as one 560-720px table column that still reads w
 - **Density:** Hero headline plus one paragraph above the fold, then the event card, then a short bulleted agenda and speaker headshots; nothing decorative between.
 - **Imagery:** No photography except small circular speaker portraits; the hero carries Stripe's blurred gradient as a background image fading to white.
 - **Colour:** White ground, navy ink, slate body, Stripe purple #635bff reserved for the wordmark, the card rule, the eyebrow label and the button.
+- **Ground:** light
 - **Motion:** None / static.
 - **Signature move:** The signature gradient as a corner glow behind live text, so the email is unmistakably Stripe even with images blocked.
 - **Borrow:** Put all logistics (date, time, format, one button) in one tinted card with a coloured top rule, separate from the persuasive copy.
@@ -38,6 +40,7 @@ The best brand emails are built as one 560-720px table column that still reads w
 - **Density:** Very sparse: a four-line poem with attribution opens the email before any selling; sections separated by hairlines and band changes, not boxes.
 - **Imagery:** One moody, low-key interior photograph with the wordmark reversed out of it; product shots are small cut-out bottles on the tinted band.
 - **Colour:** Warm off-white #fffef2 ground, #333 ink, a beige band and a sage band for sections, charcoal #252525 footer; it ships light and dark colour-scheme styles.
+- **Ground:** light
 - **Motion:** None / static.
 - **Signature move:** Opening with a short poem in body size, so the first thing read is tone, not offer.
 - **Borrow:** Use outlined rectangular buttons with a right-aligned arrow and section bands of slightly different warm tints instead of cards.
@@ -50,6 +53,7 @@ The best brand emails are built as one 560-720px table column that still reads w
 - **Density:** Medium: hero, two paragraphs, three repeats of one pill CTA, two program cards each with an image, title and three lines.
 - **Imagery:** Flat brand illustration (smiling sun character, leaves, stars) with crisp edges; card images reuse the same character in program colours.
 - **Colour:** Saturated blue hero, orange logo dot #ff6700, white body panel, ink #3a3938, blue pill buttons with 32px radius; footer on a pale pink tint.
+- **Ground:** mid
 - **Motion:** None / static.
 - **Signature move:** A mascot illustration rising from the bottom edge of the hero like a sunrise, cropped by the panel.
 - **Borrow:** Crop the hero illustration at the panel edge so it feels like it continues past the email.
@@ -62,6 +66,7 @@ The best brand emails are built as one 560-720px table column that still reads w
 - **Density:** Dense but scannable: each event is image, date, artist, venue, button; about three events per viewport.
 - **Imagery:** Personalised artist press photos, square crops, no treatment; a small app-screen illustration near the end.
 - **Colour:** True black ground, white ink, a coral #ff7163 headline and primary pill, white-outline secondary pills; Spotify green #1ed760 is held back to small details.
+- **Ground:** dark
 - **Motion:** None / static.
 - **Signature move:** Full dark-mode-native design: black ground set in the HTML, so it looks identical in light and dark clients.
 - **Borrow:** One filled pill for the top item and outlined pills for every repeat, so hierarchy survives a long list of identical actions.

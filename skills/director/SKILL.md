@@ -17,7 +17,7 @@ Outside the plugin (the skill copied by hand, or `${CLAUDE_PLUGIN_ROOT}` still s
 1. Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs context --project <project root>`. It merges base taste, the personal profile, any brand profiles and the project layer, and prints the dials, the never-list, the top reference, the lessons and any notices. Keep this output; every agent you brief gets it.
 2. If it reports **no personal profile**, offer to create one in at most three questions ([references/profiles.md](references/profiles.md), "First run"). The person can skip; base taste then applies alone.
 3. If the project has no `.design/` folder and the work is more than a tweak, run `cli.mjs project init` (with `--brand <name>` when a brand profile applies).
-4. Read [references/base-taste.md](references/base-taste.md). It is the default eye and outranks any upstream skill.
+4. Read [references/base-taste.md](references/base-taste.md). It is the default eye and outranks any upstream skill. Base taste says how to do a style well; it doesn't pick the style. In New, Explore and any restyle, read [references/style.md](references/style.md) and write the **Direction** from the brief (ground, colour, type, tools, and one WHY line) before dials or concepts; `cli.mjs direction` checks it.
 5. **Superpowers, if installed** (`doctor` reports it): outside Tweak, its process skills apply at the points listed in [references/upstream.md](references/upstream.md), "Process skills". Apollo's lanes, loop caps, base taste, profile and gates win; it never adds a question round in Tweak or Fix, never raises a loop cap and never holds up a hand-over.
 
 ## 2. Pick the lane
@@ -84,6 +84,7 @@ Every brief contains:
 3. The project root, the target files or URL, and how to run it (dev server command and URL).
 4. The contract path (`.design/contract.md`) and, for builds, the agreed picks.
 3a. The **core task** from the contract (one line plus its flow file, `.design/flow.json`), for specialists and critics alike.
+3b. The **Direction** block from `.design/project.md` ([references/style.md](references/style.md)): the brief read, the style picks and the WHY line. Specialists build it; critics judge the build against it (`house-style`, `style-why`).
 4a. For specialists in New, Refine and Explore: the artifact type (nearest one in [references/bar/README.md](references/bar/README.md)). They aim at the bar before building: 2–3 references from `cli.mjs bar <type>`, the moves to borrow and the one ownable move, written into the contract's **Bar** section. Imagery follows [references/imagery.md](references/imagery.md); an email follows [references/email.md](references/email.md).
 4b. For critics: the **quality words** from the request ("vibey", "catchy", "less generic", "premium", "calmer"…) for the brief-fit check, and before-screenshots on a refine.
 5. The gates the agent must run before returning ([references/gates.md](references/gates.md)).
@@ -125,7 +126,7 @@ Nothing is handed over before the gates for the lane have run. The hand-over mes
 3. **Screenshots:** phone and desktop, light and dark (paths from the render gate). Open or link them.
 4. **Motion:** the flipbook path for each animation that matters.
 5. **Bar:** the references it was judged against and the verdict; if it still fails after the craft loop, the gap goes up in point 2.
-6. **Gates:** one line each, including quiet pass (the cut list), flow, density and finish: passed, failed (with what remains), or **not run** (with why). A failed flow gate is never handed over as done; it goes up in point 2. Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
+6. **Gates:** one line each, including quiet pass (the cut list), flow, density, finish and style (the Direction's ground and WHY line, and whether `cli.mjs style` matched it): passed, failed (with what remains), or **not run** (with why). A failed flow gate is never handed over as done; it goes up in point 2. Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
 7. **What changed:** a short list.
 8. **Next:** "It runs locally at <url>. Say go and I'll commit/push."
 
@@ -144,11 +145,13 @@ Push, deploy or publish only on an explicit go.
 - Hand over a result that failed brief-fit or the bar check as if it were done.
 - Hand over a screen whose core task can't be walked on a phone (the flow gate failed or didn't run), however polished it looks.
 - Hand over a surface without its one bold move (base-taste.md §0). Clean and forgettable is a failure.
+- Reach for a house look the brief didn't ask for: a dark ground, a two-tone headline, a grotesk and an orange accent by habit. Each is a tool the Direction picks for a reason in this prompt ([references/style.md](references/style.md)).
 - Put profile content, brand values or private names into anything public. Run `cli.mjs privacy <folder>` before publishing.
 
 ## References
 
 - [references/base-taste.md](references/base-taste.md): the default eye
+- [references/style.md](references/style.md): style from the brief, the Direction block, the toolbox and the style range
 - [references/density.md](references/density.md): the information budget
 - [references/restraint.md](references/restraint.md): the quiet pass and budgets per artifact type
 - [references/core-task.md](references/core-task.md): core task first, phone-native patterns, the flow gate

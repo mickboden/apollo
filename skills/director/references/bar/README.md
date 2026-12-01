@@ -2,7 +2,7 @@
 
 A public reference library: for each kind of artifact, 4–5 pieces of work a top studio would be proud of, with a concrete analysis of what makes each one land. It exists so that "good" means **good next to these**, not "passes the rules". The specialist aims at it before building ([gates.md](../gates.md), "Bar check and craft loop"); the bar critic puts the build next to two of them afterwards.
 
-Each file: what the best examples share, the tell-tale moves of weak versions, then per reference its URL and eight lines (Type, Grid, Density, Imagery, Colour, Motion, Signature move, Borrow). URLs and analysis only: no screenshots or assets are stored. Screenshots are taken at run time into `.apollo/bar/`, which is never committed.
+Each file: what the best examples share, the tell-tale moves of weak versions, then per reference its URL and nine lines (Type, Grid, Density, Imagery, Colour, Ground, Motion, Signature move, Borrow). **Ground** is `light`, `mid` or `dark`: what the page mostly sits on. The library spans grounds on purpose (most references are light, a few mid, a few dark), so that no ground is the bar by default. URLs and analysis only: no screenshots or assets are stored. Screenshots are taken at run time into `.apollo/bar/`, which is never committed.
 
 | Type | File | Use it for |
 |---|---|---|
@@ -27,7 +27,7 @@ Each file: what the best examples share, the tell-tale moves of weak versions, t
 
 ## How to use it
 
-1. `cli.mjs bar <type> --project <root>` prints the bar for a type: the person's own liked references first, then this library.
+1. `cli.mjs bar <type> --project <root>` prints the bar for a type: the person's own liked references first, then this library, each tagged with its ground. Add `--ground light|mid|dark` (the Direction's ground, [style.md](../style.md)) to list references on that ground first in each layer, so a bright brief aims at the best bright work instead of a dark showcase.
 2. Before building, the specialist picks **2–3 references** that fit the brief and the dials (not the famous one by default), and writes in the contract's **Bar** section: the reference names and URLs, the **moves to borrow** (one concrete move from each, rebuilt in the product's own material, never a copy of a page), and the **one ownable move** that is this product's own.
 3. After the build, the bar critic runs `cli.mjs bar compare <build> --refs <two of them> --type <type> --out .apollo/bar/<round>`, looks at the sheet and answers: would a top studio ship this next to these? What is the single biggest visual gap?
 

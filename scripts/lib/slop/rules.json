@@ -2,7 +2,7 @@
   {
     "id": "beige-ground",
     "title": "Beige or warm-paper ground",
-    "why": "Warm beige grounds are the most common AI-template tell and read as generic, not crafted.",
+    "why": "Warm beige grounds are the most common AI-template tell and read as generic, not crafted. Warm paper is earned only when the brief brings it (a book, a printed archive, a hand-drawn line over photographs).",
     "detect": "both",
     "severity": "fail",
     "matcher": {
@@ -294,10 +294,10 @@
   },
   {
     "id": "dark-page-default",
-    "title": "Very dark full pages by default",
-    "why": "Dark full pages feel drastic unless dark is the deliberate stage of the piece.",
+    "title": "Dark pages the brief did not ask for",
+    "why": "A near-black page with grey secondary text became the house look: the briefs differed, the ground did not. \"Showcase\" or \"opening\" alone does not earn dark; the subject, the medium or the scene has to.",
     "detect": "critic",
-    "severity": "warn"
+    "severity": "fail"
   },
   {
     "id": "serif-italic-display",
@@ -548,6 +548,20 @@
     "id": "unfinished-finish",
     "title": "Missing the final fine-tuning",
     "why": "Almost-there work loses on details: an arbitrary type scale, long or ragged measure, uneven spacing, no small purposeful motion on the controls.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "house-style",
+    "title": "House look instead of the brief's style",
+    "why": "The same dark ground, two-tone headline (part ink, part greyed out), grotesk and orange accent on every brief: Apollo's habit, not this prompt's answer. Each of these is a tool; none is a default.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "style-why",
+    "title": "No reason the style fits this prompt",
+    "why": "A style that could be pasted onto any other brief was not chosen. The Direction's WHY line has to name what in this prompt (audience, subject, mood, medium, assets) the ground, type and tools answer.",
     "detect": "critic",
     "severity": "fail"
   }

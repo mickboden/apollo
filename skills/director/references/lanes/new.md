@@ -17,11 +17,13 @@ Write the answers into `.design/project.md` (body), with the surface mode (Persu
 
 **Name the core task** in the brief: the one thing a person comes to do, as a verb and an outcome ("book two nights at a lighthouse"), and sketch it as a flow of 3–5 steps with one primary action each ([core-task.md](../core-task.md)). Pages with no task (a poster, an opening) say so in one line.
 
+**Style from the brief.** Before any dial, reference or concept, write the `## Direction` block into `.design/project.md` ([style.md](../style.md)): the brief read (AUDIENCE, SUBJECT, MOOD, MEDIUM, ASSETS), the picks (GROUND light/mid/dark with its reason, COLOUR, TYPE, DENSITY, IMAGERY, MOTION, TOOLS) and one WHY line naming what in this prompt the picks answer. Run `cli.mjs direction --project <root> --brief "<the person's words>"`; it must pass. Dark, the two-tone headline, giant caps and an orange accent are toolbox items, picked only with a reason from this brief, never by habit. If the person pinned a style, it wins; record it as the pick.
+
 If Superpowers is installed, `superpowers:brainstorming` shapes this step (its questions fold into the one message above; a clear brief gets none) and, for multi-screen builds, `superpowers:writing-plans` turns the contract into a short build plan before §6.
 
 ## 2. Dials
 
-Show the seven dials pre-set from the context output as a `dials` deck on the board ([dials.md](../dials.md), [board.md](../board.md)). Each option card is a tiny rendered version of the screen: real swatches, real type, a frame of the motion level. Only ask the dials where the profile has no strong default for this kind of surface. The person changes what differs or says go. Save changed dials to the project layer.
+Show the seven dials pre-set from the context output and the Direction (the colour dial follows GROUND and COLOUR; `dark-stage` only when GROUND is dark) as a `dials` deck on the board ([dials.md](../dials.md), [board.md](../board.md)). Each option card is a tiny rendered version of the screen: real swatches, real type, a frame of the motion level. Only ask the dials where the profile has no strong default for this kind of surface. The person changes what differs or says go. Save changed dials to the project layer.
 
 In lean mode, skip the board: state the dials in one line and let the person correct them.
 
@@ -35,13 +37,13 @@ Gather about 10 references that span a real range. Sources, in order:
 
 For each, take a screenshot (`cli.mjs render <url> --widths 1440 --themes light --zoom "" --out .design/board/<round>/refs/<id>`) and write one `why` line naming a specific quality. Build a `refs` deck with `"layer": "personal"` (or the brand) and serve it. The person rates; ♥/✕ write into the profile.
 
-Skip this step only when the person says so, or when the project already has a rated reference round for this surface. Either way, `cli.mjs bar <type> --project <root>` lists the bar for this kind of artifact (the person's own typed references first, then the top tier, then the public library, [bar/README.md](../bar/README.md)); put two or three of its references on the deck next to the category ones, so the person rates against the best, not only the competitors. Save the rated deck with `"type"` so ♥ references feed the bar next time.
+Skip this step only when the person says so, or when the project already has a rated reference round for this surface. Either way, `cli.mjs bar <type> --project <root> --ground <the Direction's ground>` lists the bar for this kind of artifact (the person's own typed references first, then the top tier, then the public library, [bar/README.md](../bar/README.md)); put two or three of its references on the deck next to the category ones, so the person rates against the best, not only the competitors. Save the rated deck with `"type"` so ♥ references feed the bar next time.
 
 ## 4. Concepts
 
 Brief the **screens** agent (and **motion** for openings and signature motion) with the context, the brief, the dials and the rated references (winners and losers, with notes). The agent follows its new-work playbook:
 - 8–10 directions internally, category-generic ones cut.
-- **3 truly different concepts at the creativity dial, plus 1 wild card one level higher** (lean: 2).
+- **3 truly different concepts at the creativity dial, plus 1 wild card one level higher** (lean: 2). Unless the person pinned a style, they span at least two grounds or two type systems: one concept builds the Direction as written, another reads the same brief another way (style.md, "Style range"). Three dark grotesk pages with different layouts are one concept.
 - Each concept recombines traits from several ♥ references in the product's own material; none closely copies one.
 - Each is an HTML mockup of the first viewport, inside the real product chrome when one exists, with real content and real imagery ([imagery.md](../imagery.md)).
 - Each names the bar reference it reaches for and its ownable move in its `why`.
@@ -62,6 +64,7 @@ First the three round-4 passes, in this order, on the final build:
 1. **Quiet pass** ([restraint.md](../restraint.md)): name the focal point per view, write the cut list, cut.
 2. **Flow** ([core-task.md](../core-task.md)): `cli.mjs flow <url> --steps .design/flow.json --app --width 390` for phone apps (without `--app`, at 390 and 1440, for other pages with a core task). Hard gate: never overridden.
 3. **Density**: `cli.mjs density <url> --type <type>`.
+   **Style**: `cli.mjs style <url> --project <root>`: the build renders the ground, type and tools the Direction chose; no two-tone headline or dark ground it didn't choose.
 4. **Finish** ([finish.md](../finish.md)): type, measure, leading, rag, spacing rhythm, two or three micro-animations.
 
 Then all gates ([gates.md](../gates.md)): self-review against the top reference, lint, render, motion for every animation that matters (and `--reduced`), then the **bar check** on the final build: `critic-bar` against two of the Bar references; a fail buys **one craft loop** (the craft brief back to the specialist, CLI gates again, `critic-bar` once more; gates.md, "Bar check and craft loop"). Then **critic-slop**, **critic-motion**, **critic-break** and **critic-contract** in parallel, on the **final build only** (concept mockups get lint and render, nothing more). Give the critics this round's render and motion folders. Failures go back to the specialist; at most 2 fix loops (the craft loop doesn't count against them). In lean mode, one combined critic instead of the panel.

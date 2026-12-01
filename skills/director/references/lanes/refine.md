@@ -7,7 +7,7 @@ Make an existing screen better while keeping its identity. The person should rec
 1. **Load and look.** Context output, the project's contract, and a render of the current state:
    `cli.mjs render <url> --out .design/board/<round>/before`
 2. **Quick critique** (in this thread, 5–8 lines): what already works (keep it), and the 3 biggest gaps against base taste, density and the top reference. Name each gap concretely ("9 modules on the home screen; budget is 4", "cards carry three tints").
-3. **Restate the goal** in one line, in the person's terms.
+3. **Restate the goal** in one line, in the person's terms. Keep the project's style: a refine follows its Direction ([style.md](../style.md)) and never drifts it toward a dark ground or two-tone headlines it didn't choose. If the person asks for a different feel ("brighter", "warmer", "less dark"), update the Direction first (`cli.mjs direction`).
 3a. **Quiet pass first** for "less sloppy", "cleaner", "calmer", "less busy" or any page over its density budget (`cli.mjs density <url> --type <type>`): the quiet pass ([restraint.md](../restraint.md)) is the core of the refine, then the one move goes back in. If the before page is below the bar (generic, placeholder-like, or `critic-bar` would fail it), say so here: the refine must lift it, not nudge it.
 4. **Options.** Brief the **screens** agent (and **motion** if motion is in scope) to make 2–3 options. **Each option changes one axis**, for example:
    - A: density (cut to the budget, details behind a click)

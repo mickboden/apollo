@@ -197,6 +197,9 @@ All checks are commands of the zero-dependency CLI. Exit codes: **0** clean, **1
 | `render <url or .html>` | Opens the page in real Chrome at 390, 768 and 1440 px wide, light and dark, plus 1440 at 200% zoom. Finds horizontal scroll, overflowing or overlapping text, and targets under 24px. Pages that return 4xx/5xx and unreachable targets are "not run". |
 | `motion <url> --click <sel>` | Measures frame timing and every animated property, duration and easing against your motion dial (`still`, `calm`, `expressive`, `showcase`). Also runs a reduced-motion pass and writes a flipbook you can play at real speed. |
 | `privacy <folder>` | Blocks emails, home paths, API keys, private Figma and preview URLs, and every word in `~/.design-profiles/private-denylist.txt`. Run it before publishing anything. |
+| `direction` | Reads the `## Direction` block in `.design/project.md`: the brief read (audience, subject, mood, medium, assets), the style picks (ground, colour, type, density, imagery, motion, tools) and one WHY line tied to this prompt. Fails a missing field, a dark ground nothing in the brief earns, a two-tone headline listed without a reason, and a generic why. |
+| `style <url or .html>` | Reads the look a build actually shipped (light, mid or dark ground and first screen, headline treatment, display and body faces, accent) and fails drift from the Direction or a two-tone headline the Direction didn't choose. |
+| `variety <folder>` | Across a round of outputs: fails when most pages lead dark, share one ground, set headlines two-tone, or share a display face or accent. A house look means the briefs differed and the answers didn't. |
 | `board serve <deck.json>` | Starts the rating board. `board results <deck.json>` reads the ratings back. |
 
 Run `node <apollo>/scripts/cli.mjs --help` for everything else (`context`, `profile`, `project`, `learn`, `migrate`, `locate`, `eval-deck`).

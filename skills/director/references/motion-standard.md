@@ -60,7 +60,7 @@ For every animation, before writing it:
 
 Wins (meaningful motion):
 - A composer that types a question, then cuts to the page.
-- Short statement cuts on a dark stage, the last word grey.
+- Short statement cuts, one line per beat, on whatever ground the Direction picked.
 - A logo tile that fills from the bottom in the team colour.
 - A chart that draws itself, a little slower than feels necessary, and replays on return.
 - A small hop that shows where an item went.

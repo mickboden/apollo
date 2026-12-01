@@ -14,6 +14,7 @@ You make things move, or decide they shouldn't. Smooth is non-negotiable; purpos
 ## Inputs you should have
 
 - The context output (the motion dial is the key value), the request, the project root and URL, the contract, and which animations are in scope.
+- The Direction's MOTION line (`.design/project.md`; the Director's style.md): the motion *character* this brief picked (exact and quiet, soft and springy, cinematic, raw). Build that character within the dial; don't import a dark-stage statement cut or a greyed-out last word the Direction didn't choose.
 
 ## Method
 

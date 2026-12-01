@@ -11,6 +11,10 @@ import { parseFrontmatter } from './frontmatter.mjs';
 export const BAR_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../skills/director/references/bar');
 export const BAR_TYPES = ['landing', 'product', 'portfolio', 'editorial', 'dataviz', 'dashboard', 'settings', 'pricing', 'email', 'opening', 'poster', 'deck'];
 export const FIELDS = ['Type', 'Grid', 'Density', 'Imagery', 'Colour', 'Motion', 'Signature move', 'Borrow'];
+// Every reference also names its ground (light, mid or dark), so the specialist can pick references that match the
+// direction's ground instead of the first famous one (style.md).
+export const GROUNDS = ['light', 'mid', 'dark'];
+export const groundOf = (r) => (String(r?.fields?.Ground || '').toLowerCase().match(/^(light|mid|dark)\b/) || [])[1] || null;
 
 // Other names for a type: request words and the creative-eval artifact ids. The nearest type is a starting point;
 // the specialist still picks what fits.
@@ -114,7 +118,9 @@ export function barFor(type, opts = {}) {
   const top = topFor(type, opts.dir).filter((r) => !r.url || !urls.has(r.url)).map((r) => ({ ...r, layer: 'top' }));
   for (const r of top) if (r.url) urls.add(r.url);
   const lib = (base?.refs || []).filter((r) => !urls.has(r.url)).map((r) => ({ ...r, layer: 'base' }));
-  return { type, title: base?.title || type, intro: base?.intro || '', weak: base?.weak || '', refs: [...own, ...top, ...lib] };
+  // With a ground, references on that ground move to the front of their layer (stable; the person's own stay first).
+  const byGround = (list) => (opts.ground ? [...list.filter((r) => groundOf(r) === opts.ground), ...list.filter((r) => groundOf(r) !== opts.ground)] : list);
+  return { type, title: base?.title || type, intro: base?.intro || '', weak: base?.weak || '', ground: opts.ground || null, refs: [...own, ...byGround(top), ...byGround(lib)] };
 }
 
 export function listBar(dir = BAR_DIR) {

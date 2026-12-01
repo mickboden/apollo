@@ -67,6 +67,10 @@ node evals/ledger.mjs trend [--track regression|creative]
 - Sheets work for any two arm folders in `<runRoot>/arms/`, so two Apollo versions can also be compared head to head on the regression cases; the ledger then records those arm names.
 - The board (`scripts/cli.mjs eval-deck … --cases-dir <runRoot>/cases`, then `board serve`) still works for live, interactive comparison.
 
+### Variety (no house look)
+
+After collecting a round, run `node scripts/cli.mjs variety <runRoot>/arms/<apollo arm>` (any folder of `.html` outputs). It reads each page's ground (light, mid or dark from the pixels, plus the first screen), its headline treatment (one tone, two-tone with part of the line greyed out, accent, weight split), its display and text faces and its accent, and fails when half or more of the pages lead dark, 85% share any one ground, two or more and at least 40% set a headline two-tone, or three or more share a display face or an accent. Different briefs should come back in different styles ([style.md](../skills/director/references/style.md)); record the counts with the round.
+
 ### Scoring
 
 Per case: **winner** A, B or tie; optional **both-weak** when neither output is good; and **ship** yes or no: is the winner good enough to ship as it is? The ship answer is the absolute signal: round 1 showed that even winning outputs were not good enough, which a relative pick cannot show. Answer ship against the top of the bar ([`bar/top.md`](../skills/director/references/bar/top.md)): would the winner sit next to Atlas Motion, Oryzo, Lusion, Igloo, Rauno Freiberg or the top-tier posters without embarrassment? Round 2 showed why: the critics said outputs "hold up" against the rules while the human verdict on the worst case was "not good at all".

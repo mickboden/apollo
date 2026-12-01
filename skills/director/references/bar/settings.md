@@ -12,6 +12,7 @@ Good settings screens are lists, not forms: grouped rows with a label (and optio
 - **Density:** Medium: roughly 8-15 rows visible per pane, groups separated by small gaps rather than rules.
 - **Imagery:** Small rounded-square category icons in solid colours in the sidebar; the guide page shows the real window as a screenshot.
 - **Colour:** System grey surfaces with white or dark-grey grouped panels; colour lives only in the sidebar icons and the system accent on controls.
+- **Ground:** light
 - **Motion:** Panes switch instantly; subpages slide in with a back chevron.
 - **Signature move:** Colour-coded category icons in the sidebar against an otherwise colourless detail pane.
 - **Borrow:** Give each settings category a small solid-colour glyph tile for fast scanning, and keep the detail pane monochrome.
@@ -24,6 +25,7 @@ Good settings screens are lists, not forms: grouped rows with a label (and optio
 - **Density:** Comfortable rows with title plus subtitle and at most two controls; navigation rows end with a forward arrow.
 - **Imagery:** Symbolic monochrome icons only, kept light so they never dominate the row.
 - **Colour:** Light or dark neutral window ground, list boxes one step lighter, hairline separators between rows; the user's accent colour on switches and selected states.
+- **Ground:** light
 - **Motion:** Expander rows open in place to reveal sub-rows; subpages slide.
 - **Signature move:** A catalogue of predefined row types (switch, combo, entry, spin, property, expander, button rows) so every setting is one row with one obvious control.
 - **Borrow:** Define a small set of row types and make clicking anywhere on a row operate its single control.
@@ -36,6 +38,7 @@ Good settings screens are lists, not forms: grouped rows with a label (and optio
 - **Density:** One setting per card with small gaps between cards; sub-options hidden in SettingsExpanders one level deep.
 - **Imagery:** Fluent line icons at the start of each card; the guide illustrates with real screenshots of entry points and page layout.
 - **Colour:** Mica or neutral layered background with slightly lighter card surfaces and subtle strokes; system accent on toggles and links.
+- **Ground:** light
 - **Motion:** Expanders reveal nested cards with a short height animation and chevron rotation.
 - **Signature move:** An About expander at the bottom whose collapsed row shows the app name, icon and version, with links and dependencies inside.
 - **Borrow:** End the settings page with a collapsed About row (name, version) that expands to feedback and legal links.
@@ -48,6 +51,7 @@ Good settings screens are lists, not forms: grouped rows with a label (and optio
 - **Density:** Grouped rows, each a label with a one-line explanation and a right-aligned dropdown or toggle (default home view, name display, first day of week).
 - **Imagery:** Real product screenshots of the settings view embedded in the docs.
 - **Colour:** The product's near-black or white neutral surfaces, grey hairlines and a single indigo accent.
+- **Ground:** dark
 - **Motion:** None in the docs; in the app, changes apply instantly with no Save button.
 - **Signature move:** Settings save on change, so the page is just a calm list with no form chrome.
 - **Borrow:** Apply low-risk preferences instantly and drop the Save button; reserve confirmation for destructive actions only.
@@ -60,6 +64,7 @@ Good settings screens are lists, not forms: grouped rows with a label (and optio
 - **Density:** Medium: text fields, choice lists and selects grouped per card, link rows with title, description and trailing chevron for sub-settings.
 - **Imagery:** None; icons only for help and navigation chevrons.
 - **Colour:** Light grey admin ground with white cards; critical tone reserved for the Reset action, badges for connection status.
+- **Ground:** light
 - **Motion:** A contextual save bar appears with Save and Discard as soon as the form changes; resets confirm in a modal; saves confirm with a toast.
 - **Signature move:** The save bar replaces a bottom Save button, so unsaved changes are always visible and protected wherever you scroll.
 - **Borrow:** Explain each settings group in a one-line subheading and surface Save/Discard in a sticky bar only when something changed.

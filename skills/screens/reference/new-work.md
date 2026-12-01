@@ -51,20 +51,22 @@ The mode's rules govern every direction: [mode-persuade.md](mode-persuade.md) fo
 
 ## 4. Commit the world
 
+Start from the Director's `## Direction` picks in `.design/project.md` (the Director's style.md): GROUND, COLOUR, TYPE, IMAGERY, MOTION and TOOLS were chosen from this brief, each with a reason. Build those; if the brief leaves something open, choose it the same way and add it to the Direction with its reason. When there is no Direction yet, write one first and run `cli.mjs direction`.
+
 Colour follows the colour dial (`references/dials.md`):
 - `neutral-accent` (the default): neutral ground, near-black ink, one accent for action; further colours only where they encode meaning.
 - `brand-exact`: the brand profile's tokens, nothing invented.
 - `two-tone`, `expressive`, `dark-stage`: bolder strategies, still with every colour doing a job and never as washes over cards.
 
-Dark or light is never picked by category: write one sentence of physical scene (who uses this, where, under what light) and let it decide, unless the dial or the brand already has.
+Light, mid or dark is the Direction's GROUND, never a habit and never picked by category: one sentence of physical scene (who uses this, where, under what light) plus the brief's mood words decide it, unless the brand already has. Bright is a full style. A dark ground needs a reason in the brief; "it's a showcase" is not one.
 
 Type follows the type dial and the brand profile. When the type is free, choose faces like objects from the subject's world, in the mode's register. Operate and Read surfaces are well served by system stacks and workhorse UI faces. Persuade and Experience surfaces want faces with a point of view, and these training-data defaults mean you stopped looking: Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter-as-display, DM Sans, DM Serif, Outfit, Plus Jakarta Sans, Instrument Sans. A brand that already uses one of them keeps it.
 
-Calibration: AI-generated interfaces cluster around a few looks regardless of subject: warm cream ground, high-contrast serif display and a terracotta accent; near-black with one neon accent and glowing edges; broadsheet hairlines, italic display serif and small tracked mono labels; flat saturated ink with black boxes, hard offset shadows and heavy condensed display type. Where the brief leaves the aesthetic free, landing in one means the self-check failed: if someone could guess your aesthetic from the category alone, rework until it is not obvious. Your measured prior for warm, bookish or child-facing subjects is cream plus serif plus lamplight; treat that palette as already spent.
+Calibration: AI-generated interfaces cluster around a few looks regardless of subject: warm cream ground, high-contrast serif display and a terracotta accent; near-black with one neon accent and glowing edges; near-black with grey secondary text and a two-tone statement line (the Linear look); near-black, a grotesk, an orange accent and a half-greyed headline (Apollo's own measured rut); broadsheet hairlines, italic display serif and small tracked mono labels; flat saturated ink with black boxes, hard offset shadows and heavy condensed display type. Where the brief leaves the aesthetic free, landing in one means the self-check failed: if someone could guess your aesthetic from the category alone, rework until it is not obvious. Your measured prior for warm, bookish or child-facing subjects is cream plus serif plus lamplight; treat that palette as already spent. Spent does not mean "go dark": the way out is white with full-colour pictures, a colour field, a painted world or naive marks, whichever the brief's cues point to.
 
 ## 5. Record the decision
 
-Before code, the Director writes the picks into `.design/contract.md` (`references/contract.md`). Add a `## Direction` section to `.design/project.md` with six short blocks, about 150 words in all:
+Before code, the Director writes the picks into `.design/contract.md` (`references/contract.md`). The `## Direction` section of `.design/project.md` already holds the style read and picks (AUDIENCE … TOOLS, WHY). Add six short blocks under them, about 150 words in all:
 
 - THESIS: the one idea this surface owns and the category-default arrangement it refuses.
 - OWN-WORLD: the palette and component language, specific enough to be recognizable with all content removed.

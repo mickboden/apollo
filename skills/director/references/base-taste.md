@@ -10,12 +10,16 @@ The target, in the words of the person this taste comes from: *artsy, cool, non-
 
 Before showing anything, ask: *would this hold up next to the profile's top reference?* If the honest answer is no, it is not ready. The top references are in [bar/top.md](bar/top.md): **Atlas Motion** for site craft (layout, pacing, type and motion as one piece), **Oryzo** for motion craft, **Lusion** and **Igloo** for 3D and interactive heroes, **Rauno Freiberg** for minimal personal sites and writing, **DGVS "Gegen das Vergessen"** for the pen line over a photograph, and three posters for naive design and hyperbloom. Section 8 turns them into rules.
 
+## Style follows the brief
+
+The same person also said: dark is not always the answer, bright is often fine, and the half-bold, half-greyed-out headline is a tool, not a signature. The goal is perfect work *in different styles depending on the prompt*. So before any rule below picks a look, read the brief and write the Direction ([style.md](style.md)): who it is for, what it is about, the mood words, the medium, the assets; then the ground (light, mid or dark), colour, type, density, imagery, motion and tools, each picked for a reason in that brief, and one WHY line. The rules in this file say how to do a style *well*; they don't choose the style. Dark, two-tone headlines, giant caps, one grotesk and an orange accent are all in the toolbox, and none of them is a default.
+
 ## 0. The bold move
 
 Restraint is how you frame the work, not the goal. The most common way this taste fails is clean, safe, forgettable output: everything removed, nothing added. That reads as "awful" as surely as clutter does.
 
 1. **Every surface has one bold, ownable move.** Pick exactly one, make it unmistakable, and give it the room the calm frame creates:
-   - a hero line set very large, maybe two-tone, that says something specific;
+   - a hero line set very large, in the face the Direction picked, that says something specific;
    - a real photograph or product shot at full bleed;
    - one confident colour field that means something (whose space this is, what state it's in);
    - a signature interaction or motion people will describe afterwards (a fill, a draw-on, a typed question that cuts to the page);
@@ -36,17 +40,17 @@ Restraint is how you frame the work, not the goal. The most common way this tast
 
 ## 2. Colour
 
-7. **Neutral ground, ink, one accent.** A cool light grey or white ground, near-black ink (never pure black), and one accent used for actions or meaning. *Why:* every project ended here, whatever it started with.
+7. **Product UI: neutral ground, ink, one accent.** In product screens and inside a host product: a cool light grey or white ground, near-black ink (never pure black), and one accent used for actions or meaning. *Why:* every product project ended here, whatever it started with. Sites, posters, openings and campaigns take their ground and colours from the Direction instead (a colour field, a painted world, a bright photograph, a dark stage the subject earns).
 8. **Colour must mean something.** Identity, perspective, state. A tile's colour can tell you whose view you're in; a dot can say "staffed". Decoration alone is not a reason. *Why:* the colour details that were praised all carried meaning.
 9. **No beige, no washes.** No warm-paper grounds, no tinted card fills, no gradient vibe layers. (A hyperbloom field, rule 35, is a picture with grain and depth, chosen as the piece's image; it is not a wash behind everything.) *Why:* they were rejected every single time they were tried.
 10. **Identity colours stay identical in light and dark.** Don't darken agreed colours for dark mode. *Why:* changed colours in dark mode read as "not what we agreed".
-11. **Dark full pages are a choice, not a default.** Use dark when it is the stage of the piece (an opening, a showcase), not as a mood. *Why:* dark pages felt "a little too drastic" when they weren't the point.
+11. **Dark is earned by the brief, not by "showcase".** Use a dark ground when the subject, the medium or the scene lives in the dark (night, cinema, a club, the sky, a brand that is dark) and the Direction says so, with its reason. "It's an opening" or "it's a showcase" is not a reason on its own; a bold piece can be bright. *Why:* dark pages felt "a little too drastic" when they weren't the point, and near-black with grey text became a house look across very different briefs.
 
 ## 3. Character
 
 12. **Character comes from one small detail that means something.** A logo tile that fills with the team colour while the AI writes. A label that leans in by 2px. A dissolve in the document's own colour. One or two per surface. *Why:* this is what made work feel "vibey" and crafted. A global style layer never did.
 13. **Calm treatments, never a blank page.** When two treatments of the *same* move compete, the calmer one usually wins: a dot over a wash, a rise over a splash, a fade over a slide. That's about how a move is executed, not about having no move. *Why:* premium reads as calm; empty reads as unfinished.
-14. **Showcase pieces go further.** Personal sites, case studies and openings get creativity 4–5 from the first proposal. Bold, unexpected and still smooth. *Why:* showcase work was repeatedly called "too simple" and "low animations".
+14. **Showcase pieces go further.** Personal sites, case studies and openings get creativity 4–5 from the first proposal. Bold, unexpected and still smooth. Further means bolder (a bigger idea, real motion, a stronger picture), not darker: the ground still comes from the Direction. *Why:* showcase work was repeatedly called "too simple" and "low animations".
 
 ## 4. Imagery and depth
 
@@ -92,3 +96,5 @@ These come from the top tier ([bar/top.md](bar/top.md)). Use them when the brief
 40. **Writing pages are set, not decorated.** A blog, essay or minimal personal site gets one narrow column (60–70 characters) at a small, comfortable size, a margin table of contents, hairlines instead of cards, and the work shown inline (Rauno Freiberg). *Why:* on a writing page, craft is the setting of the text; cards and gradients read as a template.
 
 Shopify Editions' shelf of products as objects is a **single section** pattern for an archive or collection, never a whole-page template ([bar/top.md](bar/top.md)).
+41. **Painted world.** A screen that sits inside a painting: a landscape, sky or interior painted with visible brushwork (gouache, oil, watercolour) fills the frame, and the interface floats on it as calm, precise UI (one grotesk, small set type, a single clear card or number) in colours lifted from the paint. Mid ground, warm or cool as the painting is. See the painted finance screen in [bar/top.md](bar/top.md). *Why:* the tension between a hand-made world and exact UI makes even a finance product feel human and memorable without a dark stage or a two-tone line.
+42. **Bright and light can be the bold move.** A white or sunlit page with one saturated colour field, a big full-colour photograph or a strong flat illustration is as bold as any dark stage, often bolder, because it is rarer. When the brief is daytime, family, food, health, outdoors, learning or retail, start bright. *Why:* bright was under-used; the strongest light pages in the bar (posters, editorial, the painted screen) win on colour and picture, not on darkness.

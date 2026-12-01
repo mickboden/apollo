@@ -19,12 +19,15 @@ The contract is the list of everything agreed. It is written before the build, k
 - [ ] Borrow from Things 3: one quiet colour per list, everything else monochrome
 - [ ] Ownable move: the team colour fills the logo tile on open, and that colour marks today's row all page long
 
+### Style
+- [ ] Direction: light ground (a planning tool used in daylight offices), product-UI neutral + team colour; two-tone and dark stage not used (from brief; `cli.mjs direction` passes)
+
 ### Colours
 - [ ] Ground: #F4F4F5 light / #131517 dark (from dials round)
 - [ ] Team colour on the logo tile, identical in both themes (from concept C pick)
 
 ### Type
-- [ ] Greeting 88px, two-tone, second line at 50% ink (from concept pick)
+- [ ] Greeting 88px in one tone, the display face from the Direction (from concept pick)
 
 ### Motion
 - [ ] Opening: tile fills from the bottom in the team colour, ~280ms, once per session (from opening round)

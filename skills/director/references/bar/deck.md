@@ -12,6 +12,7 @@ Great decks make one claim per slide and write it as a sentence headline, so rea
 - **Density:** Low; one chart or one diagram per slide and almost no body text, so the headline does the arguing.
 - **Imagery:** Mostly charts; some slides use simple process diagrams (grey circles joined by chevrons) or collages of tilted browser screenshots as evidence.
 - **Colour:** Red cover (#eb483f) with white title; content slides on light grey (#f1f1f1), with red for the series that matters and dark grey or pale pink for the rest.
+- **Ground:** light
 - **Motion:** None in the published PDF; the deck is built to be read without a presenter.
 - **Signature move:** One red series against grey in every chart, and the last step of every process diagram filled red, so the eye always lands on the point.
 - **Borrow:** Give the whole deck one accent colour and use it only for the subject of each slide; everything else goes grey, and the source line sits in the same corner every time.
@@ -24,6 +25,7 @@ Great decks make one claim per slide and write it as a sentence headline, so rea
 - **Density:** High; small multiples of three charts side by side, plus centred text slides packed with figures, in the Mary Meeker internet-trends tradition.
 - **Imagery:** Almost entirely charts and tables; growth shown with dashed trend lines across the multiples.
 - **Colour:** Black cover with a centred serif title; content slides white with a deep blue (#005179) title bar and white headline text.
+- **Ground:** light
 - **Motion:** None; a reference document meant to be scanned and quoted slide by slide.
 - **Signature move:** The equals-sign headline, which states the slide's conclusion before you read the chart.
 - **Borrow:** Write every headline as the takeaway ("X = Y"), and put the chart's date range and source right in its title so a single screenshot of a slide still makes sense on its own.
@@ -36,6 +38,7 @@ Great decks make one claim per slide and write it as a sentence headline, so rea
 - **Density:** Low; one idea per slide, often a single line or a short code block.
 - **Imagery:** Few images; it shows backgrounds instead, using colour, image, iframe and interactive backgrounds set per slide.
 - **Colour:** Deep violet-navy ground (about #241c3f) with white text, and pink for links, controls and the progress bar; the logo adds yellow and magenta outline planes.
+- **Ground:** dark
 - **Motion:** Central. Auto-animate morphs matching elements from one slide to the next, and fragments step content in with fade-up, fade-left, grow, shrink, fade-in-then-out and coloured highlights.
 - **Signature move:** Auto-animate: the same element keeps its identity across slides and moves, grows or recolours into its new place instead of cutting.
 - **Borrow:** When motion is used, animate continuity (the same object moving between two states) rather than entrances; keep one accent for every interactive cue.
@@ -48,6 +51,7 @@ Great decks make one claim per slide and write it as a sentence headline, so rea
 - **Density:** Medium; a talk rewritten as an essay, with its slides placed inline between paragraphs.
 - **Imagery:** About fifty images, some photos cropped into circles, plus sixteen GIFs and three videos, all set into the text column at its width.
 - **Colour:** Charcoal and light grey (#eee) with black and grey text; the colour comes from the slides and photos, not the page.
+- **Ground:** mid
 - **Motion:** Looping GIFs and embedded video carry the motion; the page itself stays still.
 - **Signature move:** The talk becomes a readable page: each slide is a figure inside the argument instead of a frame you click through.
 - **Borrow:** Publish the talk as an essay with its slides inline, so the deck still works once the speaker is gone.

@@ -12,6 +12,7 @@ Great posters work at two distances. From across a street they show one shape or
 - **Density:** Mostly empty dark field; the top half holds only two small red lines, all the weight is in a band in the lower third.
 - **Imagery:** None; the overlapping letters are the image (a grey "der" sits behind a white "Film", like two exposures).
 - **Colour:** Charcoal ground, white and mid-grey for the big word, red for all small information; three inks plus the ground.
+- **Ground:** dark
 - **Motion:** None / static (127 × 90 cm offset print), though the layered letters read like a film dissolve.
 - **Signature move:** Two words overlapping in two tints, cropped by both side edges, carrying the subject on their own.
 - **Borrow:** Put the one key word at a scale that bleeds off the sheet, overlap it with a second word in a lighter tint, and hang every small text block from that word's left edge.
@@ -24,6 +25,7 @@ Great posters work at two distances. From across a street they show one shape or
 - **Density:** Very sparse: two short lines of event data, then the title; nothing else.
 - **Imagery:** None; the grid and the lettering are the whole picture.
 - **Colour:** Near-black and off-white with grey grid lines, swapped between halves (light type on dark above, dark type on light below).
+- **Ground:** mid
 - **Motion:** None / static (this record is the 1994 Toppan offset reprint, 103 × 69 cm).
 - **Signature move:** Showing the grid the letters were built on, so the system itself becomes the decoration.
 - **Borrow:** Draw a display word from one square module, then print the module grid behind it at low contrast as the background texture.
@@ -36,6 +38,7 @@ Great posters work at two distances. From across a street they show one shape or
 - **Density:** One figure fills the whole sheet edge to edge; the text occupies a single cell, about a twelfth of the area.
 - **Imagery:** A geometric portrait of a dancer: black blocks for hair, a white column for the face, red circles for eyes and mouth, a pink gradient blush the only soft edge.
 - **Colour:** Warm grey and white ground blocks, black, purple, red, cyan, cobalt and green as flat screen-printed fields, each confined to one shape.
+- **Ground:** light
 - **Motion:** None / static (75.5 × 49.2 cm screen print and rotogravure).
 - **Signature move:** A recognisable human face built from a handful of flat primitive shapes on a strict grid.
 - **Borrow:** Build the hero image from grid cells and simple shapes in flat colour, and give the text exactly one cell of that grid.
@@ -48,6 +51,7 @@ Great posters work at two distances. From across a street they show one shape or
 - **Density:** Loud and full: titles, dates and logos packed together so the sheet reads as street noise at a distance.
 - **Imagery:** Performer photos turned into coarse CMYK halftone or flat cut-outs, cropped tight and collided with the type.
 - **Colour:** Black and red for the identity; show posters push saturated flat grounds (yellow with magenta dots, acid lime) under navy or black type.
+- **Ground:** mid
 - **Motion:** None in print; the system also runs on banners, buses and sidewalks, so it is designed to be seen while walking past.
 - **Signature move:** Wood-type words of clashing widths jammed together on diagonals around a cut-out figure.
 - **Borrow:** Set a title by mixing two or three widths of one bold sans in caps, stack it on a hard vertical axis, and let it crash into a halftone photo.
@@ -60,6 +64,7 @@ Great posters work at two distances. From across a street they show one shape or
 - **Density:** Every square centimetre is worked, yet the hierarchy holds because the readable information sits on calm grey-blue patches.
 - **Imagery:** Rippling black line patterns, like a moiré or wood grain, fill the letterforms and ground; a small photo portrait of the filmmaker Ousmane Sembène is cut in near the centre.
 - **Colour:** Off-white and black, with one muted grey-blue for the info patches; the optical pattern does the work colour would usually do.
+- **Ground:** light
 - **Motion:** None / static (128 × 90.5 cm screen print), but the line patterns vibrate optically as the viewer moves.
 - **Signature move:** Letterforms made of rippling line texture, so the type seems to shimmer like a projected film.
 - **Borrow:** Fill a huge cropped display word with a fine line pattern, and place the practical details on one flat, quiet tint so they still read.

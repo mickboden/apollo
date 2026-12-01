@@ -16,3 +16,4 @@ The `screens` skill is a modified fork of Impeccable's text (SKILL.md and refere
 - new-work.md: "author illustrative material at full fidelity" became the Director's imagery order (the person's assets, then licensed photography, then art-directed generated imagery; no clip-art), pointing to the Director's imagery.md.
 - `/impeccable <command>` references became `screens <command>`; `.impeccable/design.json` became `.design/design.json`.
 - quieter.md and distill.md point to the Director's quiet pass (restraint.md) and the density gate; polish.md points to the finish pass (finish.md).
+- new-work.md §4–5 start from the Director's Direction (style read from the brief: ground, colour, type, tools and a why line, style.md) instead of picking dark or light by scene alone; the calibration ruts gained the Linear look and Apollo's own dark + grotesk + orange + two-tone rut, and spent cream-and-serif no longer swings to dark.

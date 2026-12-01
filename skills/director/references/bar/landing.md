@@ -8,18 +8,6 @@ prices, specs) appears early and is designed with the same care as the hero.
 
 **Weak versions do:** centred hero with a vague verb-led headline over a purple-blue blob gradient; three identical icon cards in a row; stock 3D/AI imagery instead of the real product; four font weights and three accent colours fighting; every section fading up the same way.
 
-## Linear
-<https://linear.app/>
-
-- **Type:** Inter Variable (with cv01/ss03 alternates) at an in-between weight of 510 for all headings; H1 64/64px at -0.022em, H2 48/48px at -0.022em; body 15/24px; Berkeley Mono for tiny uppercase figure labels ("FIG 0.1").
-- **Grid:** content box about 1270px wide with 76px side margins; feature sections are a fixed two-column split (heading left, one paragraph plus "Learn more" right) followed by a full-width product mock.
-- **Density:** sparse type, dense product: one sentence of hero copy, then a nearly full-viewport app mock packed with real-looking issues, timelines and diffs.
-- **Imagery:** no photos; the "screenshots" are live HTML/SVG recreations of the app, plus thin-line isometric wireframe illustrations for the three pillars.
-- **Colour:** near-black ground #08090A, off-white ink #F7F8F8, secondary text grey #8A8F98; the brand indigo #5E6AD2 is almost absent, so status colours inside the mocks (yellow, green, red) carry the meaning.
-- **Motion:** restrained; no video or WebGL on the page, the product surfaces are real DOM so the effect is crisp UI rather than spectacle.
-- **Signature move:** a two-tone statement paragraph where the first sentence is white and the rest drops to grey in the same 48px size, reading as headline plus subhead in one block.
-- **Borrow:** rebuild your product UI in HTML at full width instead of dropping in a framed screenshot, and repeat one strict heading-left/copy-right section template all the way down.
-
 ## Stripe
 <https://stripe.com/>
 
@@ -28,6 +16,7 @@ prices, specs) appears early and is designed with the same care as the hero.
 - **Density:** high but orderly; every tile holds a miniature, legible product UI (checkout, card, dashboard table) with real-looking numbers.
 - **Imagery:** product UI fragments and a signature multicolour gradient ribbon (orange, pink, violet) that bleeds behind the hero and into card corners.
 - **Colour:** white ground, navy ink, violet CTA (around #635BFF); the gradient is the only loud element and is reserved for the hero and tile edges.
+- **Ground:** light
 - **Motion:** the hero gradient "wave" is an animated graphic (with a static image fallback) and the customer-logo row runs as a slow marquee; the rest is static.
 - **Signature move:** light-weight headline whose second half shifts to a softer slate, with the gradient ribbon slicing through the text block.
 - **Borrow:** draw the layout grid as hairlines on the page itself, so every card visibly snaps to the same columns.
@@ -40,6 +29,7 @@ prices, specs) appears early and is designed with the same care as the hero.
 - **Density:** one product per screen; the hero is a single object on black with a small spec lock-up in the middle.
 - **Imagery:** dramatic studio product renders on black, then styled lifestyle photography; thin white line pictograms (flower, carton, magnifier) act as nav icons.
 - **Colour:** black ground, white ink, and colour only from the products themselves (red LED segments, orange accents).
+- **Ground:** dark
 - **Motion:** heavy motion-blur photography fakes speed while the page itself stays largely static; price and spec labels sit over imagery like HUD text.
 - **Signature move:** spec-sheet typography (numbered feature lists, "44.1 kHz USB-C 2.0", ruled stacks) used as the hero headline instead of marketing copy.
 - **Borrow:** write the hero as a technical label (model, specs, price on hairline rules) and let the object photograph do the persuading.
@@ -52,6 +42,7 @@ prices, specs) appears early and is designed with the same care as the hero.
 - **Density:** generous; short headline, two lines of body, two pill buttons, then cards with one word title and one sentence each.
 - **Imagery:** a custom family of cheerful flat characters and objects (coins, hearts, rockets) with bold primary colours, plus short looping videos of real app screens inside soft grey cards.
 - **Colour:** white ground, warm dark-grey ink rgb(71,70,69) rather than black, primary-coloured illustration as the only saturation; a near-black pill for the main CTA.
+- **Ground:** light
 - **Motion:** feature cards carry looping product videos (nine on the page) showing the actual interactions.
 - **Signature move:** an illustrated cast that turns a technical crypto product into something friendly, held together by very plain, well-spaced type.
 - **Borrow:** invest in one bespoke illustration set and keep everything else (type, buttons, cards) neutral and quiet so it can carry the personality.
@@ -64,6 +55,20 @@ prices, specs) appears early and is designed with the same care as the hero.
 - **Density:** airy hero, then image-rich rows; a brand list is set as a large type stack with one name in black and the rest in pale grey.
 - **Imagery:** user-saved images floating as tilted, rounded tiles around the hero (a WebGL canvas), and inline thumbnails dropped into the headline itself.
 - **Colour:** white ground, near-black ink, mid-grey secondary; colour comes only from the saved imagery, pills are solid black.
+- **Ground:** light
 - **Motion:** the hero field of image tiles drifts in 3D depth; the headline's final noun and its inline thumbnail rotate.
 - **Signature move:** a small image chip set inline at cap height inside the giant headline, so the product's content literally becomes part of the type.
 - **Borrow:** put a real content thumbnail inside your headline line, and let one heavy grotesk at tight tracking do all the branding.
+
+## Linear
+<https://linear.app/>
+
+- **Type:** Inter Variable (with cv01/ss03 alternates) at an in-between weight of 510 for all headings; H1 64/64px at -0.022em, H2 48/48px at -0.022em; body 15/24px; Berkeley Mono for tiny uppercase figure labels ("FIG 0.1").
+- **Grid:** content box about 1270px wide with 76px side margins; feature sections are a fixed two-column split (heading left, one paragraph plus "Learn more" right) followed by a full-width product mock.
+- **Density:** sparse type, dense product: one sentence of hero copy, then a nearly full-viewport app mock packed with real-looking issues, timelines and diffs.
+- **Imagery:** no photos; the "screenshots" are live HTML/SVG recreations of the app, plus thin-line isometric wireframe illustrations for the three pillars.
+- **Colour:** near-black ground #08090A, off-white ink #F7F8F8, secondary text grey #8A8F98; the brand indigo #5E6AD2 is almost absent, so status colours inside the mocks (yellow, green, red) carry the meaning.
+- **Ground:** dark
+- **Motion:** restrained; no video or WebGL on the page, the product surfaces are real DOM so the effect is crisp UI rather than spectacle.
+- **Signature move:** a two-tone statement paragraph where the first sentence is white and the rest drops to grey in the same 48px size, reading as headline plus subhead in one block. It belongs to Linear's dark product world; borrow it only when the direction lists it under TOOLS with what in the brief earns it ([../style.md](../style.md)), never as a house headline.
+- **Borrow:** rebuild your product UI in HTML at full width instead of dropping in a framed screenshot, and repeat one strict heading-left/copy-right section template all the way down.

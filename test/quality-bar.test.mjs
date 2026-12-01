@@ -286,8 +286,12 @@ test('top tier: site entries have a URL, types, what they are the bar for and al
     for (const f of FIELDS) assert.ok(r.fields[f] && r.fields[f].length >= 4, `${r.name}: ${f}`);
     if (!r.url) assert.match(r.fields.Source || '', /described in words/, `${r.name}: a word-only entry says so`);
   }
-  const posters = t.refs.filter((r) => !r.url);
+  const wordOnly = t.refs.filter((r) => !r.url);
+  const posters = wordOnly.filter((r) => r.types.includes('poster'));
   assert.equal(posters.length, 3, 'three word-only posters');
+  const painted = wordOnly.filter((r) => !r.types.includes('poster'));
+  assert.deepEqual(painted.map((r) => r.name), ['Painted world · finance landing screen'], 'the painted screen is the one other word-only entry');
+  assert.equal(painted[0].fields.Ground, 'mid');
   assert.ok(posters.every((r) => r.types.includes('poster')));
   assert.ok(posters.some((r) => /naive/i.test(r.name)) && posters.some((r) => /hyperbloom/i.test(r.name)));
   assert.match(by['Shopify Editions'].barFor, /single feature/i, 'Shopify Editions is a single section pattern');

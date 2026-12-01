@@ -10,6 +10,7 @@ Nothing reaches the person until it has passed the gates. Gates run on the **ren
    - **Density**: `cli.mjs density <url or file> --type <type>` checks fold and page budgets per type, type sizes and families, colour as signal on data screens, ambient motion, measure and leading. Writes `density.json`.
    - **Change** (Fix, and Refine on a page that started below the bar): `cli.mjs change <before> <after> --weak` fails with `minimal-diff` when under 35% of the page changed.
    - **Finish** ([finish.md](finish.md)): type scale, measure, leading, rag, spacing rhythm, two or three micro-animations.
+   - **Style** (New, Refine, Explore; [style.md](style.md)): `cli.mjs direction --project <project>` before building, then `cli.mjs style <url or file> --project <project>` on the build. Fails a Direction with no reason for its ground or tools, a build that drifts from its ground or type, and a two-tone headline the Direction didn't choose. In evals, `cli.mjs variety <folder>` on a round's outputs fails a house look across different briefs.
 1. **Self-review** (the building specialist): put a screenshot next to the profile's top reference. Would it hold up? Fix before continuing.
 2. **Lint**: `cli.mjs lint <changed files or folders> --project <project>`
 3. **Render**: `cli.mjs render <url or html file> --out .apollo/render/<round>`
@@ -22,7 +23,7 @@ Nothing reaches the person until it has passed the gates. Gates run on the **ren
    - Produces a flipbook at real speed and `motion.json` (the measurement) next to it.
 5. **Critics**, fresh agents that never saw the build conversation. How many depends on the lane (see **Rigor by lane**): usually **one combined critic**, the full panel only where the table says so.
    - **Reuse the gate artifacts.** Pass the render folder (screenshots + `render.json`) and each motion folder (flipbook + `motion.json`) from this round. Critics read them instead of rendering or measuring again; they re-run a command only for something missing, for a build newer than the artifacts, or for their own extra case (critic-break's worst-case data).
-   - `critic-slop`: screenshots against every critic rule in slop-list.md and the profile never-list.
+   - `critic-slop`: screenshots against every critic rule in slop-list.md and the profile never-list, including `house-style` and `style-why` against the Direction and the brief.
    - `critic-motion`: reads the motion gate's measurements and judges purpose and feel from the flipbooks.
    - `critic-break`: worst-case data plus accessibility.
    - `critic-contract`: ticks every line of `.design/contract.md`.
@@ -71,14 +72,14 @@ The person asking for "thorough", "full review" or similar gets the full panel i
 
 Blind round 3 failed on overload, a core task that couldn't be walked on a phone, monochrome data, over-literal copy, an unfinished finish and a Fix that changed nothing visible. The round-4 passes (Order, step 0) catch those before the critics:
 
-| Lane | Quiet pass | Flow | Density | Change | Finish |
-|---|---|---|---|---|---|
-| New | yes | any core task; `--app` on phone apps | yes | no | yes |
-| Refine | yes, the core of "less sloppy" | any core task | yes | `--weak` when the start page was weak | yes |
-| Explore | on the concepts | no | on the concepts | no | no |
-| Fix | only on a weak start page | when the bug is on the core task | only on a weak start page | `--weak` on a weak start page | only on a weak start page |
-| Review | reports | reports | reports | no | reports |
-| Tweak, Replicate | no | no | no | no | no |
+| Lane | Quiet pass | Flow | Density | Change | Finish | Style |
+|---|---|---|---|---|---|---|
+| New | yes | any core task; `--app` on phone apps | yes | no | yes | `direction` before building, `style` on the build |
+| Refine | yes, the core of "less sloppy" | any core task | yes | `--weak` when the start page was weak | yes | `style` against the project's Direction |
+| Explore | on the concepts | no | on the concepts | no | no | concepts span two grounds or type systems |
+| Fix | only on a weak start page | when the bug is on the core task | only on a weak start page | `--weak` on a weak start page | only on a weak start page | keeps the page's style |
+| Review | reports | reports | reports | no | reports | reports `style` and `house-style` |
+| Tweak, Replicate | no | no | no | no | no | no |
 
 **Hard gates, never overridable:** a `flow` failure on a build with a core task (and always on a phone app at 390), and a `minimal-diff` from `change --weak`. Either one blocks the hand-over as done and blocks the bar check from passing.
 

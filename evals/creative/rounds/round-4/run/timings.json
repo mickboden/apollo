@@ -1,0 +1,137 @@
+{
+  "note": "Per arm, from each arm timing.json and PROGRESS.md. Arms ran as Langdock sub-agents in parallel on one 4-core host under frequent runtime restarts.",
+  "cases": {
+    "r4-01-motion-landing": {
+      "apollo": {
+        "started": "2026-12-01T10:36:26Z",
+        "finished": "2026-12-01T11:10:07Z",
+        "minutesActive": 33,
+        "resumes": 6,
+        "deviations": [
+          "- phase brief/dials done (lane New, dials in .design/project.md). Deviation: unattended, no board ratings; Director picks. Builder work done in this thread (budget), critics as sub-agents.",
+          "- 10:59:55 critics spawned in parallel (bar, slop, motion, break, contract) as /root/arm_01_x/critic_*_01x. Deviation: bar run in parallel with the rule critics to save time. next: collect findings, at most 2 fix loops, then write critic-bar.json/gates.json/timing.json",
+          "- final: bar r2 still FAIL (middle sections template-like; one craft loop used, no more allowed). critic-bar.json, gates.json, timing.json written. Deviations: critics run in parallel with the bar check; builder work done in this thread."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T10:36:28Z",
+        "finished": "2026-12-01T10:52:14Z",
+        "minutesActive": 35,
+        "resumes": 5,
+        "deviations": []
+      }
+    },
+    "r4-02-webgl-object": {
+      "baseline": {
+        "started": "2026-12-01T10:37:49Z",
+        "finished": "2026-12-01T10:59:25Z",
+        "minutesActive": 30,
+        "resumes": 6,
+        "deviations": []
+      },
+      "apollo": {
+        "started": "2026-12-01T10:36:30Z",
+        "finished": "2026-12-01T11:22:01Z",
+        "minutesActive": 45.5,
+        "resumes": 8,
+        "deviations": [
+          "- lane: New, lean (time budget). Deviation: unattended, no board/rating; builder work in-thread (lean), critics as sub-agents"
+        ]
+      }
+    },
+    "r4-03-poster": {
+      "apollo": {
+        "started": "2026-12-01T10:36:31Z",
+        "finished": "2026-12-01T11:05:27Z",
+        "minutesActive": 30,
+        "resumes": 6,
+        "deviations": [
+          "phase brief+contract done (.design/contract.md, flow.json). deviation: concepts as text, no board/mockups (unattended). next: spawn screens builder",
+          "resumed: 2026-12-01T10:40:00Z (runtime restart). deviation: builder work done in this thread (no screens sub-agent) because restarts kill sub-agents; only critics will be spawned"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T10:37:02Z",
+        "finished": "2026-12-01T10:48:14Z",
+        "minutesActive": 15,
+        "resumes": 2,
+        "deviations": []
+      }
+    },
+    "r4-04-phone-task": {
+      "baseline": {
+        "started": "2026-12-01T10:36:34Z",
+        "finished": "2026-12-01T10:48:05Z",
+        "minutesActive": 30,
+        "resumes": 4,
+        "deviations": []
+      },
+      "apollo": {
+        "started": "2026-12-01T10:36:36Z",
+        "finished": "2026-12-01T11:14:39Z",
+        "minutesActive": 40,
+        "resumes": 2,
+        "deviations": [
+          "deviation: after the restart, builder work done in-thread (no screens sub-agent); only critics spawned.",
+          "deviation: critic-bar r2 and panel spawned in parallel (time/restart pressure) at 11:00:43; agents critic_bar_r2, critic_slop, critic_motion, critic_break, critic_contract. On restart: if missing, respawn with .apollo/critics/CRITIC-BRIEF.md"
+        ]
+      }
+    },
+    "r4-05-dense-ops": {
+      "apollo": {
+        "started": "2026-12-01T10:36:39Z",
+        "finished": "2026-12-01T11:03:29Z",
+        "minutesActive": 27,
+        "resumes": 7,
+        "deviations": [
+          "- Deviation: unattended, no board (dials/refs/concepts decided by director, concepts written not mocked up).",
+          "- 10:47:45 spawned critic_bar_05x (fork none). Deviation: builder work done in-thread (lean). next: wait bar verdict -> craft loop if fail -> combined critic"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T10:36:39Z",
+        "finished": "2026-12-01T10:52:11Z",
+        "minutesActive": 22,
+        "resumes": 5,
+        "deviations": []
+      }
+    },
+    "r4-06-writing-site": {
+      "apollo": {
+        "started": "2026-12-01T10:36:41Z",
+        "finished": "2026-12-01T11:13:57Z",
+        "minutesActive": 37,
+        "resumes": 9,
+        "deviations": [
+          "deviation: concepts written not mocked/board (unattended); builder work done in-thread for budget, critics as sub-agents",
+          "deviation: slop/motion/contract critics not re-run after fix loop 1 (fixes verified by gates + break re-check); line-into-play-bar suggestion not built"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T10:37:19Z",
+        "finished": "2026-12-01T10:48:01Z",
+        "minutesActive": 32,
+        "resumes": 3,
+        "deviations": []
+      }
+    },
+    "r4-07-refine-sloppy": {
+      "apollo": {
+        "started": "2026-12-01T10:36:44Z",
+        "finished": "2026-12-01T11:00:06Z",
+        "minutesActive": 23.4,
+        "resumes": 9,
+        "deviations": [
+          "- deviation: runtime restarted right before briefing the screens agent; builder work done in this thread, only critics spawned (per brief rule)."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-01T10:36:44Z",
+        "finished": "2026-12-01T10:45:52Z",
+        "minutesActive": 40,
+        "resumes": 2,
+        "deviations": []
+      }
+    }
+  }
+}

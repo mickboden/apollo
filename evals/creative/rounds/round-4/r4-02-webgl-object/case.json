@@ -1,0 +1,29 @@
+{
+  "id": "r4-02-webgl-object",
+  "seed": "round-4-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "landing",
+    "domain": "bell-foundry",
+    "brand": {
+      "name": "Arvo Bell Foundry",
+      "premise": "Arvo Bell Foundry casts tuned bronze bells, from hand bells to carillon bells weighing two tonnes, in sand moulds the way it has for 140 years."
+    },
+    "quirk": "Every bell is tuned on a lathe until it hits its note to a hundredth of a semitone.",
+    "audience": "architects, churches and private collectors commissioning a bell",
+    "tone": "heavy, exact and warm",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Arvo Bell Foundry",
+    "kind": "Real-time 3D product page"
+  },
+  "summary": "[New] real-time 3d product page · Arvo Bell Foundry (bell foundry) · for architects, churches and private collectors commissioning a bell · heavy, exact and warm"
+}

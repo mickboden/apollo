@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind rating</title>
+<style>
+:root{--bg:#f3f2ee;--paper:#fbfaf8;--ink:#141412;--ink2:#3a3935;--mute:#7a7871;--line:#e0ded7;--soft:#ebe9e3;--ok:#2f6f3e;--bad:#a23b2a;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app{display:grid;grid-template-rows:48px minmax(0,1fr);height:100vh}
+/* header */
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+header h1{font-size:13px;font-weight:600;white-space:nowrap}
+header h1 span{color:var(--mute);font-weight:400}
+.tabs{display:flex;gap:2px;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;height:28px;padding:0 10px;border-radius:6px;color:var(--mute);display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab[aria-current=true]{background:var(--ink);color:var(--paper)}
+.tab i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;opacity:.55}
+.tab.done i{background:currentColor;box-shadow:none;opacity:1}
+.right{display:flex;align-items:center;gap:12px}
+.count{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{height:28px;padding:0 11px;border-radius:6px;border:1px solid var(--line);background:var(--paper);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#c8c5bc}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+/* layout */
+main{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:0}
+aside{border-right:1px solid var(--line);background:var(--paper);display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.scroll{overflow-y:auto;overscroll-behavior:contain}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.brand{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.kind{color:var(--mute)}
+.task{margin-top:10px;color:var(--ink2)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mute);list-style:none;display:inline-flex;gap:6px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details ul{margin-top:8px;padding-left:16px;color:var(--ink2)}
+details li{margin:3px 0}
+.h{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:8px}
+.h small{font-weight:400;color:var(--mute);font-size:11px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.seg button{height:30px;border-radius:6px;color:var(--ink2);transition:background-color .12s,color .12s}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.winner button{height:36px;font-weight:600}
+.score button{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.score b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.score span{font-size:10px;color:inherit;opacity:.7;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--paper)}
+.card+.card{margin-top:10px}
+.card-h{display:flex;align-items:center;justify-content:space-between}
+.letter{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.toggle{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink2);transition:background-color .12s,color .12s,border-color .12s}
+.toggle:hover{border-color:#c8c5bc}
+.toggle[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.toggle.weak[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips .lbl{font-size:11px;color:var(--mute);width:100%}
+.chip{height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.chip:hover{border-color:#c8c5bc}
+.chip[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+textarea{width:100%;min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:var(--r);padding:9px 10px;font:inherit;background:var(--bg);color:var(--ink)}
+textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
+.nav .btn{height:34px;justify-content:center}
+.keys{grid-column:1/-1;color:var(--mute);font-size:11px;line-height:1.8}
+kbd{font:inherit;font-size:10px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg);color:var(--ink2)}
+/* stage */
+.stage{display:grid;grid-template-rows:44px minmax(0,1fr);min-width:0;min-height:0}
+.bar{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.bar .seg{grid-auto-columns:auto}
+.bar .seg button{height:26px;padding:0 10px;font-size:12px}
+.spacer{flex:1}
+.hint{color:var(--mute);font-size:12px;white-space:nowrap}
+.panes{display:grid;gap:10px;padding:10px;min-height:0;min-width:0}
+.pane{display:grid;grid-template-rows:34px minmax(0,1fr);min-width:0;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pane[hidden]{display:none}
+.pane-h{display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;border-bottom:1px solid var(--line)}
+.pane-h .letter{font-size:14px}
+.dim{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.pane-h .btn{height:24px;font-size:12px;padding:0 8px}
+.view{position:relative;overflow:hidden;background:#e6e4de;contain:strict}
+.dev{position:absolute;top:0;left:0;transform-origin:0 0;background:#fff}
+.view.phone .dev{top:12px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.10)}
+.dev iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+/* dialog */
+dialog{margin:auto;border:1px solid var(--line);border-radius:12px;padding:0;width:min(720px,92vw);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(20,20,18,.35)}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.dlg-b{padding:14px 18px}
+.dlg-b p{color:var(--mute);margin-bottom:10px}
+.dlg-b textarea{min-height:46vh;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.warn{display:none;margin-top:10px;padding:9px 11px;border-radius:var(--r);background:#fdf1dc;border:1px solid #e7c58a;color:#6b4a12;font-size:12px;line-height:1.45}
+.warn.on{display:block}
+.warn b{font-weight:600}
+.warn .btn{height:24px;margin-top:7px;font-size:12px;background:#fffaf1;border-color:#e7c58a}
+.tab.conflict i{background:#d08a1c;box-shadow:none;opacity:1}
+.chg{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chg b{color:var(--ink2);font-weight:600}
+.chg.low b{color:var(--bad)}
+.pane.before .pane-h{background:var(--soft)}
+.dlg-b .warn{display:block;margin:0 0 10px}
+.dlg-b .warn[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,6px);background:var(--ink);color:var(--paper);padding:7px 13px;border-radius:8px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Blind rating <span id="sub"></span></h1>
+    <nav class="tabs" id="tabs" aria-label="Cases"></nav>
+    <div class="right"><span class="count" id="count"></span><button class="btn primary" id="exportBtn">Export results</button></div>
+  </header>
+  <main>
+    <aside>
+      <div class="scroll" id="side"></div>
+      <div class="nav" id="nav"></div>
+    </aside>
+    <section class="stage">
+      <div class="bar">
+        <div id="viewSeg" aria-label="View"></div>
+        <div id="devSeg" aria-label="Viewport"></div>
+        <span class="hint" id="hint"></span>
+        <span class="spacer"></span>
+        <button class="btn" id="replay" title="Reload the visible pages (replays intro motion)">Replay</button>
+      </div>
+      <div class="panes" id="panes"></div>
+    </section>
+  </main>
+</div>
+<dialog id="dlg">
+  <div class="dlg-h">Your results</div>
+  <div class="dlg-b"><div class="warn" id="dlgWarn" hidden></div><p>Copy this and paste it into the chat. Sides stay hidden until then.</p><textarea id="out" readonly></textarea></div>
+  <div class="dlg-f"><button class="btn" id="dl">Download .md</button><button class="btn" id="close">Close</button><button class="btn primary" id="copy">Copy</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const DATA = /*__DATA__*/null;
+const STORE = 'apollo-blind-' + DATA.round;
+const ISSUES = DATA.issues || ['Generic','Typography','Layout','Colour','Imagery','Motion','Copy','Broken / bugs','Off-brief'];
+const SCALE = [[1,'Broken'],[2,'Weak'],[3,'Decent'],[4,'Strong'],[5,'Top tier']];
+const DEVICES = {desktop:{w:1440,label:'Desktop'},laptop:{w:1024,label:'Laptop'},phone:{w:390,h:844,label:'Phone'}};
+let S = {}; try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+const ui = {i:0, device:'desktop', view:'A'};
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...kids){ const e = document.createElement(tag); for (const k in (attrs||{})) { const v = attrs[k]; if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]); else if (k === 'text') e.textContent = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); } for (const k of kids.flat()) if (k != null) e.append(k); return e; }
+function persist(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+const rec = (id) => (S[id] ||= {winner:'', bothWeak:false, note:'', A:{score:0,ship:false,issues:[]}, B:{score:0,ship:false,issues:[]}});
+const isDone = (id) => { const r = S[id]; return !!(r && r.winner && r.A.score && r.B.score); };
+const cur = () => DATA.cases[ui.i];
+// The picked winner scored lower than the loser: almost always swapped scores.
+const conflict = (id) => { const r = S[id]; if (!r || (r.winner !== 'A' && r.winner !== 'B') || !r.A.score || !r.B.score) return null; const w = r.winner, l = w === 'A' ? 'B' : 'A'; return r[w].score < r[l].score ? {w, l, ws:r[w].score, ls:r[l].score} : null; };
+const pct = (x) => Math.round((x || 0) * 100) + '%';
+const kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
+const changeText = (c, side) => { const k = c.change && c.change[side]; return k ? 'changed ' + pct(k.share) + ' · ' + kb(k.bytesBefore) + ' → ' + kb(k.bytesAfter) : ''; };
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1200); }
+// one pressed-state helper: buttons update in place, nothing is rebuilt on click
+function seg(cls, opts, get, set){ const el = h('div', {class:'seg ' + cls, role:'group'}); const btns = opts.map(([v, content]) => { const b = h('button', {type:'button', on:{click:() => { set(get() === v ? (cls.includes('sticky') ? v : (typeof v === 'number' ? 0 : '')) : v); sync(); }}}, content); b._v = v; return b; }); el.append(...btns); const sync = () => btns.forEach(b => b.setAttribute('aria-pressed', String(get() === b._v))); el._sync = sync; sync(); return el; }
+function tgl(cls, label, get, set){ const b = h('button', {type:'button', class:'toggle ' + cls, on:{click:() => { set(!get()); sync(); }}}); const sync = () => { b.setAttribute('aria-pressed', String(get())); b.textContent = typeof label === 'function' ? label(get()) : label; }; b._sync = sync; sync(); return b; }
+
+function renderTabs(){
+  const n = DATA.cases.filter(c => isDone(c.id)).length;
+  $('#count').textContent = n + ' of ' + DATA.cases.length + ' rated';
+  if (!renderTabs.built) { $('#tabs').append(...DATA.cases.map((c, i) => h('button', {type:'button', class:'tab', title:c.kind, on:{click:() => go(i)}}, h('i'), (i+1) + ' ' + c.brand))); renderTabs.built = true; }
+  [...$('#tabs').children].forEach((t, i) => { t.classList.toggle('done', isDone(DATA.cases[i].id)); t.classList.toggle('conflict', !!conflict(DATA.cases[i].id)); t.setAttribute('aria-current', String(i === ui.i)); });
+}
+const changed = () => { persist(); renderTabs(); syncWarn(); };
+
+function sideCard(side){
+  const s = rec(cur().id)[side];
+  return h('div', {class:'card'},
+    h('div', {class:'card-h'}, h('span', {class:'letter', text:(cur().labels && cur().labels[side]) || side}), cur().change ? h('span', {class:'chg' + ((cur().change[side] || {}).share < 0.35 ? ' low' : ''), title:'Share of the start page\'s code this side changed'}, h('b', {text:pct((cur().change[side] || {}).share)}), ' changed') : null, tgl('', on => on ? 'Would ship ✓' : 'Would ship?', () => s.ship, v => { s.ship = v; changed(); })),
+    (scoreSegs[side] = seg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), () => rec(cur().id)[side].score, v => { rec(cur().id)[side].score = v; changed(); })),
+    h('div', {class:'chips'}, h('span', {class:'lbl', text:'Weak on'}), ISSUES.map(t => { const b = h('button', {type:'button', class:'chip', 'aria-pressed':String(s.issues.includes(t)), on:{click:() => { s.issues = s.issues.includes(t) ? s.issues.filter(x => x !== t) : [...s.issues, t]; b.setAttribute('aria-pressed', String(s.issues.includes(t))); changed(); }}}, t); return b; })));
+}
+let winnerSeg; const scoreSegs = {};
+function syncWarn(){
+  const el = $('#warn'); if (!el) return; const k = conflict(cur().id);
+  el.classList.toggle('on', !!k);
+  if (k) el.replaceChildren(h('b', {text:'Check the scores. '}), 'You picked ' + k.w + ' as better, but scored ' + k.w + ' ' + k.ws + ' and ' + k.l + ' ' + k.ls + '. Swapped by accident?', h('br'),
+    h('button', {type:'button', class:'btn', on:{click:() => { const r = rec(cur().id); [r.A.score, r.B.score] = [r.B.score, r.A.score]; scoreSegs.A._sync(); scoreSegs.B._sync(); changed(); toast('Scores swapped'); }}}, 'Swap the two scores'));
+  else el.replaceChildren();
+}
+function renderSide(){
+  const c = cur(), r = rec(c.id);
+  winnerSeg = seg('winner', [['A','A'],['tie','Tie'],['B','B']], () => r.winner, v => { r.winner = v; changed(); });
+  $('#side').replaceChildren(
+    h('div', {class:'sec'},
+      h('div', {class:'eyebrow', text:'Case ' + (ui.i+1) + ' of ' + DATA.cases.length + ' · ' + c.kind}),
+      h('div', {class:'brand', text:c.brand}),
+      h('p', {class:'task', text:c.task}),
+      h('details', {}, h('summary', {text:'Full brief both sides got'}), h('ul', {}, c.facts.map(f => h('li', {text:f}))))),
+    h('div', {class:'sec'},
+      h('div', {class:'h'}, 'Which is better?', h('small', {text:'keys A · T · B'})),
+      winnerSeg,
+      h('div', {class:'row', style:'margin-top:8px'}, h('span', {class:'dim', text:'Neither is good enough'}), tgl('weak', 'Both weak', () => r.bothWeak, v => { r.bothWeak = v; changed(); }))),
+    h('div', {class:'sec'},
+      h('div', {class:'h'}, 'Each side', h('small', {text:'5 = sits next to your top tier'})),
+      sideCard('A'), sideCard('B'), h('div', {class:'warn', id:'warn', role:'alert'})),
+    h('div', {class:'sec', style:'border-bottom:0'},
+      h('div', {class:'h'}, 'Comment', h('small', {text:'optional'})),
+      h('textarea', {placeholder:'What works, what kills it…', on:{input:e => { r.note = e.target.value; persist(); }}}, r.note)));
+  syncWarn();
+  $('#side').scrollTop = 0;
+  const last = ui.i === DATA.cases.length - 1;
+  $('#nav').replaceChildren(
+    h('button', {type:'button', class:'btn', disabled:ui.i === 0, on:{click:() => go(ui.i-1)}}, '← Previous'),
+    last ? h('button', {type:'button', class:'btn primary', on:{click:openExport}}, 'Finish & export') : h('button', {type:'button', class:'btn primary', on:{click:() => go(ui.i+1)}}, 'Next case →'),
+    h('div', {class:'keys'}, h('kbd', {text:'Space'}), ' flip A/B  ', h('kbd', {text:'S'}), ' side by side  ', c.before ? [h('kbd', {text:'D'}), ' before | A | B  '] : null, h('kbd', {text:'←'}), h('kbd', {text:'→'}), ' case  ', h('kbd', {text:'R'}), ' replay. Click outside a page first if keys stop working.'));
+}
+
+// panes: built once per case, then only shown/hidden and resized (no reloads on toggles)
+let panes = {}, ro;
+function buildPanes(){
+  for (const k in panes) panes[k].iframe.srcdoc = '';
+  if (ro) ro.disconnect();
+  ro = new ResizeObserver(() => fitAll());
+  panes = {}; const c = cur(); const keys = ['A','B'].concat(c.before ? ['before'] : []);
+  const wrap = $('#panes'); wrap.replaceChildren();
+  for (const k of keys) {
+    const html = k === 'before' ? c.before : c[k];
+    const iframe = h('iframe', {title:k === 'before' ? 'Start page' : 'Page ' + k});
+    const dev = h('div', {class:'dev'}, iframe), view = h('div', {class:'view'}, dev), dim = h('span', {class:'dim'});
+    const open = () => window.open(URL.createObjectURL(new Blob([html], {type:'text/html'})), '_blank');
+    const el = h('div', {class:'pane' + (k === 'before' ? ' before' : '')}, h('div', {class:'pane-h'}, h('span', {class:'letter', text:k === 'before' ? 'Before' : ((c.labels && c.labels[k]) || k)}), dim, k !== 'before' && c.change ? h('span', {class:'chg', text:changeText(c, k)}) : null, h('span', {class:'spacer'}), h('button', {type:'button', class:'btn', on:{click:open}}, 'Open full size ↗')), view);
+    wrap.append(el); ro.observe(view);
+    panes[k] = {el, view, dev, dim, iframe, html};
+    iframe.srcdoc = html;
+  }
+}
+function fit(p){
+  const d = DEVICES[ui.device], W = p.view.clientWidth, H = p.view.clientHeight; if (!W || !H) return;
+  const phone = ui.device === 'phone'; p.view.classList.toggle('phone', phone);
+  let sc, hh;
+  if (phone) { sc = Math.min(1, (W - 24) / d.w, (H - 24) / d.h); hh = d.h; }
+  else { sc = Math.min(1, W / d.w); hh = Math.ceil(H / sc); }
+  p.dev.style.width = d.w + 'px'; p.dev.style.height = hh + 'px';
+  p.dev.style.transform = 'translate3d(' + Math.max(0, Math.round((W - d.w * sc) / 2)) + 'px,0,0) scale(' + sc + ')';
+  p.dim.textContent = d.w + ' px · ' + Math.round(sc * 100) + '%';
+}
+function fitAll(){ for (const k in panes) if (!panes[k].el.hidden) fit(panes[k]); }
+function layout(){
+  const vis = ui.view === 'both' ? ['A','B'] : ui.view === 'trio' ? ['before','A','B'] : [ui.view];
+  for (const k in panes) { panes[k].el.hidden = !vis.includes(k); panes[k].el.style.order = String(vis.indexOf(k)); }
+  $('#panes').style.gridTemplateColumns = 'repeat(' + vis.length + ',minmax(0,1fr))';
+  $('#hint').textContent = ui.view === 'A' || ui.view === 'B' ? 'Space flips to ' + (ui.view === 'A' ? 'B' : 'A') : '';
+  fitAll();
+}
+function renderBar(){
+  const c = cur(); const views = [['A',(c.labels&&c.labels.A)||'Page A'],['B',(c.labels&&c.labels.B)||'Page B'],['both','Side by side']]; if (c.before) views.push(['before','Before'], ['trio','Before | A | B']);
+  $('#viewSeg').replaceChildren(seg('sticky vseg', views, () => ui.view, v => { ui.view = v; layout(); }));
+  $('#devSeg').replaceChildren(seg('sticky dseg', Object.entries(DEVICES).map(([k, d]) => [k, d.label + ' ' + d.w]), () => ui.device, v => { ui.device = v; layout(); }));
+}
+function setView(v){ ui.view = v; $('#viewSeg').firstChild._sync(); layout(); }
+
+function go(i){
+  if (i < 0 || i >= DATA.cases.length) return;
+  ui.i = i; const c = cur();
+  ui.device = c.defaultDevice || 'desktop'; ui.view = ui.device === 'phone' ? 'both' : 'A';
+  try { history.replaceState(null, '', '#' + (i+1)); } catch (e) {}
+  renderTabs(); renderSide(); renderBar(); buildPanes(); layout();
+}
+function replay(){ for (const k in panes) if (!panes[k].el.hidden) { panes[k].iframe.srcdoc = ''; panes[k].iframe.srcdoc = panes[k].html; } toast('Replaying'); }
+
+function exportText(){
+  const L = ['# Blind rating · ' + DATA.round, ''];
+  for (const c of DATA.cases) { const r = rec(c.id), w = r.winner;
+    const ship = w === 'A' ? r.A.ship : w === 'B' ? r.B.ship : (r.A.ship || r.B.ship);
+    const side = (s) => (s.score || '') + (s.ship ? ' (ships)' : '') + (s.issues.length ? ' · weak on: ' + s.issues.join(', ') : '');
+    L.push('## ' + c.id, 'winner: ' + (w || ''), 'both-weak: ' + (r.bothWeak ? 'yes' : ''), 'ship: ' + (w ? (ship ? 'yes' : 'no') : ''), 'note: ' + (r.note || '').replace(/\s*\n\s*/g, ' / '), 'score-a: ' + side(r.A), 'score-b: ' + side(r.B)); const k = conflict(c.id); if (k) L.push('check: winner ' + k.w + ' scored ' + k.ws + ', lower than ' + k.l + ' ' + k.ls); L.push(''); }
+  const n = DATA.cases.filter(c => isDone(c.id)).length; if (n < DATA.cases.length) L.splice(1, 0, '(' + n + ' of ' + DATA.cases.length + ' fully rated)');
+  return L.join('\n');
+}
+function openExport(){
+  $('#out').value = exportText();
+  const bad = DATA.cases.map((c, i) => [i, conflict(c.id)]).filter(([, k]) => k);
+  const w = $('#dlgWarn'); w.hidden = !bad.length;
+  if (bad.length) w.replaceChildren(h('b', {text:'Check before you send: '}), bad.map(([i, k]) => 'case ' + (i+1) + ' (winner ' + k.w + ' scored ' + k.ws + ' vs ' + k.ls + ')').join(', ') + '. Swapped scores? Fix them on the case, or send as is.');
+  $('#dlg').showModal();
+}
+$('#sub').textContent = '· ' + DATA.round.replace('-revealed','').replace('round', 'round ') + (DATA.cases[0].labels ? ' · sides revealed' : ' · sides hidden');
+$('#exportBtn').onclick = openExport; $('#close').onclick = () => $('#dlg').close();
+$('#copy').onclick = async () => { const t = $('#out'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } toast('Copied'); };
+$('#dl').onclick = () => { const a = h('a', {href:URL.createObjectURL(new Blob([exportText()], {type:'text/markdown'})), download:'blind-rating-' + DATA.round + '.md'}); document.body.append(a); a.click(); a.remove(); };
+$('#replay').onclick = replay;
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('textarea,input') || e.metaKey || e.ctrlKey || e.altKey || $('#dlg').open) return;
+  const r = rec(cur().id), k = e.key.toLowerCase();
+  if (e.key === 'ArrowRight') go(ui.i + 1);
+  else if (e.key === 'ArrowLeft') go(ui.i - 1);
+  else if (e.key === ' ') { e.preventDefault(); setView(ui.view === 'A' ? 'B' : 'A'); }
+  else if (k === 's') setView(ui.view === 'both' ? 'A' : 'both');
+  else if (k === 'd' && cur().before) setView(ui.view === 'trio' ? 'A' : 'trio');
+  else if (k === 'a' || k === 'b' || k === 't') { const v = k === 't' ? 'tie' : k.toUpperCase(); r.winner = r.winner === v ? '' : v; winnerSeg._sync(); changed(); }
+  else if (k === 'r') replay();
+  else return;
+});
+addEventListener('hashchange', () => { const n = (parseInt(location.hash.slice(1)) || 1) - 1; if (n !== ui.i) go(n); });
+go(Math.max(0, Math.min(DATA.cases.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+</script>
+</body>
+</html>

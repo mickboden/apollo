@@ -19,7 +19,7 @@ async function shoot(browser, url, { width, height, capHeight, navTimeoutMs, ima
     // Studio sites often open on a preloader or an intro; give them time to reach the real first view.
     if (settleMs) await sleep(settleMs);
     // Scroll through once so lazy content and reveals fire, then back to the top.
-    await page.eval(`(async () => { const h = Math.min(${capHeight}, document.documentElement.scrollHeight); for (let y = 0; y < h; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); return true; })()`);
+    await page.eval(`(async () => { const h = Math.min(${capHeight}, document.documentElement.scrollHeight); const go = (y) => scrollTo({ top: y, left: 0, behavior: 'instant' }); for (let y = 0; y < h; y += innerHeight * 0.8) { go(y); await new Promise((r) => setTimeout(r, 120)); } go(0); return true; })()`);
     const images = await waitForImages(page, { timeoutMs: imageTimeoutMs });
     await sleep(600);
     const fold = `${base}-fold.png`;

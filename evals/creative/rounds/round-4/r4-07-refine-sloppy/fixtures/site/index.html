@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harlow &amp; Finch Cycle Works - Bike Repair - Bike Service - Bike Shop - Puncture Repair</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Montserrat:wght@400;700;900&family=Open+Sans:wght@400;600&family=Oswald:wght@500&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; font-family: 'Open Sans', Arial, sans-serif; font-size: 15px; color: #444; background: #f4f4f4; }
+a { color: #0066cc; }
+.topbar { background: #222; color: #ccc; font-size: 12px; padding: 6px 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.topbar b { color: #ffcc00; }
+header { background: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; border-bottom: 4px solid #e63b2e; }
+.logo { font-family: 'Lobster', cursive; font-size: 38px; color: #e63b2e; text-shadow: 2px 2px 0 #ffcc00; }
+.logo small { display: block; font-family: Arial, sans-serif; font-size: 11px; color: #999; text-shadow: none; letter-spacing: 3px; margin-top: -4px; }
+nav a { font-family: 'Oswald', sans-serif; text-transform: uppercase; text-decoration: none; color: #333; margin: 0 9px; font-size: 14px; }
+nav a:hover { color: #e63b2e; text-decoration: underline; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 4px; color: #fff !important; text-decoration: none; font-weight: bold; font-size: 14px; }
+.red { background: #e63b2e; } .green { background: #2fa84f; border-radius: 20px; } .blue { background: #1e73be; } .orange { background: linear-gradient(#ff9a2e, #e8700a); border: 1px solid #c45f00; }
+.hero { position: relative; text-align: center; color: #fff; padding: 90px 20px 70px; background: #333 url('https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=1600') center/cover; }
+.hero:before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+.hero > * { position: relative; }
+.hero h1 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 46px; margin: 0 0 8px; text-transform: uppercase; }
+.hero h2 { font-family: 'Lobster', cursive; font-weight: normal; font-size: 30px; color: #ffcc00; margin: 0 0 18px; }
+.hero p { max-width: 700px; margin: 0 auto 22px; font-size: 17px; }
+.marquee { background: #ffcc00; color: #b00; font-weight: bold; padding: 7px 0; overflow: hidden; white-space: nowrap; font-size: 14px; }
+.marquee span { display: inline-block; padding-left: 100%; animation: m 22s linear infinite; }
+@keyframes m { to { transform: translateX(-100%); } }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 15px; }
+.section { background: #fff; margin: 22px auto; padding: 25px 30px; box-shadow: 0 2px 8px rgba(0,0,0,.15); border-radius: 6px; }
+h3.title { font-family: 'Montserrat', sans-serif; text-align: center; color: #e63b2e; font-size: 28px; margin: 0 0 6px; text-transform: uppercase; }
+.sub { text-align: center; color: #888; font-style: italic; margin: 0 0 25px; }
+.services { display: flex; flex-wrap: wrap; gap: 18px; }
+.service { flex: 1 1 220px; border: 1px solid #ddd; padding: 14px; text-align: center; background: #fafafa; }
+.service .ico { font-size: 40px; }
+.service h4 { font-family: 'Oswald', sans-serif; font-size: 20px; margin: 8px 0; color: #1e73be; }
+.service p { font-size: 13px; text-align: left; }
+.price { color: #2fa84f; font-weight: bold; font-size: 22px; }
+table.prices { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.prices td, table.prices th { border: 1px solid #ccc; padding: 7px 10px; }
+table.prices th { background: #1e73be; color: #fff; text-align: left; }
+table.prices tr:nth-child(even) { background: #eef5fb; }
+.two { display: flex; flex-wrap: wrap; gap: 25px; align-items: flex-start; }
+.two > div { flex: 1 1 300px; }
+.reviews { display: flex; flex-wrap: wrap; gap: 12px; }
+.review { flex: 1 1 250px; background: #fffbe6; border-left: 5px solid #ffcc00; padding: 12px 15px; font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-size: 14px; font-style: italic; }
+.stars { color: #ffb400; font-size: 18px; font-style: normal; }
+.badge { display: inline-block; background: #e63b2e; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 10px; vertical-align: middle; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+form input, form select, form textarea { width: 100%; padding: 8px; margin: 4px 0 10px; border: 1px solid #bbb; font-family: inherit; box-sizing: border-box; }
+.hours td { padding: 3px 12px 3px 0; }
+.fb { border: 1px solid #3b5998; padding: 10px; background: #eef1f7; font-size: 13px; }
+.fb b { color: #3b5998; }
+footer { background: #222; color: #888; font-size: 11px; padding: 25px 20px; text-align: center; margin-top: 30px; }
+footer a { color: #aaa; margin: 0 5px; }
+.float { position: fixed; right: 18px; bottom: 18px; z-index: 9; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+@media (max-width: 700px) { .hero h1 { font-size: 30px; } nav { margin-top: 10px; } nav a { display: inline-block; margin: 4px 6px; } .section { padding: 18px 14px; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span>&#128222; Call us: 020 7946 0321 &nbsp;|&nbsp; Arch 14, Coldharbour Yard &nbsp;|&nbsp; <b>NOW OPEN SUNDAYS!!</b></span>
+  <span>Follow us: Facebook | Instagram | Twitter | Strava</span>
+</div>
+<header>
+  <div class="logo">Harlow &amp; Finch <small>CYCLE WORKS EST. 2016</small></div>
+  <nav>
+    <a href="#">Home</a><a href="#services">Services</a><a href="#prices">Prices</a><a href="#">Wheel Builds</a><a href="#">Bikes For Sale</a><a href="#reviews">Reviews</a><a href="#">Gallery</a><a href="#">Blog</a><a href="#contact">Contact Us</a>
+  </nav>
+  <a href="#book" class="btn red">BOOK NOW!</a>
+</header>
+<div class="hero">
+  <h1>Welcome to Harlow &amp; Finch Cycle Works!</h1>
+  <h2>Your friendly local bike repair experts</h2>
+  <p>We are a independent bike workshop under the railway arches offering bike repairs, bike servicing, wheel building and much more. All makes and models welcome!! Road bikes, mountain bikes, hybrids, e-bikes, cargo bikes, BMX, kids bikes, folding bikes.</p>
+  <a href="#book" class="btn red">Book a Service</a> &nbsp; <a href="#prices" class="btn green">See Our Prices</a> &nbsp; <a href="tel:02079460321" class="btn blue">Call Us Today</a>
+</div>
+<div class="marquee"><span>&#9733; SPRING SERVICE SPECIAL - 15% OFF GOLD SERVICE UNTIL END OF APRIL &#9733; FREE LOAN BIKE WHILE YOURS IS IN THE SHOP &#9733; SAME DAY PUNCTURE REPAIRS &#9733; WE NOW STOCK TUBELESS!! &#9733;</span></div>
+
+<div class="wrap">
+  <div class="section" id="services">
+    <h3 class="title">Our Services</h3>
+    <p class="sub">~ Quality workmanship at affordable prices ~</p>
+    <div class="services">
+      <div class="service"><div class="ico">&#128295;</div><h4>Bike Servicing</h4><p>From a quick safety check to a full strip down and rebuild, we will get your bike running like new again. We service all types of bikes and all our mechanics are fully qualified.</p><span class="price">From &pound;45</span></div>
+      <div class="service"><div class="ico">&#9881;&#65039;</div><h4>Wheel Building</h4><p>Hand built wheels built to last. Custom builds, rim swaps, hub servicing and wheel truing. Ask about our dynamo wheel builds!</p><span class="price">From &pound;90</span></div>
+      <div class="service"><div class="ico">&#128168;</div><h4>Puncture Repair <span class="badge">SAME DAY</span></h4><p>Drop it in before 11am and pick it up after 4pm. Tubeless setup also available.</p><span class="price">&pound;12</span></div>
+      <div class="service"><div class="ico">&#128690;</div><h4>Loan Bikes</h4><p>Need to get to work? Borrow one of our loan bikes for FREE while yours is being repaired*</p><small>*subject to availability, deposit required</small></div>
+    </div>
+    <p style="text-align:center;margin-top:25px"><a href="#book" class="btn orange">CLICK HERE TO BOOK YOUR SERVICE &raquo;</a></p>
+  </div>
+
+  <div class="section" id="prices">
+    <div class="two">
+      <div>
+        <h3 class="title" style="text-align:left">Service Prices</h3>
+        <table class="prices">
+          <tr><th>Service</th><th>What's included</th><th>Price</th></tr>
+          <tr><td><b>Bronze</b></td><td>Safety check, gears &amp; brakes adjusted, tyres pumped</td><td>&pound;45</td></tr>
+          <tr><td><b>Silver</b></td><td>Everything in Bronze + drivetrain clean, wheels trued, bearings checked</td><td>&pound;85</td></tr>
+          <tr><td><b>Gold</b> <span class="badge">15% OFF</span></td><td>Full strip down, deep clean, all bearings serviced, new cables</td><td style="color:red"><s>&pound;160</s> &pound;136</td></tr>
+          <tr><td><b>E-Bike</b></td><td>Silver service + motor &amp; battery diagnostics</td><td>&pound;110</td></tr>
+          <tr><td><b>Wheel true</b></td><td>per wheel</td><td>&pound;20</td></tr>
+          <tr><td><b>Fit tyre/tube</b></td><td>labour only</td><td>&pound;10</td></tr>
+        </table>
+        <p style="font-size:12px;color:#999">Prices do not include parts. All prices include VAT. Please call for a quote on anything not listed.</p>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800" alt="bike" style="width:100%;border:5px solid #fff;box-shadow:0 0 10px #999;transform:rotate(2deg)">
+        <!-- Photo: Unsplash, free licence -->
+        <p style="text-align:center;font-family:'Lobster',cursive;font-size:22px;color:#1e73be">"We love bikes as much as you do!"</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="reviews">
+    <h3 class="title">What Our Customers Say <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></h3>
+    <p class="sub">4.9 stars from 212 Google reviews</p>
+    <div class="reviews">
+      <div class="review"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><br>"Brilliant service, fixed my wheel the same day and lent me a bike to get home. Highly recommend!!!" <br><b>- Priya, Google</b></div>
+      <div class="review"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><br>"Best bike shop in the area. Honest, fair prices and they explain what they're doing." <br><b>- Tom R.</b></div>
+      <div class="review"><span class="stars">&#9733;&#9733;&#9733;&#9733;</span><br>"Great wheel build, took a bit longer than quoted but worth the wait." <br><b>- Dan</b></div>
+    </div>
+  </div>
+
+  <div class="section" id="book">
+    <div class="two">
+      <div>
+        <h3 class="title" style="text-align:left;color:#2fa84f">Book Your Service Online!</h3>
+        <form onsubmit="alert('Thanks! We will call you to confirm.');return false;">
+          Your Name*<input required>
+          Phone Number*<input required>
+          Type of bike<select><option>Please select...</option><option>Road</option><option>Mountain</option><option>Hybrid</option><option>E-Bike</option><option>Cargo</option><option>Other</option></select>
+          Service<select><option>Bronze - £45</option><option>Silver - £85</option><option>Gold - £136</option><option>E-Bike - £110</option><option>Puncture - £12</option><option>Not sure</option></select>
+          Preferred drop off date<input type="date">
+          Do you need a loan bike? <input type="checkbox" style="width:auto"> Yes please<br><br>
+          Anything else we should know?<textarea rows="3"></textarea>
+          <input type="submit" value="SUBMIT BOOKING" class="btn green" style="width:auto;border:0;cursor:pointer">
+        </form>
+      </div>
+      <div id="contact">
+        <h3 class="title" style="text-align:left;font-size:22px">Opening Hours</h3>
+        <table class="hours">
+          <tr><td>Monday</td><td>8:00 - 18:30</td></tr><tr><td>Tuesday</td><td>8:00 - 18:30</td></tr><tr><td>Wednesday</td><td>8:00 - 18:30</td></tr><tr><td>Thursday</td><td>8:00 - 20:00 (late night!)</td></tr><tr><td>Friday</td><td>8:00 - 18:00</td></tr><tr><td>Saturday</td><td>9:00 - 17:00</td></tr><tr><td><b style="color:red">Sunday</b></td><td><b style="color:red">10:00 - 15:00 NEW!</b></td></tr>
+        </table>
+        <h3 class="title" style="text-align:left;font-size:22px;margin-top:20px">Find Us</h3>
+        <p>Arch 14, Coldharbour Yard<br>(behind the station, look for the yellow door!)<br>Tel: 020 7946 0321</p>
+        <div style="background:#ddd;height:160px;display:flex;align-items:center;justify-content:center;color:#777;font-size:13px">[ Map ]</div>
+        <br>
+        <div class="fb"><b>f Like us on Facebook!</b><br>Join 1,204 other cyclists for news, offers and group rides every Sunday morning.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>
+  &copy; 2016-2024 Harlow &amp; Finch Cycle Works Ltd. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms &amp; Conditions</a> | <a href="#">Cookie Policy</a> | <a href="#">Sitemap</a><br><br>
+  bike repair, bike service, cycle repair, puncture repair, wheel building, e-bike service, bike shop near me<br><br>
+  Website by WebWizards
+</footer>
+<a href="#book" class="btn red float">&#128197; Book Now</a>
+</body>
+</html>

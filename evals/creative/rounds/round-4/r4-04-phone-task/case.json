@@ -1,0 +1,30 @@
+{
+  "id": "r4-04-phone-task",
+  "seed": "round-4-hand",
+  "index": 4,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "mobile-app",
+    "domain": "tool-library",
+    "brand": {
+      "name": "Morrin",
+      "premise": "Morrin is a neighbourhood tool library: members borrow drills, ladders, sanders and pressure washers for a few days instead of buying them."
+    },
+    "quirk": "Tools are picked up from lockers at the local library branch.",
+    "audience": "renters and first-time homeowners doing small jobs",
+    "tone": "friendly and practical",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Morrin",
+    "kind": "Phone app, main task end to end",
+    "defaultDevice": "phone"
+  },
+  "summary": "[New] phone app, main task end to end · Morrin (tool library) · for renters and first-time homeowners doing small jobs · friendly and practical"
+}

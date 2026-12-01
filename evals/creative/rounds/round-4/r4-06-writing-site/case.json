@@ -1,0 +1,29 @@
+{
+  "id": "r4-06-writing-site",
+  "seed": "round-4-hand",
+  "index": 6,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "personal-site",
+    "domain": "field-recording",
+    "brand": {
+      "name": "Oren Vaal",
+      "premise": "Oren Vaal is a field recordist who records places (glaciers cracking, night markets, empty stadiums) for films and museums, and writes short field notes about each trip."
+    },
+    "quirk": "Each note comes with a 30-second clip of the place.",
+    "audience": "film sound editors, museum curators and people who like reading about sound",
+    "tone": "quiet, exact and curious",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "rater": {
+    "brand": "Oren Vaal",
+    "kind": "Personal site and journal"
+  },
+  "summary": "[New] personal site and journal · Oren Vaal (field recording) · for film sound editors, museum curators and people who like reading about sound · quiet, exact and curious"
+}

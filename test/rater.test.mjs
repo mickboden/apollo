@@ -1,0 +1,146 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findChrome, launch } from '../scripts/lib/cdp.mjs';
+import { parseExport, parseLabels, parseSide, promptParts, raterData, raterHtml, scoreConflict, tallyRated, TEMPLATE } from '../evals/lib/rater.mjs';
+import { readLedger } from '../evals/lib/ledger.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const CLI = join(here, '../evals/rater.mjs');
+const PROMPT = `---\nname: x\n---\nMake this site look less sloppy.\n\nThe current page is ./site/index.html. Leave it as it is and write the result to ./out/index.html.\n\nThis is an unattended evaluation run. Blah.\n\nFacts:\n- Brand: Tamsin Tools lends drills. (Fictional.)\n- Audience: renters.\n\nOutput rules:\n- One file.\n`;
+
+// A run root with two arms, one New case and one Refine case with a start page.
+function runRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'apollo-rater-'));
+  const page = (body) => `<!doctype html><html><body><h1>${body}</h1><p>one</p><p>two</p></body></html>`;
+  for (const [id, lane] of [['alpha', 'new'], ['beta', 'refine']]) {
+    const dir = join(root, 'cases', id);
+    mkdirSync(join(dir, 'fixtures', 'site'), { recursive: true });
+    writeFileSync(join(dir, 'prompt.md'), PROMPT);
+    writeFileSync(join(dir, 'case.json'), JSON.stringify({ id, track: 'creative', lane, rater: { brand: `Brand ${id}`, kind: 'Kind', ...(id === 'alpha' && { defaultDevice: 'phone' }) } }));
+    if (lane === 'refine') writeFileSync(join(dir, 'fixtures', 'site', 'index.html'), page('start'));
+    for (const arm of ['new', 'old']) {
+      mkdirSync(join(root, 'arms', arm, id), { recursive: true });
+      writeFileSync(join(root, 'arms', arm, id, 'index.html'), arm === 'new' ? page(`${id} new </script> page`) : page('start'));
+    }
+  }
+  writeFileSync(join(root, 'run.json'), JSON.stringify({ track: 'creative', round: 'roundT', startedAt: 't0', apollo: { version: '0.1.0', commit: 'abc' }, arms: { new: 'apollo', old: 'baseline' } }));
+  return root;
+}
+
+test('promptParts keeps the request and the facts, drops boilerplate', () => {
+  const p = promptParts(PROMPT);
+  assert.equal(p.task, 'Make this site look less sloppy.');
+  assert.deepEqual(p.facts, ['Brand: Tamsin Tools lends drills.', 'Audience: renters.']);
+  assert.deepEqual(parseLabels('new=Apollo, old=No Apollo'), { new: 'Apollo', old: 'No Apollo' });
+});
+
+test('rater data: blind build has no arm names, Refine cases carry the start page and how much each side changed', () => {
+  const root = runRoot();
+  const { key, data } = raterData(root, { seed: 3 });
+  assert.equal(data.round, 'roundT');
+  const beta = data.cases.find((c) => c.id === 'beta');
+  assert.ok(beta.before.includes('start'));
+  const newSide = key.sides.beta.A === 'new' ? 'A' : 'B';
+  const oldSide = newSide === 'A' ? 'B' : 'A';
+  assert.ok(beta.change[newSide].share > 0, 'the changed side shows a change');
+  assert.equal(beta.change[oldSide].share, 0, 'an untouched copy shows 0%');
+  assert.equal(data.cases.find((c) => c.id === 'alpha').defaultDevice, 'phone');
+  assert.equal(data.cases.find((c) => c.id === 'alpha').before, undefined, 'New cases get no Before view');
+  const html = raterHtml(data);
+  assert.doesNotMatch(html, /"labels"|Apollo|"sides"|"arms"|sheets-key/);
+  assert.doesNotMatch(html.split('const DATA = ')[1].split('\n')[0], /<\/script>/i, 'page content cannot close the data script');
+  const rev = raterData(root, { reveal: true }).data;
+  assert.equal(rev.round, 'roundT-revealed');
+  assert.match(rev.cases[0].labels.A, /^A · (Apollo|No Apollo)$/);
+});
+
+test('the template keeps every rater feature and the round-4 additions', () => {
+  const t = readFileSync(TEMPLATE, 'utf8');
+  for (const s of ['/*__DATA__*/null', 'srcdoc', 'localStorage', "desktop:{w:1440", "laptop:{w:1024", "phone:{w:390", "'Side by side'", "['trio','Before | A | B']", 'Would ship', 'Both weak', 'Weak on', 'exportText', "e.key === ' '", "k === 's'", "k === 'd'", 'Swap the two scores', 'changeText']) assert.ok(t.includes(s), `template lost: ${s}`);
+});
+
+test('paste-back: parse the export, flag a winner scored below the loser, map scores to arms', () => {
+  assert.deepEqual(parseSide('4 (ships) · weak on: Typography, Motion'), { score: 4, ship: true, issues: ['Typography', 'Motion'] });
+  assert.deepEqual(parseSide(''), { score: 0, ship: false, issues: [] });
+  const text = '# Blind rating · roundT\n\n## alpha\nwinner: B\nboth-weak: \nship: no\nnote: nice / but\nscore-a: 4\nscore-b: 2 · weak on: Layout\n\n## beta\nwinner: A\nboth-weak: yes\nship: no\nnote: \nscore-a: 2\nscore-b: 2\n';
+  const s = parseExport(text);
+  assert.equal(s.alpha.winner, 'B');
+  assert.equal(s.alpha.B.score, 2);
+  assert.deepEqual(scoreConflict(s.alpha), { winner: 'B', winnerScore: 2, loserScore: 4 });
+  assert.equal(scoreConflict(s.beta), null);
+  const key = { arms: ['new', 'old'], sides: { alpha: { A: 'old', B: 'new' }, beta: { A: 'new', B: 'old' } } };
+  const t = tallyRated(s, key);
+  assert.equal(t.totals.wins.new, 2);
+  assert.deepEqual(t.cases.find((c) => c.case === 'alpha').scores, { old: 4, new: 2 });
+  assert.equal(t.conflicts.length, 1);
+  assert.equal(t.totals.meanScore.new, 2);
+  assert.equal(t.totals.issues.new.Layout, 1);
+});
+
+test('rater CLI: build blind and revealed pages, then score a pasted export into the ledger', () => {
+  const root = runRoot();
+  let r = spawnSync(process.execPath, [CLI, 'build', root, '--seed', '5'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const blind = readFileSync(join(root, 'rater', 'rate-roundT.html'), 'utf8');
+  assert.doesNotMatch(blind, /No Apollo|· Apollo/);
+  r = spawnSync(process.execPath, [CLI, 'build', root, '--reveal'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(join(root, 'rater', 'roundT-revealed.html'), 'utf8'), /No Apollo/);
+  const key = JSON.parse(readFileSync(join(root, 'sheets-key.json'), 'utf8'));
+  assert.equal(key.seed, 5, 'the revealed build reuses the blind key');
+  const paste = join(root, 'paste.md');
+  writeFileSync(paste, '## alpha\nwinner: A\nship: yes\nscore-a: 3\nscore-b: 5\n\n## beta\nwinner: tie\nship: no\nscore-a: 2\nscore-b: 2\n');
+  const ledger = join(root, 'ledger.jsonl');
+  r = spawnSync(process.execPath, [CLI, 'score', root, '--paste', paste, '--ledger', ledger], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /alpha: winner A scored 3, lower than the loser's 5/);
+  const res = JSON.parse(readFileSync(join(root, 'rater-result.json'), 'utf8'));
+  assert.equal(res.source, 'rater');
+  assert.equal(res.totals.scored, 2);
+  assert.equal(readLedger(ledger).length, 1);
+  assert.ok(readFileSync(join(root, 'rater', 'results.md'), 'utf8').includes('## alpha'));
+});
+
+test('rater page in Chrome: three-pane Before | A | B, the swapped-score warning and its fix, all three sizes', { skip: findChrome(process.env) ? false : 'Chrome not installed', timeout: 60000 }, async () => {
+  const root = runRoot();
+  const { data } = raterData(root, { seed: 2 });
+  const file = join(root, 'rate.html');
+  writeFileSync(file, raterHtml(data));
+  const browser = await launch();
+  try {
+    const page = await browser.newPage();
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await page.goto(`${pathToFileURL(file).href}#2`);
+    const ev = (js) => page.eval(`(() => { ${js} })()`);
+    const key = (k) => ev(`dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)} })); return true;`);
+    const visible = () => ev("return [...document.querySelectorAll('.pane')].filter((p) => !p.hidden).length");
+    assert.equal(await ev("return document.querySelector('.brand').textContent"), 'Brand beta');
+    await key('d');
+    assert.equal(await visible(), 3, 'Before | A | B shows three panes');
+    assert.deepEqual(await ev("return [...document.querySelectorAll('.pane')].filter((p) => !p.hidden).sort((a, b) => a.style.order - b.style.order).map((p) => p.querySelector('.letter').textContent)"), ['Before', 'A', 'B']);
+    assert.match(await ev("return document.querySelector('.pane:not(.before) .chg').textContent"), /^changed \d+%/);
+    await key('s');
+    assert.equal(await visible(), 2);
+    await key(' ');
+    assert.equal(await visible(), 1);
+    // pick B, then score A 4 and B 2: the warning shows; swapping fixes it
+    await key('b');
+    await ev("const cards = document.querySelectorAll('.card'); cards[0].querySelectorAll('.score button')[3].click(); cards[1].querySelectorAll('.score button')[1].click(); return true;");
+    assert.equal(await ev("return document.querySelector('#warn').classList.contains('on')"), true, 'the warning shows');
+    assert.equal(await ev("return document.querySelector('.tab[aria-current=true]').classList.contains('conflict')"), true);
+    assert.match(await ev("return exportText()"), /check: winner B scored 2, lower than A 4/);
+    await ev("document.querySelector('#warn button').click(); return true;");
+    assert.equal(await ev("return document.querySelector('#warn').classList.contains('on')"), false, 'swapping clears it');
+    assert.match(await ev("return exportText()"), /## beta\nwinner: B[\s\S]*score-a: 2\nscore-b: 4/);
+    for (const [label, w] of [['Desktop 1440', 1440], ['Laptop 1024', 1024], ['Phone 390', 390]]) {
+      await ev(`[...document.querySelectorAll('#devSeg button')].find((b) => b.textContent === ${JSON.stringify(label)}).click(); return true;`);
+      assert.equal(await ev("return parseInt(document.querySelector('.pane:not([hidden]) .dev').style.width)"), w);
+    }
+    assert.equal(await ev("return JSON.parse(localStorage.getItem('apollo-blind-roundT')).beta.winner"), 'B', 'autosaved');
+  } finally { await browser.close(); }
+});

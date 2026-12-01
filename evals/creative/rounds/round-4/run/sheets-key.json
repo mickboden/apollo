@@ -1,0 +1,37 @@
+{
+  "seed": 982029897,
+  "arms": [
+    "new",
+    "old"
+  ],
+  "sides": {
+    "r4-01-motion-landing": {
+      "A": "old",
+      "B": "new"
+    },
+    "r4-02-webgl-object": {
+      "A": "new",
+      "B": "old"
+    },
+    "r4-03-poster": {
+      "A": "new",
+      "B": "old"
+    },
+    "r4-04-phone-task": {
+      "A": "old",
+      "B": "new"
+    },
+    "r4-05-dense-ops": {
+      "A": "old",
+      "B": "new"
+    },
+    "r4-06-writing-site": {
+      "A": "new",
+      "B": "old"
+    },
+    "r4-07-refine-sloppy": {
+      "A": "old",
+      "B": "new"
+    }
+  }
+}

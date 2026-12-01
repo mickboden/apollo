@@ -1,23 +1,32 @@
 import { parseArgs } from '../args.mjs';
-import { startProgress, addProgress, addOverride, finishProgress, clearProgress, readProgress, formatProgress, ProgressError } from '../progress.mjs';
+import { startProgress, addProgress, addOverride, finishProgress, clearProgress, readProgress, formatProgress, verifyProgress, REQUIRED_GATES, ProgressError } from '../progress.mjs';
 
 const USAGE = `Usage:
   progress start --lane <lane> --request "<one line>" [--budget <minutes>]
   progress add --phase <phase> [--pick "<pick>"] [--gate name=result]... [--finding "<text>"]... [--resolved "<text>"|all]... [--next "<step>"] [--loop <n>] [--note "<text>"]
   progress override --gate <gate> --finding "<exact finding>" --reason "<why it is not a real problem>"
+  progress verify [--files <build files, comma-separated>] [--require scroll,flow]   before hand-over: every gate the lane needs passed (or has an override) and none is older than the build files
   progress show [--json]      progress done [--note "<text>"]      progress clear
 All take [--project <dir>] (default: current folder). State lives in <project>/.design/progress.json.`;
 
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags;
-  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason'], boolean: ['json'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
+  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require'], boolean: ['json'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
   catch (e) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
   const dir = flags.project || process.cwd();
   try {
     if (sub === 'start') { startProgress(dir, flags); console.log(`progress: started ${flags.lane} run`); return 0; }
     if (sub === 'add') { const s = addProgress(dir, { ...flags, gates: flags.gate || [], findings: flags.finding || [], resolved: flags.resolved || [] }); console.log(`progress: ${s.phase} saved${s.next ? `; next: ${s.next}` : ''}`); return 0; }
     if (sub === 'override') { addOverride(dir, flags); console.log(`progress: override recorded for ${flags.gate}; state it in the hand-over`); return 0; }
+    if (sub === 'verify') {
+      const files = (flags.files || '').split(',').map((f) => f.trim()).filter(Boolean);
+      const s = readProgress(dir);
+      const f = verifyProgress(dir, { files, require: (flags.require || '').split(',').map((g) => g.trim()).filter(Boolean) });
+      if (flags.json) console.log(JSON.stringify({ lane: s.lane, required: REQUIRED_GATES[s.lane], findings: f }, null, 2));
+      else console.log(f.length ? f.map((x) => `FAIL ${x.rule}: ${x.detail}`).join('\n') : `progress: ready to hand over (${s.lane}: ${Object.keys(s.gates).join(', ') || 'no gates needed'}${files.length ? `, all newer than ${files.length} build file(s)` : ''})`);
+      return f.length ? 1 : 0;
+    }
     if (sub === 'done') { finishProgress(dir, flags); console.log('progress: run marked as handed over'); return 0; }
     if (sub === 'clear') { console.log(clearProgress(dir) ? 'progress: cleared' : 'progress: nothing to clear'); return 0; }
     if (sub === 'show') { const s = readProgress(dir); console.log(flags.json ? JSON.stringify(s, null, 2) : formatProgress(s).trimEnd()); return 0; }

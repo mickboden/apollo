@@ -40,3 +40,32 @@ test('lint overused-font: CSS, Google Fonts links and JS styles warn; other face
   assert.equal(loadRules().find((r) => r.id === 'overused-font').detect, 'both');
   for (const id of ['half-working-motion', 'three-d-below-bar', 'reskin-refine', 'unearned-scale', 'sloppy-detail']) assert.equal(loadRules().find((r) => r.id === id)?.detect, 'critic', id);
 });
+
+// --- change --structure: a Refine that keeps the before's skeleton is a reskin --------------------
+import { spawnSync } from 'node:child_process';
+import { findChrome } from '../scripts/lib/cdp.mjs';
+import { compareSkeletons, RESKIN } from '../scripts/lib/structure.mjs';
+const skipChrome = findChrome(process.env) ? false : 'Chrome not installed';
+const cliRun = (...a) => spawnSync(process.execPath, [join(here, '../scripts/cli.mjs'), ...a], { encoding: 'utf8' });
+const SX = join(here, 'fixtures/structure');
+const secs = (...kinds) => kinds.map((kind) => ({ kind }));
+
+test('compareSkeletons: same kinds in the same order between opening and footer is a reskin; merged, reordered and new bands pass', () => {
+  const before = secs('text', 'cards', 'table', 'quotes', 'form', 'text');
+  assert.deepEqual(rules(compareSkeletons(before, secs('split', 'cards', 'table', 'quotes', 'form', 'text')).findings), ['reskin', 'reskin-cards']);
+  // Round 4's Refine: services merged into the price list, a full-bleed photo band added, the rest in the old order: still 3 of 4.
+  const r4 = compareSkeletons(secs('text', 'table', 'table', 'quotes', 'form', 'text'), secs('split', 'table', 'bleed', 'quotes', 'form', 'table'));
+  assert.ok(r4.share >= RESKIN && rules(r4.findings).includes('reskin'), JSON.stringify(r4));
+  assert.deepEqual(compareSkeletons(before, secs('form', 'bleed', 'text', 'text')).findings, []);
+  assert.deepEqual(compareSkeletons(secs('text', 'form', 'text'), secs('text', 'form', 'text')).findings, [], 'too few sections to judge');
+});
+
+test('cli change --structure: a recoloured copy on the old skeleton fails as a reskin; a re-derived layout passes', { skip: skipChrome, timeout: 60000 }, () => {
+  const reskin = cliRun('change', join(SX, 'before.html'), join(SX, 'reskin.html'), '--structure');
+  assert.equal(reskin.status, 1, reskin.stdout + reskin.stderr);
+  assert.match(reskin.stdout, /FAIL reskin:/);
+  const ok = cliRun('change', join(SX, 'before.html'), join(SX, 'redesign.html'), '--structure', '--weak');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /skeleton cards · table · quotes · form → bleed;/);
+  assert.equal(cliRun('change', 'https://example.invalid/a', join(SX, 'redesign.html')).status, 2, 'URLs need --structure');
+});

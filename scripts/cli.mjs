@@ -14,7 +14,7 @@ export const COMMANDS = {
   learn: 'Save a lesson to a layer: learn --layer <l> --rule "<text>" [--evidence "<text>"]',
   lint: 'Scan source files for slop patterns: lint <paths...> [--project dir] [--json]',
   render: 'Render widths × themes × zoom and find overflow/overlap: render <url|file>',
-  change: 'How much a Fix or Refine changed; with --weak a near-identical page fails the lift: change <before> <after> [--weak]',
+  change: 'How much a Fix or Refine changed; with --weak a near-identical page fails the lift, with --structure a page that kept the old skeleton fails as a reskin: change <before> <after> [--weak] [--structure]',
   density: 'Measure the information budget per artifact type (first screen, page, type sizes, colour as signal, ambient motion, measure): density <url|file> --type <type>',
   flow: 'Walk the core task tap by tap on a phone (tab bar, thumb reach, dead ends): flow <url|file> --steps <flow.json> [--app]',
   motion: 'Measure frame timing and animated properties: motion <url|file> [--click sel]',

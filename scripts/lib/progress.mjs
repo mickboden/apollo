@@ -1,6 +1,6 @@
 // Run checkpoints: a small state file in the project so an interrupted run resumes in minutes
 // instead of starting over. Source of truth is .design/progress.json; progress.md is a readable copy.
-import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const LANES = ['Tweak', 'Refine', 'New', 'Explore', 'Fix', 'Review', 'Replicate'];
@@ -100,4 +100,38 @@ export function formatProgress(s, now = new Date().toISOString()) {
   L.push('', '## Log');
   for (const e of s.log) L.push(`- ${e.at.slice(11, 16)} +${e.elapsedMin ?? 0}m ${e.phase}${e.note ? `: ${e.note}` : ''}${e.gates ? ` [${e.gates.join(', ')}]` : ''}`);
   return `${L.join('\n')}\n`;
+}
+
+// Before hand-over: every gate the lane needs has a result, none failed without a written override,
+// and none is older than the last change to the build. A bar verdict on files that changed after it
+// is stale: round 4 handed over on one. Returns findings ({ rule, detail }); empty passes.
+export const REQUIRED_GATES = {
+  New: ['lint', 'render', 'density', 'finish', 'bar'],
+  Refine: ['lint', 'render', 'density', 'finish', 'change', 'bar'],
+  Explore: ['lint', 'render', 'bar'],
+  Fix: ['lint', 'render', 'change'],
+  Replicate: ['lint', 'render'],
+  Tweak: ['lint', 'render'],
+  Review: [],
+};
+const PASSED = /^(pass(ed)?|ok|clean|holds( up)?|within budget|n\/a)\b/i;
+
+export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync(f).mtimeMs, require: extra = [] } = {}) {
+  const s = need(readProgress(projectDir));
+  const findings = [];
+  const add = (rule, detail) => findings.push({ rule, detail });
+  const overridden = (g) => s.overrides.some((o) => o.gate === g);
+  const required = [...new Set([...(REQUIRED_GATES[s.lane] || []), ...extra])];
+  for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; run it and record it (\`progress add --gate ${g}=<result>\`)`);
+  for (const [g, r] of Object.entries(s.gates)) {
+    if (PASSED.test(r.result) || overridden(g)) continue;
+    add(g === 'bar' ? 'bar-failed' : 'gate-failed', `${g}: "${r.result}". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override`);
+  }
+  let newest = 0; let newestFile = null;
+  for (const f of files) { let t; try { t = mtime(f); } catch { add('file-missing', `${f} not found`); continue; } if (t > newest) { newest = t; newestFile = f; } }
+  if (newest) for (const [g, r] of Object.entries(s.gates)) {
+    if (new Date(r.at).getTime() + 1000 >= newest) continue;
+    add(g === 'bar' ? 'stale-bar' : 'stale-gate', `${g} was recorded at ${r.at.slice(11, 19)} but ${newestFile} changed after it (${new Date(newest).toISOString().slice(11, 19)}); re-run ${g === 'bar' ? 'critic-bar on the current build. Never hand over on a verdict about an older version' : 'it on the current build'}`);
+  }
+  return findings;
 }

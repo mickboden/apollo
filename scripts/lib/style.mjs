@@ -241,10 +241,17 @@ export const TONE_LIGHT = ['playful', 'cute', 'fun', 'friendly', 'whimsical', 'c
 // Hand-made imagery needs a tone spec as concrete as a type spec. In round 5 the painted fair poster
 // had the right idea and "some fonts look a little sloppy": the rater wants Apollo "to work really
 // detailed and close to the given tone".
-export const HANDMADE = /\b(painted|paint|painterly|drawn|hand[- ]drawn|illustrat\w*|naive|wonky|gouache|crayon\w*|hand[- ]lettered|lettering|collage\w*|cut[- ]paper|papercut|watercolou?r\w*|risograph|riso|linocut|woodcut|sketch\w*|scribbl\w*|doodle\w*)\b/gi;
+export const HANDMADE = /\b(hand[- ]made|handmade|made by hand|hand[- ]bound|hand[- ]stitched|letterpress|painted|paint|painterly|drawn|hand[- ]drawn|illustrat\w*|naive|wonky|gouache|crayon\w*|hand[- ]lettered|lettering|collage\w*|cut[- ]paper|papercut|watercolou?r\w*|risograph|riso|linocut|woodcut|sketch\w*|scribbl\w*|doodle\w*)\b/gi;
 export const TONE_SPEC_KEYS = ['STROKE', 'TEXTURE', 'WONK', 'TYPE-FIT', 'PALETTE', 'DO', 'DONT'];
 const NEGATED = /\b(no|not|never|without|avoid|nothing)\b[^,;.]*$/i;
 const moodWords = (t) => (String(t || '').toLowerCase().replace(/\b(not|never|without|no)\b[^,;.]*/g, ' ').match(/[a-z]+/g) || []);
+// Round 6: the hand-bound notebook set its display line in IM Fell English, the stock "old book" face,
+// and the rater said it looked like one prompt. On hand-made work the display line is hand-lettered
+// (drawn, then traced to SVG) or a face with a maker's irregularity, never a period revival by reflex.
+export const STOCK_PERIOD_FACES = ['IM Fell', 'Old Standard TT', 'Sorts Mill Goudy', 'Cinzel', 'UnifrakturMaguntia', 'Pirata One', 'Libre Baskerville', 'EB Garamond', 'Cormorant Garamond', 'Playfair Display', 'Special Elite', 'Caveat', 'Homemade Apple', 'Shadows Into Light', 'Patrick Hand', 'Indie Flower', 'Amatic SC'];
+export const stockPeriodFaces = (text) => STOCK_PERIOD_FACES.filter((f) => new RegExp(`\\b${f.replace(/ /g, '\\s+')}`, 'i').test(String(text || '')));
+const LETTERED = /\b(hand[- ]letter\w*|lettered|drawn letter\w*|custom letter\w*|traced|brush[- ]letter\w*)\b/i;
+
 export function handmadeCues(fields) {
   const out = new Set();
   for (const k of ['IMAGERY', 'TOOLS', 'MOOD']) { const t = String(fields?.[k] || ''); for (const m of t.matchAll(HANDMADE)) if (!NEGATED.test(t.slice(Math.max(0, m.index - 60), m.index))) out.add(m[0].toLowerCase()); }
@@ -273,6 +280,8 @@ export function checkTone(fields) {
       if (k === 'PALETTE' && (v.match(/#[0-9a-f]{3,8}\b/gi) || []).length < 2) weak.push('PALETTE lists fewer than two hex values');
       if (['TEXTURE', 'TYPE-FIT', 'DO', 'DONT'].includes(k) && !words6(k)) weak.push(`${k} is under six words`);
     }
+    const stock = stockPeriodFaces(fields.TYPE);
+    if (stock.length && !LETTERED.test(`${fields.TYPE} ${fields['TYPE-FIT'] || ''}`) && !FACE_EXCUSE.test(`${fields.TYPE} ${fields.ASSETS || ''}`)) add('direction-stock-period-face', `hand-made work set in ${stock.join(', ')}: a stock "old book" or "handwriting" font is the first guess, not a maker's hand. Hand-letter the display line (drawn, scanned or traced to SVG) or pick a face with real irregularity from the subject's world, and say why in TYPE-FIT (handmade.md, "Hand lettering")`);
     if (weak.length) add('direction-tone-spec', `the direction calls for hand-made work (${cues.join(', ')}) but the tone spec is thin: ${weak.join('; ')}. Write STROKE (tool and width in px), TEXTURE (paper, grain, where it shows), WONK (how far off-true, in degrees or px, and where it stops), TYPE-FIT (which face and why it belongs with the drawing), PALETTE (the pigments as hex), DO and DONT (concrete, checkable) (style.md, "Tone spec")`);
   }
   return out;

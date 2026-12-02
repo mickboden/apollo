@@ -154,6 +154,7 @@ Push, deploy or publish only on an explicit go.
 ## References
 
 - [references/base-taste.md](references/base-taste.md): the default eye
+- [references/handmade.md](references/handmade.md): the hand-made toolkit (pressure strokes, material photographs, the round-5 paint filters, hand lettering, imperfect layout) and the repeat-gap rule: the same bar gap twice means the next loop changes method
 - [references/style.md](references/style.md): style from the brief, the Direction block, the toolbox and the style range
 - [references/density.md](references/density.md): the information budget
 - [references/restraint.md](references/restraint.md): the quiet pass and budgets per artifact type

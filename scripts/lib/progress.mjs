@@ -56,6 +56,50 @@ export function addProgress(projectDir, { phase, pick, gates = [], findings = []
   return save(projectDir, s);
 }
 
+// --- Bar verdicts and the repeat-gap rule ----------------------------------------------------------
+// Round 6: the hand-bound notebook scored 4, 4, 4 over three craft loops with the same gap each time
+// ("the notebook never looks like a real made object"); each loop polished the drawing it already had.
+// When the same gap comes back twice, polishing has stopped working: the next loop changes method
+// (a photographed or painted texture instead of a CSS drawing, a real photograph instead of a vector,
+// a new medium for the hero; handmade.md, "When the gap repeats"). A repeat is the same gap kind twice,
+// the same failing score twice, or two gaps that share most of their words.
+export const GAP_KINDS = ['composition', 'type', 'imagery', 'product-as-object', 'hand-made', 'palette', 'motion', 'signature', 'finish', 'flow', 'opening'];
+export const REPEAT = { gapOverlap: 0.4, passScore: 6 };
+const STOP = new Set('the a an and or of to in on at is are was it its this that with for as by from but not no into than then so be has have had there their they them one two only same still now also very just more less like reads read page build'.split(' '));
+const gapWords = (t) => new Set((String(t || '').toLowerCase().match(/[a-z][a-z'-]{2,}/g) || []).filter((w) => !STOP.has(w)));
+export function gapOverlap(a, b) { const A = gapWords(a), B = gapWords(b); let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.max(1, Math.min(A.size, B.size)); }
+export function isRepeat(p, q, limits = REPEAT) {
+  if (!p || !q || q.score >= limits.passScore) return false;
+  if (p.kind && q.kind && p.kind === q.kind) return true;
+  if (p.score === q.score) return true;
+  return gapOverlap(p.gap, q.gap) >= limits.gapOverlap;
+}
+const POLISH_ONLY = /^\s*(polish(ed|ing)?|tweak(ed|s)?|refine(d)?|adjust(ed)?|tighten(ed)?|nudge(d)?|fix(ed)?|more|same)\b[^.]{0,40}$/i;
+export const isMethodChange = (m) => !!m && m.trim().split(/\s+/).length >= 6 && !POLISH_ONLY.test(m);
+export function judgeRepeats(bars, limits = REPEAT) {
+  const out = [];
+  for (let i = 2; i < bars.length; i++) {
+    if (isRepeat(bars[i - 2], bars[i - 1], limits) && !isMethodChange(bars[i].method)) out.push({ rule: 'repeat-gap', detail: `bar loops ${i - 1} and ${i} returned the same gap (score ${bars[i - 2].score} then ${bars[i - 1].score}${bars[i - 1].kind ? `, ${bars[i - 1].kind}` : ''}), and loop ${i + 1} polished instead of changing method. Record what changed in method (\`progress bar ... --method "<new method>"\`; handmade.md, "When the gap repeats")` });
+  }
+  const n = bars.length;
+  if (n >= 2 && isRepeat(bars[n - 2], bars[n - 1], limits)) out.push({ rule: 'repeat-gap', detail: `the last two bar verdicts returned the same gap (score ${bars[n - 2].score} then ${bars[n - 1].score}: "${String(bars[n - 1].gap || '').slice(0, 80)}"). The next loop changes method, not polish: a different medium or source for the thing that keeps failing (handmade.md, "When the gap repeats")`, pending: true });
+  return out;
+}
+
+export function addBar(projectDir, { score, gap, kind, method, now = new Date().toISOString() }) {
+  const s = need(readProgress(projectDir));
+  const n = Number(score);
+  if (!(n >= 1 && n <= 7)) throw new ProgressError('--score is critic-bar\'s 1–7 score');
+  if (!gap && n < REPEAT.passScore) throw new ProgressError('--gap "<the single biggest gap, as critic-bar wrote it>" is required on a fail');
+  if (kind && !GAP_KINDS.includes(kind)) throw new ProgressError(`--kind must be one of ${GAP_KINDS.join(', ')}`);
+  s.bars = s.bars || [];
+  s.bars.push({ score: n, gap: gap || null, kind: kind || null, method: method || null, at: now });
+  s.gates.bar = { result: n >= REPEAT.passScore ? `passed (score ${n})` : `failed: score ${n}: ${gap}`, at: now };
+  s.updatedAt = now;
+  s.log.push({ at: now, phase: s.phase, elapsedMin: minutes(s.startedAt, now), note: `bar ${n}${kind ? ` (${kind})` : ''}${method ? `; method: ${method}` : ''}` });
+  return save(projectDir, s);
+}
+
 // A written, specific exception to one gate finding. Recorded here and repeated in the hand-over.
 export function addOverride(projectDir, { gate, finding, reason, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
@@ -96,6 +140,7 @@ export function formatProgress(s, now = new Date().toISOString()) {
   const gates = Object.entries(s.gates);
   if (gates.length) { L.push('', '## Gates'); for (const [g, r] of gates) L.push(`- ${g}: ${r.result}`); }
   if (s.findings.length) { L.push('', '## Open findings'); for (const f of s.findings) L.push(`- ${f}`); }
+  if (s.bars?.length) { L.push('', '## Bar verdicts'); s.bars.forEach((b, i) => L.push(`- loop ${i + 1}: ${b.score}${b.kind ? ` (${b.kind})` : ''}${b.gap ? `: ${b.gap}` : ''}${b.method ? ` [method: ${b.method}]` : ''}`)); }
   if (s.overrides.length) { L.push('', '## Overrides (state each in the hand-over)'); for (const o of s.overrides) L.push(`- ${o.gate}: "${o.finding}" overridden because ${o.reason}`); }
   L.push('', '## Log');
   for (const e of s.log) L.push(`- ${e.at.slice(11, 16)} +${e.elapsedMin ?? 0}m ${e.phase}${e.note ? `: ${e.note}` : ''}${e.gates ? ` [${e.gates.join(', ')}]` : ''}`);
@@ -124,6 +169,7 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
   const overridden = (g) => s.overrides.some((o) => o.gate === g);
   const required = [...new Set([...(REQUIRED_GATES[s.lane] || []), ...extra])];
   for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; run it and record it (\`progress add --gate ${g}=<result>\`)`);
+  for (const f of judgeRepeats(s.bars || [])) if (!f.pending || !PASSED.test(s.gates.bar?.result || '')) add(f.rule, f.detail);
   for (const [g, r] of Object.entries(s.gates)) {
     if (PASSED.test(r.result) || overridden(g)) continue;
     add(g === 'bar' ? 'bar-failed' : 'gate-failed', `${g}: "${r.result}". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override`);

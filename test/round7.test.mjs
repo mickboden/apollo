@@ -125,3 +125,51 @@ test('cli scenes: hard-cut sections with nothing moving fail; a scrubbed signatu
   assert.equal(good.status, 0, good.stdout + good.stderr);
   assert.match(good.stdout, /div#train \(marked\)/);
 });
+
+// --- hand-made: repeat-gap, toolkit, stock period faces ------------------------------------------
+import { judgeRepeats, isRepeat, isMethodChange, addBar, startProgress, verifyProgress } from '../scripts/lib/progress.mjs';
+import { handStroke, handFilters } from '../scripts/lib/handmade.mjs';
+import { checkTone } from '../scripts/lib/style.mjs';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+test('repeat-gap: replaying round 6, the notebook (4, 4, 4) polished on the third loop; the synth (3, 5) did not repeat', () => {
+  const v = JSON.parse(doc('evals/creative/rounds/round-6/run/critic-bar-verdicts.json')).criticBar;
+  const bars = (k) => v[k].history.map((h) => ({ score: h.score, gap: h.gap }));
+  const nb = judgeRepeats(bars('r6-05-handmade-product'));
+  assert.ok(nb.some((f) => f.rule === 'repeat-gap' && !f.pending), 'loop 3 repeated without a method change');
+  assert.deepEqual(judgeRepeats(bars('r6-04-expressive-3d')), []);
+  const fixed = bars('r6-05-handmade-product'); fixed[2].method = 'replaced the CSS notebook with a photographed bookcloth texture and the paint filter';
+  assert.ok(!judgeRepeats(fixed).some((f) => !f.pending), 'a recorded method change clears the past repeat');
+  assert.equal(isRepeat({ score: 4, kind: 'imagery' }, { score: 5, kind: 'imagery' }), true, 'same kind');
+  assert.equal(isRepeat({ score: 5 }, { score: 6 }), false, 'a pass is not a repeat');
+  assert.equal(isMethodChange('polished the outline more'), false);
+});
+
+test('progress bar: a repeated gap with no method change fails verify', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'apollo-r7-'));
+  startProgress(dir, { lane: 'New', request: 'a hand-bound notebook page' });
+  addBar(dir, { score: 4, gap: 'the notebook never looks like a real made object', kind: 'product-as-object' });
+  addBar(dir, { score: 4, gap: 'the notebook is still a flat outline', kind: 'product-as-object' });
+  addBar(dir, { score: 4, gap: 'no readable weave or board edge', kind: 'product-as-object' });
+  assert.ok(verifyProgress(dir).some((f) => f.rule === 'repeat-gap'));
+  const r = cliRun('progress', 'bar', '--project', dir, '--score', '9');
+  assert.equal(r.status, 2);
+});
+
+test('hand-made toolkit: a pressure stroke is a filled, tapered path; the filters are the round-5 set', () => {
+  const d = handStroke([[0, 0], [100, 20], [200, 0]], { width: 6 });
+  assert.match(d, /^M[\d. -]+( L[\d. -]+)+ Z$/);
+  assert.equal(handStroke([[0, 0], [100, 20], [200, 0]], { width: 6, seed: 3 }), handStroke([[0, 0], [100, 20], [200, 0]], { width: 6, seed: 3 }), 'seeded');
+  const f = handFilters({ ink: '#3A2A1A' });
+  for (const id of ['paint', 'crayon', 'rough', 'stamp']) assert.match(f, new RegExp(`<filter id="${id}"`));
+  assert.match(f, /#3A2A1A/);
+  assert.match(cliRun('handmade', 'stroke', '0,0 50,10 100,0').stdout, /<path d="M/);
+});
+
+test('direction: hand-made work set in a stock "old book" face fails; hand lettering or a brand face passes', () => {
+  const nb = { MOOD: 'feel made by hand, tactile', IMAGERY: 'hand-made, painted bookcloth', TYPE: 'IM Fell English for the display line, Source Serif for text' };
+  assert.ok(rules(checkTone(nb)).includes('direction-stock-period-face'));
+  assert.ok(!rules(checkTone({ ...nb, TYPE: 'hand-lettered display line traced to SVG; IM Fell English small caps for labels' })).includes('direction-stock-period-face'));
+  assert.ok(!rules(checkTone({ ...nb, TYPE: 'Alegreya for text, display line lettered by hand' })).includes('direction-stock-period-face'));
+});

@@ -111,6 +111,7 @@ The rules above catch what is wrong. They don't catch work that is correct and s
 - **A second craft loop only when the remaining gap is concrete** (a named element, a size, a picture: "the bell still reads as plastic at hero size", "section 3 is still a 50/50 stock card"). A vague gap ("needs more polish") gets no second loop; there is no third. In blind round 4 five of seven builds handed over with the bar still failing after one loop.
 - **Re-run the bar after every change.** Any edit after the last bar verdict makes it stale: run `critic-bar` again on the current build before hand-over. Round 4 handed over its only shipped page on a verdict about an older version. `cli.mjs progress verify --files <build files>` fails a gate or bar result older than the files.
 - **Then the lane's critics and fix loops run as usual,** on the reworked build, with the caps in the table above unchanged.
+- **The same gap twice changes method, not polish.** Record every verdict with `cli.mjs progress bar --score <n> --gap "<gap>" --kind <kind>`. When two verdicts in a row return the same gap (same kind, same failing score or the same words), the next loop replaces the medium or source of what keeps failing and records it with `--method`. Otherwise `progress verify` fails `repeat-gap` ([handmade.md](handmade.md), "When the gap repeats"). Round 6's notebook scored 4, 4, 4 on one gap while each loop polished the same CSS drawing.
 - **Still failing after the craft loop:** the hand-over opens with the gap, plainly, like a brief-fit miss ("Next to Linear and Stripe this still reads as a data sheet: the type never gets bigger than 18px"), with the move you'd make next. Never handed over as at the bar.
 - **References that can't be shot** (a site down, blocked or changed): `critic-bar` judges against the written analysis in the bar file and says so. A build that can't be rendered is **not run**.
 
@@ -123,7 +124,7 @@ The rules above catch what is wrong. They don't catch work that is correct and s
 | Fix | only when the start page was below the bar and was lifted | 1 |
 | Tweak, Replicate | none | none |
 
-In lean mode the bar check stays (it is one agent), but it may run in this thread after stepping back from the build. Record it with `cli.mjs progress add --gate "bar=passed"` (or `"bar=failed: <gap>"`) and the craft loop with `--phase craft`.
+In lean mode the bar check stays (it is one agent), but it may run in this thread after stepping back from the build. Record it with `cli.mjs progress bar --score <n> --gap "<gap>" --kind <kind>` (it sets the bar gate) and the craft loop with `--phase craft`.
 
 ## Before hand-over
 

@@ -119,11 +119,11 @@ A mood can mix registers: serious and playful, premium and cute, calm and cheeky
 
 - **TONE: lead serious — navigation, booking, prices, opening times, body type; accents playful/cute — the dog photographs and their drawn outlines, the empty states, one hover on the booking button, the footer sign-off.**
 
-For the grooming site that means: the booking path, the price list and the navigation are set in one calm face with straight edges and plain words, so a busy owner books in three taps; the cuteness lives in the pictures of the dogs, a few drawn marks around them and one or two small moments. The serious lead makes it easy to navigate; the placed accents make it feel like the shop. `critic-tone` checks every section against this line at 200%.
+For the grooming site that means: the booking path, the price list and the navigation are set in one calm face with straight edges and plain words, so a busy dog owner books in three taps; the cuteness lives in the pictures of the dogs, a few drawn marks around them and one or two small moments. The serious lead makes it easy to navigate; the placed accents make it feel like the shop. `critic-tone` checks every section against this line at 200%.
 
 ## Tone spec
 
-Hand-made looks (painted, drawn, naive, crayon, collage, cut paper) fail on detail: one brush at three widths, a vector-perfect mark next to a painted one, a font that doesn't belong with the drawing. In round 5 a painted picture-book fair poster won on idea and still had "some fonts that look a little sloppy"; the owner wants Apollo to "work really detailed and close to the given tone". So the Direction writes the tone down at detail level, and the build and `critic-tone` hold to it:
+Hand-made looks (painted, drawn, naive, crayon, collage, cut paper) fail on detail: one brush at three widths, a vector-perfect mark next to a painted one, a font that doesn't belong with the drawing. In round 5 a painted picture-book fair poster won on idea and still had "some fonts that look a little sloppy"; the rater wants Apollo to "work really detailed and close to the given tone". So the Direction writes the tone down at detail level, and the build and `critic-tone` hold to it:
 
 - **STROKE:** the tool and its width in px at each size ("gouache brush, 6px at 1440, 4px at 390, one pass, dry edge").
 - **TEXTURE:** the paper or grain and where it shows ("cold-press paper tooth in every painted shape; text panels flat cream").

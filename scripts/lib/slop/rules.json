@@ -612,5 +612,47 @@
     "why": "Mixed corner radii and shadows, section padding that changes every section, edges a few pixels off each other, type sizes too close to read as steps and cheap stock components are what reads as sloppy, even when the idea is good.",
     "detect": "critic",
     "severity": "fail"
+  },
+  {
+    "id": "dated-slide-hero",
+    "title": "An opening that reads as a slide template",
+    "why": "A headline stacked a word per line in one half, a boxed photo in the other, a paragraph of body copy and a button pair under it: each is fine alone, together they read as a dated slide and the page never catches you, however good the middle.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "purpose-unclear",
+    "title": "A first screen that doesn't say what it is for",
+    "why": "A phone Home that shows the app's internal state (dates, counts, fractions, credits) before it names what the app does leaves a stranger guessing; a flow that can be walked doesn't help if nobody knows why to start it.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "tone-drift",
+    "title": "A build that drifts from the brief's tone",
+    "why": "Registers mixed everywhere instead of one leading and the other placed as accents, or hand-made work with mixed brushes, off-palette tints and a font that doesn't belong with the drawing, reads as sloppy even when the idea is right.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "thin-strokes",
+    "title": "Type too thin for its ground",
+    "why": "High-contrast or very light faces whose hairlines render under half a pixel break up on a light ground; strings look faint and broken in light mode even when they hold in dark.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "layout-jump",
+    "title": "Content that jumps instead of moving",
+    "why": "A state change that moves text or pictures to a new place in a single frame (a list reorders, a panel opens, a place changes) makes the eye lose its place; content that changes place animates.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "verbose-data-copy",
+    "title": "Sentences where a data screen needs labels",
+    "why": "Helper sentences under every card and chart on a dashboard or app screen slow the scan; data screens speak in labels, units and short status words.",
+    "detect": "critic",
+    "severity": "fail"
   }
 ]

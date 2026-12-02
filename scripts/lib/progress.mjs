@@ -104,11 +104,12 @@ export function formatProgress(s, now = new Date().toISOString()) {
 
 // Before hand-over: every gate the lane needs has a result, none failed without a written override,
 // and none is older than the last change to the build. A bar verdict on files that changed after it
-// is stale: round 4 handed over on one. Returns findings ({ rule, detail }); empty passes.
+// is stale: round 4 handed over on one. Round 6 adds first-screen to New, Refine and Explore: round 5's
+// weakest pages had good middles and openings nobody checked. Returns findings ({ rule, detail }); empty passes.
 export const REQUIRED_GATES = {
-  New: ['lint', 'render', 'density', 'finish', 'bar'],
-  Refine: ['lint', 'render', 'density', 'finish', 'change', 'bar'],
-  Explore: ['lint', 'render', 'bar'],
+  New: ['lint', 'render', 'first-screen', 'density', 'finish', 'bar'],
+  Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'bar'],
+  Explore: ['lint', 'render', 'first-screen', 'bar'],
   Fix: ['lint', 'render', 'change'],
   Replicate: ['lint', 'render'],
   Tweak: ['lint', 'render'],

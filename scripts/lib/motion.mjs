@@ -67,7 +67,7 @@ const RECORDER = String.raw`(() => {
 })()`;
 
 // Content that changes place after a trigger should travel there (FLIP), not appear there. In blind
-// round 5 the owner on a star projector: "if place is changed lower, I'd rather have an animation than
+// round 5 the rater on a star projector: "if place is changed lower, I'd rather have an animation than
 // just the jump". A jump: a pre-existing element moved 24px or more after the trigger and one frame
 // carried 85% or more of it. Children that ride along with a jumping parent are reported once.
 export const JUMP = { minPx: 24, oneFrame: 0.85 };

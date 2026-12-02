@@ -473,3 +473,51 @@ Instead: The biggest thing on a view is the thing the person came to do. On a ut
 Why: Mixed corner radii and shadows, section padding that changes every section, edges a few pixels off each other, type sizes too close to read as steps and cheap stock components are what reads as sloppy, even when the idea is good. It was the most common word in the round-4 notes.
 
 Instead: Run the finish pass (finish.md) and `cli.mjs finish`, which fails on the measurable part; the critic judges the rest (cheap components, unearned elements).
+
+### dated-slide-hero
+
+**An opening that reads as a slide template** · fail · checked by critic
+
+Why: A headline stacked a word per line in one half, a boxed photo in the other, a paragraph of body copy and a button pair under it. Each is fine alone; together they read as a dated slide. Round 5's juice landing had scroll scenes the rater liked and an opening that "looks like a 2019 PowerPoint in school".
+
+Instead: Commit the opening to one idea: a graded full-bleed picture with the type set into it, one crafted object that owns the screen, or type as the image (first-screen.md). `cli.mjs first-screen` fails three of the four tells as `dated-slide`.
+
+### purpose-unclear
+
+**A first screen that doesn't say what it is for** · fail · checked by critic
+
+Why: A phone Home that shows the app's internal state (weekday letters, dates, fractions, "1 credit") before it names what the app does leaves a stranger guessing. Round 5's swim-lesson app passed the flow gate and the rater "didn't even really understand what it's for".
+
+Instead: Name the thing where the eye lands, label every number in words, lead with one next thing and one button (core-task.md, "Purpose in three seconds"). `cli.mjs first-screen --type app --task "…"` and `critic-core-task`'s cold read check it.
+
+### tone-drift
+
+**A build that drifts from the brief's tone** · fail · checked by critic
+
+Why: Registers with no lead (serious and cute both everywhere), or hand-made work with mixed brushes, off-palette tints and a font that doesn't belong with the drawing, reads as sloppy even when the idea is right. Round 5's painted poster and grooming Refine were "on the way" and not close enough to the tone asked for.
+
+Instead: The Direction's TONE line names the lead and the accents and where each shows; hand-made work gets a tone spec (style.md, "Tone" and "Tone spec"). `critic-tone` checks every section at 200%.
+
+### thin-strokes
+
+**Type too thin for its ground** · fail · checked by critic
+
+Why: High-contrast or very light faces whose hairlines render under half a CSS pixel break up on a light ground. Round 5's star projector page: "the font doesn't really work in white mode, some strings are too thin".
+
+Instead: On a light ground pick a face with sturdier hairlines, a heavier optical size, or set it larger. `cli.mjs finish` measures stroke widths from the rendered pixels and fails `thin-strokes` (finish.md).
+
+### layout-jump
+
+**Content that jumps instead of moving** · fail · checked by critic
+
+Why: A state change that moves text or pictures to a new place in a single frame (a list reorders, a panel opens, a place changes) makes the eye lose its place. Round 5's rater asked for "an animation rather than just the jump" when the place changed.
+
+Instead: Content that changes place animates (motion-standard.md): a FLIP move marked `data-motion="place"`, or a cross-fade for a redraw. `cli.mjs motion --click` fails `layout-jump`.
+
+### verbose-data-copy
+
+**Sentences where a data screen needs labels** · fail · checked by critic
+
+Why: Helper sentences under every card and chart on a dashboard or app screen slow the scan. Round 5's air-quality dashboard was "way more visual and distinct" and still "too verbose" in places.
+
+Instead: Labels, units and short status words; one sentence only where a decision needs it (copy.md). `cli.mjs density` notes 3 helper sentences and fails at 5 in the first screen or 8 on the page (`verbose-copy`).

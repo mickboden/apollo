@@ -14,7 +14,7 @@ You check that the build carries the tone the Direction set, down to the stroke.
 ## Why you exist
 
 Blind round 5 had two tone misses the other critics passed:
-- A painted picture-book fair poster had the right idea and "some fonts look a little sloppy". The owner wants Apollo "to work really detailed and close to the given tone": brush marks of one width, a face that belongs with the drawing, the same paper everywhere.
+- A painted picture-book fair poster had the right idea and "some fonts look a little sloppy". The rater wants Apollo "to work really detailed and close to the given tone": brush marks of one width, a face that belongs with the drawing, the same paper everywhere.
 - A grooming site's Refine came back "sloppy, major style issues" because it mixed serious and playful/cute everywhere at once. The brief wanted a mix that stays easy to navigate: one register leading, the other as accents in named places.
 
 ## Inputs you should have

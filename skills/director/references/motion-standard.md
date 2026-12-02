@@ -29,7 +29,7 @@ The motion CLI enforces exactly this table.
 
 ## Content that changes place animates
 
-When a click, toggle or input moves content that was already on screen (a panel opens and pushes the rest down, a list re-sorts, a card moves to another column), the content travels to its new place. It never appears there. In blind round 5 the owner on a star projector: "if place is changed lower, I'd rather have an animation than just the jump."
+When a click, toggle or input moves content that was already on screen (a panel opens and pushes the rest down, a list re-sorts, a card moves to another column), the content travels to its new place. It never appears there. In blind round 5 the rater on a star projector: "if place is changed lower, I'd rather have an animation than just the jump."
 
 - **FLIP:** measure each moving element (First), apply the change, measure again (Last), set a transform that puts it back where it was (Invert), then animate that transform to none (Play). 200–300ms, ease-out, no overshoot at `calm`. Mark the element `data-motion="place"`. The View Transitions API (`document.startViewTransition`) is the same idea for whole-view changes.
 - The same applies to visuals that redraw for new input (a chart, a sky map, a price): tween the values, or crossfade the old drawing into the new one over 200–300ms, rather than cutting.

@@ -126,7 +126,7 @@ In lean mode the bar check stays (it is one agent), but it may run in this threa
 
 ## Before hand-over
 
-`cli.mjs progress verify --files <the build's files, comma-separated>` (add `--require scroll` when anything moves on scroll). It fails when a gate the lane needs has no result (New: lint, render, density, finish, bar; Refine adds change; Fix: lint, render, change), when a recorded result failed with no written override, or when any result, the bar verdict included, is older than the last change to the files. Exit 1 means not ready: run what it names. Never hand over past it.
+`cli.mjs progress verify --files <the build's files, comma-separated>` (add `--require scroll` when anything moves on scroll). It fails when a gate the lane needs has no result (New: lint, render, first-screen, density, finish, bar; Refine adds change; Explore: lint, render, first-screen, bar; Fix: lint, render, change), when a recorded result failed with no written override, or when any result, the bar verdict included, is older than the last change to the files. Exit 1 means not ready: run what it names. Never hand over past it.
 
 ## Lean mode
 

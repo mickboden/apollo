@@ -64,6 +64,53 @@ The phone app had an oversized feature card for one drill and cheap-looking deta
 
 Every round-4 baseline scored 2: "typical AI generated", overloaded, generic type and colour, sloppy spacing. If a build shares any of those, it fails, however good its idea.
 
+## Round 5: verdicts and what critic-bar got wrong
+
+Round 5 was scored on the rater's old five-point scale; raw scores below read "(round-5 score N of 5)". Compare by verdict and by position on the scale, never by raw number across scales. No page shipped. critic-bar's scores were close, but its pass did not mean ship, and it erred in both directions:
+
+| Case | Rater (Apollo side) | critic-bar | Lesson |
+|---|---|---|---|
+| Scroll landing (a juice brand) | round-5 score 2 of 5, both weak | one point kind | the opening decides: a good middle never lifts a slide-template first screen |
+| 3D star projector | round-5 score 4 of 5, best of the round | one point strict (`three-d-below-bar`) | a solid object short of photo-real is a craft-brief gap, not an automatic fail |
+| Painted fair poster | round-5 score 3 of 5 | exact | right idea, not close enough to the tone at detail level |
+| Phone task (swim catch-up) | round-5 score 2 of 5, tie, both weak | one point kind | it never asked what the app is for |
+| Dense air-quality screen | round-5 score 4 of 5, not shipped | exact, passed | positive, with a verbose note |
+| Editorial long read | round-5 score 4 of 5, not shipped | exact, passed | positive editorial example |
+| Refine of a grooming site | round-5 score 3 of 5 | exact | serious and cute with no lead read as style issues |
+
+### Clear low fail: a dated-slide opening
+
+The juice landing's scroll scenes in the middle were liked on both sides. Its first screen was a headline stacked in the left half, a boxed photo in the right, a paragraph and a button pair: "boring… looks like a 2019 PowerPoint in school". critic-bar scored it a point higher than the rater. **Rule:** `dated-slide-hero` ([../first-screen.md](../first-screen.md)). Judge the first screen alone first; a weak opening keeps the score at the low end.
+
+### Clear low fail: you can't tell what it is for
+
+The swim-school app walked its core task cleanly (flow gate passed) and opened on a week strip of letters, dates, fractions and credit tiles. The rater "didn't even really understand what it's for" and preferred the overloaded baseline because "you know what to do". critic-bar called it close to a pass. **Rule:** `purpose-unclear` ([../core-task.md](../core-task.md), "Purpose in three seconds"). Read the 390 first screen cold before anything else: if you can't say what the app is for in three seconds, it fails, however clean it is.
+
+### Too strict: a solid 3D object, short of real
+
+The star projector: a matte dome on a walnut base that throws the real sky over a chosen place. "Already in a good state", the stars "look good", the model "solid but could look even better and more realistic". critic-bar failed it on `three-d-below-bar`; it was the round's top page. That rule is for 3D that looks bad. A decent object short of photo-real gets the gap in the craft brief (bevels, seams, figured material; [../three-d.md](../three-d.md)). Its real misses were thin type in light mode (`thin-strokes`) and a place change that jumped (`layout-jump`).
+
+### Positive: editorial with real pictures
+
+The long read used one grade across all its photographs, a full-bleed opener and one ownable move tied to the scroll. "The pictures are used really well and I like the colouring… overall looks are solid", with room to "step up a little". critic-bar passed it at the same position as the rater. Pass is still not ship: the next step is finish and one braver typographic moment.
+
+### Positive with a note: the dense screen
+
+The air-quality dashboard showed every room on one map, only the rooms over the limit in red: "way more visual and distinct as well as one view". Still "some stuff that is too verbose". **Rule:** `verbose-data-copy`; `cli.mjs density` notes helper sentences on data screens. A pass with open verbose notes is not ship.
+
+### Middle: right idea, not close enough to the tone
+
+The painted poster "looks actually drawn" and the idea and tone were good, but "some fonts look a little sloppy". The grooming Refine was "on the way but still not there… major style issues"; the brief wanted serious and playful/cute that stays easy to navigate. Both are middle scores, and both fail on detail, not concept. **Rule:** `tone-drift`; the Direction's TONE line and tone spec ([../style.md](../style.md), "Tone"), checked by `critic-tone`.
+
+### Round-5 lessons for the bar check
+
+1. Judge the first screen alone before the page. A slide-template opening or a phone screen with no stated purpose keeps the score low.
+2. Read phone product UI cold, at 390, before the brief. Twice in a row (rounds 4 and 5) critic-bar was kind on phone task screens.
+3. `three-d-below-bar` is for 3D that looks bad, not for 3D short of perfect.
+4. Tone at detail level counts: strokes, fonts that belong with the drawing, the lead register in the core task.
+5. Type has to hold on its ground: check thin strokes in light mode.
+6. A pass with verbose copy or open notes is not ship.
+
 ## Pass looks like
 
 It would sit next to the top tier: one clear first thing, a committed type scale, real imagery with intent, a calm frame, a working core task on the phone, colour that means something, motion inside the picture or none, and the small details finished. If you hesitate, it is a fail.

@@ -4,7 +4,7 @@
 // with no hover, focus or press state. Each is cheap to fix and expensive to ship.
 //
 // Thin strokes: in blind round 5 a star projector set its headline and logo in a high-contrast didone
-// on a light ground; the owner: "the font doesn't really work in white mode, some strings are too
+// on a light ground; the rater: "the font doesn't really work in white mode, some strings are too
 // thin". Hairlines under half a pixel render as grey fuzz. The check photographs one line of every
 // face, weight and size at 4×, finds the ink against the ground, and measures each ink pixel's
 // stroke (the shorter of its horizontal and vertical run). Weighted by length, the share of strokes

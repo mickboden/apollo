@@ -119,3 +119,48 @@ test('direction-tone-spec: hand-made imagery needs STROKE, TEXTURE, WONK, TYPE-F
   assert.match(vague[0].detail, /STROKE names no width in px; WONK names no number.*PALETTE lists fewer than two hex values; DO is under six words/);
   assert.deepEqual(rules(checkTone({ ...dirOf('lawfirm.md'), IMAGERY: 'gouache paintings of the high street' })), ['direction-tone-spec']);
 });
+
+// --- Round-6 docs: first screen, purpose, tone, the new critics and rules ----------------------
+import { loadRules } from '../scripts/lib/slop/lint.mjs';
+const doc6 = (p) => readFileSync(join(here, '..', p), 'utf8');
+const REF6 = 'skills/director/references/';
+
+test('round-6 docs: the first screen is judged alone; phone apps say what they are for in three seconds', () => {
+  const f = doc6(REF6 + 'first-screen.md');
+  for (const s of ['dated-slide', 'Split halves', 'Word stack', 'Body paragraph', 'Button pair', 'Atlas Motion', 'Oryzo', 'Lusion', 'Apple', 'painted finance screen', 'purpose-unnamed', 'cryptic-first-screen', 'no-first-action', 'competing-actions', 'cli.mjs first-screen', 'critic-core-task']) assert.ok(f.includes(s), `first-screen: ${s}`);
+  const c = doc6(REF6 + 'core-task.md');
+  assert.match(c, /## Purpose in three seconds[\s\S]*flow gate[\s\S]*Duolingo[\s\S]*Uber[\s\S]*Headspace[\s\S]*Airbnb[\s\S]*Monzo[\s\S]*Citymapper/);
+  const g = doc6(REF6 + 'gates.md');
+  for (const s of ['cli.mjs first-screen', 'thin-strokes', 'layout-jump', 'verbose-copy', 'critic-core-task', 'critic-tone', '**Round 6 adds**', 'First screen on a phone app is hard', 'dated-slide-hero', 'purpose-unclear', 'tone-drift']) assert.ok(g.includes(s), `gates: ${s}`);
+  const k = doc6('skills/director/SKILL.md');
+  for (const s of ['**Round-6 passes**', 'references/first-screen.md', 'critic-core-task', 'critic-tone', 'first screen, flow, density']) assert.ok(k.includes(s), `SKILL: ${s}`);
+});
+
+test('round-6 docs: tone lead and accents, a tone spec for hand-made work, a zoomed Refine finish, 3D lessons', () => {
+  const s = doc6(REF6 + 'style.md');
+  assert.match(s, /## Tone\n[\s\S]*TONE: lead serious[\s\S]*## Tone spec\n[\s\S]*STROKE[\s\S]*TEXTURE[\s\S]*WONK[\s\S]*TYPE-FIT[\s\S]*PALETTE[\s\S]*DO \/ DONT/);
+  assert.match(s, /- TONE: lead … — where it shows/);
+  assert.match(s, /direction-tone-balance[\s\S]*direction-tone-spec/);
+  const r = doc6(REF6 + 'lanes/refine.md');
+  for (const x of ['TONE line', 'zoomed', '--zoom 2', 'critic-tone', 'cli.mjs first-screen']) assert.ok(r.includes(x), `refine: ${x}`);
+  const t = doc6(REF6 + 'three-d.md');
+  for (const x of ['lathe profile', 'bevel', 'seam', 'Figured material', 'thin-strokes', 'Content that changes place animates', 'looks bad']) assert.ok(t.includes(x), `three-d: ${x}`);
+});
+
+test('round-6 calibration, critics and slop rules: dated slide, unclear purpose, tone drift; 3D below bar only when it looks bad', () => {
+  const ids = ['dated-slide-hero', 'purpose-unclear', 'tone-drift', 'thin-strokes', 'layout-jump', 'verbose-data-copy'];
+  for (const id of ids) assert.equal(loadRules().find((r) => r.id === id)?.detect, 'critic', id);
+  const slop = doc6(REF6 + 'slop-list.md');
+  for (const id of ids) assert.match(slop, new RegExp(`^### ${id}$`, 'm'), `slop-list: ${id}`);
+  const b = doc6('agents/critic-bar.md');
+  for (const x of ['dated-slide-hero', 'purpose-unclear', 'tone-drift', 'first-screen test', 'looks bad', 'Not for a decent, solid object']) assert.ok(b.includes(x), `critic-bar: ${x}`);
+  const cs = doc6('agents/critic-slop.md');
+  for (const id of ids) assert.ok(cs.includes(id), `critic-slop: ${id}`);
+  const k = doc6(REF6 + 'bar/calibration.md');
+  assert.match(k, /## Round 5: verdicts/);
+  for (const x of ['round-5 score 2 of 5', 'dated-slide-hero', 'purpose-unclear', 'Too strict', 'Positive: editorial', 'verbose-data-copy', 'tone-drift', 'Round-5 lessons']) assert.ok(k.includes(x), `calibration: ${x}`);
+  const r5 = k.slice(k.indexOf('## Round 5: verdicts'), k.indexOf('## Pass looks like'));
+  assert.doesNotMatch(r5, /\b[1-7]\/[57]\b|\bscale of 1–7\b/, 'round-5 section stays scale-neutral: raw scores read "round-5 score N of 5"');
+  for (const p of ['agents/critic-core-task.md', 'agents/critic-tone.md', REF6 + 'first-screen.md']) assert.doesNotMatch(doc6(p), /\bthe owner\b/i, `${p} says the rater`);
+  assert.doesNotMatch(k + b, /\bowner\b/i, 'package says the rater');
+});

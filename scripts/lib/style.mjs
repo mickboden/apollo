@@ -238,7 +238,7 @@ export const isOverusedFace = (face) => !!face && OVERUSED_FACES.some((f) => fac
 export const TONE_SERIOUS = ['serious', 'professional', 'trustworthy', 'trusted', 'credible', 'calm', 'steady', 'firm', 'plain', 'dependable', 'reliable', 'sober', 'precise', 'clinical', 'authoritative', 'formal', 'expert', 'competent', 'careful', 'reassuring', 'safe', 'refined', 'elegant', 'luxurious', 'technical', 'clear', 'organised', 'organized', 'easy'];
 export const TONE_LIGHT = ['playful', 'cute', 'fun', 'friendly', 'whimsical', 'cheeky', 'quirky', 'silly', 'cheerful', 'joyful', 'celebratory', 'childlike', 'naive', 'bubbly', 'goofy', 'lively', 'irreverent', 'homemade', 'handmade', 'cosy', 'cozy', 'charming', 'warm', 'witty', 'sweet', 'adorable', 'jolly'];
 // Hand-made imagery needs a tone spec as concrete as a type spec. In round 5 the painted fair poster
-// had the right idea and "some fonts look a little sloppy": the owner wants Apollo "to work really
+// had the right idea and "some fonts look a little sloppy": the rater wants Apollo "to work really
 // detailed and close to the given tone".
 export const HANDMADE = /\b(painted|paint|painterly|drawn|hand[- ]drawn|illustrat\w*|naive|wonky|gouache|crayon\w*|hand[- ]lettered|lettering|collage\w*|cut[- ]paper|papercut|watercolou?r\w*|risograph|riso|linocut|woodcut|sketch\w*|scribbl\w*|doodle\w*)\b/gi;
 export const TONE_SPEC_KEYS = ['STROKE', 'TEXTURE', 'WONK', 'TYPE-FIT', 'PALETTE', 'DO', 'DONT'];

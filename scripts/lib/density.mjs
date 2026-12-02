@@ -28,7 +28,7 @@ export const LIMITS = {
 // area of the other pictures near it is drawn hero-size among peers.
 export const OVERSIZE = { share: 0.15, peers: 6 };
 // Data and utility screens: helper sentences (9+ words at 16px or less) where a label would do. In blind
-// round 5 the owner on a well-rated air-quality dashboard: "still some stuff too verbose". Three or more
+// round 5 the rater on a well-rated air-quality dashboard: "still some stuff too verbose". Three or more
 // is a note; five in the first screen, or eight on the page, fails.
 export const VERBOSE = { note: 3, fold: 5, page: 8 };
 const ALIASES = { 'app-home': 'dashboard', 'dense-dashboard': 'dashboard', 'mobile': 'app', 'mobile-screen': 'app', 'phone': 'app', 'event': 'poster', 'blog': 'editorial', 'onboarding': 'settings', 'site': 'landing', 'home': 'landing' };

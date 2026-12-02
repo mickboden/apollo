@@ -21,6 +21,10 @@ const MEASURE = (sel) => String.raw`(() => {
   });
 })()`;
 
+// The build contract requires the mark (contract.md, rule 9): a New, Refine or Explore build with no
+// data-signature cannot be measured, so the check fails rather than quietly not running.
+export const missingMark = () => ({ rule: 'missing-signature-mark', detail: 'nothing on the page is marked data-signature. The build contract requires the ownable move to carry data-signature (contract.md, rule 9), so the signature check always runs: mark the element that is the move (the plan, the stage, the porthole), not a caption next to it (first-screen.md, "Signature at hero scale")' });
+
 export function judgeSignature(items, { limits = SIGNATURE } = {}) {
   const shown = items.filter((i) => !i.hidden);
   const largest = shown.slice().sort((a, b) => b.area - a.area)[0] || null;

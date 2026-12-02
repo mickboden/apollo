@@ -50,7 +50,7 @@ Every page has one ownable move (the contract names it): the ring of light that 
 
 - A timid signature is a **must-fix**, not a polish note: the idea is right, the scale is wrong. Give it one hero moment (the free machine as one big porthole with its drum turning, the product's one object at 60% of the screen, the map as the main panel), then let the small repeats echo it.
 - On apps and data screens the hero moment is the main panel or the status at the top, not decoration: the signature carries the screen's answer.
-- Mark it `data-signature` in the build. `cli.mjs signature <url or file>` (at 1440, and `--width 390` for a phone app) fails `timid-signature` when its largest instance covers under a tenth of the first screen, or is not on it. It measures the box, so mark the element that is the move (the plan, the stage, the porthole), not a caption next to it. On round 6 it failed the porthole grid (1%) and passed the synth's ring stage (100%) and the wind-farm plan (27%).
+- Mark it `data-signature` in the build. The mark is required by the contract (contract.md, rule 9): with nothing marked, `cli.mjs signature` fails `missing-signature-mark` instead of skipping. `cli.mjs signature <url or file>` (at 1440, and `--width 390` for a phone app) fails `timid-signature` when its largest instance covers under a tenth of the first screen, or is not on it. It measures the box, so mark the element that is the move (the plan, the stage, the porthole), not a caption next to it. On round 6 it failed the porthole grid (1%) and passed the synth's ring stage (100%) and the wind-farm plan (27%).
 - critic-bar caps a timid signature at 4 (`ownable move: present but timid`).
 
 ## The command

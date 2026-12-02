@@ -337,15 +337,23 @@ function exportText(){
   for (const c of DATA.cases) { const r = rec(c.id), w = r.winner;
     const ship = w === 'A' ? r.A.ship : w === 'B' ? r.B.ship : (r.A.ship || r.B.ship);
     const side = (s) => (s.score || '') + (s.ship ? ' (ships)' : '') + (s.issues.length ? ' · weak on: ' + s.issues.join('; ') : '');
-    L.push('## ' + c.id, 'winner: ' + (w || ''), 'both-weak: ' + (r.bothWeak ? 'yes' : ''), 'ship: ' + (w ? (ship ? 'yes' : 'no') : ''), 'note: ' + (r.note || '').replace(/\s*\n\s*/g, ' / '), 'score-a: ' + side(r.A), 'score-b: ' + side(r.B)); const k = conflict(c.id); if (k) L.push('check: winner ' + k.w + ' scored ' + k.ws + ', lower than ' + k.l + ' ' + k.ls); L.push(''); }
+    L.push('## ' + c.id, 'winner: ' + (w || ''), 'both-weak: ' + (r.bothWeak ? 'yes' : ''), 'ship: ' + (w ? (ship ? 'yes' : 'no') : ''), 'note: ' + (r.note || '').replace(/\s*\n\s*/g, ' / '), 'score-a: ' + side(r.A), 'score-b: ' + side(r.B)); const miss = missingOf(c.id); if (miss.length) L.push('missing: ' + miss.join(', ')); const k = conflict(c.id); if (k) L.push('check: winner ' + k.w + ' scored ' + k.ws + ', lower than ' + k.l + ' ' + k.ls); L.push(''); }
   const n = DATA.cases.filter(c => isDone(c.id)).length; if (n < DATA.cases.length) L.splice(1, 0, '(' + n + ' of ' + DATA.cases.length + ' fully rated)');
   return L.join('\n');
 }
+// What a case still lacks before export: a winner (A, B or tie) and a score for each side. Round 6
+// went out with one side's score blank and it was counted as missing.
+const missingOf = (id) => { const r = S[id]; const m = []; if (!r || !r.winner) m.push('winner'); if (!r || !r.A.score) m.push('score A'); if (!r || !r.B.score) m.push('score B'); return m; };
 function openExport(){
   $('#out').value = exportText();
   const bad = DATA.cases.map((c, i) => [i, conflict(c.id)]).filter(([, k]) => k);
-  const w = $('#dlgWarn'); w.hidden = !bad.length;
-  if (bad.length) w.replaceChildren(h('b', {text:'Check before you send: '}), bad.map(([i, k]) => 'case ' + (i+1) + ' (winner ' + k.w + ' scored ' + k.ws + ' vs ' + k.ls + ')').join(', ') + '. Swapped scores? Fix them on the case, or send as is.');
+  const gaps = DATA.cases.map((c, i) => [i, missingOf(c.id)]).filter(([, m]) => m.length);
+  const w = $('#dlgWarn'); w.hidden = !bad.length && !gaps.length;
+  const parts = [];
+  if (gaps.length) parts.push(h('div', {class:'missing'}, h('b', {text:'Not rated yet: '}), gaps.map(([i, m]) => 'case ' + (i+1) + ' (' + m.join(', ') + ')').join(', ') + '. Missing scores count as unscored. ',
+    h('button', {type:'button', class:'btn', on:{click:() => { $('#dlg').close(); go(gaps[0][0]); }}}, 'Go to case ' + (gaps[0][0] + 1))));
+  if (bad.length) parts.push(h('div', {class:'swapped'}, h('b', {text:'Check before you send: '}), bad.map(([i, k]) => 'case ' + (i+1) + ' (winner ' + k.w + ' scored ' + k.ws + ' vs ' + k.ls + ')').join(', ') + '. Swapped scores? Fix them on the case, or send as is.'));
+  w.replaceChildren(...parts);
   $('#dlg').showModal();
 }
 $('#sub').textContent = '· ' + DATA.round.replace('-revealed','').replace('round', 'round ') + (DATA.cases[0].labels ? ' · sides revealed' : ' · sides hidden');

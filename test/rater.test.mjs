@@ -209,3 +209,34 @@ test('rater CLI: a 1–7 export records its scale and keeps added issues for the
   assert.ok(Object.values(res.totals.issues).some((m) => m['Logo tiny'] === 1));
   assert.deepEqual(readAddedIssues(issues), ['Logo tiny']);
 });
+
+test('rater export warns when a case has no winner or a missing score, and says so in the export (round 6 went out with a blank score)', { skip: findChrome(process.env) ? false : 'Chrome not installed', timeout: 60000 }, async () => {
+  const root = runRoot();
+  const { data } = raterData(root, { seed: 2 });
+  const file = join(root, 'rate.html');
+  writeFileSync(file, raterHtml(data));
+  const browser = await launch();
+  try {
+    const page = await browser.newPage();
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await page.goto(`${pathToFileURL(file).href}#1`);
+    const ev = (js) => page.eval(`(() => { ${js} })()`);
+    // case 1: winner A and score A only
+    await ev("dispatchEvent(new KeyboardEvent('keydown', { key: 'a' })); document.querySelectorAll('.card')[0].querySelectorAll('.score button')[4].click(); return true;");
+    await ev("document.querySelector('#exportBtn').click(); return true;");
+    assert.equal(await ev("return document.querySelector('#dlgWarn').hidden"), false, 'the warning shows before copying');
+    const warn = await ev("return document.querySelector('#dlgWarn').textContent");
+    assert.match(warn, /Not rated yet: case 1 \(score B\), case 2 \(winner, score A, score B\)/);
+    const out = await ev('return exportText()');
+    assert.match(out, /^missing: score B$/m);
+    // "Go to case" closes the dialog on the first gap; completing every case clears the warning
+    await ev("document.querySelector('#dlgWarn .missing button').click(); return true;");
+    assert.equal(await ev("return document.querySelector('#dlg').open"), false);
+    const n = await ev('return DATA.cases.length');
+    for (let i = 0; i < n; i++) await ev(`go(${i}); dispatchEvent(new KeyboardEvent('keydown', { key: 'b' })); const c = document.querySelectorAll('.card'); c[0].querySelectorAll('.score button')[2].click(); c[1].querySelectorAll('.score button')[4].click(); return true;`);
+    await ev("document.querySelector('#exportBtn').click(); return true;");
+    assert.equal(await ev("return document.querySelector('#dlgWarn').hidden"), true, 'all rated: no warning');
+    assert.doesNotMatch(await ev('return exportText()'), /^missing:/m);
+    assert.ok(Object.keys(parseExport(out)).length >= 1, 'an export with a missing line still parses');
+  } finally { await browser.close(); }
+});

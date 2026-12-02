@@ -521,3 +521,67 @@ Instead: Content that changes place animates (motion-standard.md): a FLIP move m
 Why: Helper sentences under every card and chart on a dashboard or app screen slow the scan. Round 5's air-quality dashboard was "way more visual and distinct" and still "too verbose" in places.
 
 Instead: Labels, units and short status words; one sentence only where a decision needs it (copy.md). `cli.mjs density` notes 3 helper sentences and fails at 5 in the first screen or 8 on the page (`verbose-copy`).
+
+### default-palette
+
+**An AI-default palette** · fail · checked by critic
+
+Why: White with electric blue, cream with olive or terracotta, dark with amber: the pairs every generator reaches for read as one prompt, not as a brand. Round 6's rater on the bike shop: "typical sloppy colours"; on the notebook: "coloring etc doesn't catch a visitor and looks like one prompt". `cli.mjs palette` matched the round's losing pages to six AI-default pairs.
+
+Instead: Take the palette from a named source (a photographed material or place, a named reference, the brand's own colours), record it as PALETTE-SOURCE and sample it with `cli.mjs palette sample` (style.md, "Palette from a source"). `cli.mjs palette` fails `default-palette` unless the Direction says the brand gave the colours.
+
+### predictable-palette
+
+**A palette anyone could guess from the brief** · fail · checked by critic
+
+Why: If a blind guess from the brief alone lands on the page's ground and accent, the colour was chosen by category, not by idea. Round 6: a night train in navy and amber, a bike shop in copper, a notebook in cream and olive; each the first guess for its category.
+
+Instead: critic-slop writes its guess before seeing the page (step 8b) and runs `cli.mjs palette <build> --guess "#ground,#accent"`; a match fails `predictable-palette`. Pick a source that surprises and still fits.
+
+### no-signature-motion
+
+**A story with nothing moving through it** · fail · checked by critic
+
+Why: A showcase page or scroll story without one animation tied to its concept is a stack of stills; a one-shot opening or a small ticker is not a signature. Round 6's night-train page, the only loss: "there is no good animation"; the no-skills page with a moving train won.
+
+Instead: One signature animation carried across the scroll range or playing in real time, marked `data-motion="signature"` (motion-standard.md, "Signature motion"). `cli.mjs scenes` fails `no-signature-motion`.
+
+### hard-cut-scenes
+
+**Scenes that meet at hard edges** · fail · checked by critic
+
+Why: A photograph stopping dead on a flat block at a full-width straight edge reads as slides glued together, not as one journey. Round 6's night-train page: "the transitions are awful" (8 hard cuts measured).
+
+Instead: Design every scene change: a feathered edge, a shape, an overlap that crosses the seam, a scroll-linked colour morph or a pinned cross-fade (motion-standard.md, "Scene transitions"). `cli.mjs scenes` fails `hard-cut-scenes`.
+
+### repeat-gap
+
+**The same gap, polished again** · fail · checked by critic
+
+Why: When critic-bar names the same gap twice, another polishing loop will not close it; the method has to change. Round 6's hand-bound notebook scored 4 three loops running on "doesn't look made" and shipped at 2 in the rater's eyes: "doesn't look self built".
+
+Instead: Record each verdict with `cli.mjs progress bar --score --gap --kind`; on a repeat the next loop names a change of method with `--method` (handmade.md, "When the gap repeats"). `progress verify` fails `repeat-gap`.
+
+### timid-signature
+
+**An ownable move set too small** · fail · checked by critic
+
+Why: A good idea that only appears at thumbnail size is not remembered; a timid signature is a must-fix, not polish. Round 6's laundry app drew its machines as portholes and set them as six 64px thumbnails; the rater: "still needs something that sets this app apart".
+
+Instead: Give the ownable move one hero moment on the first screen, then let small repeats echo it (first-screen.md, "Signature at hero scale"). Mark it `data-signature`; `cli.mjs signature` fails `timid-signature` under a tenth of the first screen.
+
+### weak-photo
+
+**Dim, soft, blown-up or mixed photographs** · fail · checked by critic
+
+Why: Photos that are dark and flat, soft at their size, drawn past their own pixels, or graded differently from each other make a page look dated and collected; a weak photo of the product sinks the page. Round 6's night-train page: "poor image quality and looks outdated"; the bike-shop refine, with bright, crisp photos in one grade: "pictures are used quite good".
+
+Instead: Reject dim, low-detail and dated photos before building, never show one past its native width, and give the set one grade (imagery.md, "Photo quality", "The product photo", "One grade"). `cli.mjs imagery` fails `dim-photo`, `low-detail-photo`, `past-native`, `weak-product-photo` and `mixed-grade`.
+
+### opening-jank
+
+**A laggy opening** · fail · checked by critic
+
+Why: Stutter in the first two seconds is the first impression; heavy canvas, shader or audio set-up landing while the opening plays reads as cheap. Round 6's synth page, the round's best: "a little laggy in the opening".
+
+Instead: Start on a still poster frame, ramp effects in once idle, and move set-up out of the opening (three-d.md, "A smooth opening"). `cli.mjs motion --opening` fails `opening-jank` at laptop budget (CPU 4× slower, DPR 2).

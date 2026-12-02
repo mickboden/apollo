@@ -257,3 +257,12 @@ test('three-d.md: a smooth opening and designed voices (filtered, enveloped, som
   assert.match(t, /### A smooth opening[\s\S]*--opening/);
   for (const s of ['Filter it.', 'Envelope everything.', 'Give it some space.', 'Leave headroom.']) assert.ok(t.includes(s), s);
 });
+
+// --- slop list and CLI -----------------------------------------------------------------------
+test('round-7 rules are in the slop list, and the new commands are listed and need a target', () => {
+  const ids = JSON.parse(doc('scripts/lib/slop/rules.json')).map((r) => r.id);
+  for (const id of ['default-palette', 'predictable-palette', 'no-signature-motion', 'hard-cut-scenes', 'repeat-gap', 'timid-signature', 'weak-photo', 'opening-jank']) assert.ok(ids.includes(id), id);
+  const help = cliRun('--help');
+  for (const c of ['palette', 'scenes', 'imagery', 'signature', 'handmade']) assert.match(help.stdout + help.stderr, new RegExp(`\\n  ${c} `), c);
+  for (const c of ['imagery', 'signature', 'scenes']) assert.equal(cliRun(c).status, 2, `${c} with no target`);
+});

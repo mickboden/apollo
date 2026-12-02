@@ -654,5 +654,61 @@
     "why": "Helper sentences under every card and chart on a dashboard or app screen slow the scan; data screens speak in labels, units and short status words.",
     "detect": "critic",
     "severity": "fail"
+  },
+  {
+    "id": "default-palette",
+    "title": "An AI-default palette",
+    "why": "White with electric blue, cream with olive or terracotta, dark with amber: the pairs every generator reaches for read as one prompt, not as a brand.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "predictable-palette",
+    "title": "A palette anyone could guess from the brief",
+    "why": "If a blind guess from the brief alone lands on the page's ground and accent, the colour was chosen by category, not by idea.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "no-signature-motion",
+    "title": "A story with nothing moving through it",
+    "why": "A showcase page or scroll story without one animation tied to its concept is a stack of stills; a one-shot opening or a small ticker is not a signature.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "hard-cut-scenes",
+    "title": "Scenes that meet at hard edges",
+    "why": "A photograph stopping dead on a flat block at a full-width straight edge reads as slides glued together, not as one journey.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "repeat-gap",
+    "title": "The same gap, polished again",
+    "why": "When critic-bar names the same gap twice, another polishing loop will not close it; the method has to change.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "timid-signature",
+    "title": "An ownable move set too small",
+    "why": "A good idea that only appears at thumbnail size is not remembered; a timid signature is a must-fix, not polish.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "weak-photo",
+    "title": "Dim, soft, blown-up or mixed photographs",
+    "why": "Photos that are dark and flat, soft at their size, drawn past their own pixels, or graded differently from each other make a page look dated and collected; a weak photo of the product sinks the page.",
+    "detect": "critic",
+    "severity": "fail"
+  },
+  {
+    "id": "opening-jank",
+    "title": "A laggy opening",
+    "why": "Stutter in the first two seconds is the first impression; heavy canvas, shader or audio set-up landing while the opening plays reads as cheap.",
+    "detect": "critic",
+    "severity": "fail"
   }
 ]

@@ -1,0 +1,31 @@
+{
+  "id": "r6-02-phone-task",
+  "seed": "round-6-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "mobile-app",
+    "domain": "shared-laundry",
+    "brand": {
+      "name": "Spinlot",
+      "premise": "Spinlot runs the shared laundry rooms in apartment buildings: residents book a washer or dryer from their phone, pay from their building credit and get a message when their load is done."
+    },
+    "quirk": "If you don't collect your laundry within 15 minutes of it finishing, the next person in the queue gets a nudge and you get a gentle reminder, never a fine.",
+    "audience": "residents of a 60-flat building, from students to retirees, often booking with one hand while carrying a basket",
+    "tone": "friendly, plain and quick",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, everyday utility",
+  "rater": {
+    "brand": "Spinlot",
+    "kind": "Phone app, main task end to end",
+    "defaultDevice": "phone"
+  },
+  "summary": "[New] phone app, main task end to end · Spinlot (shared laundry) · for residents of a 60-flat building, from students to retirees, often booking with one hand while carrying a basket · friendly, plain and quick"
+}

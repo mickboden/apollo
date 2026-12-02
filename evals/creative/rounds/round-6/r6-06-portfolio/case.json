@@ -1,0 +1,30 @@
+{
+  "id": "r6-06-portfolio",
+  "seed": "round-6-hand",
+  "index": 6,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "portfolio",
+    "domain": "landscape-architecture",
+    "brand": {
+      "name": "Studio Halm",
+      "premise": "Studio Halm is a four-person landscape architecture practice that designs public squares, schoolyards and gardens that collect rainwater and grow wilder over time."
+    },
+    "quirk": "The studio returns to every project five years after it opens and photographs it again from the same spot.",
+    "audience": "city planners and private clients who look through a lot of studio portfolios before shortlisting",
+    "tone": "calm, confident and grounded",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "calm and light, let the work breathe",
+  "rater": {
+    "brand": "Studio Halm",
+    "kind": "Portfolio site"
+  },
+  "summary": "[New] portfolio site · Studio Halm (landscape architecture) · for city planners and private clients who look through a lot of studio portfolios before shortlisting · calm, confident and grounded"
+}

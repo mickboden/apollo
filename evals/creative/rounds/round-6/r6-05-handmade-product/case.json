@@ -1,0 +1,30 @@
+{
+  "id": "r6-05-handmade-product",
+  "seed": "round-6-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "product-page",
+    "domain": "hand-bound-notebooks",
+    "brand": {
+      "name": "Fennick Bindery",
+      "premise": "Fennick Bindery is a three-person workshop that sews and binds notebooks by hand. Its best seller is the Fieldbook: a cloth-covered notebook with an exposed, hand-stitched spine so it lies completely flat."
+    },
+    "quirk": "Every Fieldbook is signed in pencil on the last page by the person who bound it.",
+    "audience": "people who write and sketch by hand and are happy to pay for something made well",
+    "tone": "warm, tactile and unfussy",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "hand-made or painted, tactile; light or paper ground likely",
+  "rater": {
+    "brand": "Fennick Bindery",
+    "kind": "Product page, hand-made look"
+  },
+  "summary": "[New] product page, hand-made look · Fennick Bindery (hand bound notebooks) · for people who write and sketch by hand and are happy to pay for something made well · warm, tactile and unfussy"
+}

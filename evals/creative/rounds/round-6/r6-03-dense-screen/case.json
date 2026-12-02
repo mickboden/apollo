@@ -1,0 +1,30 @@
+{
+  "id": "r6-03-dense-screen",
+  "seed": "round-6-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "dashboard",
+    "domain": "offshore-wind-operations",
+    "brand": {
+      "name": "Northvane",
+      "premise": "Northvane operates an offshore wind farm of 64 turbines in four strings of 16, about 40 km out at sea, watched around the clock from a control room on shore."
+    },
+    "quirk": "Crew boats can only sail to the turbines while the waves stay under 1.5 m, so every repair decision is a race against the weather window.",
+    "audience": "control-room technicians on 12-hour night shifts in a dimly lit room, glancing at the screen between radio calls",
+    "tone": "calm, exact and never dramatic",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "dim control room: dark or mid ground implied, quiet",
+  "rater": {
+    "brand": "Northvane",
+    "kind": "Dense operations screen"
+  },
+  "summary": "[New] dense operations screen · Northvane (offshore wind operations) · for control-room technicians on 12-hour night shifts in a dimly lit room, glancing at the screen between radio calls · calm, exact and never dramatic"
+}

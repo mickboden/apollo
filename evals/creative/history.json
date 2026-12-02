@@ -347,6 +347,90 @@
       "brand": "Wagtail Grooming Parlour",
       "generator": 2,
       "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-01-scroll-landing",
+      "lane": "new",
+      "artifact": "landing-page",
+      "domain": "night-train",
+      "tone": "unhurried, romantic and a little cinematic",
+      "constraint": null,
+      "brand": "Owlstead",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-02-phone-task",
+      "lane": "new",
+      "artifact": "mobile-app",
+      "domain": "shared-laundry",
+      "tone": "friendly, plain and quick",
+      "constraint": null,
+      "brand": "Spinlot",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-03-dense-screen",
+      "lane": "new",
+      "artifact": "dashboard",
+      "domain": "offshore-wind-operations",
+      "tone": "calm, exact and never dramatic",
+      "constraint": null,
+      "brand": "Northvane",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-04-expressive-3d",
+      "lane": "new",
+      "artifact": "launch-page",
+      "domain": "hardware-synthesizer",
+      "tone": "bold, playful and precise",
+      "constraint": null,
+      "brand": "Halvard Strata",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-05-handmade-product",
+      "lane": "new",
+      "artifact": "product-page",
+      "domain": "hand-bound-notebooks",
+      "tone": "warm, tactile and unfussy",
+      "constraint": null,
+      "brand": "Fennick Bindery",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-06-portfolio",
+      "lane": "new",
+      "artifact": "portfolio",
+      "domain": "landscape-architecture",
+      "tone": "calm, confident and grounded",
+      "constraint": null,
+      "brand": "Studio Halm",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-6-hand",
+      "id": "r6-07-refine-sloppy",
+      "lane": "refine",
+      "artifact": "small-business-site",
+      "domain": "bike-repair",
+      "tone": "straightforward, friendly and handy",
+      "constraint": null,
+      "brand": "Copperspoke Cycles",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "id": "r6-01-scroll-landing",
+  "seed": "round-6-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "landing-page",
+    "domain": "night-train",
+    "brand": {
+      "name": "Owlstead",
+      "premise": "Owlstead runs a night train from Amsterdam to Barcelona: board at 19:40, dinner in the dining car, wake up by the sea at 09:10. Private cabins for one to four people, with showers on every carriage."
+    },
+    "quirk": "At dawn the train stops for twenty minutes at a small station in the Pyrenees so passengers can step out for a coffee on the platform.",
+    "audience": "people who are tired of flying and want the trip itself to be part of the holiday",
+    "tone": "unhurried, romantic and a little cinematic",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "night to dawn: dark or mid ground implied, cinematic",
+  "rater": {
+    "brand": "Owlstead",
+    "kind": "Scroll landing, first screen must grab"
+  },
+  "summary": "[New] scroll landing, first screen must grab · Owlstead (night train) · for people who are tired of flying and want the trip itself to be part of the holiday · unhurried, romantic and a little cinematic"
+}

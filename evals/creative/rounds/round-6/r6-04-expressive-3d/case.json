@@ -1,0 +1,30 @@
+{
+  "id": "r6-04-expressive-3d",
+  "seed": "round-6-hand",
+  "index": 4,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "launch-page",
+    "domain": "hardware-synthesizer",
+    "brand": {
+      "name": "Halvard Strata",
+      "premise": "Halvard Instruments makes Strata, a desktop hardware synthesizer: eight voices, one big central dial with a ring of light that draws the current waveform, and four stacked wave layers you morph between by turning the dial."
+    },
+    "quirk": "The ring of light around the dial shows the sound as you play it, so you can see a chord before you hear it.",
+    "audience": "musicians and producers who follow synth launches and share the ones that look amazing",
+    "tone": "bold, playful and precise",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "bold and expressive, motion- or 3D-led, style open",
+  "rater": {
+    "brand": "Halvard Strata",
+    "kind": "Expressive launch page: motion / 3D led"
+  },
+  "summary": "[New] expressive launch page: motion / 3d led · Halvard Strata (hardware synthesizer) · for musicians and producers who follow synth launches and share the ones that look amazing · bold, playful and precise"
+}

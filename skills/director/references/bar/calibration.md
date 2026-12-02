@@ -98,19 +98,19 @@ Round 5 was scored 1–5, the last round on it. critic-bar's scores were close (
 
 Almost every baseline in rounds 4 and 5 scored 2: "typical AI generated", overloaded, generic type and colour, sloppy spacing. If a build shares any of those, it fails, however good its idea.
 
-## Round 5: verdicts and what critic-bar got wrong
+## Round 5: what critic-bar got wrong
 
-Round 5 was scored on the rater's old five-point scale; raw scores below read "(round-5 score N of 5)". Compare by verdict and by position on the scale, never by raw number across scales. No page shipped. critic-bar's scores were close, but its pass did not mean ship, and it erred in both directions:
+Round 5 was scored on the rater's old five-point scale; raw scores below read "(round-5 score N of 5)", with the 1–7 reading from the mapping above in brackets. You now score 1–7 and pass only at 6 or 7. Compare by verdict and by position on the scale, never by raw number across scales. No page shipped. critic-bar's scores were close, but its pass did not mean ship, and it erred in both directions:
 
 | Case | Rater (Apollo side) | critic-bar | Lesson |
 |---|---|---|---|
-| Scroll landing (a juice brand) | round-5 score 2 of 5, both weak | one point kind | the opening decides: a good middle never lifts a slide-template first screen |
-| 3D star projector | round-5 score 4 of 5, best of the round | one point strict (`three-d-below-bar`) | a solid object short of photo-real is a craft-brief gap, not an automatic fail |
-| Painted fair poster | round-5 score 3 of 5 | exact | right idea, not close enough to the tone at detail level |
-| Phone task (swim catch-up) | round-5 score 2 of 5, tie, both weak | one point kind | it never asked what the app is for |
-| Dense air-quality screen | round-5 score 4 of 5, not shipped | exact, passed | positive, with a verbose note |
-| Editorial long read | round-5 score 4 of 5, not shipped | exact, passed | positive editorial example |
-| Refine of a grooming site | round-5 score 3 of 5 | exact | serious and cute with no lead read as style issues |
+| Scroll landing (a juice brand) | round-5 score 2 of 5 [2 on 1–7], both weak | one point kind | the opening decides: a good middle never lifts a slide-template first screen |
+| 3D star projector | round-5 score 4 of 5 [5 on 1–7], best of the round | one point strict (`three-d-below-bar`) | a solid object short of photo-real is a craft-brief gap, not an automatic fail |
+| Painted fair poster | round-5 score 3 of 5 [4 on 1–7] | exact | right idea, not close enough to the tone at detail level |
+| Phone task (swim catch-up) | round-5 score 2 of 5 [2 on 1–7], tie, both weak | one point kind | it never asked what the app is for |
+| Dense air-quality screen | round-5 score 4 of 5 [5 on 1–7], not shipped | exact, passed at 4 of 5: on 1–7 a 5, a fail | positive, with a verbose note |
+| Editorial long read | round-5 score 4 of 5 [5 on 1–7], not shipped | exact, passed at 4 of 5: on 1–7 a 5, a fail | positive editorial example |
+| Refine of a grooming site | round-5 score 3 of 5 [3 on 1–7] | exact | serious and cute with no lead read as style issues |
 
 ### Clear low fail: a dated-slide opening
 
@@ -126,11 +126,11 @@ The star projector: a matte dome on a walnut base that throws the real sky over 
 
 ### Positive: editorial with real pictures
 
-The long read used one grade across all its photographs, a full-bleed opener and one ownable move tied to the scroll. "The pictures are used really well and I like the colouring… overall looks are solid", with room to "step up a little". critic-bar passed it at the same position as the rater. Pass is still not ship: the next step is finish and one braver typographic moment.
+The long read used one grade across all its photographs, a full-bleed opener and one ownable move tied to the scroll. "The pictures are used really well and I like the colouring… overall looks are solid", with room to "step up a little". critic-bar scored it at the same position as the rater and passed it; on 1–7 that page is a 5, which fails. Pass is still not ship: the next step is finish and one braver typographic moment.
 
 ### Positive with a note: the dense screen
 
-The air-quality dashboard showed every room on one map, only the rooms over the limit in red: "way more visual and distinct as well as one view". Still "some stuff that is too verbose". **Rule:** `verbose-data-copy`; `cli.mjs density` notes helper sentences on data screens. A pass with open verbose notes is not ship.
+The air-quality dashboard showed every room on one map, only the rooms over the limit in red: "way more visual and distinct as well as one view". Still "some stuff that is too verbose". **Rule:** `verbose-data-copy`; `cli.mjs density` notes helper sentences on data screens. On 1–7 it is a 5: strong, not shippable, a fail.
 
 ### Middle: right idea, not close enough to the tone
 
@@ -143,7 +143,7 @@ The painted poster "looks actually drawn" and the idea and tone were good, but "
 3. `three-d-below-bar` is for 3D that looks bad, not for 3D short of perfect.
 4. Tone at detail level counts: strokes, fonts that belong with the drawing, the lead register in the core task.
 5. Type has to hold on its ground: check thin strokes in light mode.
-6. A pass with verbose copy or open notes is not ship.
+6. A page with verbose copy or open notes is at most a 5 and fails; pass is 6 or 7 only.
 
 ## Pass looks like
 

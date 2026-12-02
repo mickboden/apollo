@@ -90,3 +90,32 @@ test('cli first-screen: a slide hero fails and a full-bleed hero passes; a crypt
   assert.equal(cliRun('first-screen').status, 2, 'no target is not run');
   assert.equal(cliRun('first-screen', join(FS, 'missing.html')).status, 2, 'a missing file is not run');
 });
+
+// --- Direction: tone balance and a tone spec for hand-made work ---------------------------------
+import { parseDirection, checkDirection, checkTone, handmadeCues, TONE_SPEC_KEYS } from '../scripts/lib/style.mjs';
+const DIRS = join(here, 'fixtures/style/directions');
+const dirOf = (f) => parseDirection(readFileSync(join(DIRS, f), 'utf8'));
+
+test('direction-tone-balance: a mood mixing serious and playful needs a lead and accents, each with where it shows', () => {
+  const law = dirOf('lawfirm.md');
+  assert.deepEqual(checkTone(law), [], 'one register needs no TONE line');
+  const mixed = { ...law, MOOD: 'serious and easy to navigate, with a playful, cute streak' };
+  assert.deepEqual(rules(checkTone(mixed)), ['direction-tone-balance']);
+  assert.deepEqual(rules(checkTone({ ...mixed, TONE: 'a balance of serious and playful' })), ['direction-tone-balance'], 'no lead, no where');
+  assert.deepEqual(checkTone({ ...mixed, TONE: 'lead serious — navigation, booking and prices; accents playful — the dog drawings and the empty states' }), []);
+  assert.deepEqual(checkTone({ ...mixed, MOOD: 'serious, never playful or cute' }), [], 'negated words do not count');
+});
+
+test('direction-tone-spec: hand-made imagery needs STROKE, TEXTURE, WONK, TYPE-FIT, PALETTE, DO and DONT, each concrete', () => {
+  const bakery = dirOf('bakery.md');
+  assert.deepEqual(checkDirection(bakery), []);
+  assert.deepEqual(handmadeCues(bakery).sort(), ['crayon', 'drawn', 'naive']);
+  assert.deepEqual(handmadeCues(dirOf('techno.md')), [], '"no illustration" is not a cue');
+  const bare = Object.fromEntries(Object.entries(bakery).filter(([k]) => !TONE_SPEC_KEYS.includes(k)));
+  const f = checkTone(bare);
+  assert.deepEqual(rules(f), ['direction-tone-spec']);
+  for (const k of TONE_SPEC_KEYS) assert.match(f[0].detail, new RegExp(`${k} missing`));
+  const vague = checkTone({ ...bakery, STROKE: 'a soft crayon line', WONK: 'a little', PALETTE: 'warm crayon colours', DO: 'be consistent' });
+  assert.match(vague[0].detail, /STROKE names no width in px; WONK names no number.*PALETTE lists fewer than two hex values; DO is under six words/);
+  assert.deepEqual(rules(checkTone({ ...dirOf('lawfirm.md'), IMAGERY: 'gouache paintings of the high street' })), ['direction-tone-spec']);
+});

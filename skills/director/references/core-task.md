@@ -26,6 +26,22 @@ On a phone screen or app (artifact type `app`, or anything the brief calls mobil
 - **Lists and cards you can tap whole,** not a small link inside a big card.
 - **Native rhythm:** large title that collapses, system-like spacing, back where the platform puts it. When the `mobile-native` or `apple-design` skill is installed (`cli.mjs locate <name>`), follow its patterns.
 
+## Purpose in three seconds
+
+The flow gate proves the task can be walked. It doesn't prove anyone understands the screen. In blind round 5 a swim-school app passed the flow gate (every tap of "book a catch-up lesson" worked, from the first screen, in thumb reach) and still tied with a sloppy baseline: its Home opened on "This week", weekday letters, dates, fractions and "1 credit" tiles, and the rater "didn't even really understand what it's for". The flow walks taps; it never reads the words. A phone Home has to pass both.
+
+**The test:** a stranger sees the first screen for three seconds. They must be able to say what the app is for and what they would tap first, and both answers must match the contract. `critic-core-task` does this cold, from the 390 shot alone, before it reads the brief; `cli.mjs first-screen --type app --task "<core task>"` fails a screen that never names its purpose (`purpose-unnamed`), is mostly bare numbers and letters (`cryptic-first-screen`), or offers no single first tap (`no-first-action`, `competing-actions`). See [first-screen.md](first-screen.md).
+
+How the best phone apps lead, described in words:
+- **One next lesson** (Duolingo): Home is one path with the next lesson marked and one big "Start" button. The streak and gems are small, at the top edge.
+- **One question** (Uber): a single "Where to?" field fills the top of Home. Everything else (saved places, offers) sits quietly under it.
+- **One plan for today** (Headspace): "Today" with the one session picked for you, its name, its length and a play button. Nothing to decode.
+- **Search first, then pictures** (Airbnb): the search pill says what you can do; every listing below is a whole tappable photo card with the place, the dates and the price in words.
+- **The number with its label** (Monzo): the balance is big, but it says what it is, and the next actions (pay, move, card) are labelled buttons right under it.
+- **Words with every number** (Citymapper): "Get me somewhere" on Home; times always come with the line, the stop and "in 4 min", never a bare 17:15.
+
+For the round-5 swim app that means: title "Swim lessons"; one card "Theo missed Tuesday. Book a catch-up" with one button; the week and the badge progress below it, labelled in words. Concept never outranks clarity on a task screen: a metaphor (lanes, tickets, a game board) is only allowed when it reads without explanation.
+
 ## Size follows importance
 
 Every element is as large as its job in the core task, and no larger. The primary action and the thing being chosen are the biggest things on a step; promotions, features and decoration are smaller than the list the person came to scroll. In round 4 a neighbourhood borrowing app opened on an oversized feature card for one cordless drill: the rater's note was that there was no reason for it to be that big. A utility Home has no hero; it has the start of the task. `cli.mjs density --type app` fails a single image or card that takes 15% or more of a phone screen at six times its peers (`oversized-media`), and critic rule `unearned-scale` (slop-list.md) catches the rest.

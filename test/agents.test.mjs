@@ -17,6 +17,8 @@ const MUST_RUN = {
   'critic-break': ['render'],
   'critic-contract': ['render'],
   'critic-bar': ['bar'],
+  'critic-core-task': ['first-screen', 'flow'],
+  'critic-tone': ['style', 'direction', 'render'],
 };
 const toolsOf = (data) => (Array.isArray(data.tools) ? data.tools : String(data.tools || '').split(',')).map((t) => t.trim()).filter(Boolean);
 

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>FLIP move</title>
+<style>body{margin:0;font-family:sans-serif}#more{display:none;height:160px;background:#eee}#more.open{display:block}.card{padding:16px;margin:16px;background:#f6f6f6}</style></head>
+<body><button id="go">Show more</button><div id="more">Extra detail</div>
+<div class="card" id="card" data-motion="place"><h2>Below the panel</h2><p>This content travels down to its new place: measure, invert, play.</p></div>
+<script>
+document.getElementById('go').onclick = () => {
+  const card = document.getElementById('card'); const first = card.getBoundingClientRect().top;
+  document.getElementById('more').classList.add('open');
+  const last = card.getBoundingClientRect().top;
+  card.animate([{ transform: `translateY(${first - last}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+};
+</script></body></html>

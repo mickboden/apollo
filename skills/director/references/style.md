@@ -101,13 +101,38 @@ The Direction section of `.design/project.md` holds the read, the picks and the 
 - IMAGERY: …
 - MOTION: …
 - TOOLS: none (or "two-tone headline — earned: …")
+- TONE: lead … — where it shows; accents … — where they show (needed when MOOD mixes a serious and a light-hearted register)
+- STROKE / TEXTURE / WONK / TYPE-FIT / PALETTE / DO / DONT: the tone spec (needed for hand-made work: painted, drawn, naive, crayon, collage)
 - WHY: one sentence naming this brief's cues
 - THESIS: … (screens adds THESIS, OWN-WORLD, STORY, FIRST VIEWPORT and SIGNATURE here when it commits the world; new-work.md §5. DENSITY is shared.)
 ```
 
-Then run `cli.mjs direction --project <root> --brief "<the request in the person's words>"`. It fails when a field is missing, when GROUND has no reason, when a dark ground or a two-tone headline is chosen without a cue from the brief, and when the WHY line names nothing from the brief or leans on generic praise. Fix the direction, not the check.
+Then run `cli.mjs direction --project <root> --brief "<the request in the person's words>"`. It fails when a field is missing, when GROUND has no reason, when a dark ground or a two-tone headline is chosen without a cue from the brief, and when the WHY line names nothing from the brief or leans on generic praise. It also fails `direction-tone-balance` when MOOD mixes a serious register with a light-hearted one and there is no TONE line naming a lead and accents, each with where it shows, and `direction-tone-spec` when IMAGERY, TOOLS or MOOD call for hand-made work and the tone spec is missing or thin (STROKE without a px width, WONK without a number, PALETTE with fewer than two hex values, a TEXTURE, TYPE-FIT, DO or DONT under six words). Fix the direction, not the check.
 
 In an Explore or New concept round, the three concepts may share the read but should span the style range: at least two grounds or two type systems among them, unless the brief or the brand pins one. The person picks; the picked concept's style becomes the Direction.
+
+## Tone
+
+A mood can mix registers: serious and playful, premium and cute, calm and cheeky. Mixed everywhere at once, it reads as a style accident. Blind round 5 refined a dog-grooming site whose brief asked for "a good mix of serious, playful/cute but still easy to navigate"; the Direction never said which register leads or where the cute belongs, the soft display face and a loud colour bar carried the cute register into every heading, and the rater called it "sloppy, major style issues".
+
+**One register leads, the other is the accent, and each has a place.** Write it as a TONE line:
+
+- **TONE: lead serious — navigation, booking, prices, opening times, body type; accents playful/cute — the dog photographs and their drawn outlines, the empty states, one hover on the booking button, the footer sign-off.**
+
+For the grooming site that means: the booking path, the price list and the navigation are set in one calm face with straight edges and plain words, so a busy owner books in three taps; the cuteness lives in the pictures of the dogs, a few drawn marks around them and one or two small moments. The serious lead makes it easy to navigate; the placed accents make it feel like the shop. `critic-tone` checks every section against this line at 200%.
+
+## Tone spec
+
+Hand-made looks (painted, drawn, naive, crayon, collage, cut paper) fail on detail: one brush at three widths, a vector-perfect mark next to a painted one, a font that doesn't belong with the drawing. In round 5 a painted picture-book fair poster won on idea and still had "some fonts that look a little sloppy"; the owner wants Apollo to "work really detailed and close to the given tone". So the Direction writes the tone down at detail level, and the build and `critic-tone` hold to it:
+
+- **STROKE:** the tool and its width in px at each size ("gouache brush, 6px at 1440, 4px at 390, one pass, dry edge").
+- **TEXTURE:** the paper or grain and where it shows ("cold-press paper tooth in every painted shape; text panels flat cream").
+- **WONK:** how far off-true and where it stops ("drawn shapes lean up to 4°; type baselines and buttons stay straight").
+- **TYPE-FIT:** which face and why it belongs with the drawing ("a soft-serif display whose ball terminals echo the round brush ends; a plain humanist sans for times and prices").
+- **PALETTE:** the pigments as hex ("ochre #D9A441, leaf #5E8C4A, poppy #D9472B, ink #2E2A26, paper #F4ECDC").
+- **DO / DONT:** concrete and checkable ("DO paint every figure with the same brush; DONT outline painted shapes in vector, mix brushes, or set the display face below 28px").
+
+A painted-fair example, whole: *STROKE: round gouache brush, 6px at 1440, 4px at 390, dry edge, one pass. TEXTURE: cold-press paper in every painted shape and behind the title; the programme panel flat cream #F4ECDC. WONK: figures, bunting and stalls lean up to 5°; the programme times, the map labels and the ticket button sit dead straight. TYPE-FIT: a chunky soft serif for the title, hand-set with slightly uneven spacing so it sits with the brush marks; a plain humanist sans for times. PALETTE: ochre #D9A441, leaf #5E8C4A, poppy #D9472B, sky #8DB7D2, ink #2E2A26. DO: one brush for every figure; paint the map in the same hand. DONT: vector icons, gradients, drop shadows, a second display face.*
 
 ## 6. Hold the build to it
 

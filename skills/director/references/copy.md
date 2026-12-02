@@ -45,4 +45,6 @@ If the `humanizer` skill is installed (find it with `cli.mjs locate humanizer`),
 
 ## Length
 
+**Data and utility screens: labels, not sentences.** A dashboard, a settings page or an app screen is read in glances. Name things in two or three words ("Needs air", "5 rooms", "Offline since 07:40"), put units in the column head instead of every cell, and cut helper text that restates the label. Explanations live behind a tooltip, an info link or the empty state. Keep one short sentence only where a choice has a consequence the label can't carry ("Deleting removes the history for every school"). `cli.mjs density --type dashboard` counts helper sentences (`verbose-copy-note`, `verbose-copy`; density.md). Critic rule `verbose-data-copy`.
+
 When the person says "too much text", cut by about a third, keep every concrete fact, and show it again. Do not cut the facts and keep the adjectives.

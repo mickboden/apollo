@@ -49,6 +49,8 @@ How much checking a lane gets is fixed in [references/gates.md](references/gates
 
 **Round-4 passes** (New, Refine, Explore; Fix on a weak start page; never Tweak), before the bar check, in this order: the **quiet pass** ([references/restraint.md](references/restraint.md)), the **flow** gate on the core task ([references/core-task.md](references/core-task.md); hard and never overridable on phone apps), the **density** gate, the **finish** pass ([references/finish.md](references/finish.md)). A Fix or Refine that lifts a weak page also passes `cli.mjs change --weak`.
 
+**Round-6 passes** (same lanes): the **first screen** is judged alone before the rest is polished ([references/first-screen.md](references/first-screen.md)): a site's opening must catch you, never a dated slide; a phone app's first screen must say what it is for and what to tap first (hard, with `critic-core-task`'s cold read). When the brief mixes registers, the Direction's **TONE** line names the lead and the accents and where each shows; hand-made work gets a **tone spec** (style.md, "Tone"), and `critic-tone` holds the build to it at 200%. Type must hold on its ground (`thin-strokes`), content that changes place animates (`layout-jump`), and data screens use labels, not sentences (`verbose-copy`).
+
 Switch to lean mode when the person says lean, quick, cheap, "native", "don't spend too much", or gives a tight time budget:
 - 2 concepts instead of 3 plus a wild card.
 - No parallel agents; specialists' work done in this thread.
@@ -76,7 +78,7 @@ Before New, Explore and any routed work (decks, Figma, figures, imagery), give o
 
 ## 5. Briefing agents
 
-Specialists (plugin agents): **screens** (web, app and native UI), **motion** (animation, transitions, openings). Critics: **critic-slop**, **critic-motion**, **critic-break**, **critic-contract**, and **critic-bar** (the bar check).
+Specialists (plugin agents): **screens** (web, app and native UI), **motion** (animation, transitions, openings). Critics: **critic-slop**, **critic-motion**, **critic-break**, **critic-contract**, **critic-bar** (the bar check), **critic-core-task** (a cold 390 read of the first screen: what is it for, what do I tap first) and **critic-tone** (the build against the Direction's TONE line and tone spec, zoomed, section by section).
 
 Every brief contains:
 0. The plugin root as an absolute path (`${CLAUDE_PLUGIN_ROOT}`), so the agent can run the CLI and read the references.
@@ -127,7 +129,7 @@ Nothing is handed over before the gates for the lane have run. The hand-over mes
 3. **Screenshots:** phone and desktop, light and dark (paths from the render gate). Open or link them.
 4. **Motion:** the flipbook path for each animation that matters.
 5. **Bar:** the references it was judged against and the verdict, given on the build being handed over (`progress verify` passed); if it still fails after the craft loops, the gap goes up in point 2.
-6. **Gates:** one line each, including quiet pass (the cut list), flow, density, finish, scroll (when anything moves on scroll), change `--structure` on a Refine, and style (the Direction's ground and WHY line, and whether `cli.mjs style` matched it): passed, failed (with what remains), or **not run** (with why). A failed flow gate is never handed over as done; it goes up in point 2. Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
+6. **Gates:** one line each, including quiet pass (the cut list), first screen, flow, density, finish, scroll (when anything moves on scroll), change `--structure` on a Refine, and style (the Direction's ground and WHY line, and whether `cli.mjs style` matched it): passed, failed (with what remains), or **not run** (with why). A failed flow gate, or a phone app whose first screen fails purpose or `critic-core-task`, is never handed over as done; it goes up in point 2. Add `critic-core-task` and `critic-tone` lines when they ran. Name every override with its reason ("render: passed, 1 override: overlap is mid-scroll under a padded fixed bar").
 7. **What changed:** a short list.
 8. **Next:** "It runs locally at <url>. Say go and I'll commit/push."
 
@@ -155,7 +157,8 @@ Push, deploy or publish only on an explicit go.
 - [references/style.md](references/style.md): style from the brief, the Direction block, the toolbox and the style range
 - [references/density.md](references/density.md): the information budget
 - [references/restraint.md](references/restraint.md): the quiet pass and budgets per artifact type
-- [references/core-task.md](references/core-task.md): core task first, phone-native patterns, the flow gate
+- [references/core-task.md](references/core-task.md): core task first, phone-native patterns, purpose in three seconds, the flow gate
+- [references/first-screen.md](references/first-screen.md): the opening alone: impact on sites, purpose on apps
 - [references/finish.md](references/finish.md): the final fine-tuning pass
 - [references/slop-list.md](references/slop-list.md): every slop rule, with what to do instead
 - [references/motion-standard.md](references/motion-standard.md): motion dial, numbers, decision order, works everywhere or not at all

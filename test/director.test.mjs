@@ -10,7 +10,7 @@ import { COMMANDS } from '../scripts/cli.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const D = join(here, '../skills/director');
 const LANES = ['tweak', 'refine', 'new', 'explore', 'fix', 'review', 'replicate'];
-export const AGENTS = ['screens', 'motion', 'critic-slop', 'critic-motion', 'critic-break', 'critic-contract', 'critic-bar'];
+export const AGENTS = ['screens', 'motion', 'critic-slop', 'critic-motion', 'critic-break', 'critic-contract', 'critic-bar', 'critic-core-task', 'critic-tone'];
 const files = (d) => readdirSync(d).flatMap((e) => { const p = join(d, e); return statSync(p).isDirectory() ? files(p) : [p]; });
 const skill = () => readFileSync(join(D, 'SKILL.md'), 'utf8');
 

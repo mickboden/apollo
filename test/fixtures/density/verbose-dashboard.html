@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Verbose dashboard</title>
+<style>body{margin:0;font-family:sans-serif;font-size:14px;color:#222}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px}.tile{border:1px solid #ddd;border-radius:8px;padding:16px}
+.v{font-size:28px}.bad{color:#c62828}.ok{color:#2e7d32}.warn{color:#ef6c00}.bad,.ok,.warn{font-weight:600}p{font-size:13px;color:#666;margin:6px 0 0}</style></head>
+<body><main>
+<div class="tile"><h3>Rooms over limit</h3><div class="v bad">5</div><p>These are the rooms where the air has been above the limit for a while now.</p></div>
+<div class="tile"><h3>Rooms in range</h3><div class="v ok">171</div><p>All of these rooms are currently within the range we consider healthy for learning.</p></div>
+<div class="tile"><h3>Stuffy</h3><div class="v warn">4</div><p>Rooms that are getting close to the limit and may need a window opened soon.</p></div>
+<div class="tile"><h3>Offline</h3><div class="v">4</div><p>Sensors that have not sent a reading recently, so we cannot tell you their air quality.</p></div>
+<div class="tile"><h3>Nudged</h3><div class="v ok">2</div><p>Teachers who were sent a reminder to open a window and the air is now falling again.</p></div>
+<div class="tile"><h3>Faults</h3><div class="v bad">1</div><p>Rooms where a fault has been logged with the caretaker and someone is booked to fix it.</p></div>
+</main></body></html>

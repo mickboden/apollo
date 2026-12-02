@@ -27,6 +27,10 @@ export const LIMITS = {
 // A picture on a utility phone screen that takes this share of the screen and this many times the
 // area of the other pictures near it is drawn hero-size among peers.
 export const OVERSIZE = { share: 0.15, peers: 6 };
+// Data and utility screens: helper sentences (9+ words at 16px or less) where a label would do. In blind
+// round 5 the owner on a well-rated air-quality dashboard: "still some stuff too verbose". Three or more
+// is a note; five in the first screen, or eight on the page, fails.
+export const VERBOSE = { note: 3, fold: 5, page: 8 };
 const ALIASES = { 'app-home': 'dashboard', 'dense-dashboard': 'dashboard', 'mobile': 'app', 'mobile-screen': 'app', 'phone': 'app', 'event': 'poster', 'blog': 'editorial', 'onboarding': 'settings', 'site': 'landing', 'home': 'landing' };
 export const resolveType = (t) => (t && (LIMITS[t] ? t : ALIASES[t])) || null;
 
@@ -82,7 +86,10 @@ const PROBE = String.raw`(() => {
   const anims = document.getAnimations ? document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity).map((a) => ({ name: a.animationName || a.id || 'animation', target: a.effect.target ? (a.effect.target.id ? '#' + a.effect.target.id : a.effect.target.tagName.toLowerCase() + (a.effect.target.classList[0] ? '.' + a.effect.target.classList[0] : '')) : '?' })) : [];
   // Pictures in the first two screens and their drawn size: on a utility screen, size follows importance.
   const media = vis.filter((el) => (el.matches('img, picture, video, canvas') || (getComputedStyle(el).backgroundImage.includes('url(') && !el.matches('body, html'))) && !el.parentElement.closest('picture')).map((el) => { const r = el.getBoundingClientRect(); return { sel: el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), area: Math.round(r.width * r.height), top: Math.round(r.top) }; }).filter((x) => x.area >= 24 * 24 && x.top < vh * 2 && x.area < vw * vh * 0.9);
-  return { vw, vh, media, fold: fold.length, pageItems: items.size, screens: +(document.documentElement.scrollHeight / vh).toFixed(1), sizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]), families: [...families], chroma, prose, anims };
+  // Helper sentences: small text blocks that explain in a full sentence (9+ words at 16px or less),
+  // outside headings and controls. On data and utility screens labels do that job in two or three words.
+  const helpers = textItems.filter((el) => !el.closest('h1, h2, h3, a[href], button, label, [role=button], th, figcaption, blockquote, article p') && parseFloat(getComputedStyle(el).fontSize) <= 16).map((el) => ({ el, text: (el.innerText || el.textContent).trim().replace(/\s+/g, ' ') })).filter((x) => (x.text.match(/[A-Za-z\u00c0-\u024f0-9'’-]+/g) || []).length >= 9).map((x) => ({ sel: x.el.tagName.toLowerCase() + (x.el.classList[0] ? '.' + x.el.classList[0] : ''), words: x.text.split(' ').length, text: x.text.slice(0, 70), fold: inFold(x.el.getBoundingClientRect()) }));
+  return { vw, vh, media, helpers, textItems: textItems.length, fold: fold.length, pageItems: items.size, screens: +(document.documentElement.scrollHeight / vh).toFixed(1), sizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]), families: [...families], chroma, prose, anims };
 })()`;
 
 // Positions of visible elements, sampled twice with no input: anything that moved on its own is ambient motion.
@@ -120,6 +127,13 @@ export function judge(m, { type, width, phone }) {
     if (lim?.still) add('ambient-motion', `motion with no input on a ${t} screen: ${what}. Dense and all-day screens stay still; move only on a state change`);
     else add('ambient-motion-note', `motion with no input: ${what}. Fine only if it's the piece's one signature move`);
   }
+  if ((lim?.utility || lim?.signal) && m.helpers?.length) {
+    const inFold = m.helpers.filter((h) => h.fold).length;
+    const eg = m.helpers.slice(0, 3).map((h) => `${h.sel} "${h.text.slice(0, 48)}…" (${h.words} words)`).join('; ');
+    const fix = 'say it as a label of two or three words, move the explanation behind a tooltip or the empty state, or cut it';
+    if (inFold >= VERBOSE.fold || m.helpers.length >= VERBOSE.page) add('verbose-copy', `${m.helpers.length} helper sentences on this ${t} screen (${inFold} in the first screen): ${eg}. On data screens labels carry the meaning; ${fix}`);
+    else if (m.helpers.length >= VERBOSE.note) add('verbose-copy-note', `${m.helpers.length} helper sentences (${eg}); on a ${t} screen check each one: ${fix}`);
+  }
   for (const p of m.prose) {
     if (p.cpl > 90) add('measure-long', `${p.sel}: about ${p.cpl} characters per line; keep body text to 45–75`);
     if (p.leading < 1.3) add('leading-tight', `${p.sel}: line height ${p.leading} at ${p.fs}px; body text needs about 1.4–1.6`);
@@ -148,7 +162,7 @@ export async function measureDensity(target, { type, widths = [1440, 390], heigh
       const meas = { ...m, moved };
       const j = judge(meas, { type, width, phone });
       if (outDir) await page.screenshot(join(outDir, `fold-${width}.png`), { captureBeyondViewport: false });
-      views.push({ width, fold: m.fold, pageItems: m.pageItems, screens: m.screens, sizes: m.sizes, families: m.families, colourFamilies: j.colourFamilies, signalFamilies: j.signalFamilies, ambient: { animations: m.anims, moved }, prose: m.prose });
+      views.push({ width, fold: m.fold, pageItems: m.pageItems, screens: m.screens, sizes: m.sizes, families: m.families, colourFamilies: j.colourFamilies, signalFamilies: j.signalFamilies, ambient: { animations: m.anims, moved }, prose: m.prose, helpers: m.helpers });
       findings.push(...j.findings);
     }
     await page.close();

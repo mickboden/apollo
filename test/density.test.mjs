@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { findChrome } from '../scripts/lib/cdp.mjs';
-import { measureDensity, judge, hueFamily, resolveType, LIMITS } from '../scripts/lib/density.mjs';
+import { measureDensity, judge, hueFamily, resolveType, LIMITS, VERBOSE } from '../scripts/lib/density.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FX = join(here, 'fixtures/density');
@@ -93,4 +93,26 @@ test('judge: size follows importance: a hero-sized picture among peers on a util
   assert.deepEqual(rules('landing', media), [], 'an expressive page may lead with a picture');
   assert.deepEqual(rules('app', media.map((x) => ({ ...x, area: 56 * 56 }))), []);
   assert.ok(LIMITS.dashboard.fold[0] <= 48 && LIMITS.dashboard.page <= 90, 'round 4: 56 fold items and 95 on the page was still too much');
+});
+
+// Round 5: a well-rated dashboard, "still some stuff too verbose". Helper sentences where labels would do.
+test('judge: helper sentences on a data screen are a note at 3, a fail at 5 in the first screen; landings are not judged', () => {
+  const base = { fold: 20, pageItems: 40, screens: 1, sizes: [[22, 1], [13, 1]], families: ['a'], chroma: [0, 2, 40, 41, 120, 121], prose: [], anims: [], moved: [] };
+  const h = (n, fold) => [...Array(n)].map((_, i) => ({ sel: 'p.hint', words: 12, text: `A sentence that explains what the tile above it shows ${i}`, fold: i < fold }));
+  const r = (helpers, type = 'dashboard') => judge({ ...base, helpers }, { type, width: 1440, phone: false }).findings.map((f) => f.rule);
+  assert.deepEqual(r(h(2, 2)), []);
+  assert.deepEqual(r(h(4, 2)), ['verbose-copy-note'], 'the round-5 dashboard: four, two in the first screen');
+  assert.deepEqual(r(h(6, 5)), ['verbose-copy']);
+  assert.deepEqual(r(h(8, 0)), ['verbose-copy']);
+  assert.deepEqual(r(h(6, 0), 'settings'), ['verbose-copy-note']);
+  assert.deepEqual(r(h(8, 8), 'landing'), [], 'marketing copy is judged elsewhere');
+  assert.deepEqual(VERBOSE, { note: 3, fold: 5, page: 8 });
+});
+
+test('verbose dashboard → six helper sentences under six tiles fail verbose-copy', { skip, timeout: 60000 }, async () => {
+  const r = await measureDensity(join(FX, 'verbose-dashboard.html'), { type: 'dashboard', widths: [1440], outDir: out() });
+  assert.ok(rules(r).includes('verbose-copy'), JSON.stringify(r.findings));
+  assert.equal(r.views[0].helpers.length, 6);
+  const quiet = await measureDensity(join(FX, 'signal-dashboard.html'), { type: 'dashboard', widths: [1440], outDir: out() });
+  assert.ok(!rules(quiet).some((x) => x.startsWith('verbose')), JSON.stringify(quiet.findings));
 });

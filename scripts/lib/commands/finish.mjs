@@ -17,7 +17,7 @@ export async function run(argv) {
     writeFileSync(join(outDir, 'finish.json'), JSON.stringify({ target: positionals[0], at: new Date().toISOString(), limits: LIMITS, ...r }, null, 2));
     if (flags.json) console.log(JSON.stringify(r, null, 2));
     else {
-      for (const v of r.views) console.log(`finish @${v.width}: ${Object.keys(v.radii).length} radii, ${v.shadows.length} shadows, ${v.rhythm.length} sections, ${v.nearMisses.length} near-miss edges, ${Object.keys(v.sizes).length} type sizes, ${v.images.length} images, ${v.states.hover + v.states.focus + v.states.active} state rules`);
+      for (const v of r.views) console.log(`finish @${v.width}: ${Object.keys(v.radii).length} radii, ${v.shadows.length} shadows, ${v.rhythm.length} sections, ${v.nearMisses.length} near-miss edges, ${Object.keys(v.sizes).length} type sizes, ${v.images.length} images, ${v.states.hover + v.states.focus + v.states.active} state rules, ${v.strokes.length} type groups photographed${v.strokes.some((x) => x.hair) ? ` (most hairline: ${[...v.strokes].sort((a, b) => (b.hair || 0) - (a.hair || 0)).slice(0, 1).map((x) => `${x.family} ${x.weight} ${x.size}px ${Math.round(x.hair * 100)}%`)[0]})` : ''}`);
       console.log(r.findings.length ? r.findings.map((f) => `FAIL ${f.rule} @${f.width}: ${f.detail}`).join('\n') : 'finish: consistent at every width');
     }
     return r.findings.length ? 1 : 0;

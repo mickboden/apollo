@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Layout jump</title>
+<style>body{margin:0;font-family:sans-serif}#more{display:none;height:160px;background:#eee}#more.open{display:block}.card{padding:16px;margin:16px;background:#f6f6f6}</style></head>
+<body><button id="go">Show more</button><div id="more">Extra detail</div>
+<div class="card"><h2>Below the panel</h2><p>This content is pushed down 160px in one frame when the panel opens.</p></div>
+<script>document.getElementById('go').onclick = () => document.getElementById('more').classList.add('open');</script></body></html>

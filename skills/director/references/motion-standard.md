@@ -11,7 +11,7 @@ Smooth is the one non-negotiable. Everything else depends on the motion dial. Mo
 | `expressive` | Marketing pages, onboarding, empty states | Adds clip-path, larger translate, ≤600ms. Still no overshoot |
 | `showcase` | Portfolios, case studies, openings, launches | Anything, as long as it is smooth and has a purpose |
 
-Exemptions (any dial): mark an element with `data-motion="opening"` or `data-motion="reveal"` and it may run up to 3000ms. Reveal also allows a stagger. Use these honestly: an opening plays once per session; a reveal shows data arriving (a line drawing itself, bars growing).
+Exemptions (any dial): mark an element with `data-motion="opening"` or `data-motion="reveal"` and it may run up to 3000ms. Reveal also allows a stagger. Use these honestly: an opening plays once per session; a reveal shows data arriving (a line drawing itself, bars growing). `data-motion="place"` marks content travelling to the place a layout change already put it (FLIP, below): at `calm` its translate may be any distance, the duration limit still applies.
 
 The motion CLI enforces exactly this table.
 
@@ -26,6 +26,15 @@ The motion CLI enforces exactly this table.
 - About 2–3s in total, once per session, skippable, `data-motion="opening"`.
 - **The memory test:** would someone remember it an hour later and describe it to a colleague? "It faded in nicely" fails. Rework until the answer is a specific image.
 - Smoothness still applies: measure it with `cli.mjs motion`.
+
+## Content that changes place animates
+
+When a click, toggle or input moves content that was already on screen (a panel opens and pushes the rest down, a list re-sorts, a card moves to another column), the content travels to its new place. It never appears there. In blind round 5 the owner on a star projector: "if place is changed lower, I'd rather have an animation than just the jump."
+
+- **FLIP:** measure each moving element (First), apply the change, measure again (Last), set a transform that puts it back where it was (Invert), then animate that transform to none (Play). 200–300ms, ease-out, no overshoot at `calm`. Mark the element `data-motion="place"`. The View Transitions API (`document.startViewTransition`) is the same idea for whole-view changes.
+- The same applies to visuals that redraw for new input (a chart, a sky map, a price): tween the values, or crossfade the old drawing into the new one over 200–300ms, rather than cutting.
+- Under `prefers-reduced-motion` the instant move is right: swap without travel.
+- `cli.mjs motion <url> --click <selector>` (or `--eval`) fails `layout-jump` when an element that was in view before the trigger moves 24px or more and one frame carries 85% or more of that move. Elements that ride along with a jumping parent, or move together by the same distance, are reported once. Not judged under `--reduced` or on load.
 
 ## Numbers
 

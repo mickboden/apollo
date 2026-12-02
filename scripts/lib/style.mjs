@@ -232,6 +232,51 @@ export function overusedFaces(type) {
 }
 export const isOverusedFace = (face) => !!face && OVERUSED_FACES.some((f) => faceRe(f).test(String(face)) && String(face).toLowerCase().startsWith(f.toLowerCase().split(' ')[0]));
 
+// Tone: a mood that mixes a serious register with a light-hearted one needs a lead and accents, each
+// with where it shows. In blind round 5 a grooming site's Refine was "sloppy, major style issues": it
+// wanted "a mix of serious, playful/cute, easy to navigate" and got the registers fighting everywhere.
+export const TONE_SERIOUS = ['serious', 'professional', 'trustworthy', 'trusted', 'credible', 'calm', 'steady', 'firm', 'plain', 'dependable', 'reliable', 'sober', 'precise', 'clinical', 'authoritative', 'formal', 'expert', 'competent', 'careful', 'reassuring', 'safe', 'refined', 'elegant', 'luxurious', 'technical', 'clear', 'organised', 'organized', 'easy'];
+export const TONE_LIGHT = ['playful', 'cute', 'fun', 'friendly', 'whimsical', 'cheeky', 'quirky', 'silly', 'cheerful', 'joyful', 'celebratory', 'childlike', 'naive', 'bubbly', 'goofy', 'lively', 'irreverent', 'homemade', 'handmade', 'cosy', 'cozy', 'charming', 'warm', 'witty', 'sweet', 'adorable', 'jolly'];
+// Hand-made imagery needs a tone spec as concrete as a type spec. In round 5 the painted fair poster
+// had the right idea and "some fonts look a little sloppy": the owner wants Apollo "to work really
+// detailed and close to the given tone".
+export const HANDMADE = /\b(painted|paint|painterly|drawn|hand[- ]drawn|illustrat\w*|naive|wonky|gouache|crayon\w*|hand[- ]lettered|lettering|collage\w*|cut[- ]paper|papercut|watercolou?r\w*|risograph|riso|linocut|woodcut|sketch\w*|scribbl\w*|doodle\w*)\b/gi;
+export const TONE_SPEC_KEYS = ['STROKE', 'TEXTURE', 'WONK', 'TYPE-FIT', 'PALETTE', 'DO', 'DONT'];
+const NEGATED = /\b(no|not|never|without|avoid|nothing)\b[^,;.]*$/i;
+const moodWords = (t) => (String(t || '').toLowerCase().replace(/\b(not|never|without|no)\b[^,;.]*/g, ' ').match(/[a-z]+/g) || []);
+export function handmadeCues(fields) {
+  const out = new Set();
+  for (const k of ['IMAGERY', 'TOOLS', 'MOOD']) { const t = String(fields?.[k] || ''); for (const m of t.matchAll(HANDMADE)) if (!NEGATED.test(t.slice(Math.max(0, m.index - 60), m.index))) out.add(m[0].toLowerCase()); }
+  return [...out];
+}
+export function checkTone(fields) {
+  const out = [];
+  const add = (rule, detail) => out.push({ rule, detail });
+  const mw = moodWords(fields?.MOOD);
+  const serious = [...new Set(mw.filter((w) => TONE_SERIOUS.includes(w)))], light = [...new Set(mw.filter((w) => TONE_LIGHT.includes(w)))];
+  if (serious.length && light.length) {
+    const tone = String(fields.TONE || '');
+    const where = (word) => new RegExp(`\\b${word}s?\\b[^;]*?(—|–|:|\\bin\\b|\\bon\\b|\\bfor\\b|\\bwhere\\b)\\s*\\S+\\s+\\S+`, 'i').test(tone);
+    if (!tone) add('direction-tone-balance', `MOOD mixes a serious register (${serious.join(', ')}) with a light-hearted one (${light.join(', ')}) but there is no TONE line; say which leads and which are accents, each with where it shows ("TONE: lead serious — navigation, booking, prices, body type; accents playful — the dog drawings, the empty states, one hover") (style.md, "Tone")`);
+    else if (!where('lead') || !where('accent')) add('direction-tone-balance', `TONE has to name a lead and accents, each with where it shows ("lead serious — navigation, booking, prices; accents playful — the drawings, empty states"); now: "${tone.slice(0, 80)}"`);
+  }
+  const cues = handmadeCues(fields);
+  if (cues.length) {
+    const words6 = (k) => String(fields[k] || '').split(/\s+/).filter(Boolean).length >= 6;
+    const weak = [];
+    for (const k of TONE_SPEC_KEYS) {
+      const v = String(fields[k] || '');
+      if (!v || /^(tbd|todo|\?|-|…|\.\.\.)$/i.test(v)) { weak.push(`${k} missing`); continue; }
+      if (k === 'STROKE' && !/\d\s*(px|pt)\b/i.test(v)) weak.push('STROKE names no width in px');
+      if (k === 'WONK' && !/\d/.test(v)) weak.push('WONK names no number (degrees, px or %)');
+      if (k === 'PALETTE' && (v.match(/#[0-9a-f]{3,8}\b/gi) || []).length < 2) weak.push('PALETTE lists fewer than two hex values');
+      if (['TEXTURE', 'TYPE-FIT', 'DO', 'DONT'].includes(k) && !words6(k)) weak.push(`${k} is under six words`);
+    }
+    if (weak.length) add('direction-tone-spec', `the direction calls for hand-made work (${cues.join(', ')}) but the tone spec is thin: ${weak.join('; ')}. Write STROKE (tool and width in px), TEXTURE (paper, grain, where it shows), WONK (how far off-true, in degrees or px, and where it stops), TYPE-FIT (which face and why it belongs with the drawing), PALETTE (the pigments as hex), DO and DONT (concrete, checkable) (style.md, "Tone spec")`);
+  }
+  return out;
+}
+
 export function checkDirection(fields, { brief = '' } = {}) {
   const out = [];
   const add = (rule, detail) => out.push({ rule, detail });
@@ -262,6 +307,7 @@ export function checkDirection(fields, { brief = '' } = {}) {
     const reason = words(fields.GROUND.slice(g[0].length)).map(stem);
     if (cue.size && !reason.some((w) => cue.has(w))) add('direction-ground', 'GROUND is dark but its reason names nothing from the brief; dark has to be earned by the subject, the medium or the scene (style.md, "Toolbox")');
   }
+  out.push(...checkTone(fields));
   return out;
 }
 

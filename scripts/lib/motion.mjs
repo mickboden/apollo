@@ -7,7 +7,10 @@ import { launch, toUrl, sleep, TargetError } from './cdp.mjs';
 const RECORDER = String.raw`(() => {
   const H = window.__heph = { deltas: [], anims: [], seen: new Set(), running: true };
   let last = performance.now();
-  const tick = (t) => { H.deltas.push(t - last); last = t; if (H.running) requestAnimationFrame(tick); };
+  // Layout: after a trigger, the page position of every text and media element that was already in
+  // view, sampled once a frame. A move made in one frame is a jump; a transitioned move spreads out.
+  const sample = () => { const T = H.track; if (!T) return; for (const e of T) { if (!e.el.isConnected) { e.gone = true; continue; } const r = e.el.getBoundingClientRect(); if (!r.width && !r.height) { e.gone = true; continue; } const x = r.left + scrollX, y = r.top + scrollY; const p = e.path[e.path.length - 1]; if (Math.abs(p[0] - x) > 0.5 || Math.abs(p[1] - y) > 0.5) e.path.push([x, y]); else e.path.push(p); } };
+  const tick = (t) => { H.deltas.push(t - last); last = t; sample(); if (H.running) requestAnimationFrame(tick); };
   requestAnimationFrame((t) => { last = t; requestAnimationFrame(tick); });
   const kebab = (s) => s.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
   const SKIP = new Set(['offset', 'easing', 'composite', 'computedOffset']);
@@ -32,10 +35,51 @@ const RECORDER = String.raw`(() => {
     }
   };
   H.poll = setInterval(poll, 50); poll();
-  H.stop = () => { H.running = false; clearInterval(H.poll); poll(); return { deltas: H.deltas.slice(2), anims: H.anims }; };
-  H.baseline = () => { poll(); H.deltas = []; H.anims = []; };
+  H.layout = () => {
+    const T = H.track || []; const out = [];
+    for (const e of T) {
+      if (e.gone || e.path.length < 2) continue;
+      let total = 0, max = 0;
+      for (let i = 1; i < e.path.length; i++) { const d = Math.hypot(e.path[i][0] - e.path[i - 1][0], e.path[i][1] - e.path[i - 1][1]); total += d; if (d > max) max = d; }
+      const dx = Math.round(e.path[e.path.length - 1][0] - e.path[0][0]), dy = Math.round(e.path[e.path.length - 1][1] - e.path[0][1]); const net = Math.hypot(dx, dy);
+      if (total >= 1) out.push({ el: e.el, sel: e.sel, total: Math.round(total), max: Math.round(max), net: Math.round(net), dx, dy, frames: e.path.filter((p, i) => i && (p[0] !== e.path[i - 1][0] || p[1] !== e.path[i - 1][1])).length });
+    }
+    return out;
+  };
+  H.stop = () => { H.running = false; clearInterval(H.poll); poll(); const moves = H.layout(); const els = moves.map((m) => m.el); const moved = moves.map(({ el, ...m }) => ({ ...m, anc: els.flatMap((o, i) => (o !== el && o.contains(el) ? [i] : [])) })); return { deltas: H.deltas.slice(2), anims: H.anims, moves: moved, tracked: (H.track || []).length }; };
+  H.baseline = () => {
+    poll(); H.deltas = []; H.anims = [];
+    const vh = innerHeight, vw = innerWidth; const track = [];
+    const fixed = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+    for (const el of document.body.querySelectorAll('*')) {
+      if (track.length >= 600) break;
+      if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'BR'].includes(el.tagName) || el.closest('svg *')) continue;
+      const media = el.matches('img, video, canvas, svg, picture');
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1);
+      if (!media && !own) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+      const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < 0.05 || fixed(el)) continue;
+      track.push({ el, sel: el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), path: [[r.left + scrollX, r.top + scrollY]] });
+    }
+    H.track = track;
+  };
   return true;
 })()`;
+
+// Content that changes place after a trigger should travel there (FLIP), not appear there. In blind
+// round 5 the owner on a star projector: "if place is changed lower, I'd rather have an animation than
+// just the jump". A jump: a pre-existing element moved 24px or more after the trigger and one frame
+// carried 85% or more of it. Children that ride along with a jumping parent are reported once.
+export const JUMP = { minPx: 24, oneFrame: 0.85 };
+export function layoutJumps(moves = [], limits = JUMP) {
+  const jumps = moves.map((m, i) => ({ ...m, i })).filter((m) => m.total >= limits.minPx && m.max / m.total >= limits.oneFrame);
+  const idx = new Set(jumps.map((j) => j.i));
+  const top = jumps.filter((j) => !(j.anc || []).some((a) => idx.has(a)));
+  // Siblings that moved by the same vector moved together: one finding, with a count.
+  const groups = new Map();
+  for (const j of top) { const k = `${j.dx},${j.dy}`; if (groups.has(k)) groups.get(k).with++; else groups.set(k, { ...j, with: 0 }); }
+  return [...groups.values()].map(({ i, anc, ...j }) => j);
+}
 
 const CALM_PROPS = new Set(['opacity', 'color', 'background-color', 'border-color', 'fill', 'stroke', 'box-shadow', 'transform', 'visibility']);
 const isColourProp = (p) => p.endsWith('-color');
@@ -108,7 +152,8 @@ export function violationsFor(anims, dial, { reducedMotion = false } = {}) {
       if (bad.length) v.push({ rule: 'property', detail: `${tag}: ${bad.join(', ')} not allowed at calm${bad.some((p) => SIZE_PROPS.has(p)) ? ' (for a line or bar growing, use transform: scaleX/scaleY, or mark data arriving with data-motion="reveal")' : ''}` });
       if (a.properties.includes('transform')) {
         const t = transformExtent(a.transforms);
-        if (t.translate > 8) v.push({ rule: 'translate', detail: `${tag} moves ${Math.round(t.translate)}px (calm allows ≤8px)` });
+        // A FLIP (data-motion="place") carries content to where the layout already put it: any distance, still ≤240ms.
+        if (t.translate > 8 && a.exemption !== 'place') v.push({ rule: 'translate', detail: `${tag} moves ${Math.round(t.translate)}px (calm allows ≤8px; content travelling to its new place after a layout change is marked data-motion="place")` });
         const draw = isOneAxisReveal(a.transforms);
         if (!draw && (t.scaleMin < 0.95 || t.scaleMax > 1.08)) v.push({ rule: 'scale', detail: `${tag} scales ${t.scaleMin.toFixed(2)}–${t.scaleMax.toFixed(2)} (calm allows 0.95–1.08, or a one-axis 0→1 reveal)` });
       }
@@ -202,7 +247,7 @@ export async function measureMotion(target, { trigger: tr, durationMs = 2000, di
     dbg('wait');
     await sleep(durationMs);
     dbg('stop');
-    const { deltas, anims } = await page.eval('window.__heph.stop()');
+    const { deltas, anims, moves, tracked } = await page.eval('window.__heph.stop()');
     dbg('stopScreencast');
     await page.send('Page.stopScreencast');
     off();
@@ -212,11 +257,15 @@ export async function measureMotion(target, { trigger: tr, durationMs = 2000, di
     const animatingS = Math.max(1, ...anims.map((a) => (a.delayMs + a.durationMs) / 1000));
     const violations = violationsFor(anims, dial, { reducedMotion });
     if (dropped > Math.ceil(animatingS) || p95ms > 20) violations.push({ rule: 'dropped-frames', detail: `${dropped} dropped frames, p95 ${p95ms}ms (allowed ≤${Math.ceil(animatingS)} dropped, p95 ≤20ms)` });
+    // Under reduced motion an instant move is the right answer; a load has no "before" to move from.
+    const jumps = tr && ['click', 'eval'].includes(tr.type) && !reducedMotion ? layoutJumps(moves) : [];
+    const nJump = jumps.reduce((n, j) => n + 1 + j.with, 0);
+    if (jumps.length) violations.push({ rule: 'layout-jump', detail: `${nJump} element${nJump > 1 ? 's' : ''} changed place in a single frame after the ${tr.type}: ${jumps.slice(0, 4).map((j) => `${j.sel}${j.with ? ` and ${j.with} more` : ''} jumped ${j.net}px`).join(', ')}. Content that changes place animates there (FLIP: measure, invert with a transform, play to zero; 200–300ms, ease-out), unless the user asked for reduced motion (motion-standard.md)` });
     const flipbook = join(outDir, 'flipbook.html');
     writeFileSync(flipbook, flipbookHtml(frames));
     dbg('page.close');
     await page.close();
     dbg('done');
-    return { frames: { count: deltas.length, dropped, p95ms }, animations: anims.map(({ transforms, keyframeEasings, ...a }) => a), violations, flipbook };
+    return { frames: { count: deltas.length, dropped, p95ms }, layout: { tracked, moved: moves.length, jumps }, animations: anims.map(({ transforms, keyframeEasings, ...a }) => a), violations, flipbook };
   } finally { dbg('browser.close'); await browser.close(); dbg('closed'); }
 }

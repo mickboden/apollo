@@ -14,4 +14,12 @@
 - IMAGERY: real photographs of the bakery's own cakes and party bakes in soft daylight, shot from slightly above on the shop counter, plus one candid party photo of a child leaning in to blow out candles; around them, naive crayon marks drawn by hand (candles, sprinkles, a wobbly "4") in yellow, blue and pink.
 - MOTION: soft and springy, short and few: the hero candle flame flickers once the page loads, buttons squish slightly on press, the chosen cake and date bounce gently into the order summary; everything else still, and all of it off under reduced motion.
 - TOOLS: naive marks — earned: the cakes are for children's birthday parties, so childlike crayon candles and sprinkles drawn by hand carry the party feeling while the type and the order flow stay strict and clear.
+- TONE: lead trustworthy and clear — the order flow, prices, dates, pick-up details, navigation and all body type; accents playful — the crayon marks around the cake photos, the hand-piped "Happy birthday" word, the button squish and the empty basket.
+- STROKE: wax crayon, 3–4px at 390 and 5px at 1440, one pass, pressure fading at the ends of each mark, never outlined or doubled.
+- TEXTURE: crayon grain inside every mark (paper tooth showing through, about 20% gaps); the white ground and the photographs stay clean, no paper wash.
+- WONK: marks lean up to 6° and wobble about 2px along their length; the type, buttons, form fields and photo edges stay perfectly straight.
+- TYPE-FIT: Fredoka's round terminals match the soft crayon ends, so the display face and the marks feel drawn by the same hand; Nunito Sans stays plain for prices and form text.
+- PALETTE: crayon yellow #FFC93C, crayon sky blue #3FA7E0, icing pink #E8436F, ink #2B2220.
+- DO: draw every mark with the same crayon brush at the same width; place marks only around photographs and the hero line; keep them off text and controls.
+- DONT: no vector-perfect clip-art candles, no mixed brushes or outline styles, no marks behind prices or form labels, no wobble on type.
 - WHY: parents order birthday cakes for their children's parties on their phones in daylight from a small neighbourhood bakery, so a bright white ground lets the real cakes and strawberry-pink icing lead, a round friendly grotesk speaks like the bakery, and hand-drawn crayon candles bring the children's party in without slowing the order.

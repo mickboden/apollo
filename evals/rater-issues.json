@@ -1,0 +1,4 @@
+{
+  "note": "Issues the rater added with \"+ add issue\". rater.mjs score merges new ones in; rater.mjs build offers them as chips in an \"Added\" group.",
+  "issues": []
+}

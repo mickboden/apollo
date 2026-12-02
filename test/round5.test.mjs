@@ -98,9 +98,9 @@ test('round-5 docs: motion works everywhere or not at all; 3D looks real or is n
 
 test('round-5 calibration and critics: rater scale, no narrow verdicts, sloppiness and half-working motion fail', () => {
   const k = doc5(REF5 + 'bar/calibration.md');
-  for (const s of ['Round 4', '4, ships', 'half-working-motion', 'unearned-scale', 'reskin-refine', 'three-d-below-bar', 'typical AI generated', 'no "narrow" fail']) assert.ok(k.includes(s), `calibration: ${s}`);
+  for (const s of ['Round 4', 'Round 5', 'The rater\'s scale: 1–7', 'Pass is 6 or 7 only', '4 that did not ship → 5', '4, ships', 'half-working-motion', 'unearned-scale', 'reskin-refine', 'three-d-below-bar', 'typical AI generated', 'no "narrow" fail']) assert.ok(k.includes(s), `calibration: ${s}`);
   const b = doc5('agents/critic-bar.md');
-  for (const s of ['**5** top tier', '**4** ships with fine-tuning', 'no "narrow" fail', 'sloppy-detail', 'half-working-motion', 'cli.mjs scroll', 'three-d-below-bar', 'reskin-refine', 'score:']) assert.ok(b.includes(s), `critic-bar: ${s}`);
+  for (const s of ['**7** top tier', '**6** would ship', 'Pass is 6 or 7 only', 'no "narrow" fail', 'sloppy-detail', 'half-working-motion', 'cli.mjs scroll', 'three-d-below-bar', 'reskin-refine', 'score:']) assert.ok(b.includes(s), `critic-bar: ${s}`);
   assert.match(doc5('agents/critic-motion.md'), /contact sheet[\s\S]*half-working-motion/);
   assert.doesNotMatch(k + b, /\bowner\b/i, 'package says the rater');
 });

@@ -29,7 +29,7 @@ header h1 span{color:var(--mute);font-weight:400}
 .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
 /* layout */
-main{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:0}
+main{display:grid;grid-template-columns:clamp(356px,30vw,392px) minmax(0,1fr);min-height:0}
 aside{border-right:1px solid var(--line);background:var(--paper);display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
 .scroll{overflow-y:auto;overscroll-behavior:contain}
 .sec{padding:16px 18px;border-bottom:1px solid var(--line)}
@@ -51,9 +51,10 @@ details li{margin:3px 0}
 .seg button:hover{background:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .winner button{height:36px;font-weight:600}
-.score button{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.score button{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.05;padding:0 1px;min-width:0}
 .score b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.score span{font-size:10px;color:inherit;opacity:.7;white-space:nowrap}
+.score span{font-size:9.5px;color:inherit;opacity:.72;white-space:nowrap;letter-spacing:-.01em}
+.legend{font-size:11px;color:var(--mute);line-height:1.45;margin:-2px 0 10px}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--paper)}
 .card+.card{margin-top:10px}
 .card-h{display:flex;align-items:center;justify-content:space-between}
@@ -62,9 +63,21 @@ details li{margin:3px 0}
 .toggle:hover{border-color:#c8c5bc}
 .toggle[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .toggle.weak[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.issues{display:grid;gap:2px}
+.issues .lbl{font-size:11px;color:var(--mute);display:flex;justify-content:space-between}
+.grp{margin-top:0;border-top:1px solid var(--soft)}
+.grp:first-of-type{border-top:0}
+.grp summary{display:flex;width:100%;height:28px;font-size:12px;color:var(--ink2)}
+.grp summary:hover{color:var(--ink)}
+.gn{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.gn:empty{display:none}
+.grp .chips{padding:2px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.chips .lbl{font-size:11px;color:var(--mute);width:100%}
-.chip{height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.chip{height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.add{display:flex;gap:4px;margin-top:4px}
+.add input{flex:1;min-width:0;height:26px;border:1px dashed #cfccc3;border-radius:6px;padding:0 8px;font:inherit;font-size:12px;background:var(--bg);color:var(--ink)}
+.add input:focus{outline:2px solid var(--ink);outline-offset:-1px;border-style:solid}
+.add .btn{height:26px;font-size:12px;padding:0 9px}
 .chip:hover{border-color:#c8c5bc}
 .chip[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
@@ -76,9 +89,11 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
 kbd{font:inherit;font-size:10px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg);color:var(--ink2)}
 /* stage */
 .stage{display:grid;grid-template-rows:44px minmax(0,1fr);min-width:0;min-height:0}
-.bar{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.bar{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--paper);overflow-x:auto;scrollbar-width:none}
+.bar>*{flex:none}
 .bar .seg{grid-auto-columns:auto}
-.bar .seg button{height:26px;padding:0 10px;font-size:12px}
+.bar .seg button{height:26px;padding:0 10px;font-size:12px;white-space:nowrap}
+@media (max-width:1240px){.bar{gap:8px}.bar .seg button{padding:0 7px}.hint{display:none}}
 .spacer{flex:1}
 .hint{color:var(--mute);font-size:12px;white-space:nowrap}
 .panes{display:grid;gap:10px;padding:10px;min-height:0;min-width:0}
@@ -149,8 +164,19 @@ dialog::backdrop{background:rgba(20,20,18,.35)}
 <script>
 const DATA = /*__DATA__*/null;
 const STORE = 'apollo-blind-' + DATA.round;
-const ISSUES = DATA.issues || ['Generic','Typography','Layout','Colour','Imagery','Motion','Copy','Broken / bugs','Off-brief'];
-const SCALE = [[1,'Broken'],[2,'Weak'],[3,'Decent'],[4,'Strong'],[5,'Top tier']];
+// 1–7 from round 6 on (data.scale); older rounds were 1–5.
+const SCALES = {5:[[1,'Broken'],[2,'Weak'],[3,'Decent'],[4,'Strong'],[5,'Top tier']], 7:[[1,'Broken'],[2,'Sloppy'],[3,'Weak'],[4,'Decent'],[5,'Strong'],[6,'Ships'],[7,'Top tier']]};
+const SCALE_N = SCALES[DATA.scale] ? DATA.scale : 5;
+const SCALE = SCALES[SCALE_N];
+const LEGEND = SCALE_N === 7 ? '1 = broken / unusable · 4 = decent but clearly not there · 6 = would ship next to your top tier · 7 = top tier itself' : '5 = sits next to your top tier';
+// Former-issue chips, grouped. Issues added with "+ add issue" live in one key for every round and case.
+const GROUPS = DATA.issueGroups || [{group:'Weak on', issues:DATA.issues || []}];
+const ADDED_KEY = 'apollo-rater-issues', OPEN_KEY = 'apollo-rater-open';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let ADDED = load(ADDED_KEY, []), OPEN = load(OPEN_KEY, [GROUPS[0].group]);
+const KNOWN = GROUPS.flatMap(g => g.issues);
+function issueGroups(){ const g = GROUPS.map(x => ({group:x.group, issues:x.issues.slice()})); const extra = ADDED.filter(i => !KNOWN.includes(i)); if (extra.length) { let a = g.find(x => x.group === 'Added'); if (!a) g.push(a = {group:'Added', issues:[]}); a.issues.push(...extra); } return g; }
 const DEVICES = {desktop:{w:1440,label:'Desktop'},laptop:{w:1024,label:'Laptop'},phone:{w:390,h:844,label:'Phone'}};
 let S = {}; try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
 const ui = {i:0, device:'desktop', view:'A'};
@@ -183,7 +209,36 @@ function sideCard(side){
   return h('div', {class:'card'},
     h('div', {class:'card-h'}, h('span', {class:'letter', text:(cur().labels && cur().labels[side]) || side}), cur().change ? h('span', {class:'chg' + ((cur().change[side] || {}).share < 0.35 ? ' low' : ''), title:'Share of the start page\'s code this side changed'}, h('b', {text:pct((cur().change[side] || {}).share)}), ' changed') : null, tgl('', on => on ? 'Would ship ✓' : 'Would ship?', () => s.ship, v => { s.ship = v; changed(); })),
     (scoreSegs[side] = seg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), () => rec(cur().id)[side].score, v => { rec(cur().id)[side].score = v; changed(); })),
-    h('div', {class:'chips'}, h('span', {class:'lbl', text:'Weak on'}), ISSUES.map(t => { const b = h('button', {type:'button', class:'chip', 'aria-pressed':String(s.issues.includes(t)), on:{click:() => { s.issues = s.issues.includes(t) ? s.issues.filter(x => x !== t) : [...s.issues, t]; b.setAttribute('aria-pressed', String(s.issues.includes(t))); changed(); }}}, t); return b; })));
+    (issueBoxes[side] = issueBox(side)));
+}
+const issueBoxes = {};
+// "Weak on": collapsible groups with a count of what is picked, then "+ add issue" (offered on every case).
+function issueBox(side){
+  const s = rec(cur().id)[side];
+  const total = h('span');
+  const syncTotal = () => { total.textContent = s.issues.length ? s.issues.length + ' picked' : ''; };
+  const box = h('div', {class:'issues'}, h('div', {class:'lbl'}, h('span', {text:'Weak on'}), total));
+  for (const g of issueGroups()) {
+    const n = h('span', {class:'gn'});
+    const syncN = () => { const k = g.issues.filter(i => s.issues.includes(i)).length; n.textContent = k ? String(k) : ''; };
+    const d = h('details', {class:'grp', open:OPEN.includes(g.group) || g.issues.some(i => s.issues.includes(i))},
+      h('summary', {on:{click:() => { const willOpen = !d.open; OPEN = willOpen ? [...new Set([...OPEN, g.group])] : OPEN.filter(x => x !== g.group); save(OPEN_KEY, OPEN); }}}, h('span', {text:g.group}), n),
+      h('div', {class:'chips'}, g.issues.map(t => { const b = h('button', {type:'button', class:'chip', title:t, 'aria-pressed':String(s.issues.includes(t)), on:{click:() => { s.issues = s.issues.includes(t) ? s.issues.filter(x => x !== t) : [...s.issues, t]; b.setAttribute('aria-pressed', String(s.issues.includes(t))); syncN(); syncTotal(); changed(); }}}, t); return b; })));
+    syncN(); box.append(d);
+  }
+  syncTotal();
+  const inp = h('input', {type:'text', placeholder:'+ add issue', maxlength:'60', 'aria-label':'Add an issue to the list'});
+  box.append(h('form', {class:'add', on:{submit:e => { e.preventDefault(); addIssue(side, inp.value); }}}, inp, h('button', {type:'submit', class:'btn'}, 'Add')));
+  return box;
+}
+function addIssue(side, raw){
+  const v = String(raw || '').replace(/;/g, ',').replace(/\s+/g, ' ').trim(); if (!v) return;
+  if (!KNOWN.includes(v) && !ADDED.includes(v)) { ADDED.push(v); save(ADDED_KEY, ADDED); }
+  const s = rec(cur().id)[side]; if (!s.issues.includes(v)) s.issues.push(v);
+  if (!KNOWN.includes(v) && !OPEN.includes('Added')) { OPEN.push('Added'); save(OPEN_KEY, OPEN); }
+  changed();
+  for (const k of ['A','B']) { const nb = issueBox(k); issueBoxes[k].replaceWith(nb); issueBoxes[k] = nb; }
+  toast(KNOWN.includes(v) ? 'Picked' : 'Added, offered on every case');
 }
 let winnerSeg; const scoreSegs = {};
 function syncWarn(){
@@ -207,7 +262,8 @@ function renderSide(){
       winnerSeg,
       h('div', {class:'row', style:'margin-top:8px'}, h('span', {class:'dim', text:'Neither is good enough'}), tgl('weak', 'Both weak', () => r.bothWeak, v => { r.bothWeak = v; changed(); }))),
     h('div', {class:'sec'},
-      h('div', {class:'h'}, 'Each side', h('small', {text:'5 = sits next to your top tier'})),
+      h('div', {class:'h'}, 'Each side', h('small', {text:'score 1–' + SCALE_N})),
+      h('p', {class:'legend', text:LEGEND}),
       sideCard('A'), sideCard('B'), h('div', {class:'warn', id:'warn', role:'alert'})),
     h('div', {class:'sec', style:'border-bottom:0'},
       h('div', {class:'h'}, 'Comment', h('small', {text:'optional'})),
@@ -275,10 +331,12 @@ function go(i){
 function replay(){ for (const k in panes) if (!panes[k].el.hidden) { panes[k].iframe.srcdoc = ''; panes[k].iframe.srcdoc = panes[k].html; } toast('Replaying'); }
 
 function exportText(){
-  const L = ['# Blind rating · ' + DATA.round, ''];
+  const L = ['# Blind rating · ' + DATA.round, 'scale: ' + SCALE_N];
+  if (ADDED.length) L.push('added-issues: ' + ADDED.join('; '));
+  L.push('');
   for (const c of DATA.cases) { const r = rec(c.id), w = r.winner;
     const ship = w === 'A' ? r.A.ship : w === 'B' ? r.B.ship : (r.A.ship || r.B.ship);
-    const side = (s) => (s.score || '') + (s.ship ? ' (ships)' : '') + (s.issues.length ? ' · weak on: ' + s.issues.join(', ') : '');
+    const side = (s) => (s.score || '') + (s.ship ? ' (ships)' : '') + (s.issues.length ? ' · weak on: ' + s.issues.join('; ') : '');
     L.push('## ' + c.id, 'winner: ' + (w || ''), 'both-weak: ' + (r.bothWeak ? 'yes' : ''), 'ship: ' + (w ? (ship ? 'yes' : 'no') : ''), 'note: ' + (r.note || '').replace(/\s*\n\s*/g, ' / '), 'score-a: ' + side(r.A), 'score-b: ' + side(r.B)); const k = conflict(c.id); if (k) L.push('check: winner ' + k.w + ' scored ' + k.ws + ', lower than ' + k.l + ' ' + k.ls); L.push(''); }
   const n = DATA.cases.filter(c => isDone(c.id)).length; if (n < DATA.cases.length) L.splice(1, 0, '(' + n + ' of ' + DATA.cases.length + ' fully rated)');
   return L.join('\n');

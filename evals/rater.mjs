@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Blind HTML rater: the standard way to rate a round (live pages, not screenshots).
 //
-//   node evals/rater.mjs build <runRoot> [--round round4] [--reveal] [--labels new=Apollo,old=No Apollo] [--out <file>] [--seed n] [--cases a,b]
-//   node evals/rater.mjs score <runRoot> [--paste <file> | -] [--label l] [--track t] [--ledger <file> | --no-ledger] [--json]
+//   node evals/rater.mjs build <runRoot> [--round round4] [--reveal] [--labels new=Apollo,old=No Apollo] [--out <file>] [--seed n] [--cases a,b] [--scale 7]
+//   node evals/rater.mjs score <runRoot> [--paste <file> | -] [--label l] [--track t] [--ledger <file> | --no-ledger] [--issues <file>] [--json]
 //
 // build reads <runRoot>/cases/<case>/ (prompt.md, case.json, fixtures/site/ for Fix and Refine) and
 // <runRoot>/arms/<arm>/<case>/ (from evals/collect.mjs), and writes one self-contained page:
@@ -15,20 +15,24 @@
 // score takes the text the rater exports (Export results → Copy), saved to a file or piped in with "-"
 // (default <runRoot>/rater/results.md), reveals the key, prints the tally and any case where the picked
 // winner scored lower than the loser, writes <runRoot>/rater-result.json and appends it to the ledger.
+// Scores are 1–7 from round 6 on; the export's `scale:` line says which (none: 1–5, rounds 1–5), the result and
+// ledger record it, and the mean is also given 0–1 ((s - 1) / (scale - 1)) so rounds on both scales compare.
+// Issues the rater added ("+ add issue") are merged into evals/rater-issues.json (or --issues <file>), which
+// the next build offers as chips; the file is written only when an issue is new.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from '../scripts/lib/args.mjs';
 import { readRun } from './lib/cases.mjs';
 import { appendLedger, ledgerPath } from './lib/ledger.mjs';
-import { parseExport, parseLabels, raterData, raterHtml, tallyRated } from './lib/rater.mjs';
+import { exportMeta, ISSUES_FILE, mergeIssues, newIssues, parseExport, parseLabels, raterData, raterHtml, tallyRated } from './lib/rater.mjs';
 
-const USAGE = 'Usage: node evals/rater.mjs build <runRoot> [--round r] [--reveal] [--labels new=Apollo,old=No Apollo] [--out f] [--seed n] [--cases a,b]\n       node evals/rater.mjs score <runRoot> [--paste f|-] [--label l] [--track t] [--ledger f | --no-ledger] [--json]';
+const USAGE = 'Usage: node evals/rater.mjs build <runRoot> [--round r] [--reveal] [--labels new=Apollo,old=No Apollo] [--out f] [--seed n] [--cases a,b]\n       node evals/rater.mjs score <runRoot> [--paste f|-] [--label l] [--track t] [--ledger f | --no-ledger] [--issues f] [--json]';
 const LEAK = /\b(apollo|impeccable|critic-bar|claude_plugin_root|design-taste)\b/i;
 
 function build(root, flags) {
   const { key, keyPath, data } = raterData(root, {
     round: flags.round, reveal: !!flags.reveal, labels: parseLabels(flags.labels),
-    seed: flags.seed ? Number(flags.seed) : undefined, cases: flags.cases?.split(',').map((s) => s.trim()),
+    seed: flags.seed ? Number(flags.seed) : undefined, ...(flags.scale && { scale: Number(flags.scale) }), cases: flags.cases?.split(',').map((s) => s.trim()),
   });
   if (!existsSync(keyPath)) writeFileSync(keyPath, `${JSON.stringify(key, null, 2)}\n`);
   const html = raterHtml(data);
@@ -49,7 +53,9 @@ function score(root, flags) {
   if (flags.paste) writeFileSync(join(root, 'rater', 'results.md'), src);
   const key = JSON.parse(readFileSync(join(root, 'sheets-key.json'), 'utf8'));
   const run = readRun(root);
-  const t = tallyRated(parseExport(src), key);
+  const meta = exportMeta(src);
+  const scores = parseExport(src);
+  const t = tallyRated(scores, key, { scale: meta.scale });
   const track = flags.track || run?.track || 'creative';
   const entry = { run: `${basename(root)}@${run?.startedAt || 'unknown'}`, date: new Date().toISOString(), track, source: 'rater',
     label: flags.label || run?.label || run?.apollo?.version || '', apollo: run?.apollo || null, armLabels: run?.arms || null, ...t };
@@ -63,8 +69,14 @@ function score(root, flags) {
     if (t.unscored.length) console.log(`unscored: ${t.unscored.join(', ')}`);
     const other = t.arms.find((a) => a !== t.focus);
     console.log(`${t.focus} won ${t.totals.wins[t.focus]}, ${other} won ${t.totals.wins[other]}, ties ${t.totals.ties}; both weak ${t.totals.bothWeak}; ${t.focus} good enough to ship in ${t.totals.focusShippable}/${t.totals.scored}`);
-    console.log(`mean score ${t.arms.map((a) => `${a} ${t.totals.meanScore[a] ?? '-'}`).join(', ')}; would ship ${t.arms.map((a) => `${a} ${t.totals.wouldShip[a]}`).join(', ')}`);
+    console.log(`mean score (1–${t.scale}) ${t.arms.map((a) => `${a} ${t.totals.meanScore[a] ?? '-'}`).join(', ')}; 0–1 ${t.arms.map((a) => `${a} ${t.totals.meanNorm[a] ?? '-'}`).join(', ')}; would ship ${t.arms.map((a) => `${a} ${t.totals.wouldShip[a]}`).join(', ')}`);
+    for (const a of t.arms) {
+      const iss = Object.entries(t.totals.issues[a]).sort((x, y) => y[1] - x[1]);
+      if (iss.length) console.log(`issues ${a}: ${iss.map(([i, n]) => `${i} ${n}`).join('; ')}`);
+    }
   }
+  const added = mergeIssues(resolve(flags.issues || ISSUES_FILE), newIssues(scores, meta), { round: run?.round || basename(root) });
+  if (added.length) console.log(`new issues kept for the next rater: ${added.join('; ')}`);
   for (const k of t.conflicts) console.error(`check: ${k.case}: winner ${k.winner} scored ${k.winnerScore}, lower than the loser's ${k.loserScore}; scores probably swapped, confirm with the rater`);
   if (!flags['no-ledger']) {
     const file = resolve(flags.ledger || ledgerPath(track));
@@ -75,7 +87,7 @@ function score(root, flags) {
 }
 
 let parsed;
-try { parsed = parseArgs(process.argv.slice(2), { string: ['round', 'labels', 'out', 'seed', 'cases', 'paste', 'label', 'track', 'ledger'], boolean: ['reveal', 'no-ledger', 'json'] }); } catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
+try { parsed = parseArgs(process.argv.slice(2), { string: ['round', 'labels', 'out', 'seed', 'cases', 'paste', 'label', 'track', 'ledger', 'issues', 'scale'], boolean: ['reveal', 'no-ledger', 'json'] }); } catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
 const { flags, positionals: [cmd, dir] } = parsed;
 try {
   if (cmd === 'build' && dir) build(resolve(dir), flags);

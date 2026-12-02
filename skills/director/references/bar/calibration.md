@@ -26,27 +26,45 @@ Both had the right idea and a real bold move. Both stopped one pass short: defau
 
 A landing page whose motion was all scroll reveals of whole blocks, while the baseline moved *inside* its images (a slow push-in, a mask opening on the product). The baseline felt alive; the build felt like a template. **Rule:** `reveal-only-motion`. Image-level motion is in [../motion-standard.md](../motion-standard.md), "Image-level motion".
 
-## Round 4: the rater's scale and verdicts
+## The rater's scale: 1–7
 
-Round 4 used a 1–5 score per side. Use the same anchors: **5** top tier; **4** ships with fine-tuning; **3** a good idea, not finished; **2** sloppy or generic; **1** broken. Only 4 and 5 are a pass. critic-bar swung strict in round 4 and was mostly right on the verdict, but called two 2s "narrow" fails and missed sloppiness and half-working motion.
+From round 6 the rater scores each side 1–7, and so do you:
 
-| Case | Rater score | Verdict in words |
-|---|---|---|
-| Motion landing (kites carried by scroll) | 3 | Liked idea, executed poorly: works in a few places, looks off the rest of the time. Footer very good. |
-| Real-time 3D bell with sound | 2 | The bell doesn't look good; sound idea good, execution not. The photographs were liked. |
-| Gig poster | **4, ships** | "Almost 5." |
-| Phone task (borrow a drill) | 2 | Sloppy. Real photos liked, but no reason for the drill card to be that big. |
-| Dense ops dashboard | 3 | Better and more visual than the baseline, still too much: less irrelevant stuff. |
-| Writing site (field notes) | 4, not shipped | "Exciting, worthy, not slopped, artsy and well designed while minimal." |
-| Refine "less sloppy" (a shop) | 2 | Slopped, generic layout, cheap; only the footer photograph was good. |
+| Score | Means |
+|---|---|
+| **7** | top tier itself |
+| **6** | would ship next to the top tier (fine-tuning at most) |
+| **5** | strong, clearly good, but would not ship yet |
+| **4** | decent but clearly not there |
+| **3** | weak: a good idea, not finished, or half-working |
+| **2** | sloppy or generic |
+| **1** | broken or unusable |
 
-### Pass: gig poster (4, shipped)
+**Pass is 6 or 7 only.** A 5 is a fail: in round 5 you passed two pages at the old "4, ships with fine-tuning", the rater scored both 4 and shipped neither. The scale was widened so the line between strong and shippable is explicit.
+
+Rounds 1–5 were scored 1–5. Read their verdicts on 1–7 like this: 5 → 7; 4 that shipped → 6; 4 that did not ship → 5; 3 → 3 or 4 (3 when the idea half-works or is unfinished, 4 when it is decent but flat); 2 → 2; 1 → 1. The tables below give both.
+
+## Round 4: verdicts
+
+Round 4 was scored 1–5. critic-bar swung strict in round 4 and was mostly right on the verdict, but called two 2s "narrow" fails and missed sloppiness and half-working motion.
+
+| Case | Rater score (1–5) | On 1–7 | Verdict in words |
+|---|---|---|---|
+| Motion landing (kites carried by scroll) | 3 | 3 | Liked idea, executed poorly: works in a few places, looks off the rest of the time. Footer very good. |
+| Real-time 3D bell with sound | 2 | 2 | The bell doesn't look good; sound idea good, execution not. The photographs were liked. |
+| Gig poster | **4, ships** | **6** | "Almost 5." |
+| Phone task (borrow a drill) | 2 | 2 | Sloppy. Real photos liked, but no reason for the drill card to be that big. |
+| Dense ops dashboard | 3 | 4 | Better and more visual than the baseline, still too much: less irrelevant stuff. |
+| Writing site (field notes) | 4, not shipped | 5 | "Exciting, worthy, not slopped, artsy and well designed while minimal." |
+| Refine "less sloppy" (a shop) | 2 | 2 | Slopped, generic layout, cheap; only the footer photograph was good. |
+
+### Pass: gig poster (4, shipped; 6 on 1–7)
 
 Two inks that matched the brief, nothing else; a title that commits at full width; an opening that ignites the poster once and stops; the line-up set as a second poster below the fold. The rater would ship it with fine-tuning only. This is what "sits next to the top tier" looks like at the poster level.
 
-### Near pass: writing site (4)
+### Strong, not shipped: writing site (4; 5 on 1–7)
 
-Minimal, a quiet reader, one photograph and one ownable move: the clip's sound drawn as a fine line along the photo, turning red as it plays. It doesn't take attention from the writing. Restraint plus one idea beat a busy baseline. critic-bar passed it "narrowly"; the rater scored 4 and did not ship: a touch lenient.
+Minimal, a quiet reader, one photograph and one ownable move: the clip's sound drawn as a fine line along the photo, turning red as it plays. It doesn't take attention from the writing. Restraint plus one idea beat a busy baseline. critic-bar passed it "narrowly"; the rater scored 4 and did not ship: on 1–7 that is a 5, a fail.
 
 ### Fail: idea good, motion half-works (3)
 
@@ -60,9 +78,25 @@ The phone app had an oversized feature card for one drill and cheap-looking deta
 
 **Rule:** `three-d-below-bar` ([../three-d.md](../three-d.md)). The photograph should have been the hero.
 
+## Round 5: verdicts
+
+Round 5 was scored 1–5, the last round on it. critic-bar's scores were close (exact on four of seven, within one point on all), but its pass threshold was wrong: it passed the dense screen and the editorial at 4, and the rater scored both 4 without shipping. Still kind on phone product UI and on landing openings.
+
+| Case | Rater score (1–5) | On 1–7 | critic-bar said | Verdict in words |
+|---|---|---|---|---|
+| Scroll landing (a juice brand) | 2, both weak | 2 | fail 3 | Neither opening catches you. Text next to a photo "looks like a 2019 PowerPoint in school": boring. The middle's animation was liked. |
+| Real-time 3D star projector | 4 | 5 | fail 3 | "Already in a good state": the stars look good; the projector is solid but should look more real; the display face fails in light mode, strokes too thin. Wants a transition, not a jump, when the place changes. |
+| Painted picture-book fair poster | 3 | 4 | fail 3 | Looks actually drawn, tone and idea right; some type a little sloppy. Not yet detailed enough or close enough to the brief's tone. |
+| Phone booking (catch-up call) | 2, both weak | 2 | fail 3 ("close to pass") | "You don't even really understand what it's for." The screen never says its job. The baseline, overloaded and sloppy, was at least a little intuitive. |
+| Classroom air dashboard | 4, not shipped | 5 | **pass 4** | "Way more visual and distinct, one view." Still too verbose in places; what's left is small. |
+| Calm editorial long read | 4, not shipped | 5 | **pass 4** | Photographs used really well, colour liked, solid; "could step up a little". |
+| Refine "looks cheap" (a grooming salon) | 3 | 3 | fail 3 | On the way, still not there: sloppy, major style issues, lacks quality. Should mix serious with playful and stay easy to navigate. |
+
+**Lessons:** a page that is strong and clean but not shippable is a 5 and fails. Say what a phone screen is for in its first view, or it is a 2 however tidy it is. An opening that does not catch you fails a landing even when the middle is good. Hand-made styles (painted, drawn) are judged on how closely the detail follows the brief's tone.
+
 ### The baseline's typical failure
 
-Every round-4 baseline scored 2: "typical AI generated", overloaded, generic type and colour, sloppy spacing. If a build shares any of those, it fails, however good its idea.
+Almost every baseline in rounds 4 and 5 scored 2: "typical AI generated", overloaded, generic type and colour, sloppy spacing. If a build shares any of those, it fails, however good its idea.
 
 ## Round 5: verdicts and what critic-bar got wrong
 

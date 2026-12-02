@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findChrome, launch } from '../scripts/lib/cdp.mjs';
-import { parseExport, parseLabels, parseSide, promptParts, raterData, raterHtml, scoreConflict, tallyRated, TEMPLATE } from '../evals/lib/rater.mjs';
+import { exportMeta, ISSUE_GROUPS, ISSUES, mergeIssues, newIssues, normScore, parseExport, parseLabels, parseSide, promptParts, raterData, raterHtml, readAddedIssues, scoreConflict, tallyRated, TEMPLATE } from '../evals/lib/rater.mjs';
 import { readLedger } from '../evals/lib/ledger.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -61,7 +61,8 @@ test('rater data: blind build has no arm names, Refine cases carry the start pag
 
 test('the template keeps every rater feature and the round-4 additions', () => {
   const t = readFileSync(TEMPLATE, 'utf8');
-  for (const s of ['/*__DATA__*/null', 'srcdoc', 'localStorage', "desktop:{w:1440", "laptop:{w:1024", "phone:{w:390", "'Side by side'", "['trio','Before | A | B']", 'Would ship', 'Both weak', 'Weak on', 'exportText', "e.key === ' '", "k === 's'", "k === 'd'", 'Swap the two scores', 'changeText']) assert.ok(t.includes(s), `template lost: ${s}`);
+  for (const s of ['/*__DATA__*/null', 'srcdoc', 'localStorage', "desktop:{w:1440", "laptop:{w:1024", "phone:{w:390", "'Side by side'", "['trio','Before | A | B']", 'Would ship', 'Both weak', 'Weak on', 'exportText', "e.key === ' '", "k === 's'", "k === 'd'", 'Swap the two scores', 'changeText',
+    "[6,'Ships'],[7,'Top tier']", '4 = decent but clearly not there', '6 = would ship next to your top tier', "'scale: ' + SCALE_N", 'added-issues: ', "'+ add issue'", 'apollo-rater-issues', "join('; ')", "class:'grp'", "clamp(356px,30vw,392px)"]) assert.ok(t.includes(s), `template lost: ${s}`);
 });
 
 test('paste-back: parse the export, flag a winner scored below the loser, map scores to arms', () => {
@@ -142,5 +143,69 @@ test('rater page in Chrome: three-pane Before | A | B, the swapped-score warning
       assert.equal(await ev("return parseInt(document.querySelector('.pane:not([hidden]) .dev').style.width)"), w);
     }
     assert.equal(await ev("return JSON.parse(localStorage.getItem('apollo-blind-roundT')).beta.winner"), 'B', 'autosaved');
+    // seven score buttons; grouped chips with a picked count; "+ add issue" offers it on every case and exports it
+    assert.equal(await ev("return document.querySelectorAll('.card')[0].querySelectorAll('.score button').length"), 7);
+    await ev("document.querySelectorAll('.card')[0].querySelector('.grp .chip').click(); return true;");
+    assert.equal(await ev("return document.querySelectorAll('.card')[0].querySelector('.grp .gn').textContent"), '1');
+    await ev("const c = document.querySelectorAll('.card')[1]; c.querySelector('.add input').value = 'Logo tiny; blurry'; c.querySelector('.add').requestSubmit(); return true;");
+    const out = await ev('return exportText()');
+    assert.match(out, /^scale: 7$/m);
+    assert.match(out, /^added-issues: Logo tiny, blurry$/m);
+    assert.match(out, /score-b: 4 · weak on: Logo tiny, blurry/);
+    assert.match(out, /score-a: 2 · weak on: Sloppy details/);
+    await key('ArrowLeft');
+    assert.ok(await ev("return [...document.querySelectorAll('.grp')].some((g) => g.querySelector('summary').textContent === 'Added' && g.textContent.includes('Logo tiny, blurry'))"), 'offered on the other case');
+    assert.deepEqual(await ev("return JSON.parse(localStorage.getItem('apollo-rater-issues'))"), ['Logo tiny, blurry']);
   } finally { await browser.close(); }
+});
+
+test('1–7 scale: data defaults to 7, an export without a scale line is 1–5, means are also given 0–1', () => {
+  const { data } = raterData(runRoot(), { seed: 1 });
+  assert.equal(data.scale, 7);
+  assert.deepEqual(data.issueGroups.map((g) => g.group).slice(0, 7), ['Look & finish', 'Colour & imagery', 'Motion', 'Task & fit', '3D', 'Refine', 'Other']);
+  assert.ok(ISSUES.every((i) => !i.includes(';')), 'no default issue holds the export separator');
+  assert.equal(new Set(ISSUES).size, ISSUES.length);
+  assert.deepEqual(exportMeta('# Blind rating · r\n\n## a\nwinner: A\n'), { scale: 5, addedIssues: [] });
+  assert.deepEqual(exportMeta('# Blind rating · r\nscale: 7\nadded-issues: Hero blurry, low-res; Logo tiny\n\n## a\n'), { scale: 7, addedIssues: ['Hero blurry, low-res', 'Logo tiny'] });
+  assert.deepEqual(parseSide("6 (ships) · weak on: Boring, doesn't catch you; Looks cheap"), { score: 6, ship: true, issues: ["Boring, doesn't catch you", 'Looks cheap'] });
+  assert.equal(normScore(4, 7), 0.5);
+  assert.equal(normScore(3, 5), 0.5);
+  const s = parseExport('# x\nscale: 7\n\n## alpha\nwinner: A\nscore-a: 6\nscore-b: 3\n\n## beta\nwinner: A\nscore-a: 5\nscore-b: 2\n');
+  const t = tallyRated(s, { arms: ['new', 'old'], sides: { alpha: { A: 'new', B: 'old' }, beta: { A: 'new', B: 'old' } } }, { scale: 7 });
+  assert.equal(t.scale, 7);
+  assert.equal(t.totals.meanScore.new, 5.5);
+  assert.equal(t.totals.meanNorm.new, 0.75);
+  assert.equal(tallyRated(s, { arms: ['new', 'old'], sides: { alpha: { A: 'new', B: 'old' }, beta: { A: 'new', B: 'old' } } }).scale, 5, 'scale defaults to 1–5');
+});
+
+test('added issues: new ones merge into the issues file once, and the next build offers them in an Added group', () => {
+  const root = runRoot();
+  const file = join(root, 'rater-issues.json');
+  const scores = parseExport('# x\nscale: 7\nadded-issues: Logo tiny\n\n## alpha\nwinner: A\nscore-a: 4 · weak on: Sloppy details; Hero blurry\nscore-b: 3\n');
+  const meta = exportMeta('# x\nscale: 7\nadded-issues: Logo tiny\n\n## alpha\n');
+  assert.deepEqual(newIssues(scores, meta).sort(), ['Hero blurry', 'Logo tiny']);
+  assert.deepEqual(mergeIssues(file, ['Sloppy details'], {}), [], 'a default chip is never added');
+  assert.throws(() => readFileSync(file), 'nothing new: no file written');
+  assert.deepEqual(mergeIssues(file, newIssues(scores, meta), { round: 'r6' }).sort(), ['Hero blurry', 'Logo tiny']);
+  assert.deepEqual(mergeIssues(file, ['Logo tiny'], {}), [], 'kept once');
+  assert.deepEqual(readAddedIssues(file).sort(), ['Hero blurry', 'Logo tiny']);
+  const { data } = raterData(root, { seed: 1, issuesFile: file });
+  assert.deepEqual(data.issueGroups.at(-1), { group: 'Added', issues: readAddedIssues(file) });
+  assert.equal(data.issueGroups.length, ISSUE_GROUPS.length + 1);
+});
+
+test('rater CLI: a 1–7 export records its scale and keeps added issues for the next round', () => {
+  const root = runRoot();
+  assert.equal(spawnSync(process.execPath, [CLI, 'build', root, '--seed', '5'], { encoding: 'utf8' }).status, 0);
+  const paste = join(root, 'paste.md');
+  writeFileSync(paste, '# Blind rating · roundT\nscale: 7\nadded-issues: Logo tiny\n\n## alpha\nwinner: A\nship: no\nscore-a: 6 · weak on: Logo tiny; Looks cheap\nscore-b: 3\n\n## beta\nwinner: tie\nship: no\nscore-a: 2\nscore-b: 2\n');
+  const issues = join(root, 'issues.json');
+  const r = spawnSync(process.execPath, [CLI, 'score', root, '--paste', paste, '--no-ledger', '--issues', issues], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /mean score \(1–7\)/);
+  assert.match(r.stdout, /new issues kept for the next rater: Logo tiny/);
+  const res = JSON.parse(readFileSync(join(root, 'rater-result.json'), 'utf8'));
+  assert.equal(res.scale, 7);
+  assert.ok(Object.values(res.totals.issues).some((m) => m['Logo tiny'] === 1));
+  assert.deepEqual(readAddedIssues(issues), ['Logo tiny']);
 });

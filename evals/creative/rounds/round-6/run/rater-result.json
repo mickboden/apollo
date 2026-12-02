@@ -1,0 +1,226 @@
+{
+  "run": "run@2026-12-02T13:56:57Z",
+  "date": "2026-12-02T19:50:44.688Z",
+  "track": "creative",
+  "source": "rater",
+  "label": "round6-fixes",
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "ea31688",
+    "branch": "langdock/apollo-blind-round-6_2e6016fe",
+    "dirty": false
+  },
+  "armLabels": {
+    "new": "apollo (langdock/apollo-blind-round-6_2e6016fe @ ea31688: round6-fixes + rater tooling)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "focus": "new",
+  "arms": [
+    "new",
+    "old"
+  ],
+  "cases": [
+    {
+      "case": "r6-01-scroll-landing",
+      "A": "old",
+      "B": "new",
+      "pick": "A",
+      "winner": "old",
+      "bothWeak": true,
+      "ship": false,
+      "note": "honestly both really bad. i like the idea of animation a with the train but the whole site looks so slopped. while b keeps the good look missing and has poor image quality and looks outdated. the transitions are awful and there is no good amimation",
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r6-02-phone-task",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a is more clear and distinct. b looks sloppy. still a needs something that sets this app apart, makes it look less sloppy and higher quality.",
+      "scores": {
+        "new": 4,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [
+          "Typical AI look / generic"
+        ],
+        "old": [
+          "Typical AI look / generic",
+          "Sloppy details"
+        ]
+      }
+    },
+    {
+      "case": "r6-03-dense-screen",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a looks way more distinct and as the prompt isnt asking to display the numbers/a lot of data this is definitely easier to check in a glance. b is too much and overloaded. with the boats we did something nice in a.",
+      "scores": {
+        "new": 4,
+        "old": 3
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": []
+      }
+    },
+    {
+      "case": "r6-04-expressive-3d",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b has worse sounds and is a little laggy in the opening. other than that its great. in this case both versions delivered. a is also solid but just a little less quality looking. b would need some finetuning.",
+      "scores": {
+        "old": 4,
+        "new": 5
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r6-05-handmade-product",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": true,
+      "ship": false,
+      "note": "both are sloppy. b looks a little better but both dont look ,,self built,, and high quality. animations etc all of this looks poor honestly. coloring etc doesnt catch a visitor and looks like one prompt.",
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r6-06-portfolio",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b looks really sloppy. a also needs major improvements and does not stand out. like the opening animation",
+      "scores": {
+        "new": 3,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": []
+      }
+    },
+    {
+      "case": "r6-07-refine-sloppy",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a is fine but just not special. it looks somewhat slopped and has typical sloppy colors. pictures are used quite good. b is just pure slop. /",
+      "scores": {
+        "new": 3,
+        "old": null
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": []
+      }
+    }
+  ],
+  "unscored": [],
+  "totals": {
+    "scored": 7,
+    "wins": {
+      "new": 6,
+      "old": 1
+    },
+    "ties": 0,
+    "bothWeak": 2,
+    "ship": {
+      "yes": 0,
+      "no": 7,
+      "unanswered": 0
+    },
+    "shipWhenWon": {
+      "new": 0,
+      "old": 0
+    },
+    "focusShippable": 0,
+    "meanScore": {
+      "new": 3.29,
+      "old": 2.5
+    },
+    "meanNorm": {
+      "new": 0.38,
+      "old": 0.25
+    },
+    "wouldShip": {
+      "new": 0,
+      "old": 0
+    },
+    "issues": {
+      "new": {
+        "Typical AI look / generic": 1
+      },
+      "old": {
+        "Typical AI look / generic": 1,
+        "Sloppy details": 1
+      }
+    }
+  },
+  "scale": 7,
+  "conflicts": []
+}

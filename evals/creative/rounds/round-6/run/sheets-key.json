@@ -1,0 +1,37 @@
+{
+  "seed": 1796221872817,
+  "arms": [
+    "new",
+    "old"
+  ],
+  "sides": {
+    "r6-01-scroll-landing": {
+      "A": "old",
+      "B": "new"
+    },
+    "r6-02-phone-task": {
+      "A": "new",
+      "B": "old"
+    },
+    "r6-03-dense-screen": {
+      "A": "new",
+      "B": "old"
+    },
+    "r6-04-expressive-3d": {
+      "A": "old",
+      "B": "new"
+    },
+    "r6-05-handmade-product": {
+      "A": "old",
+      "B": "new"
+    },
+    "r6-06-portfolio": {
+      "A": "new",
+      "B": "old"
+    },
+    "r6-07-refine-sloppy": {
+      "A": "new",
+      "B": "old"
+    }
+  }
+}

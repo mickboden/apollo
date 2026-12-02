@@ -431,6 +431,90 @@
       "brand": "Copperspoke Cycles",
       "generator": 2,
       "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-01-scroll-story",
+      "lane": "new",
+      "artifact": "scroll-story",
+      "domain": "night-kayak-tours",
+      "tone": "hushed, magical and a little adventurous",
+      "constraint": null,
+      "brand": "Brinelight",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-02-phone-app",
+      "lane": "new",
+      "artifact": "mobile-app",
+      "domain": "tool-library",
+      "tone": "handy, neighbourly and a bit cheeky",
+      "constraint": null,
+      "brand": "Tinkershed",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-03-product-page",
+      "lane": "new",
+      "artifact": "product-page",
+      "domain": "outdoor-bags",
+      "tone": "sturdy, honest and quietly proud",
+      "constraint": null,
+      "brand": "Harbel",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-04-expressive-motion",
+      "lane": "new",
+      "artifact": "launch-page",
+      "domain": "touring-exhibition",
+      "tone": "awe-struck, curious and alive",
+      "constraint": null,
+      "brand": "Skein",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-05-handmade-brand",
+      "lane": "new",
+      "artifact": "small-business-site",
+      "domain": "seaside-ice-cream",
+      "tone": "sunny, warm and a bit silly",
+      "constraint": null,
+      "brand": "Gullsby's",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-06-refine-cheap",
+      "lane": "refine",
+      "artifact": "small-business-site",
+      "domain": "vet-practice",
+      "tone": "calm, kind and capable",
+      "constraint": null,
+      "brand": "Pebbleford Vets",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-7-hand",
+      "id": "r7-07-product-ui",
+      "lane": "new",
+      "artifact": "dashboard",
+      "domain": "community-radio",
+      "tone": "calm, exact and steady under pressure",
+      "constraint": null,
+      "brand": "Quillon",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

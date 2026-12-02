@@ -1,0 +1,30 @@
+{
+  "id": "r7-01-scroll-story",
+  "seed": "round-7-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "scroll-story",
+    "domain": "night-kayak-tours",
+    "brand": {
+      "name": "Brinelight",
+      "premise": "Brinelight runs guided night kayak trips on a sheltered sea lagoon where the water glows blue-green from bioluminescent plankton every time a paddle or a hand moves through it."
+    },
+    "quirk": "Trips only run on the darkest nights around the new moon, and the guide switches off every light for the last twenty minutes so the glow is the only light there is.",
+    "audience": "couples and groups of friends in their 20s to 40s looking for something they have never done before; most arrive from a social post on their phone",
+    "tone": "hushed, magical and a little adventurous",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "dusk into night: dark or mid, cinematic",
+  "rater": {
+    "brand": "Brinelight",
+    "kind": "Cinematic scroll story"
+  },
+  "summary": "[New] cinematic scroll story · Brinelight (night kayak tours) · for couples and groups of friends in their 20s to 40s looking for something they have never done before; most arrive from a social post on their phone · hushed, magical and a little adventurous"
+}

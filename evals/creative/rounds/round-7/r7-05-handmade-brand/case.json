@@ -1,0 +1,30 @@
+{
+  "id": "r7-05-handmade-brand",
+  "seed": "round-7-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "small-business-site",
+    "domain": "seaside-ice-cream",
+    "brand": {
+      "name": "Gullsby's",
+      "premise": "Gullsby's is a family-run ice cream parlour on a seafront promenade, making every flavour in the back kitchen in small batches."
+    },
+    "quirk": "The flavour board is repainted by hand every morning, and one flavour a day is invented by whoever's turn it is in the family.",
+    "audience": "families and day-trippers on the promenade, locals who come back every week, often looking on a phone",
+    "tone": "sunny, warm and a bit silly",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "hand-made or painted, warm, light",
+  "rater": {
+    "brand": "Gullsby's",
+    "kind": "Hand-made / painted brand page"
+  },
+  "summary": "[New] hand-made / painted brand page · Gullsby's (seaside ice cream) · for families and day-trippers on the promenade, locals who come back every week, often looking on a phone · sunny, warm and a bit silly"
+}

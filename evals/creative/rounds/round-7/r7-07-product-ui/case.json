@@ -1,0 +1,30 @@
+{
+  "id": "r7-07-product-ui",
+  "seed": "round-7-hand",
+  "index": 7,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "dashboard",
+    "domain": "community-radio",
+    "brand": {
+      "name": "Quillon",
+      "premise": "Quillon is the studio software of a small independent radio station: it runs the playout and shows the presenter everything they need while they are live."
+    },
+    "quirk": "The countdown to the next time the presenter has to speak is the most important number in the room, and a red ON AIR state must never be missed.",
+    "audience": "presenters and producers on live shows, glancing at the screen between talking, often in a dim studio",
+    "tone": "calm, exact and steady under pressure",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "dark or mid, quiet, exact",
+  "rater": {
+    "brand": "Quillon",
+    "kind": "Product UI screen: live on-air desk"
+  },
+  "summary": "[New] product ui screen: live on-air desk · Quillon (community radio) · for presenters and producers on live shows, glancing at the screen between talking, often in a dim studio · calm, exact and steady under pressure"
+}

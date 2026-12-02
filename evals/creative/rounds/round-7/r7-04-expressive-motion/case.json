@@ -1,0 +1,30 @@
+{
+  "id": "r7-04-expressive-motion",
+  "seed": "round-7-hand",
+  "index": 4,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "launch-page",
+    "domain": "touring-exhibition",
+    "brand": {
+      "name": "Skein",
+      "premise": "Skein is a touring immersive exhibition about starling murmurations: a dome where a flock of 30,000 simulated starlings swirls overhead and reacts to the people standing underneath."
+    },
+    "quirk": "The flock in the dome follows the visitors: when the crowd moves together, the birds tighten into one shape; when people scatter, so does the flock.",
+    "audience": "people who go to immersive shows and science museums, families at weekends, and people who share things that look amazing",
+    "tone": "awe-struck, curious and alive",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "bold and expressive, motion- or 3D-led, style open",
+  "rater": {
+    "brand": "Skein",
+    "kind": "Expressive piece: motion / 3D led"
+  },
+  "summary": "[New] expressive piece: motion / 3d led · Skein (touring exhibition) · for people who go to immersive shows and science museums, families at weekends, and people who share things that look amazing · awe-struck, curious and alive"
+}

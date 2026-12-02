@@ -1,0 +1,30 @@
+{
+  "id": "r7-03-product-page",
+  "seed": "round-7-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "product-page",
+    "domain": "outdoor-bags",
+    "brand": {
+      "name": "Harbel",
+      "premise": "Harbel is a two-person company that makes one product: a waxed-cotton rolltop backpack, sewn in a small factory in Portugal, that commuters ride to work with in the rain."
+    },
+    "quirk": "Every bag comes with a tin of wax and a lifetime repair promise: send it back torn and it comes back fixed, free.",
+    "audience": "city commuters, often on a bike, who'd rather buy one good bag for ten years than a cheap one every year",
+    "tone": "sturdy, honest and quietly proud",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, product-led, outdoors",
+  "rater": {
+    "brand": "Harbel",
+    "kind": "Product page: a physical product (photos)"
+  },
+  "summary": "[New] product page: a physical product (photos) · Harbel (outdoor bags) · for city commuters, often on a bike, who'd rather buy one good bag for ten years than a cheap one every year · sturdy, honest and quietly proud"
+}

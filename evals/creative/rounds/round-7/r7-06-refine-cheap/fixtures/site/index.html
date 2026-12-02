@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Pebbleford Vets!!! - Home Page</title>
+<link href="https://fonts.googleapis.com/css?family=Pacifico|Comic+Neue:400,700|Roboto|Raleway:300" rel="stylesheet">
+<style>
+body { margin:0; background: #e8f7f5 ; font-family: 'Roboto', Verdana, sans-serif; color:#555; font-size:14px }
+#top { background:#7b2fa6; color:#fff; text-align:center; font-size:11px; padding:3px }
+#top b { color:#ffde00 }
+#header { background: linear-gradient(135deg, #00b3a4 0%, #2fa6e0 55%, #7b2fa6 100%); padding: 22px 15px 18px 30px; overflow:hidden }
+#header .logo { float:left; font-family:'Pacifico', cursive; font-size:42px; color:#fff; text-shadow: 2px 2px 4px #333 }
+#header .logo span { font-size:60px; vertical-align:middle }
+#header .ph { float:right; margin-top:14px; background:#ff2d55; color:#fff; padding:9px 14px; border-radius:20px; font-weight:bold; font-size:16px; border:3px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.4) }
+#menu { background:#fff; border-bottom:4px solid #00b3a4; text-align:center }
+#menu a { display:inline-block; padding:12px 14px; color:#2fa6e0; font-family:'Comic Neue'; font-weight:bold; font-size:15px; text-decoration:none }
+#menu a:hover { background:#ffde00; color:#7b2fa6 }
+.container { width: 92%; max-width:1000px; margin: 12px auto; }
+.welcome { background:#fff; border: 3px dotted #2fa6e0; border-radius:20px; padding:20px 25px; text-align:center; margin-bottom:15px }
+.welcome h1 { font-family:'Comic Neue'; color:#7b2fa6; font-size:36px; margin:4px 0 }
+.welcome p { font-family:'Raleway'; font-weight:300; color:#999; font-size:16px }
+.paws { font-size:44px; letter-spacing:12px }
+.btn { display:inline-block; text-decoration:none; padding:10px 22px; margin:6px 4px; font-weight:bold; color:#fff }
+.btn1 { background:#7ed321; border-radius:25px; box-shadow:0 4px 0 #4a8a10 }
+.btn2 { background:#ff2d55; border-radius:3px; text-transform:uppercase; font-size:12px; letter-spacing:2px }
+.btn3 { background:none; color:#2fa6e0; border:1px dashed #2fa6e0; border-radius:12px; font-size:13px; padding:6px 10px }
+.blink { animation: blink 1s steps(2) infinite; color:#ff2d55; font-weight:bold }
+@keyframes blink { 50% { opacity:0 } }
+.alert { background: #fff3a0; border-left: 8px solid #ff2d55; padding:10px 14px; margin: 12px 0; font-size:13px }
+.cols { overflow:hidden }
+.left { float:left; width:63% }
+.right { float:right; width:33% }
+.box { background:#fff; border-radius:6px; padding:12px 16px 18px; margin-bottom:16px; box-shadow: 2px 2px 0 #00b3a4 }
+.box h2 { font-family:'Pacifico'; color:#00b3a4; font-weight:normal; font-size:24px; margin:4px 0 10px; border-bottom:1px solid #eee }
+.box h3 { color:#7b2fa6; font-size:15px; margin:10px 0 2px; text-transform:uppercase }
+.svc td { padding:8px; vertical-align:top; border-bottom:1px dotted #ccc; font-size:13px }
+.svc td.ic { font-size:30px; text-align:center; width:50px }
+.team { overflow:hidden }
+.member { float:left; width:30%; margin:1.5%; text-align:center; background:#f4fbff; border:1px solid #bde; border-radius:50px 50px 8px 8px; padding:10px 0 12px }
+.member .face { font-size:50px; background:#ffde00; width:80px; height:80px; line-height:80px; border-radius:50%; margin:0 auto 6px }
+.member b { display:block; color:#333; font-size:13px }
+.member i { font-size:11px; color:#aaa }
+table.hours { width:100%; border-collapse:collapse; font-size:12px }
+table.hours td { padding:4px 3px; border:1px solid #e0e0e0 }
+table.hours tr:nth-child(odd) { background:#e8f7f5 }
+.emerg { background:#ff2d55; color:#fff; text-align:center; border-radius:6px; padding:12px 8px }
+.emerg big { font-size:22px; display:block; font-weight:bold }
+form input, form select, form textarea { width:94%; margin:3px 0 8px; padding:5px; border:1px solid #aaa; font-family:inherit }
+.quote { font-family:'Comic Neue'; font-style:italic; color:#777; background:#fafafa; margin:8px 0; padding:8px 10px; border-radius:15px 15px 15px 0 }
+.price li { padding:3px 0 }
+#footer { background:#333; color:#bbb; font-size:11px; padding:18px; text-align:center; margin-top:20px }
+#footer a { color:#ffde00 }
+.counter { font-family:monospace; background:#000; color:#0f0; padding:2px 6px }
+@media (max-width:700px){ .left,.right{float:none;width:auto} #header .logo{float:none;font-size:30px} #header .ph{float:none;display:inline-block} .member{width:46%} }
+</style>
+</head>
+<body>
+<div id="top">&#9733; NEW CLIENTS WELCOME!! &#9733; Now registering <b>RABBITS</b> and <b>GUINEA PIGS</b> &#9733; Free nail clip with every vaccination in March &#9733;</div>
+<div id="header">
+  <div class="logo"><span>&#128062;</span> Pebbleford Vets</div>
+  <div class="ph">&#9742; 01632 960 418</div>
+</div>
+<div id="menu">
+  <a href="#">HOME</a> | <a href="#services">Our Services</a> | <a href="#team">Meet The Team!</a> | <a href="#hours">opening times</a> | <a href="#prices">Prices</a> | <a href="#book">BOOK ONLINE</a> | <a href="#find">Find Us</a>
+</div>
+<div class="container">
+  <div class="welcome">
+    <div class="paws">&#128054;&#128049;&#128048;&#128057;</div>
+    <h1>Welcome to Pebbleford Vets!</h1>
+    <p>Caring for the pets of Pebbleford and the surrounding villages since 1998. We are an independent, family owned practice and we treat your pets like our own!!</p>
+    <a class="btn btn1" href="#book">Book an Appointment &raquo;</a>
+    <a class="btn btn2" href="#emergency">Emergency?</a>
+    <a class="btn btn3" href="#services">find out more...</a>
+  </div>
+  <div class="alert"><span class="blink">NOTICE:</span> Our car park is being resurfaced 3rd-7th March, please park on Mill Lane. Sorry for any inconvenience caused!!</div>
+  <div class="cols">
+    <div class="left">
+      <div class="box" id="services">
+        <h2>Our Services</h2>
+        <table class="svc">
+          <tr><td class="ic">&#128137;</td><td><b>Vaccinations</b><br>Puppy and kitten courses, yearly boosters for dogs, cats and rabbits. Ask about our Pet Health Club!</td></tr>
+          <tr><td class="ic">&#129658;</td><td><b>Consultations</b><br>15 minute appointments with one of our vets, Mon-Sat. Longer appointments available for complicated problems or older pets</td></tr>
+          <tr><td class="ic">&#128298;</td><td><b>Neutering &amp; Surgery</b><br>Routine and soft tissue surgery in our own theatre. Your pet goes home the same day in most cases.</td></tr>
+          <tr><td class="ic">&#129463;</td><td><b>Dental care</b><br>Scale and polish, extractions, dental x-rays.</td></tr>
+          <tr><td class="ic">&#128049;</td><td><b>The Quiet Door</b><br>For nervous pets! Come in through the separate side door and wait in our quiet room with no other animals. Just tell us when you book.</td></tr>
+          <tr><td class="ic">&#128021;</td><td><b>Nurse clinics</b><br>Weight checks, nail clips, puppy parties, microchipping, flea and worm advice. FREE for Pet Health Club members.</td></tr>
+        </table>
+      </div>
+      <div class="box" id="team">
+        <h2>Meet The Team!</h2>
+        <div class="team">
+          <div class="member"><div class="face">&#128105;</div><b>Dr. Ellen Marsh</b><i>Vet &amp; Practice Owner</i></div>
+          <div class="member"><div class="face">&#128104;</div><b>Dr. Tom Okafor</b><i>Vet, special interest in dentistry</i></div>
+          <div class="member"><div class="face">&#128105;</div><b>Dr. Priya Shah</b><i>Vet (rabbits &amp; exotics)</i></div>
+        </div>
+        <p style="font-size:12px;color:#aaa;text-align:center">...plus our 5 lovely registered nurses: Jo, Kerry, Sam, Beth and Luca!</p>
+      </div>
+      <div class="box">
+        <h2>What our clients say</h2>
+        <div class="quote">"They were so gentle with our old cat Biscuit, the quiet room made all the difference" - Margaret, Lower Pebbleford</div>
+        <div class="quote">"Saw us the same day when our puppy ate a sock!!! Can't thank them enough" - the Hughes family</div>
+        <div class="quote">"Best vets in the area, 10/10" - Dave</div>
+      </div>
+      <div class="box" id="prices">
+        <h2>Prices</h2>
+        <ul class="price">
+          <li>Consultation (15 mins) ............ &pound;42</li>
+          <li>Dog vaccination (annual booster) ... &pound;56</li>
+          <li>Cat vaccination ......................... &pound;52</li>
+          <li>Rabbit vaccination (RHD2 + Myxo) .... &pound;61</li>
+          <li>Microchip .............................. &pound;19</li>
+          <li><b>Pet Health Club</b> from &pound;14.50 a month - includes vaccinations, flea &amp; worm treatment, nurse clinics and 10% off everything else!</li>
+        </ul>
+      </div>
+    </div>
+    <div class="right">
+      <div class="box emerg" id="emergency"><big>EMERGENCY?</big>Call us 24 hours a day on<br><b style="font-size:20px">01632 960 418</b><br><small>Out of hours calls are answered by our own vets, not a call centre</small></div>
+      <div class="box" id="hours">
+        <h2>Opening Times</h2>
+        <table class="hours">
+          <tr><td>Monday</td><td>8.00am - 7.00pm</td></tr>
+          <tr><td>Tuesday</td><td>8.00am - 7.00pm</td></tr>
+          <tr><td>Wednesday</td><td>8.00am - 7.00pm</td></tr>
+          <tr><td>Thursday</td><td>8.00am - 7.00pm</td></tr>
+          <tr><td>Friday</td><td>8.00am - 6.00pm</td></tr>
+          <tr><td>Saturday</td><td>9.00am - 1.00pm</td></tr>
+          <tr><td>Sunday</td><td>CLOSED (emergencies only)</td></tr>
+        </table>
+      </div>
+      <div class="box" id="book">
+        <h2>Book Online</h2>
+        <form onsubmit="alert('Thank you! We will call you to confirm your appointment.');return false">
+          Your name:<br><input type="text">
+          Phone:<br><input type="text">
+          Pet's name &amp; type:<br><input type="text" placeholder="e.g. Biscuit, cat">
+          Appointment type:<br><select><option>Consultation</option><option>Vaccination</option><option>Nurse clinic</option><option>Other</option></select>
+          Preferred day:<br><input type="date">
+          <input type="checkbox" style="width:auto"> My pet is nervous (Quiet Door)<br>
+          <input type="submit" value="Send Booking Request!" class="btn btn1" style="width:auto;border:0">
+        </form>
+      </div>
+      <div class="box" id="find">
+        <h2>Find Us</h2>
+        <p>Pebbleford Vets<br>14 Market Street<br>Pebbleford<br>PB4 2JT</p>
+        <p style="font-size:11px">Parking at the back of the building (see notice above!!). Side door for the Quiet Door is on Mill Lane.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="footer">&copy; 2010-2026 Pebbleford Vets Ltd | <a href="#">Privacy Policy</a> | <a href="#">Terms</a> | RCVS Accredited Practice | Website by Ellen's nephew :-) | Visitors: <span class="counter">0048213</span></div>
+</body>
+</html>

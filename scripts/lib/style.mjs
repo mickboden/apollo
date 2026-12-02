@@ -6,6 +6,7 @@
 // ground is what a person sees, including images and canvases.
 import { launch, toUrl, sleep } from './cdp.mjs';
 import { hueFamily } from './density.mjs';
+import { hexesIn, defaultsInHexes } from './palette.mjs';
 
 // CIE L* from 0–255 sRGB.
 export function lightness(r, g, b) {
@@ -307,7 +308,30 @@ export function checkDirection(fields, { brief = '' } = {}) {
     const reason = words(fields.GROUND.slice(g[0].length)).map(stem);
     if (cue.size && !reason.some((w) => cue.has(w))) add('direction-ground', 'GROUND is dark but its reason names nothing from the brief; dark has to be earned by the subject, the medium or the scene (style.md, "Toolbox")');
   }
+  out.push(...checkPaletteSource(fields));
   out.push(...checkTone(fields));
+  return out;
+}
+
+// --- Palette from a source (style.md) ----------------------------------------------------------
+// Round 6: five of seven rater notes said "sloppy" or "typical colours"; the palettes were the ones a
+// model predicts from the category word. PALETTE-SOURCE names where the colours were taken from: a
+// photograph of the material or place (sampled with `palette sample`), a named reference (a painter, a
+// film, a poster, a livery), or the brand's own colours. A mood ("warm and earthy") is not a source.
+const SOURCE_CUE = /\b(photo(graph)?s?|shot|sampled?|swatch(es)?|scan(ned)?|material|cloth|linen|leather|paper|board|wood|oak|stone|brick|tile|enamel|paint(ed|ing)?|gouache|ink|print(ed)?|poster|film|still|frame|map|chart|label|packaging|sign(age)?|shopfront|livery|uniform|logo|brand(ed)?|pantone|ral|ncs|reference|archive|museum|catalogue|tram|train|station|sky|sea|field|night|dawn|dusk|harbour|street|interior|kitchen|workshop|studio|garden|plant|landscape|object|product|machine|tyre|tire|chain|copper|brass|steel|rust|concrete|lamp|neon)\b/i;
+const SOURCE_GENERIC = /^(none|n\/a|tbd|todo|-|…|\.\.\.)$|^\s*(warm|cool|earthy|natural|muted|neutral|modern|clean|calm|bold|vibrant|friendly|trustworthy|premium|soft|fresh|brand[- ]appropriate|on[- ]brand|the category|industry)\b[^.]{0,40}$/i;
+export function checkPaletteSource(fields) {
+  const out = [];
+  if (!fields) return out;
+  const src = (fields['PALETTE-SOURCE'] || '').trim();
+  const brandGiven = /\b(brand|logo|existing|given)\b[^.;]{0,60}\b(colou?rs?|palette|hex|tokens?)\b|\b(colou?rs?|palette|tokens?)\b[^.;]{0,40}\b(brand|logo|given)\b/i.test(`${fields.ASSETS || ''} ${src}`) && !/none given/i.test(fields.ASSETS || '');
+  if (!src) out.push({ rule: 'direction-palette-source', detail: 'PALETTE-SOURCE is missing: name where the colours come from (a photograph of the material or the place, sampled with `palette sample <image>`; a named reference; or the brand\'s own colours), not the category (style.md, "Palette from a source")' });
+  else {
+    const proper = src.split(/\s+/).slice(1).some((w) => /^[A-Z][a-z]{2,}/.test(w));
+    if (SOURCE_GENERIC.test(src) || (!SOURCE_CUE.test(src) && !proper)) out.push({ rule: 'direction-palette-source', detail: `PALETTE-SOURCE ("${src.slice(0, 60)}") names a mood, not a source; name the photograph, material, place, named reference or brand colours the hexes were taken from` });
+  }
+  const hits = defaultsInHexes(hexesIn(fields.COLOUR), { ground: (fields.GROUND || '').toLowerCase().match(/^\s*(light|mid|dark)\b/)?.[1] });
+  if (hits.length && !brandGiven) out.push({ rule: 'direction-default-palette', detail: `COLOUR pairs ${hits.map((h) => `${h.ground} with ${h.accent} (${h.name})`).join('; ')}: an AI-default palette (\`palette --defaults\`). Take the colours from the source instead, or say in ASSETS that these are the brand's own colours` });
   return out;
 }
 

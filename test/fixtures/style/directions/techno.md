@@ -9,6 +9,7 @@
 - ASSETS: none given (no logo, colours, fonts or photographs); content is the label's own catalogue, artists and nights.
 - GROUND: dark — the subject is club nights in Berlin and the music lives in dark rooms after midnight, and the site is checked at night on a phone.
 - COLOUR: a dark stage with no accent hue: near-black #0B0B0A ground, bone white #ECEAE3 ink, concrete grey #85847F for secondary text and rules; the only colour comes from the real sleeve art and flyer photographs; "next night / on sale" is marked by inverting to a bone-white block with black type, like a strobe hit.
+- PALETTE-SOURCE: photographs of the club's raw concrete hall under a single work lamp.
 - TYPE: display in a heavy condensed grotesk, uppercase, tight tracking (Druk Condensed, open fallback Anton) for artist names, night dates and catalogue titles; text in a plain neutral grotesk at small size (Neue Haas Unica, fallback Archivo); labels in a mono (JetBrains Mono) only for real readouts: catalogue numbers, BPM, track times, doors and end times.
 - DENSITY: balanced, leaning dense in the release index and the lineups (diggers scan lists like a record-shop crate); one big fact per screen, the next night's date.
 - IMAGERY: real photographs only: grainy black-and-white flash shots of the floor and the booth taken in the dark, artists' own press photos, and the actual release sleeves shown square as objects; no stock, no 3D, no illustration.

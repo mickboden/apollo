@@ -54,6 +54,7 @@ const GOOD = `# Project
 - ASSETS: the ferry company's green
 - GROUND: light — glare on a phone screen at the pier
 - COLOUR: white, ink, the company green for the next sailing
+- PALETTE-SOURCE: the ferry company's green livery on the hull, photographed at the pier
 - TYPE: one sturdy grotesk (Atkinson Hyperlegible) with tabular figures
 - DENSITY: sparse
 - IMAGERY: a small route map

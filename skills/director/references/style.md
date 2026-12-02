@@ -22,6 +22,7 @@ From that read, decide each of these, one line each, and say why:
 
 - **GROUND:** `light`, `mid` or `dark`, plus the reason. Light: white, paper, pale colour. Mid: a saturated or mid-tone field as the ground (ultramarine, tomato, sun yellow, peach bloom, a photograph that fills the page). Dark: near-black or deep colour behind light type.
 - **COLOUR:** the strategy (brand-exact, neutral plus one accent, a colour field, two brand colours, an expressive set, a dark stage) and the actual colours, each with its job.
+- **PALETTE-SOURCE:** where those colours were taken from. Never the category (see **Palette from a source** below).
 - **TYPE:** the faces and the system: what sets the display line, what sets the text, case and weight. Faces chosen like objects from the subject's world; not the face the last piece used.
 - **DENSITY:** sparse, balanced or dense, from the audience and the medium ([density.md](density.md)).
 - **IMAGERY:** what carries the pictures: real photographs (of what, in what light), product UI, a painted or drawn world, naive marks, type as image, 3D, or none ([imagery.md](imagery.md)).
@@ -43,6 +44,17 @@ Leans, not rules; the brief's own words and assets win. When cues pull different
 | night, club, techno, cinema, film, astronomy, gaming, luxury after dark | dark earns its place | condensed, wide or raw display faces, mono labels | one hot colour or none, footage, light as the subject |
 | products and tools people work in all day | the host's theme; light unless the users live in dark | system or workhorse UI faces | neutral plus a status set; colour as signal |
 | fashion, art, culture, music by day, campaigns, posters | any: pick for the idea | expressive, one strong voice | colour fields, hyperbloom, painted worlds, type as image |
+
+### Palette from a source
+
+In blind round 6 five of seven rater notes said "sloppy" or "typical colours", and a hand-bound notebook "looks like one prompt". Each palette was the one a model predicts from the brand noun: the copper bike shop was white with one orange, the notebook cream with olive cloth, the laundry app one saturated blue on cool grey, the night train navy with amber. Each was tidy, and each was the first guess.
+
+1. **Start from a specific thing.** That can be a photograph of the material or place (the bindery's actual bookcloth, the station platform at 6am, the turbine's paint under sodium light), a named reference (a painter, a film still, a poster, a railway livery), or the brand's own colours. Write it in **PALETTE-SOURCE**.
+2. **Sample it.** Run `cli.mjs palette sample <image url or file>` to get the hexes and their shares. Take the ground and the accent from what the source actually holds, including the odd colour you would not have picked: a dusty pink in the cloth, a green-grey in the concrete. Then give each colour its job in COLOUR.
+3. **Check it against the defaults.** Run `cli.mjs palette --defaults` to list the AI-default pairs. These are a cream ground with terracotta or olive, white or cool grey with one electric blue, white with one orange, and near-black with amber, violet or acid green. A COLOUR line on that list fails `direction-default-palette`, and a built page fails `default-palette` (`cli.mjs palette <build>`), unless ASSETS says they are the brand's own colours.
+4. **Predictable is a fail too.** A fresh critic reads only the brief and writes down the palette it expects before it sees the page. If the build's ground and accent match that guess, the build fails `predictable-palette` (`cli.mjs palette <build> --guess "#ground,#accent"`; critic-slop step 8b).
+
+Finish is part of colour discipline. "Sloppy" in the rater's notes also covered uneven spacing, edges that almost line up and empty detail at 100%. `cli.mjs finish` measures that, and the colour fix doesn't excuse it.
 
 ## 3. The toolbox
 
@@ -96,6 +108,7 @@ The Direction section of `.design/project.md` holds the read, the picks and the 
 - ASSETS: … (or "none given")
 - GROUND: light — because …
 - COLOUR: …
+- PALETTE-SOURCE: … (the photograph, material, place, named reference or brand colours the COLOUR hexes were taken from)
 - TYPE: …
 - DENSITY: …
 - IMAGERY: …
@@ -107,7 +120,7 @@ The Direction section of `.design/project.md` holds the read, the picks and the 
 - THESIS: … (screens adds THESIS, OWN-WORLD, STORY, FIRST VIEWPORT and SIGNATURE here when it commits the world; new-work.md §5. DENSITY is shared.)
 ```
 
-Then run `cli.mjs direction --project <root> --brief "<the request in the person's words>"`. It fails when a field is missing, when GROUND has no reason, when a dark ground or a two-tone headline is chosen without a cue from the brief, and when the WHY line names nothing from the brief or leans on generic praise. It also fails `direction-tone-balance` when MOOD mixes a serious register with a light-hearted one and there is no TONE line naming a lead and accents, each with where it shows, and `direction-tone-spec` when IMAGERY, TOOLS or MOOD call for hand-made work and the tone spec is missing or thin (STROKE without a px width, WONK without a number, PALETTE with fewer than two hex values, a TEXTURE, TYPE-FIT, DO or DONT under six words). Fix the direction, not the check.
+Then run `cli.mjs direction --project <root> --brief "<the request in the person's words>"`. It fails when a field is missing, when GROUND has no reason, when a dark ground or a two-tone headline is chosen without a cue from the brief, and when the WHY line names nothing from the brief or leans on generic praise. It also fails `direction-tone-balance` when MOOD mixes a serious register with a light-hearted one and there is no TONE line naming a lead and accents, each with where it shows, and `direction-tone-spec` when IMAGERY, TOOLS or MOOD call for hand-made work and the tone spec is missing or thin (STROKE without a px width, WONK without a number, PALETTE with fewer than two hex values, a TEXTURE, TYPE-FIT, DO or DONT under six words). It fails `direction-palette-source` when PALETTE-SOURCE is missing or names a mood rather than a source ("warm and earthy", "on-brand"), and `direction-default-palette` when the COLOUR hexes form an AI-default pair the brand didn't give. Fix the direction, not the check.
 
 In an Explore or New concept round, the three concepts may share the read but should span the style range: at least two grounds or two type systems among them, unless the brief or the brand pins one. The person picks; the picked concept's style becomes the Direction.
 
@@ -138,6 +151,7 @@ A painted-fair example, whole: *STROKE: round gouache brush, 6px at 1440, 4px at
 
 - **Build gate:** `cli.mjs style <url or file> --project <root>` reads the rendered page (ground from the pixels, headline treatment, display and text faces, accent) and compares it with the Direction: a ground other than the one chosen (`style-drift`), a two-tone headline not listed under TOOLS (`reflex-two-tone`) and a display face the TYPE line doesn't name (`type-drift`) fail.
 - **Critic:** `critic-slop` checks `house-style` and `style-why` from the slop list against the brief's words: a dark page for a bright brief, the greyed-out headline by reflex, the same type pairing as everything else, a direction with no why.
+- **Palette gate:** `cli.mjs palette <url or file> [--type <type>] [--project <root>]` reads the page's ground (from the pixels, images hidden) and its accent (the heaviest single saturated colour; on data screens a status set is not the accent). It fails `default-palette` on an AI-default pair and, with `--guess`, `predictable-palette`.
 - **Across a round:** `cli.mjs variety <folder of outputs>` flags a set of different briefs that came back sharing one ground, two-tone headlines, one display face or one accent (evals/README.md).
 
 ## Worked reads

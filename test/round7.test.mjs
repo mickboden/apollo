@@ -200,3 +200,22 @@ test('finish: a photo drawn past its native width fails image-upscaled (round 7 
   assert.equal(LIMITS.upscale, 1.05);
   assert.match(doc('skills/director/references/imagery.md'), /## Photo quality[\s\S]*## The product photo[\s\S]*## One grade/);
 });
+
+// --- signature -------------------------------------------------------------------------------
+test('signature: six porthole thumbnails are timid; the synth stage and the wind-farm plan are at hero scale', async () => {
+  const { judgeSignature: judge } = await import('../scripts/lib/signature.mjs');
+  const doors = Array.from({ length: 6 }, () => ({ sel: 'span.door', area: 0.012, w: 64, h: 64 }));
+  assert.deepEqual(rules(judge(doors).findings), ['timid-signature'], 'r6-02 portholes');
+  assert.deepEqual(judge([{ sel: 'canvas#stage', area: 1, w: 1440, h: 900 }]).findings, [], 'r6-04 ring');
+  assert.deepEqual(judge([{ sel: 'svg#plan', area: 0.27, w: 952, h: 364 }]).findings, [], 'r6-03 plan with the boats');
+  assert.deepEqual(rules(judge([{ sel: 'div.sig', area: 0, w: 900, h: 600 }]).findings), ['timid-signature'], 'below the fold');
+});
+
+test('cli signature: a thumbnail signature fails, a hero one passes, nothing marked is not run', { skip: skipChrome, timeout: 60000 }, () => {
+  const f = join(FX, 'signature.html');
+  const small = cliRun('signature', f, '--sel', '.thumb');
+  assert.equal(small.status, 1, small.stdout + small.stderr); assert.match(small.stdout, /FAIL timid-signature/);
+  const big = cliRun('signature', f);
+  assert.equal(big.status, 0, big.stdout + big.stderr);
+  assert.equal(cliRun('signature', f, '--sel', '.nothing').status, 2);
+});

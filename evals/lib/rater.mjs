@@ -1,7 +1,7 @@
 // The blind HTML rater: one self-contained page per round with the live pages inlined (srcdoc), blind A/B,
 // scores, tags and a text export the owner pastes back. This file has the parts that need no browser:
 // collecting a round's cases into rater data, building the page, and parsing the pasted results.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareVersions } from '../../scripts/lib/change.mjs';
@@ -10,7 +10,23 @@ import { assignSides, listArms, listCases, parseScores, tally, targetFor } from 
 
 export const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'rater', 'app.html');
 export const DEFAULT_LABELS = { new: 'Apollo', old: 'No Apollo' };
-export const ISSUES = ['Generic', 'Typography', 'Layout', 'Colour', 'Imagery', 'Motion', 'Copy', 'Broken / bugs', 'Off-brief', 'Overloaded', 'Core task'];
+// The rater's score scale. Rounds 1–5 used 1–5; from round 6 on it is 1–7. An export without a `scale:` line is 1–5.
+export const SCALE = 7;
+export const LEGACY_SCALE = 5;
+// The former-issue chips, grouped, taken from the rater's past notes. The export separates them with "; ",
+// so labels may hold commas but never semicolons.
+export const ISSUE_GROUPS = [
+  { group: 'Look & finish', issues: ['Sloppy details', 'Typical AI look / generic', 'Looks cheap', "Boring, doesn't catch you", 'Looks dated ("2019 PowerPoint")', 'Overloaded', 'Too verbose', "Font doesn't work / strokes too thin", 'Weak type hierarchy', 'Template layout', 'Unfinished, needs fine-tuning'] },
+  { group: 'Colour & imagery', issues: ['Colours poorly used', 'No signal colour in data', 'Imagery weak or missing', 'Element oversized / out of proportion'] },
+  { group: 'Motion', issues: ['Animation half-working', 'Jumps instead of animating', 'Nervous ambient motion', 'Motion missing or only reveals'] },
+  { group: 'Task & fit', issues: ['Unclear what it\'s for', 'Core task not intuitive', 'Not phone-native', 'Hard to navigate', 'Off-brief tone', 'Copy tone inappropriate', 'Not detailed or close enough to the brief\'s tone'] },
+  { group: '3D', issues: ['Model not realistic', 'Environment looks bad'] },
+  { group: 'Refine', issues: ['Reskin, not a redesign', 'Barely changed from Before'] },
+  { group: 'Other', issues: ['Broken / bugs'] },
+];
+export const ISSUES = ISSUE_GROUPS.flatMap((g) => g.issues);
+// Issues the rater added with "+ add issue", kept across rounds: `score` merges new ones in, `build` offers them.
+export const ISSUES_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'rater-issues.json');
 
 const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 
@@ -75,7 +91,7 @@ export function raterCase(runRoot, id, key, { reveal = false, labels = {} } = {}
 
 // Everything the page needs. The key is shared with sheets.mjs (<runRoot>/sheets-key.json), so sheets, rater
 // and scoring agree on sides; a missing key is drawn here.
-export function raterData(runRoot, { round, reveal = false, labels = {}, seed, cases: only } = {}) {
+export function raterData(runRoot, { round, reveal = false, labels = {}, seed, cases: only, scale = SCALE, issuesFile = ISSUES_FILE } = {}) {
   const arms = listArms(runRoot);
   let { cases } = listCases(runRoot, arms);
   if (only) cases = cases.filter((c) => only.includes(c));
@@ -86,7 +102,9 @@ export function raterData(runRoot, { round, reveal = false, labels = {}, seed, c
   key ||= assignSides(cases, arms, seed ?? Date.now());
   const run = readRun(runRoot);
   const name = round || run?.round || 'round';
-  return { key, keyPath, data: { round: reveal ? `${name}-revealed` : name, revealed: !!reveal, issues: ISSUES, cases: cases.map((id) => raterCase(runRoot, id, key, { reveal, labels })) } };
+  const added = readAddedIssues(issuesFile).filter((i) => !ISSUES.includes(i));
+  const issueGroups = [...ISSUE_GROUPS, ...(added.length ? [{ group: 'Added', issues: added }] : [])];
+  return { key, keyPath, data: { round: reveal ? `${name}-revealed` : name, revealed: !!reveal, scale, issueGroups, cases: cases.map((id) => raterCase(runRoot, id, key, { reveal, labels })) } };
 }
 
 // Inline the data into the template. `<` is escaped so a page's </script> cannot end the data block.
@@ -96,12 +114,24 @@ export function raterHtml(data, template = readFileSync(TEMPLATE, 'utf8')) {
   return template.replace('/*__DATA__*/null', () => json);
 }
 
-// "4 (ships) · weak on: Typography, Motion" → { score: 4, ship: true, issues: [...] }
+// "6 (ships) · weak on: Sloppy details; Looks cheap" → { score: 6, ship: true, issues: [...] }.
+// Issues are separated by "; " (labels may hold commas); an export from before round 6 used ", ".
+export function splitIssues(s) {
+  const t = String(s || '');
+  return t.split(t.includes(';') ? ';' : ',').map((x) => x.trim()).filter(Boolean);
+}
 export function parseSide(s) {
   const t = String(s || '').trim();
-  const m = /^(\d)/.exec(t);
-  const issues = (/weak on:\s*(.*)$/i.exec(t)?.[1] || '').split(',').map((x) => x.trim()).filter(Boolean);
-  return { score: m ? Number(m[1]) : 0, ship: /\(ships\)/i.test(t), issues };
+  const m = /^(\d+)/.exec(t);
+  return { score: m ? Number(m[1]) : 0, ship: /\(ships\)/i.test(t), issues: splitIssues(/weak on:\s*(.*)$/i.exec(t)?.[1]) };
+}
+
+// The export's header (before the first case): its score scale (absent before round 6: 1–5) and the issues
+// the rater added with "+ add issue".
+export function exportMeta(text) {
+  const head = String(text).split(/^## /m)[0];
+  const scale = Number(/^scale:\s*(\d+)/im.exec(head)?.[1]) || LEGACY_SCALE;
+  return { scale, addedIssues: splitIssues(/^added-issues:\s*(.*)$/im.exec(head)?.[1]) };
 }
 
 // Parse the text the rater exports (also accepts the plain sheets scores.md format).
@@ -118,6 +148,29 @@ export function parseExport(text) {
   return base;
 }
 
+// Score s on a 1–scale scale, as 0–1, so rounds on different scales can be compared: (s - 1) / (scale - 1).
+export const normScore = (s, scale = LEGACY_SCALE) => (s ? (s - 1) / (scale - 1) : null);
+
+// Added issues: read the kept list, and merge in any issue a pasted export used that is not a default chip.
+export function readAddedIssues(file = ISSUES_FILE) {
+  const j = readJson(file);
+  return (j?.issues || []).map((i) => (typeof i === 'string' ? i : i.label)).filter(Boolean);
+}
+export function newIssues(scores, meta = {}) {
+  const used = [...(meta.addedIssues || []), ...Object.values(scores).flatMap((s) => [...(s?.A?.issues || []), ...(s?.B?.issues || [])])];
+  return [...new Set(used)].filter((i) => !ISSUES.includes(i));
+}
+// Writes only when something is new; returns the labels it added.
+export function mergeIssues(file, labels, { round } = {}) {
+  const j = readJson(file) || { issues: [] };
+  const have = new Set(j.issues.map((i) => (typeof i === 'string' ? i : i.label)));
+  const add = [...new Set(labels)].filter((l) => l && !have.has(l) && !ISSUES.includes(l));
+  if (!add.length) return [];
+  j.issues.push(...add.map((label) => ({ label, ...(round && { round }) })));
+  writeFileSync(file, `${JSON.stringify(j, null, 2)}\n`);
+  return add;
+}
+
 // The picked winner scored lower than the loser: probably swapped scores (round 3 had one).
 export function scoreConflict(r) {
   if (!r || (r.winner !== 'A' && r.winner !== 'B') || !r.A?.score || !r.B?.score) return null;
@@ -126,7 +179,7 @@ export function scoreConflict(r) {
 }
 
 // Reveal and count, with the per-side scores mapped to arms, and every score conflict listed.
-export function tallyRated(scores, key, opts) {
+export function tallyRated(scores, key, { scale = LEGACY_SCALE, ...opts } = {}) {
   const t = tally(scores, key, opts);
   const conflicts = [];
   const perArm = Object.fromEntries(key.arms.map((a) => [a, { scores: [], ships: 0, issues: {} }]));
@@ -145,7 +198,9 @@ export function tallyRated(scores, key, opts) {
     if (k) { c.scoreConflict = true; conflicts.push({ case: c.case, ...k }); }
   }
   const mean = (xs) => (xs.length ? +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2) : null);
+  t.scale = scale;
   t.totals.meanScore = Object.fromEntries(Object.entries(perArm).map(([a, v]) => [a, mean(v.scores)]));
+  t.totals.meanNorm = Object.fromEntries(Object.entries(perArm).map(([a, v]) => [a, v.scores.length ? +normScore(mean(v.scores), scale).toFixed(2) : null]));
   t.totals.wouldShip = Object.fromEntries(Object.entries(perArm).map(([a, v]) => [a, v.ships]));
   t.totals.issues = Object.fromEntries(Object.entries(perArm).map(([a, v]) => [a, v.issues]));
   t.conflicts = conflicts;

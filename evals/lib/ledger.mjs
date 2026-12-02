@@ -20,14 +20,16 @@ export function appendLedger(file, entry) {
 }
 
 const pct = (n, d) => (d ? `${Math.round((n / d) * 100)}%` : '–');
+// Rater means as 0–1, so rounds scored 1–5 (rounds 1–5, no `scale` recorded) and 1–7 (round 6 on) compare.
+const norm = (e, arm) => { const m = e.totals?.meanScore?.[arm]; const sc = e.scale || 5; return m ? ((m - 1) / (sc - 1)).toFixed(2) : ' –  '; };
 
 // Text trend: one line per round, and for a fixed case set, one row per case across rounds.
 export function trendLines(entries, { perCase = false } = {}) {
   if (!entries.length) return ['No rounds recorded yet.'];
-  const lines = ['date        label                apollo     won  tie  lost  both-weak  shippable'];
+  const lines = ['date        label                apollo     won  tie  lost  both-weak  shippable    scale  mean 0–1 (focus/other)'];
   for (const e of entries) {
     const t = e.totals; const other = e.arms.find((a) => a !== e.focus);
-    lines.push(`${(e.date || '').slice(0, 10).padEnd(12)}${String(e.label || '').slice(0, 20).padEnd(21)}${String(e.apollo?.commit || '?').padEnd(11)}${String(t.wins[e.focus]).padStart(3)}  ${String(t.ties).padStart(3)}  ${String(t.wins[other]).padStart(4)}  ${String(t.bothWeak).padStart(9)}  ${String(t.focusShippable).padStart(3)}/${t.scored} (${pct(t.focusShippable, t.scored)})`);
+    lines.push(`${(e.date || '').slice(0, 10).padEnd(12)}${String(e.label || '').slice(0, 20).padEnd(21)}${String(e.apollo?.commit || '?').padEnd(11)}${String(t.wins[e.focus]).padStart(3)}  ${String(t.ties).padStart(3)}  ${String(t.wins[other]).padStart(4)}  ${String(t.bothWeak).padStart(9)}  ${`${String(t.focusShippable).padStart(3)}/${t.scored} (${pct(t.focusShippable, t.scored)})`.padEnd(13)}${(e.totals?.meanScore ? `1–${e.scale || 5}` : '').padEnd(7)}${e.totals?.meanScore ? `${norm(e, e.focus)}/${norm(e, other)}` : ''}`.trimEnd());
   }
   if (perCase) {
     const names = [...new Set(entries.flatMap((e) => e.cases.map((c) => c.case)))].sort();

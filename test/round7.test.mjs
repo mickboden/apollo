@@ -173,3 +173,30 @@ test('direction: hand-made work set in a stock "old book" face fails; hand lette
   assert.ok(!rules(checkTone({ ...nb, TYPE: 'hand-lettered display line traced to SVG; IM Fell English small caps for labels' })).includes('direction-stock-period-face'));
   assert.ok(!rules(checkTone({ ...nb, TYPE: 'Alegreya for text, display line lettered by hand' })).includes('direction-stock-period-face'));
 });
+
+// --- images ----------------------------------------------------------------------------------
+test('imagery: the round-6 photos as measured: night train fails dim, soft, past native and mixed grade; the bike shop passes', async () => {
+  const { judgeImagery } = await import('../scripts/lib/imagery.mjs');
+  const P = (src, area, L, sdL, detail, scale, b, C, product = false) => ({ src, area, L, sdL, detail, scale, b, C, product });
+  const train = [P('t1', 1, 29.2, 29.6, 1.21, 0.9, 11.4, 17.7), P('t2', 1, 40, 23.3, 4.23, 0.92, -1.7, 13.7), P('t3', 1, 25, 13.2, 2.42, 1.08, 1.7, 8.1),
+    P('t4', 1, 40.3, 35.7, 0.45, 1.11, 22.9, 25.1), P('t5', 1, 39, 33.6, 1.49, 1.22, -6.1, 9.3), P('t6', 1, 81, 14.8, 4.62, 0.9, -6.5, 7.8)];
+  assert.deepEqual(rules(judgeImagery(train)), ['dim-photo', 'low-detail-photo', 'mixed-grade', 'past-native']);
+  const bikes = [P('b1', 1, 56, 34.7, 2.72, 1, 4, 11.3), P('b2', 0.73, 42.1, 23, 2.56, 0.9, 2.2, 6.5), P('b3', 0.21, 63.9, 18.6, 16.18, 0.56, 13.8, 14.2),
+    P('b4', 0.21, 69.1, 19.9, 12.65, 0.56, 14.9, 17.5), P('b5', 0.2, 35.8, 24.6, 3.05, 0.67, 9.8, 13.4)];
+  assert.deepEqual(judgeImagery(bikes), [], 'the photos the rater praised');
+  assert.deepEqual(rules(judgeImagery([P('p', 0.5, 30, 12, 3, 0.8, 5, 10, true)])), ['dim-photo', 'weak-product-photo'], 'a weak product photo is its own fail');
+});
+
+test('cli imagery: a dim, blown-up product photo and a mixed set fail; bright, sharp, one-grade photos pass', { skip: skipChrome, timeout: 90000 }, () => {
+  const bad = cliRun('imagery', join(FX, 'photos-weak.html'));
+  assert.equal(bad.status, 1, bad.stderr);
+  for (const r of ['dim-photo', 'low-detail-photo', 'past-native', 'weak-product-photo', 'mixed-grade']) assert.match(bad.stdout, new RegExp(`FAIL ${r}`), r);
+  const good = cliRun('imagery', join(FX, 'photos-good.html'));
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+});
+
+test('finish: a photo drawn past its native width fails image-upscaled (round 7 lowered 1.6× to 1.05×)', async () => {
+  const { LIMITS } = await import('../scripts/lib/finish.mjs');
+  assert.equal(LIMITS.upscale, 1.05);
+  assert.match(doc('skills/director/references/imagery.md'), /## Photo quality[\s\S]*## The product photo[\s\S]*## One grade/);
+});

@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>weak photos</title>
+<style>body{margin:0;font-family:sans-serif} img{display:block;width:100%;height:auto} .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} .grid img{height:300px;object-fit:cover}</style></head>
+<body><img id="hero" data-product alt="hero"><div class="grid"><img id="a" alt="a"><img id="b" alt="b"><img id="c" alt="c"></div>
+<script>
+// A small, dark, smooth image blown up to full width (dim, soft, past native) and three tiles graded apart.
+const mk = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
+hero.src = mk(160, 100, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#16161c'); g.addColorStop(1, '#2b2a33'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+const tile = (bg, fg) => mk(900, 600, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; for (let i = 0; i < 3000; i++) x.fillRect((i * 97) % w, (i * 57) % h, 3, 3); });
+a.src = tile('#e8b25a', '#7a4a10'); b.src = tile('#7fa8d8', '#1d3b66'); c.src = tile('#cfcfcf', '#555555');
+</script></body></html>

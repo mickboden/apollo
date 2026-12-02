@@ -32,6 +32,22 @@ Pick images like a photo editor, not a search box:
 - **Consistent ratios.** Pick two or three ratios for the page (for example 3:2, 4:5, 21:9) and stick to them.
 - **Text on images** only where the image has a calm area, with a scrim or gradient that keeps text at 4.5:1; never centred white text over a busy photo.
 
+## Photo quality
+
+A photograph is either good enough to carry its space or it is not on the page. In blind round 6 a night-train scroll page used dim, soft night photos at full width, some drawn past their own pixels; the rater: "poor image quality and looks outdated". The bike-shop refine used bright, crisp photos graded alike; the rater: "pictures are used quite good". Reject a photo before you build with it when:
+- **It is dim.** Dark and flat at the same time (low mean lightness and little spread) reads as dated, not moody. Night and low-key scenes work only with real contrast: lit windows, a bright sky band, a sharp highlight. Otherwise pick a brighter shot or grade it up.
+- **It is soft.** Shallow depth of field is fine; a photo with no sharp region at the size it is shown is not. Large photos (a fifth of the screen and up) need a sharp subject at that size.
+- **It is dated.** Washed colour, heavy vignette, HDR halos, 2010s filter looks, period cars and phones that are not the point. If it looks like a stock library from ten years ago, it is.
+- **It would be shown past its native width.** Never draw a photo wider than its own pixels (after `object-fit: cover` crops it): request a larger rendition (`w=2400` on the CDN) or show it smaller. `finish` (`image-upscaled`) and `imagery` (`past-native`) fail it.
+
+## The product photo
+
+When the page sells or shows a product, the product photo is the one image the page cannot fake. A weak product photo (dim, soft, dated, past native, a different object than the product) is an automatic fail, whatever else the page does: reshoot it, find a real better one, or draw the product as a crafted illustration. Mark it `data-product` (or `data-image="product"`) so `cli.mjs imagery` holds it to the bar (`weak-product-photo`), and critic-bar scores the page no higher than 3 while it stands.
+
+## One grade
+
+A set of photographs shot for the page shares one light and one grade. Mixed stock does not: one warm golden-hour shot, one cool blue overcast one and one saturated phone snap read as collected. Choose photos that already match (similar time of day, colour temperature and saturation), or apply one treatment to all of them (a shared tone curve, duotone, a slight warm grade, grain). `cli.mjs imagery` fails three or more photos whose warmth or colourfulness spread far apart (`mixed-grade`).
+
 ## Treatment
 
 - At most one treatment for the whole page: natural, or a single grade (duotone in the brand colours, monochrome with one accent, a slight grain). Never a different filter per image.
@@ -56,4 +72,5 @@ Handshakes, people pointing at laptops, diverse teams laughing at a whiteboard, 
 
 - Every image loads (a dead hotlink is a broken page) and has `alt`, a fixed box and a credit.
 - At most 8 photographs on a page unless it is a gallery or portfolio; each one earns its place.
+- `cli.mjs imagery <url or file>` (a hard gate on any page with photographs): it photographs every large raster as shown, with text and overlays hidden, and fails `dim-photo` (mean L* under 26, or under 38 with an L* spread under 20), `low-detail-photo` (a photo over a fifth of the viewport whose sharp tiles, the 80th percentile of mean |Laplacian| over an 8 × 6 grid, stay under 2.0), `past-native` (drawn more than 1.05× its pixels), `weak-product-photo` (any of those on the photo marked as the product) and `mixed-grade` (three or more photos whose mean b* spreads more than 18 or mean C* more than 22). On round 6 it failed the night-train page (dim, soft, past native, mixed) and the portfolio (past native, mixed), and passed the bike-shop refine whose photos the rater praised.
 - `critic-slop` checks `half-real-imagery`, `icon-standin` and `clip-art-illustration` ([slop-list.md](slop-list.md)); `critic-bar` compares the imagery with the bar references.

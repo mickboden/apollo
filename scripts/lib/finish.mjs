@@ -21,7 +21,7 @@ export const LIMITS = {
   closeSizes: 1, // pairs of type sizes closer than 8% (14 next to 15): read as mistakes, not steps
   closeRatio: 1.08,
   stretch: 0.03, // image drawn more than 3% off its own proportions
-  upscale: 1.6, // raster drawn at more than 1.6× its pixels: soft and cheap at that size
+  upscale: 1.05, // raster drawn past its own pixels (5% slack): never show a photo past its native width (round 6: soft full-bleed heroes read as cheap)
   minStates: 1, // hover, focus-visible or active rules a page with controls needs at least
   hairline: 0.5, // CSS px: a stroke thinner than this renders as grey fuzz at 1×
   hairShare: 0.25, // share of a line's strokes (by length) under the hairline that fails it (headlines, running text: 20+ characters)

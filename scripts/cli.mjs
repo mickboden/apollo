@@ -30,6 +30,7 @@ export const COMMANDS = {
   style: 'Read the look a build shipped and compare it with its Direction: style <url|file> [--project dir] [--json]',
   palette: 'Is the palette an AI default or predictable from the brief, and what does a source photograph give? palette <url|file> [--type t] [--guess "#hex,#hex"] [--guess-page <file>] | palette sample <image>',
   scenes: 'Does a scroll story have a signature animation and designed scene changes? scenes <url|file> [--width 1440] [--out dir] [--json]',
+  imagery: 'Are the photos good enough and one set? dim, low-detail, past native width, weak product photo, mixed grade: imagery <url|file> [--width 1440] [--out dir] [--json]',
   handmade: 'Hand-made toolkit pieces: handmade filters [--ink #hex] (paint, crayon, rough, stamp) | handmade stroke "x,y x,y ..." [--width 3] (a pressure stroke)',
   variety: 'Does a round of outputs share one look (ground, two-tone headlines, display face)? variety <file|dir|url...> [--json]',
   'eval-deck': 'Build or score a blind A/B deck: eval-deck <dirA> <dirB> --out <dir> [--cases-dir <dir>] | --score <dir>',

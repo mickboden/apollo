@@ -35,7 +35,12 @@ The build's URL or HTML file, the artifact type, the core task and this round's 
    - **Dated-slide opening:** a site, landing, poster or editorial page whose first screen is the slide template (split halves, word-stacked headline, body paragraph, button pair; `cli.mjs first-screen` reports `dated-slide`), or an opening that doesn't catch you at all (`dated-slide-hero`, [first-screen.md](../skills/director/references/first-screen.md)).
    - **Purpose unclear:** a phone app or product screen whose first screen doesn't say what it is for or what to tap first: `first-screen` reports `purpose-unnamed`, `cryptic-first-screen`, `no-first-action` or `competing-actions`, or `critic-core-task` failed (`purpose-unclear`). Look at the 390 first screen before anything else and ask yourself what the app is for; in round 5 you scored a swim app close to a pass while the rater couldn't tell what it was for.
    - **Tone drift:** a build that doesn't hold the Direction's TONE line or tone spec at detail level (`critic-tone` failed, or what you see at 200% contradicts it: mixed brushes, a font that doesn't belong with the drawing, the accent register in the core task) (`tone-drift`).
+   - **Default palette:** `cli.mjs palette <build> --type <type>` reports `default-palette`, or your blind guess (critic-slop step 8b) matches it (`predictable-palette`), and the Direction does not say the brand gave those colours (`default-palette`).
+   - **Story with no motion:** a showcase page or scroll story where `cli.mjs scenes` reports `no-signature-motion` or `hard-cut-scenes` (`story-motion-missing`).
+   - **Weak product photo:** the product the page sells shown in a dim, soft, dated or blown-up photo (`cli.mjs imagery` reports `weak-product-photo`, or you see it) (`weak-product-photo`). In round 6 you described the night train's cabin as "a dim, bare grey-bunk photo" and scored 5; the rater scored the page 2.
+   - **Repeated gap:** `cli.mjs progress verify` reports `repeat-gap`: the same gap as the last two loops and no change of method (`repeat-gap`, [handmade.md](../skills/director/references/handmade.md), "When the gap repeats").
    - **Reskinned Refine:** a Refine whose `cli.mjs change --structure` reports `reskin` or `reskin-cards` with no written override (`reskin-refine`).
+0b. **Apply the caps** (calibration.md, "Round 6"). In round 6 you scored 4.86 on average where the rater gave 3.29, while your own briefs named the gaps. The score cannot exceed: **3** for sloppy or "looks like one prompt", for fine but not special, for a story page with no signature motion or with hard cuts, for a weak product photo, for an AI-default or predictable palette, or for a repeated gap; **4** for a timid signature (`cli.mjs signature` reports `timid-signature`, or the ownable move is present but small or once) and for clear but not distinctive. **To score above 4, name the top-tier neighbour** (a reference from `bar/top.md` or the bar file) the page would sit next to, and the one thing it does as well as that reference; if you can't, the score is 4 at most.
 1. **Read the bar.** `cli.mjs bar <type> --project <project root> --ground <the Direction's ground>` (references on the build's own ground first; judge a bright page against bright references, not against a dark showcase) and the full files `${CLAUDE_PLUGIN_ROOT}/skills/director/references/bar/<type>.md` and `bar/top.md` (the top tier): what the best examples share and what weak versions do. Read the contract's Bar section.
 2. **Shoot the comparison.** Pick two of the contract's references (the two closest in spirit to the brief; if the contract has none, the two from the bar that best fit the dials) and run:
    `cli.mjs bar compare <build url or file> --refs "<name or url>,<name or url>" --type <type> --project <project root> --out .apollo/bar/<round>`
@@ -62,7 +67,10 @@ score: <1–7 on the rater's scale; pass only at 6 or 7>
 automatic fails: <list, or none>
 flow: passed | failed (<findings>) | not run (<why>) | no core task
 references: <name> <url>, <name> <url>, top tier: <name> <url> (shot | written analysis only)
+caps applied: <cap and reason, or none>
+top-tier neighbour: <reference and what this page does as well as it> (required above 4; else "none, so 4 at most")
 biggest gap: <one sentence>
+gap kind: <composition | type | imagery | product-as-object | hand-made | palette | motion | signature | finish | flow | opening>
 evidence: <compare.png path, and what in it shows the gap>
 craft brief:
 1. <composition | type | imagery>: <move>
@@ -70,5 +78,7 @@ craft brief:
 ownable move: present and strong | present but timid | missing
 weak-version moves seen: <list or none>
 ```
+
+The coordinator records every verdict with `cli.mjs progress bar --score <n> --gap "<gap>" --kind <gap kind>`; the same gap twice means the next loop must change method, not polish.
 
 Keep it short. One gap, not ten. If it passes, say what makes it hold up next to the references in one line.

@@ -145,6 +145,45 @@ The painted poster "looks actually drawn" and the idea and tone were good, but "
 5. Type has to hold on its ground: check thin strokes in light mode.
 6. A page with verbose copy or open notes is at most a 5 and fails; pass is 6 or 7 only.
 
+## Round 6: verdicts (1–7, against the rater)
+
+| Case | critic-bar | Rater | What the rater said |
+|---|---|---|---|
+| Night-train scroll story | 5 | **2** | "poor image quality and looks outdated … the transitions are awful and there is no good animation" (the only loss) |
+| Laundry phone app | 5 | 4 | "more clear and distinct … still needs something that sets this app apart" |
+| Wind-farm dense screen | 5 | 4 | "way more distinct … with the boats we did something nice" |
+| Synth with a ring of light | 5 | 5 | "great … a little laggy in the opening … worse sounds" |
+| Hand-bound notebook | 4 | **2** | "both sloppy … doesn't look self built … looks like one prompt" |
+| Architecture portfolio | 5 | 3 | "needs major improvements and does not stand out; like the opening animation" |
+| Bike-shop Refine | 5 | 3 | "fine but just not special … typical sloppy colours; pictures used quite good" |
+
+Means: critic-bar 4.86, rater 3.29. You were right once (the synth). Everywhere else you scored **one to three points high**, and the gap was largest on exactly the pages the rater called sloppy or generic.
+
+### What went wrong: you named the gap and scored 5 anyway
+
+Your own craft briefs saw it. On the night train you wrote that the cabin, the product being sold, "appears only as a dim, bare grey-bunk photo" and still scored 5. On the laundry app you wrote that the washers show "as small grey porthole circles … the ownable move never appears on Home": a timid signature, scored 5. On the portfolio, stock photos that "don't read as one look": scored 5. On the notebook, "stitch line and signature timid … template section rhythm". **A gap that size is the score, not a footnote to it.** From round 7 these caps are binding:
+
+| What you see | Cap |
+|---|---|
+| Sloppy, or "looks like one prompt" (any page the critic-slop or finish gates flag, or that you would call generic) | **3** |
+| Fine but not special: clean, correct, nothing anyone would describe an hour later | **3** |
+| A showcase page or scroll story with no signature motion, or hard cuts between scenes (`cli.mjs scenes`) | **3** |
+| The product shown in a weak photo (dim, soft, dated, past native; `weak-product-photo`) | **3** |
+| An AI-default or predictable palette (`cli.mjs palette`; the rater's "typical sloppy colours") | **3** |
+| The same gap as last loop with no change of method (`repeat-gap` in `progress verify`) | **3** |
+| A timid signature: the ownable move present but small or once (`timid-signature`) | **4** |
+| "Clear but not distinctive" (the rater's "needs something that sets it apart") | **4** |
+
+**Above 4, name the neighbour.** Before you score 5 or more, name the top-tier or bar reference this page would sit next to and the one thing it does as well as that reference. If you can't name both, the score is 4 at most.
+
+### Round-6 lessons for the bar check
+
+1. Score the gap you wrote. If the biggest gap is the product photo, the signature, the palette or the motion, a cap above applies.
+2. "Distinct from the baseline" is not "distinctive". Winning the A/B is not a 5.
+3. A story brief (cinematic, journey, scroll story) is judged on its motion: no signature animation and hard cuts cap it at 3 however good the stills.
+4. Openings must be smooth: a laggy first two seconds is a must-fix on a showcase page (`cli.mjs motion --opening`).
+5. Write `gap kind:` with every verdict so a repeat is visible to the next loop (`progress bar --kind`).
+
 ## Pass looks like
 
 It would sit next to the top tier: one clear first thing, a committed type scale, real imagery with intent, a calm frame, a working core task on the phone, colour that means something, motion inside the picture or none, and the small details finished. If you hesitate, it is a fail.

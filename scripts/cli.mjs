@@ -19,6 +19,7 @@ export const COMMANDS = {
   flow: 'Walk the core task tap by tap on a phone (tab bar, thumb reach, dead ends): flow <url|file> --steps <flow.json> [--app]',
   motion: 'Measure frame timing and animated properties: motion <url|file> [--click sel]',
   scroll: 'Scrub the whole scroll range at 1440, 1024 and 390; fail on blank frames, reveals that never fire and animated layers that break (through text, across seams, cut, jumping, half-faded): scroll <url|file> [--samples 16] [--sizes desktop,laptop,phone]',
+  'first-screen': 'The first screen on its own: sites and posters fail a dated-slide opening (split halves, word-stacked headline, body paragraph, button pair); apps and data screens fail when the screen does not say what it is for or what to tap first: first-screen <url|file> [--type t] [--app] [--words "nouns"] [--task "line"] [--steps flow.json]',
   finish: 'The finish pass as a hard check at 1440 and 390: radius and shadow mix, section rhythm, near-miss edges, type steps too close, stretched or blown-up images, controls with no states: finish <url|file> [--widths 1440,390]',
   privacy: 'Scan a folder for private data before publishing: privacy [dir]',
   board: 'Rating board: board serve <deck.json> | board results <deck.json>',

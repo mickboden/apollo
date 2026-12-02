@@ -230,3 +230,30 @@ test('critic-bar: round-6 caps, the top-tier neighbour above 4, and a gap kind f
   assert.match(cal, /## Round 6: verdicts[\s\S]*critic-bar 4\.86, rater 3\.29/);
   for (const cap of [/looks like one prompt.*\*\*3\*\*/, /Fine but not special.*\*\*3\*\*/, /no signature motion.*\*\*3\*\*/, /timid signature.*\*\*4\*\*/]) assert.match(cal, cap);
 });
+
+// --- opening and sound -----------------------------------------------------------------------
+test('opening: a steady 60fps opening passes; long tasks, a freeze or a third of frames dropped fail', async () => {
+  const { judgeOpening } = await import('../scripts/lib/opening.mjs');
+  const steady = Array.from({ length: 140 }, (_, i) => 100 + i * 16.7);
+  assert.deepEqual(judgeOpening({ frames: steady, tasks: [], paint: 100 }).findings, []);
+  const r604 = Array.from({ length: 50 }, (_, i) => 100 + i * 40); // r6-04 at 4× CPU: ~50 of 120 frames
+  assert.deepEqual(rules(judgeOpening({ frames: r604, tasks: [{ start: 300, dur: 76 }], paint: 100 }).findings), ['opening-jank']);
+  const freeze = [...steady.slice(0, 30), ...steady.slice(42)];
+  assert.match(judgeOpening({ frames: freeze, tasks: [], paint: 100 }).findings[0].detail, /freeze/);
+  const blocked = judgeOpening({ frames: steady, tasks: [{ start: 200, dur: 140 }, { start: 600, dur: 130 }], paint: 100 });
+  assert.equal(blocked.blockingMs, 170); assert.equal(blocked.findings.length, 1);
+  assert.deepEqual(judgeOpening({ frames: steady, tasks: [{ start: 2500, dur: 400 }], paint: 100 }).findings, [], 'after the window does not count');
+});
+
+test('cli motion --opening: a page that burns the main thread on load fails; a still page passes', { skip: skipChrome, timeout: 120000 }, () => {
+  const bad = cliRun('motion', join(FX, 'opening-heavy.html'), '--opening', '--runs', '1');
+  assert.equal(bad.status, 1, bad.stdout + bad.stderr); assert.match(bad.stdout, /FAIL opening-jank/);
+  const good = cliRun('motion', join(FX, 'signature.html'), '--opening', '--runs', '1');
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+});
+
+test('three-d.md: a smooth opening and designed voices (filtered, enveloped, some space)', () => {
+  const t = doc('skills/director/references/three-d.md');
+  assert.match(t, /### A smooth opening[\s\S]*--opening/);
+  for (const s of ['Filter it.', 'Envelope everything.', 'Give it some space.', 'Leave headroom.']) assert.ok(t.includes(s), s);
+});

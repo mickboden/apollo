@@ -1,13 +1,15 @@
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { measureMotion } from '../motion.mjs';
+import { measureOpening } from '../opening.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { loadContext, normaliseDial } from '../profiles.mjs';
 import { parseArgs } from '../args.mjs';
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['click', 'hover', 'eval', 'ms', 'project', 'out', 'dial'], boolean: ['reduced', 'json'] });
-  if (!positionals[0]) { console.error('Usage: motion <url|file> [--click sel|--hover sel|--eval js] [--ms 2000] [--reduced] [--dial calm] [--project dir] [--json]'); return 2; }
+  const { flags, positionals } = parseArgs(argv, { string: ['click', 'hover', 'eval', 'ms', 'project', 'out', 'dial', 'cpu', 'dpr', 'runs'], boolean: ['reduced', 'json', 'opening'] });
+  if (!positionals[0]) { console.error('Usage: motion <url|file> [--click sel|--hover sel|--eval js] [--ms 2000] [--reduced] [--dial calm] [--project dir] [--json] | motion <url|file> --opening [--cpu 4] [--dpr 2] [--runs 3]'); return 2; }
+  if (flags.opening) return opening(positionals[0], flags);
   const trigger = flags.click ? { type: 'click', selector: flags.click } : flags.hover ? { type: 'hover', selector: flags.hover } : flags.eval ? { type: 'eval', expr: flags.eval } : { type: 'load' };
   // The dial: --dial or the project's, normalised (cinematic, journey, scroll story → showcase). An
   // unknown value stops the run instead of falling back to calm.
@@ -36,6 +38,23 @@ export async function run(argv) {
     return r.violations.length ? 1 : 0;
   } catch (e) {
     if (e instanceof TargetError || e instanceof ChromeError) { console.error(`motion not run: ${e.message}`); return 2; }
+    throw e;
+  }
+}
+
+// The first two seconds on a mid laptop (CPU 4× slower, DPR 2), median of three fresh loads: fails
+// `opening-jank` on blocking time, a freeze or dropped frames (three-d.md, "A smooth opening").
+async function opening(target, flags) {
+  try {
+    const r = await measureOpening(target, { cpu: Number(flags.cpu || 4), dpr: Number(flags.dpr || 2), runs: Number(flags.runs || 3) });
+    if (flags.json) console.log(JSON.stringify(r, null, 2));
+    else {
+      console.log(`opening @${r.width} (CPU ${r.cpu}× slower, DPR ${r.dpr}, median of ${r.runs}): ${r.frames}/${r.expected} frames in the first 2s, ${Math.round(r.dropShare * 100)}% dropped, longest freeze ${r.freezeMs}ms, ${r.blockingMs}ms blocking in ${r.longTasks} long tasks`);
+      console.log(r.findings.length ? r.findings.map((f) => `FAIL ${f.rule}: ${f.detail}`).join('\n') : 'opening: smooth');
+    }
+    return r.findings.length ? 1 : 0;
+  } catch (e) {
+    if (e instanceof TargetError || e instanceof ChromeError) { console.error(`motion --opening not run: ${e.message}`); return 2; }
     throw e;
   }
 }

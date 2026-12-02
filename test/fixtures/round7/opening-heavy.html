@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>heavy opening</title><style>body{margin:0;background:#111;color:#eee;font:48px sans-serif}</style></head>
+<body><h1 id="t">Opening</h1>
+<script>
+// Main-thread set-up during the opening: a 90ms busy loop every 150ms for two seconds.
+const busy = (ms) => { const e = performance.now() + ms; while (performance.now() < e) {} };
+let n = 0; const id = setInterval(() => { busy(90); if (++n > 16) clearInterval(id); }, 150);
+const tick = (t) => { document.getElementById('t').style.transform = `translateX(${(t / 10) % 200}px)`; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+</script></body></html>

@@ -40,11 +40,25 @@ Render the object at hero size, at 1440 and 390, and put it next to a reference 
 - Under reduced motion, show the object still at its best angle.
 - Measure frames with `cli.mjs motion`; the smoothness rule in [motion-standard.md](motion-standard.md) applies.
 
+### A smooth opening
+
+The first two seconds are the first impression. Round 6's synth page was the round's best Apollo page and still lost points for being "a little laggy in the opening": a full-screen 2D canvas redrawn every frame with additive blending, multi-pass glow strokes and a trail fill at a device pixel ratio of 1.5, starting at full cost on the first frame. On a fast machine it ran at 60 fps; on a laptop it stuttered while the ring drew in.
+- **Budget for the rater's laptop, not the sandbox.** `cli.mjs motion <url or file> --opening` loads the page three times with the CPU slowed 4× at DPR 2 and fails `opening-jank` when the first two seconds after first paint have more than 150ms of main-thread blocking, a freeze over 120ms, or more than 15% of frames dropped. In round 6 it failed the synth page (about half the frames dropped; the no-skills synth dropped three quarters and blocked for half a second) and passed every other page, both arms. On the sandbox at full speed the synth ran at 60 fps: the lag only shows at laptop budget.
+- **Start cheap, then ramp.** Open on a still poster frame (the object at its best angle, the ring drawn once) and fade the live canvas in over it once the page is idle (`requestIdleCallback` or after the first few frames). Ramp the expensive parts in over a second: trail length, glow passes, history depth.
+- **Cut the per-frame cost.** Render a full-screen canvas at DPR 1–1.25 during the opening, or draw the glow once into an offscreen canvas and reuse it; one blurred pass instead of three stacked strokes; no `shadowBlur` on full-screen paths; a dirty rectangle around the object instead of a full-screen trail fill.
+- **Move set-up out of the way.** Compile shaders, build geometry and decode textures behind the poster frame; build audio graphs and reverb impulses on the first gesture, never during the opening.
+
 ## Sound
 
 Sound is part of the interaction or it isn't there.
 
 - **Good samples or careful synthesis.** A recorded strike of a real bell (licensed, credited), or modal synthesis with the object's real partials (a bell has a hum, a prime, a tierce a minor third up, slow decay). A single sine with an envelope sounds like a test tone.
 - **Tied to the interaction:** the sound answers a gesture (a strike, a drag, a release) and its loudness and pitch follow it (harder strike, louder; bigger bell, lower).
+- **Design the voice, not the waveform.** Round 6's synth had the right controls and "worse sounds" than the no-skills page: four raw oscillators (sine, triangle, saw, square) through one low-pass filter that snapped open to 6–7 kHz with a resonant peak, dry. The page that sounded better capped its filter lower, used gentle resonance and fed a filtered delay. For any instrument voice:
+  - **Filter it.** Saw and square are raw material, not a sound: low-pass them, cutoff around 1.5–4 kHz for sustained voices (higher only for a short attack transient), resonance (Q) at 1 or below unless the resonance is the point.
+  - **Envelope everything.** Amplitude (attack 5–30ms so it doesn't click, a decay to a lower sustain, a release of a few hundred milliseconds) and the filter (opens on the attack, closes as the note sustains). A static tone sounds like a test signal.
+  - **Thicken by detuning, not by stacking raw shapes.** Two or three slightly detuned copies of one shape (±5–12 cents) with a slow drift read as an instrument; four different shapes summed read as a buzz.
+  - **Give it some space.** A short convolution reverb or a filtered feedback delay (low-passed around 2–3 kHz, 15–25% wet, feedback under 0.5) puts it in a room. Dry synth voices sound cheap.
+  - **Leave headroom.** Voices sum: scale each by the number playing, put a gentle compressor or limiter on the master, and keep peaks well below full scale. Check a full chord, not one note.
 - **Never on by default.** Start muted with a clear control; play only after a user gesture. Level well below full scale.
 - **Show it.** The round-4 writing site the rater scored 4 ("exciting, artsy, minimal") drew the clip's sound as a fine line along the photograph and turned it red as it played: sound you can see, quiet around the content.

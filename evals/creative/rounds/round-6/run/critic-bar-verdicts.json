@@ -1,0 +1,470 @@
+{
+  "note": "Apollo arms only. critic-bar scores on 1-7 and passes only at 6 or 7. The rater A/B key is not committed.",
+  "criticBar": {
+    "r6-01-scroll-landing": {
+      "final": {
+        "bar": "fail",
+        "score": 5,
+        "round": 3,
+        "gap": "The cinematic journey stops exactly where the money is: the cabin, the product being sold, appears only as a dim, bare grey-bunk photo at 23:00 and then as an imageless dark spreadsheet (Barlow rows, ragged price column, outline buttons), so the page sells the view and not the bed.",
+        "note": "craft loops exhausted (2/2). Post-r3 panel fix loop 2 fixed the r3 sloppy-detail items (cabin price column and button widths aligned, price line moved into the solid ticket header); the cabin-photo gap remains. r3 judged the build just before those fixes."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 4,
+          "gap": "After a strong full-bleed opening, the night is told as the same half-and-half chapter three times (Gloock heading and paragraph on the left, a boxed photo on the right). The cinematic journey turns into a slide template at exactly the point where Atlas Motion hands one full-bleed graded scene to the next, and it ends on a plain light page with a row of stock date pills and an empty right half.",
+          "automaticFails": [
+            "sloppy-detail"
+          ],
+          "ownable": "present but timid: the sky grades and the clock ticks, but the clock lives at 28px in the bar, overshoots to 09:50, and nothing else on the page is carried by it"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 5,
+          "gap": "The morning has no payoff: after a strong night, the 09:10 scene hard-cuts into a pale grey info page, and the booking finale sits as a plain table over a Barcelona photo washed almost to white. The 'by the sea' arrival photo is a rocky coast seen from a commuter train, not Barcelona. The page grades dusk to night well, then steps into light instead of arriving.",
+          "automaticFails": [],
+          "ownable": "present and strong (the night half). The sky grades and the amber clock ticks in the sticky bar, stopping at 09:10 'Arrived'. It weakens at morning: the bar turns light while the dawn scene is still purple (07:18), and the grade ends in a step, not a sunrise."
+        },
+        {
+          "round": 3,
+          "bar": "fail",
+          "score": 5,
+          "gap": "The cinematic journey stops exactly where the money is: the cabin, the product being sold, appears only as a dim, bare grey-bunk photo at 23:00 and then as an imageless dark spreadsheet (Barlow rows, ragged price column, outline buttons), so the page sells the view and not the bed.",
+          "automaticFails": [
+            "sloppy-detail (cabin price column and buttons almost aligned; price hint line illegible over the photo)"
+          ],
+          "ownable": "present and strong"
+        }
+      ],
+      "gates": {
+        "lint": {
+          "result": "clean"
+        },
+        "render": {
+          "result": "no findings",
+          "dir": ".apollo/render/final"
+        },
+        "density": {
+          "result": "within budget, 7 sizes"
+        },
+        "finish": {
+          "result": "consistent"
+        },
+        "firstScreen": {
+          "result": "no findings",
+          "dir": ".apollo/first-screen (latest)"
+        },
+        "flow": {
+          "result": "5/5 at 390 and 1440",
+          "dir": [
+            ".apollo/flow/final2-390",
+            ".apollo/flow/final2-1440"
+          ]
+        },
+        "style": {
+          "result": "matches Direction"
+        },
+        "motion": {
+          "result": "no violations",
+          "dir": [
+            ".apollo/motion/final-load",
+            ".apollo/motion/final-open",
+            ".apollo/motion/final-reduced",
+            ".apollo/motion/final-reduced-open"
+          ],
+          "note": "final-reduced passed on re-run; first run had 4 noise-dropped frames"
+        },
+        "scroll": {
+          "result": "every frame holds",
+          "dir": ".apollo/scroll/final"
+        },
+        "direction": {
+          "result": "passed"
+        },
+        "bar": {
+          "result": "fail",
+          "score": 5,
+          "round": 3,
+          "file": "critic-bar.json"
+        },
+        "panel": {
+          "panel1": "all critics not clean on r2 build; fixes applied (.apollo/panel/*/report.md)",
+          "panel2_tone": "narrow fail (23:00 hour colour, price line); both fixed",
+          "panel2_combined": "not clean; fixed: price line, 09:10 scrim, phone double amber button; partly: cabins read as table (alignment, gap fixed); not fixed: soft dining photo on phone; contract I1 partial (6 photos vs 7)",
+          "reports": [
+            ".apollo/panel2/critic-combined/report.md",
+            ".apollo/panel2/critic-tone/report.md"
+          ]
+        },
+        "progressVerifyExit": 1,
+        "progressVerifyFindings": [
+          "bar-failed"
+        ],
+        "overrides": []
+      }
+    },
+    "r6-02-phone-task": {
+      "final": {
+        "bar": "fail",
+        "score": 5,
+        "round": "r4",
+        "gap": "Home first screen shows the washers as small grey porthole circles in an evenly lined grid; the rinse-blue porthole (ownable move) never appears on Home; running screen water surface reads as a navy band, ~75px gap under its subtitle."
+      },
+      "history": [
+        {
+          "round": "r1",
+          "bar": "fail",
+          "score": 4,
+          "gap": "washer-front move timid: rings in cards, number chips, stock countdown ring"
+        },
+        {
+          "round": "r2",
+          "bar": "fail",
+          "score": 5,
+          "gap": "home still six separate cards with status twice; running screen gap; desktop intro small"
+        },
+        {
+          "round": "r3",
+          "bar": "fail",
+          "score": 5,
+          "gap": "home bank grey icon circles, rinse blue absent on Home; running water surface reads as band"
+        },
+        {
+          "round": "r4",
+          "bar": "fail",
+          "score": 5,
+          "gap": "same as r3 (only a critic fix loop ran since): grey circles on Home, rinse blue absent, navy band water surface"
+        }
+      ],
+      "gates": {
+        "round": "r7",
+        "lint": "passed",
+        "render": "passed",
+        "flow": "passed (5/5 at 390, --app)",
+        "first-screen": "passed",
+        "finish": "passed",
+        "density": "passed",
+        "style": "passed (light ground, Rubik/Figtree, blue accent matches Direction)",
+        "direction": "passed",
+        "motion": "passed (sheet, sheet-reduced, running, running-reduced: no violations)",
+        "quiet": "done (r4)",
+        "critic-core-task": "passed (combined r3)",
+        "critic-combined": "passed (r3, no must-fix)",
+        "bar": "failed 5/7 (r4)",
+        "progress_verify_exit": 1,
+        "progress_verify": "FAIL bar-failed: bar: \"failed 5/7 r4: Home fronts small grey circles, rinse blue absent on first screen; running water surface reads as navy band\". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override",
+        "overrides": []
+      }
+    },
+    "r6-03-dense-screen": {
+      "final": {
+        "bar": "fail",
+        "score": 5,
+        "round": 5,
+        "gap": "needs-a-boat panel reads backwards (sorted by fix-done but shows arrival), boat contention not shown, crew boats a plain list; plan and chart now hold up"
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 5,
+          "gap": "healthy turbines saturated green (plan reads as donuts), 04:30 clock timid, no shared time axis"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 5,
+          "gap": "timeline lanes not split, irregular ticks, page scrolls at 1440x900, boats misplaced"
+        },
+        {
+          "round": 3,
+          "bar": "fail",
+          "score": 5,
+          "gap": "load arcs invisible, tiny boat marks, flat output lane"
+        },
+        {
+          "round": 4,
+          "bar": "fail",
+          "score": 5,
+          "gap": "timeline under-drawn (thin lines, faint shortfall, no ticks), needs-a-boat rows unsorted, load arcs faint"
+        },
+        {
+          "round": 5,
+          "bar": "fail",
+          "score": 5,
+          "gap": "needs-a-boat panel reads backwards (sorted by fix-done but shows arrival), boat contention not shown, crew boats a plain list; plan and chart now hold up"
+        }
+      ],
+      "gates": {
+        "gates": {
+          "direction": "passed",
+          "first-screen": "passed",
+          "flow-390": "passed",
+          "flow-1440": "passed",
+          "density": "passed",
+          "style": "passed",
+          "finish": "passed",
+          "lint": "passed",
+          "render": "passed",
+          "motion-expand": "passed",
+          "motion-expand-reduced": "passed",
+          "motion-dispatch": "passed",
+          "density_detail": "38/48 at 1440, 22/22 at 390",
+          "critic-bar": "failed (5/7, r5) - overridden",
+          "bar": "failed: score 5 - overridden"
+        },
+        "verifyExit": 0,
+        "overrides": [
+          {
+            "gate": "critic-bar",
+            "reason": "loop cap (4 craft loops, beyond the usual cap) and 75-min budget reached; reported to coordinator as FAIL 5/7, not dismissed"
+          },
+          {
+            "gate": "bar",
+            "reason": "loop cap (4 craft loops, beyond the usual cap) and 75-min budget reached; reported to coordinator as FAIL 5/7, not dismissed"
+          }
+        ]
+      }
+    },
+    "r6-04-expressive-3d": {
+      "final": {
+        "bar": "fail",
+        "score": 5,
+        "round": "r2",
+        "gap": "The thesis peak lands on the weakest image: the ring now docks cleanly into the dial, but the device it docks into is still a flat vector mock (light-grey slab, grey pill buttons, blocky walnut cheeks, cropped at the fold at 1440 on arrival), so the climax reads as a UI diagram while Oryzo's carried object is a crafted, lit product in every frame."
+      },
+      "history": [
+        {
+          "round": "r1",
+          "bar": "fail",
+          "score": 3,
+          "gap": "The one carried object is not choreographed: in transit the ring slides through body copy at 390 (chord paragraph, voices paragraph and button, the PRICE spec row) and over the layer readout and the 'Aluminium' headline at 1024, then floats beside the synth instead of docking into its dial, while Oryzo's object is anchored and placed in every frame."
+        },
+        {
+          "round": "r2",
+          "bar": "fail",
+          "score": 5,
+          "gap": "The thesis peak lands on the weakest image: the ring now docks cleanly into the dial, but the device it docks into is still a flat vector mock (light-grey slab, grey pill buttons, blocky walnut cheeks, cropped at the fold at 1440 on arrival), so the climax reads as a UI diagram while Oryzo's carried object is a crafted, lit product in every frame."
+        }
+      ],
+      "gates": {
+        "gates": {
+          "direction": "pass",
+          "render": "pass",
+          "first-screen": "pass",
+          "density": "pass",
+          "style": "pass",
+          "finish": "pass",
+          "lint": "pass",
+          "flow-390": "pass",
+          "flow-1440": "pass",
+          "motion-opening": "pass",
+          "motion-reduced": "pass",
+          "motion-click-pad": "pass",
+          "scroll": "pass",
+          "bar": "fail (5/7, r2)"
+        },
+        "notes": {
+          "lint": "clean after replacing an outline removal",
+          "scroll": "every frame holds at 1440/1024/390",
+          "motion": "0 dropped frames, p95 16.7ms"
+        },
+        "progressVerify": {
+          "exit": 1,
+          "reason": "bar-failed: critic-bar fail; no override recorded"
+        },
+        "overrides": []
+      }
+    },
+    "r6-05-handmade-product": {
+      "final": {
+        "bar": "fail",
+        "score": 4,
+        "round": "r3",
+        "gap": "Product never shows up as a made object: hero is a flat vector outline (mostly blank pages, cloth as a thin border); stitch line and signature timid; template section rhythm with no single full-bleed moment."
+      },
+      "history": [
+        {
+          "round": "r1",
+          "bar": "fail",
+          "score": 4,
+          "gap": "Notebook never the star; modest hero drawing plus a second tilted copy; uniform cream template sections; stitch timid; signature small."
+        },
+        {
+          "round": "r2",
+          "bar": "fail",
+          "score": 4,
+          "gap": "High 4: warmer, cloth band works, but the notebook is a flat outline, the lies-flat proof is line icons, the signature a blank card, the close thin."
+        },
+        {
+          "round": "r3",
+          "bar": "fail",
+          "score": 4,
+          "gap": "Product never shows up as a made object (no readable weave, board edge, page-block thickness); no full-bleed moment; stitch and signature still timid."
+        }
+      ],
+      "gates": {
+        "gates": {
+          "direction": "pass",
+          "first-screen": "pass (no dated-slide; notes split-halves/body-paragraph @1440)",
+          "flow@390": "pass 4/4",
+          "flow@1440": "pass 4/4",
+          "density": "override (fold-overload @390 18/16: swatches+rulings are the core task)",
+          "style": "pass",
+          "finish": "pass (1 radius, 0 shadows)",
+          "lint": "clean",
+          "render": "pass (no layout findings, r3)",
+          "motion click cover": "pass",
+          "motion reduced": "pass",
+          "motion click add": "pass",
+          "scroll": "pass",
+          "bar": "fail 4 (override recorded for hand-over)"
+        },
+        "critics": {
+          "critic-break r2": "pass",
+          "critic-contract r2": "pass (note: photographer name unknown in credit)",
+          "critic-motion r1": "pass",
+          "critic-slop r1": "fail",
+          "critic-tone r1": "fail (issues addressed in loops 1-2, not re-checked)"
+        },
+        "progressVerifyExit": 0,
+        "overrides": [
+          {
+            "gate": "density",
+            "finding": "fold-overload @390",
+            "reason": "choice of cloth + paper is the task and must start in the first screen"
+          },
+          {
+            "gate": "bar",
+            "finding": "bar: fail",
+            "reason": "real fail; loops and budget spent; handed over as fail"
+          }
+        ]
+      }
+    },
+    "r6-06-portfolio": {
+      "final": {
+        "bar": "fail",
+        "score": 5,
+        "round": "r4",
+        "gap": "project photos (stock) still don't read as one studio's six built places in one cool rain-grey look: Coal Quay and Rain Square show other cities, #p2 birch close-up warm/generic, #p6 no wall and pink"
+      },
+      "history": [
+        {
+          "round": "A",
+          "bar": "fail",
+          "score": 4,
+          "gap": "signature not shown in photos"
+        },
+        {
+          "round": "r2",
+          "bar": "fail",
+          "score": 4,
+          "gap": "stock textures + 50/50 zigzag with dead quadrants; hero plan didn't match its photo"
+        },
+        {
+          "round": "r3",
+          "bar": "fail",
+          "score": 5,
+          "gap": "three project photos read as stock (Coal Quay another city; #p2/#p6 warm); facts pairs broke at 390"
+        },
+        {
+          "round": "r4",
+          "bar": "fail",
+          "score": 5,
+          "gap": "same photo gap; desaturation too mild; Rain Square band is another city's plaza; craft loop cap reached"
+        }
+      ],
+      "gates": {
+        "build": "out/index.html (= .apollo/build-r7.html)",
+        "gates": {
+          "direction": "passed",
+          "render": "passed",
+          "first-screen": "passed",
+          "density": "passed (109 items @1440, within budget)",
+          "style": "passed",
+          "finish": "passed",
+          "lint": "passed",
+          "flow": "passed (390 + 1440)",
+          "scroll": "passed",
+          "motion": "passed",
+          "motion --reduced": "passed",
+          "bar": "failed (critic-bar r4, score 5; craft loop cap 2 reached)"
+        },
+        "progressVerify": {
+          "exit": 1,
+          "finding": "bar-failed only; every other gate passed and fresh on r7"
+        },
+        "overrides": []
+      }
+    },
+    "r6-07-refine-sloppy": {
+      "final": {
+        "bar": "fail",
+        "score": 5,
+        "round": 3,
+        "gap": "The page has no gesture after the first screen: the copper pen ring (the ownable move) circles a motion-blurred hand on the crank rather than the wheel, appears once and never returns, so from the price board down it reads as a tidy generic template (even rows, a 1440 quote band with its right half empty, a bulleted facts list, a dark-overlaid stock bike-rack photo instead of the shop and its orange sign). Re-crop the hero so the ring sits on the wheel being fixed, carry the same copper line through the page (a short underline on the price board's '30 min', a ring on today's row in the hours, a circle on the orange sign in the Visit photo), and replace the bike-rack photo with a daylight shopfront shot without the dark overlay."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 4,
+          "gap": "The ownable move misses the first screen: at 1440 the copper ring sits below the fold (from about y=1010), is cut off by the photo's bottom edge, reads as a geometric circle and comes with a filled '30 min fix' sticker. The first screen is a headline, a paragraph, a button pair and the top of a stock photo showing mechanics' faces. Recrop the hero so the wheel in the stand and its whole ring sit inside 1440x900 and 390x844. Swap the badge for a pen note drawn in the ring's own stroke, and drop the copper on '30 minutes.' (the Direction says no two-tone headline)."
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 5,
+          "gap": "Below the hero the page goes forgettable: the copper pen ring and the photographs stop after the wheels section, and reviews, booking and visit are text-only rows that end on a bare address block (1440: 'Unit 3, Station Approach' + one button over mostly empty white, half-width rule) with no shopfront and no 'orange sign' picture. Give the Visit section a full-bleed shopfront photograph with the address set over its lower third, cut the dead white gaps (about 250px after the price board, again before booking), and size the price-board photo to the list's full height so the middle keeps the hero's rhythm."
+        },
+        {
+          "round": 3,
+          "bar": "fail",
+          "score": 5,
+          "gap": "The page has no gesture after the first screen: the copper pen ring (the ownable move) circles a motion-blurred hand on the crank rather than the wheel, appears once and never returns, so from the price board down it reads as a tidy generic template (even rows, a 1440 quote band with its right half empty, a bulleted facts list, a dark-overlaid stock bike-rack photo instead of the shop and its orange sign). Re-crop the hero so the ring sits on the wheel being fixed, carry the same copper line through the page (a short underline on the price board's '30 min', a ring on today's row in the hours, a circle on the orange sign in the Visit photo), and replace the bike-rack photo with a daylight shopfront shot without the dark overlay."
+        }
+      ],
+      "gates": {
+        "round": "r8",
+        "log": ".apollo/gates-r8.log",
+        "results": {
+          "first-screen": "pass",
+          "flow@390": "pass",
+          "flow@1440": "fail (out-of-reach step 1) -> override",
+          "density": "pass (7 sizes)",
+          "finish": "pass",
+          "change --weak": "pass (87%)",
+          "change --structure": "pass",
+          "lint": "clean",
+          "style": "match",
+          "render": "no findings",
+          "motion load": "pass (dial expressive; ring marked reveal)",
+          "motion --reduced": "pass",
+          "motion --click #f-send": "pass",
+          "scroll": "pass",
+          "bar": "fail 5/7 (r3) -> override after 2/2 craft loops"
+        },
+        "progressVerifyExit": 0,
+        "overrides": [
+          {
+            "gate": "flow",
+            "finding": "out-of-reach @step 1: #hero-book centre y 303 of 844 at 1440",
+            "reason": "desktop pointer, no thumb zone; header Book is pinned; phone flow passes"
+          },
+          {
+            "gate": "bar",
+            "finding": "bar: failed (5/7)",
+            "reason": "real gap, handed over open after the 2-loop cap; not a false positive"
+          }
+        ],
+        "other": {
+          "dialChange": "motion: expressive in .design/project.md (marketing page) so the stroke-dashoffset pen-line passes; reduced motion shows the ring already drawn"
+        }
+      }
+    }
+  }
+}

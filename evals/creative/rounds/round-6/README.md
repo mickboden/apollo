@@ -13,3 +13,23 @@ Seven hand-written cases (made with a small script, not the generator, so each a
 | r6-07-refine-sloppy | [Refine] "it looks sloppy and kind of cheap, make it look less sloppy" · Copperspoke Cycles (bike repair) · start page in `fixtures/site/` (rater has a Before view) | trustworthy shop, open, likely light |
 
 Recorded in `history.json` with `"seed": "round-6-hand"`. No brand from earlier rounds is reused.
+
+## Run
+
+Run on 2026-12-02: Apollo from `langdock/apollo-blind-round-6_2e6016fe` @ ea31688 (round-6 fixes plus the round-5 rater tooling, critic-bar on 1–7 with a pass only at 6 or 7) against a baseline with no Apollo and no design skills, same prompts, one Langdock sub-agent per arm, about six or seven running at a time on one shared host, 75-minute budget per arm. `run/` holds run.json, per-arm timings and the Apollo arms' critic-bar verdicts and gate results. The arm outputs are not committed. The blind rater was built with `node evals/rater.mjs build <runRoot> --round round6 --scale 7` (live pages, Desktop 1440, Laptop 1024, Phone 390, a Before view for r6-07). The A/B key, the scored result and `cli.mjs variety` on the Apollo outputs are held until the owner has rated.
+
+Deviations: runtime restarts killed arms and critics repeatedly (Apollo arms resumed 2–6 times each, baselines 0–4 times); two Apollo arms (r6-02, r6-06) lost their agent and were respawned to resume, never redo; Apollo arms did builder work in-thread and spawned only critics, ran no board or concept mock-ups (unattended), several used one combined critic instead of the full panel and ran the panel in parallel with critic-bar; r6-04 ran over the 75-minute budget (about 78 minutes, estimated); r6-03 ran four craft loops, past the usual cap; r6-01's cinematic motion dial was not accepted by the CLI and fell back to calm; the sandbox clock was unreliable across restarts, so minutes are the arms' own estimates.
+
+### Apollo gate status (final build, critic-bar 1–7)
+
+| Case | Bar (rounds → final) | progress verify | Remaining gap (critic-bar) |
+|---|---|---|---|
+| r6-01-scroll-landing | 4 → 5 → 5, fail 5 (r3) | exit 1 on the bar, no override; small fixes landed after r3 | the cabin, the thing sold, shows only as a dim bunk photo and a spec table |
+| r6-02-phone-task | 4 → 5 → 5 → 5, fail 5 (r4) | exit 1 on the bar | the washer portholes on Home are timid |
+| r6-03-dense-screen | 5 in all five rounds, fail 5 | exit 0, bar overridden at the loop cap (four craft loops) | the "needs a boat" dispatch panel reads backwards |
+| r6-04-expressive-3d | 3 → 5, fail 5 (r2) | exit 1 on the bar; one combined critic | the synth reads as a flat vector mock-up |
+| r6-05-handmade-product | 4 in all three rounds, fail 4 | exit 0, bar and density overridden; slop and tone critics not re-checked | the notebook never looks like a real made object |
+| r6-06-portfolio | 4 → 4 → 5 → 5, fail 5 (r4) | exit 1 on the bar | the stock photos do not read as one studio's places |
+| r6-07-refine-sloppy | 4 → 5 → 5, fail 5 (r3) | exit 0, bar and flow 1440 overridden; change 87%; motion dial expressive | the lower half is forgettable |
+
+No Apollo arm passed critic-bar (6 or 7) in round 6.

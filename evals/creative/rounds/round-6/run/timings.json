@@ -1,0 +1,175 @@
+{
+  "note": "Per arm, from each arm timing.json and PROGRESS.md. Arms ran as Langdock sub-agents on one shared host, about 6-7 at a time, under frequent runtime restarts; the sandbox clock was not reliable across restarts, so minutes are the arms' own estimates. Budget 75 minutes per arm.",
+  "cases": {
+    "r6-01-scroll-landing": {
+      "apollo": {
+        "started": "2026-12-02T13:57:42Z",
+        "finished": "2026-12-02T14:45:00Z",
+        "minutesActive": 47,
+        "resumes": 6,
+        "deviations": [
+          "builder/screens work done in this thread (restart risk); critics as fresh sub-agents",
+          "concept round collapsed to one direction (unattended, no board)",
+          "Scout via Unsplash in workspace browser (scripted fetch blocked)",
+          "six runtime restarts (≈14:05, ≈14:18, during craft loop 1, ≈14:30, ≈14:37, ≈14:38); resumed from PROGRESS, never redone",
+          "the cinematic motion dial was invalid in the CLI; fell back to calm",
+          "panel ran in parallel with bar r2 rather than after a bar pass",
+          "craft loop 2 and panel fix loop 1 combined into one edit pass",
+          "final small fixes (panel fix loop 2) landed after bar r3, which judged a slightly older build",
+          "6 photos against a contract line of 7 (brief cap of 8 or fewer met)",
+          "bar never passed; delivered at fail 5/7 with no override"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T13:57:00Z",
+        "finished": "2026-12-02T14:12:30Z",
+        "minutesActive": 16,
+        "resumes": 1,
+        "deviations": [
+          "Wrote a small CDP screenshot helper in ./tools (no puppeteer available)."
+        ]
+      }
+    },
+    "r6-02-phone-task": {
+      "apollo": {
+        "started": "2026-12-02T13:57:42Z",
+        "finished": "2026-12-02T14:32:57Z",
+        "minutesActive": 40,
+        "resumes": 2,
+        "deviations": [
+          "builder work in thread (no screens sub-agent)",
+          "concept board skipped: unattended, one direction committed",
+          "runtime restart mid-build; resumed from PROGRESS",
+          "critics: critic-bar separate fresh sub-agent + ONE combined critic (slop/motion/break/contract/core-task/tone) instead of four parallel, for the 75-min budget",
+          "second runtime restart after critic-bar r3; resumed from PROGRESS",
+          "third runtime restart during critic-bar r4 wait; resumed",
+          "bar handed over failing: both craft loops used, no third (rule)"
+        ],
+        "respawn": "original arm agent killed in a runtime restart; respawned once to resume (never redo)"
+      },
+      "baseline": {
+        "started": "2026-12-02T13:57:47Z",
+        "finished": "2026-12-02T14:27:00Z",
+        "minutesActive": 29,
+        "resumes": 0,
+        "deviations": []
+      }
+    },
+    "r6-03-dense-screen": {
+      "apollo": {
+        "started": "2026-12-02T13:57:44Z",
+        "finished": "2026-12-02T14:44:54Z",
+        "minutesActive": 48,
+        "resumes": 5,
+        "deviations": [
+          "lean mode: 2 concepts as written directions, no rendered mockups/board (unattended, 75-min budget)",
+          "screens specialist work done in-thread; only critics spawned as sub-agents",
+          "critic-bar and combined critic spawned in parallel instead of bar first",
+          "5 runtime restarts, resumed in-thread each time",
+          "4 craft loops total, beyond the usual cap",
+          "written overrides for critic-bar and bar gates (final 5/7 FAIL)"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T14:06:18Z",
+        "finished": "2026-12-02T14:14:10Z",
+        "minutesActive": 8,
+        "resumes": 0,
+        "deviations": []
+      }
+    },
+    "r6-04-expressive-3d": {
+      "apollo": {
+        "started": "2026-12-02T13:57:45Z",
+        "finished": "2026-12-02T14:30:00Z",
+        "minutesActive": 78,
+        "resumes": 3,
+        "deviations": [
+          "builder/specialist work done in-thread (no screens/motion sub-agents)",
+          "single concept, no concept board (unattended)",
+          "combined critic instead of four-critic panel (75-min budget)",
+          "three runtime restarts and resumes; the clock reset each time, so minutesActive is an estimate",
+          "craft loop 1 only: budget spent before a second loop on the r2 gap"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T14:12:44Z",
+        "finished": "2026-12-02T14:22:14Z",
+        "minutesActive": 10,
+        "resumes": 1,
+        "deviations": [
+          "runtime restart at ~14:18 after v1 was written; resumed from PROGRESS.md"
+        ]
+      }
+    },
+    "r6-05-handmade-product": {
+      "apollo": {
+        "started": "2026-12-02T14:22:19Z",
+        "finished": "2026-12-02T15:00:24Z",
+        "minutesActive": 62,
+        "resumes": 6,
+        "deviations": [
+          "builder work in-thread, only critics spawned",
+          "concepts chosen internally without board/mockups (unattended, time)",
+          "critic panel merged into 2 sub-agents (slop+tone; break+contract+motion) to limit restart exposure; critic-bar separate and fresh",
+          "photographer name for Pexels 31435379 not retrievable (Pexels/Unsplash block automated reads); credit comment names the Pexels page instead"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T14:14:13Z",
+        "finished": "2026-12-02T14:27:50Z",
+        "minutesActive": 55,
+        "resumes": 4,
+        "deviations": [
+          "wall clock in sandbox advanced less than active work; minutesActive estimated from work done"
+        ]
+      }
+    },
+    "r6-06-portfolio": {
+      "apollo": {
+        "started": "2026-12-02T14:28:14Z",
+        "finished": "2026-12-02T15:21:00Z",
+        "minutesActive": 53,
+        "resumes": 3,
+        "deviations": [
+          "concepts in-thread, no board (unattended)",
+          "builder/specialist work in-thread; only critics spawned",
+          "critic-bar r3 small fixes applied after the last craft loop, re-checked by a fresh critic-bar r4"
+        ],
+        "respawn": "original arm agent killed in a runtime restart; respawned once to resume (never redo)"
+      },
+      "baseline": {
+        "started": "2026-12-02T14:22:29Z",
+        "finished": "2026-12-02T14:30:52.817Z",
+        "minutesActive": 55,
+        "resumes": 3,
+        "deviations": [
+          "Unsplash photo pages blocked by bot protection; used Pexels (allowed host) instead"
+        ]
+      }
+    },
+    "r6-07-refine-sloppy": {
+      "apollo": {
+        "started": "2026-12-02T14:31:11Z",
+        "finished": "2026-12-02T15:19:35Z",
+        "minutesActive": 49,
+        "resumes": 3,
+        "deviations": [
+          "screens/builder specialist work done in this thread (restart risk)",
+          "options/board skipped (unattended)",
+          "combined slop critic and critic-bar r1 run in parallel instead of tone before bar",
+          "bar handed over failed (5/7) after the 2 craft loops, with an override recorded so verify could close"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T14:22:33Z",
+        "finished": "2026-12-02T14:32:37Z",
+        "minutesActive": 38,
+        "resumes": 3,
+        "deviations": [
+          "Runtime restarted 3 times; resumed from PROGRESS.md each time. Screenshot helper scripts kept in /tmp/cs (scratch, outside project root)."
+        ]
+      }
+    }
+  }
+}

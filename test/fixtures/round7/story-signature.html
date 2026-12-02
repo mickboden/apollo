@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Night train</title>
+<style>body{margin:0;font:16px system-ui;color:#fff;background:linear-gradient(#0D1123,#3A2F55 30%,#C98A6B 60%,#E9D9C0 85%,#F3EEE4)}
+section{height:900px;display:flex;align-items:center;padding:0 80px}h1{font-size:64px}
+#train{position:fixed;left:0;top:300px;width:600px;height:220px;background:#2B2B2B;border-radius:24px;will-change:transform}</style></head><body>
+<div id="train" data-motion="signature"></div>
+<section><h1>Night</h1></section><section><h1>Dawn</h1></section><section><h1>Mountains</h1></section><section><h1>Sea</h1></section>
+<script>const t=document.getElementById('train');const f=()=>{const p=scrollY/(document.documentElement.scrollHeight-innerHeight||1);t.style.transform='translateX('+Math.round(p*800)+'px)';};addEventListener('scroll',f);f();</script>
+</body></html>

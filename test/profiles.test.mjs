@@ -84,15 +84,22 @@ test('malformed front-matter → notice and that layer\'s dials ignored', () => 
   assert.equal(ctx.dials.motion, 'calm');
 });
 
-test('invalid dial value → notice, value ignored', () => {
+test('invalid dial value → error, value not applied; a synonym maps to its dial', () => {
   const p = tmp();
   mkdirSync(join(p, '.design'));
   writeFileSync(join(p, '.design/project.md'), '---\ndials:\n  motion: wild\n  creativity: 9\n---\n');
   const ctx = loadContext({ projectDir: p, root });
   assert.equal(ctx.dials.motion, 'calm');
   assert.equal(ctx.dials.creativity, 4);
-  assert.ok(ctx.notices.some((n) => /motion: wild/.test(n)));
-  assert.ok(ctx.notices.some((n) => /creativity: 9/.test(n)));
+  assert.ok(ctx.errors.some((n) => /motion: wild/.test(n)));
+  assert.ok(ctx.errors.some((n) => /creativity: 9/.test(n)));
+  const q = tmp();
+  mkdirSync(join(q, '.design'));
+  writeFileSync(join(q, '.design/project.md'), '---\ndials:\n  motion: cinematic\n---\n');
+  const c2 = loadContext({ projectDir: q, root });
+  assert.equal(c2.dials.motion, 'showcase');
+  assert.deepEqual(c2.errors, []);
+  assert.ok(c2.notices.some((n) => /cinematic read as showcase/.test(n)));
 });
 
 const cli = (...a) => spawnSync(process.execPath, [join(here, '../scripts/cli.mjs'), ...a], { encoding: 'utf8', env: { ...process.env, APOLLO_PROFILES_DIR: root } });

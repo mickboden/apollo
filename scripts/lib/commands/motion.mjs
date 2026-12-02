@@ -2,14 +2,25 @@ import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { measureMotion } from '../motion.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
-import { loadContext } from '../profiles.mjs';
+import { loadContext, normaliseDial } from '../profiles.mjs';
 import { parseArgs } from '../args.mjs';
 
 export async function run(argv) {
   const { flags, positionals } = parseArgs(argv, { string: ['click', 'hover', 'eval', 'ms', 'project', 'out', 'dial'], boolean: ['reduced', 'json'] });
   if (!positionals[0]) { console.error('Usage: motion <url|file> [--click sel|--hover sel|--eval js] [--ms 2000] [--reduced] [--dial calm] [--project dir] [--json]'); return 2; }
   const trigger = flags.click ? { type: 'click', selector: flags.click } : flags.hover ? { type: 'hover', selector: flags.hover } : flags.eval ? { type: 'eval', expr: flags.eval } : { type: 'load' };
-  const dial = flags.dial || loadContext({ projectDir: flags.project || process.cwd() }).dials.motion;
+  // The dial: --dial or the project's, normalised (cinematic, journey, scroll story → showcase). An
+  // unknown value stops the run instead of falling back to calm.
+  let dial;
+  if (flags.dial) {
+    const n = normaliseDial('motion', flags.dial);
+    if (n.error) { console.error(`motion not run: ${n.error}`); return 2; }
+    dial = n.value;
+  } else {
+    const ctx = loadContext({ projectDir: flags.project || process.cwd() });
+    if (ctx.errors.length) { console.error(`motion not run: ${ctx.errors.join('; ')}`); return 2; }
+    dial = ctx.dials.motion;
+  }
   try {
     const outDir = flags.out || join('.apollo/motion', new Date().toISOString().replace(/[:.]/g, '-'));
     const r = await measureMotion(positionals[0], { trigger, dial, durationMs: Number(flags.ms || 2000), reducedMotion: !!flags.reduced, outDir });

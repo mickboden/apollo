@@ -15,6 +15,8 @@ Exemptions (any dial): mark an element with `data-motion="opening"` or `data-mot
 
 The motion CLI enforces exactly this table.
 
+**Words for the dial.** Briefs say *cinematic*, *journey*, *scroll story*, *scrollytelling*, *filmic* or *immersive*. Each of these means `showcase`. The CLI reads them as showcase and says so. A value it doesn't know is an error (exit 2), never a quiet fall back to `calm`. In round 6 the night-train brief's "cinematic" fell back to calm, and the page was judged by working-UI limits.
+
 ## Openings
 
 **Openings default to `showcase` energy and creativity 4,** whatever the project's dial says for its working UI. An opening is a showcase moment: it's the one place the product gets to perform. A calm fade is not an opening.
@@ -26,6 +28,18 @@ The motion CLI enforces exactly this table.
 - About 2–3s in total, once per session, skippable, `data-motion="opening"`.
 - **The memory test:** would someone remember it an hour later and describe it to a colleague? "It faded in nicely" fails. Rework until the answer is a specific image.
 - Smoothness still applies: measure it with `cli.mjs motion`.
+
+## Signature motion
+
+Every `showcase` page and every scroll story has **one signature animation tied to the concept**. It is written in the Direction as SIGNATURE-MOTION before the build and marked `data-motion="signature"` in it. It carries the idea across the story: the train crossing the map as you read the night, the notebook opening page by page, the synth's sound drawn live as you scroll. It is big, at least a tenth of the viewport. It keeps moving across at least a third of the scroll range, or it plays in real time. These are not a signature: a clock in the header, a one-shot push-in on the hero, a sky that changes colour, block reveals.
+
+In round 6 the night-train page (the only loss) had a small header clock and a hero push-in and nothing else. The rater: "there is no good animation". The no-skills page, with a train moving through the scenes, won.
+
+## Scene transitions
+
+**Every scene change is designed.** A scroll story is a sequence of scenes, and each hand-over is part of the film. It can be a match cut on a shape, a mask wipe using a form from the scene (a window, a page edge), a pinned cross-fade, a scroll-linked colour morph, or an object that crosses the seam. Write the device per change in the Direction's TRANSITIONS line. A photograph that stops dead on a flat block is a hard cut, and so is a full-width straight edge where the colour jumps. Round 6's night train had eight of them: "the transitions are awful".
+
+`cli.mjs scenes <url or file>` checks both on showcase and scroll-story pages. It fails `no-signature-motion` when nothing big keeps moving through the story (or the marked element doesn't move), and `hard-cut-scenes` at two or more hard cuts (full-width edges, fixed chrome excluded). On round 6 it failed the night-train page on both rules and passed both synth pages, whose canvases run in real time with no hard seams.
 
 ## Content that changes place animates
 

@@ -75,3 +75,53 @@ test('cli palette: an AI-default page fails, a sourced page passes, a guess page
   assert.match(same.stdout, /predictable-palette/);
   assert.equal(cliRun('palette').status, 2);
 });
+
+// --- motion: dial words, signature, seams ------------------------------------------------------
+import { normaliseDial } from '../scripts/lib/profiles.mjs';
+import { checkMotionDirection } from '../scripts/lib/style.mjs';
+import { judgeSignature, judgeSeams } from '../scripts/lib/scenes.mjs';
+
+test('dials: cinematic, journey and scroll story mean showcase; an unknown value is an error, not calm', () => {
+  for (const w of ['cinematic', 'journey', 'scroll story', 'Scrollytelling', 'filmic']) assert.equal(normaliseDial('motion', w).value, 'showcase', w);
+  assert.equal(normaliseDial('motion', 'calm').value, 'calm');
+  assert.match(normaliseDial('motion', 'wild').error, /invalid dial value motion: wild/);
+  const r = cliRun('motion', join(FX, 'sourced.html'), '--dial', 'wild');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /invalid dial value/);
+});
+
+test('direction: a cinematic brief needs the showcase dial, a SIGNATURE-MOTION and designed TRANSITIONS', () => {
+  const f = { MOOD: 'night to dawn, cinematic', SUBJECT: 'a night train from Amsterdam to Barcelona', MOTION: 'calm, exact and quiet' };
+  assert.deepEqual(rules(checkMotionDirection(f, { dial: 'calm' })), ['direction-motion-dial', 'direction-signature-motion', 'direction-transitions']);
+  const good = { ...f, MOTION: 'cinematic and scroll-driven', 'SIGNATURE-MOTION': 'the train crosses the route map from Amsterdam to Barcelona as you scroll through the night',
+    TRANSITIONS: 'each scene hands over through the train window: a mask wipe on the window frame, then a pinned cross-fade from night to dawn' };
+  assert.deepEqual(checkMotionDirection(good, { dial: 'showcase' }), []);
+  assert.deepEqual(rules(checkMotionDirection({ ...good, TRANSITIONS: 'fade-ins on scroll' }, { dial: 'showcase' })), ['direction-transitions']);
+  assert.deepEqual(rules(checkMotionDirection({ ...good, 'SIGNATURE-MOTION': 'nice motion' }, { dial: 'showcase' })), ['direction-signature-motion']);
+  assert.deepEqual(checkMotionDirection({ MOOD: 'calm, light', MOTION: 'calm' }, { dial: 'calm' }), [], 'not a story');
+});
+
+test('scenes: a one-shot or fixed layer is not a signature; a scrubbed object over the story is; hard seams count, fixed chrome does not', () => {
+  const el = (o) => ({ area: 0.3, top: 100, w: 600, h: 300, t: 'none', o: '1', clip: 'none', tag: 'div', sel: 'div.train', anim: 0, ...o });
+  const stops = (f) => [0, 1000, 2000, 3000, 4000].map((y, i) => ({ y, els: { 1: f(i, y) } }));
+  assert.equal(judgeSignature(stops(() => el({})), { maxScroll: 4000 }).findings.length, 1, 'fixed and still');
+  assert.equal(judgeSignature(stops((i) => el({ area: 1, o: String(i / 4) })), { maxScroll: 4000 }).findings.length, 1, 'a sky that fades');
+  assert.deepEqual(judgeSignature(stops((i) => el({ t: `matrix(1,0,0,1,${i * 200},0)` })), { maxScroll: 4000 }).findings, [], 'scrubbed transform');
+  assert.deepEqual(judgeSignature(stops((i, y) => el({ top: 100 - y * 0.4 })), { maxScroll: 4000 }).findings, [], 'parallax');
+  assert.equal(judgeSignature(stops((i, y) => el({ top: 100 - y })), { maxScroll: 4000 }).findings.length, 1, 'normal flow');
+  assert.deepEqual(judgeSignature(stops(() => el({ tag: 'canvas', area: 1 })), { maxScroll: 4000, pixels: { 1: 0.2 } }).findings, [], 'real-time canvas');
+  const shots = [0, 450, 900, 1350].map((y) => ({ y, edges: [{ y: 32, share: 1, mean: 200 }] }));
+  assert.deepEqual(judgeSeams(shots, { scale: 0.5 }).cuts, [], 'a header edge in every shot is chrome');
+  shots[1].edges.push({ y: 200, share: 0.95, mean: 150 }); shots[2].edges.push({ y: 300, share: 0.95, mean: 150 });
+  assert.deepEqual(rules(judgeSeams(shots, { scale: 0.5 }).findings), ['hard-cut-scenes']);
+});
+
+test('cli scenes: hard-cut sections with nothing moving fail; a scrubbed signature over a gradient passes', { skip: skipChrome, timeout: 120000 }, () => {
+  const bad = cliRun('scenes', join(FX, 'story-hardcut.html'));
+  assert.equal(bad.status, 1, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /no-signature-motion/);
+  assert.match(bad.stdout, /hard-cut-scenes/);
+  const good = cliRun('scenes', join(FX, 'story-signature.html'));
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+  assert.match(good.stdout, /div#train \(marked\)/);
+});

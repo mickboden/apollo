@@ -309,7 +309,33 @@ export function checkDirection(fields, { brief = '' } = {}) {
     if (cue.size && !reason.some((w) => cue.has(w))) add('direction-ground', 'GROUND is dark but its reason names nothing from the brief; dark has to be earned by the subject, the medium or the scene (style.md, "Toolbox")');
   }
   out.push(...checkPaletteSource(fields));
+  out.push(...checkMotionDirection(fields, { brief }));
   out.push(...checkTone(fields));
+  return out;
+}
+
+// --- Story motion (motion-standard.md, "Signature motion" and "Scene transitions") -------------
+// Round 6, r6-01: a "cinematic" night-train brief got the calm dial, no signature animation and hard
+// cuts between its scenes; it was the round's only loss. A brief or Direction that asks for a film,
+// a journey or a scroll story needs the showcase dial, one SIGNATURE-MOTION tied to the concept and
+// a TRANSITIONS line saying how each scene hands over to the next.
+export const STORY_WORDS = /\b(cinematic|journey|scroll[- ]?(story|stories|driven|telling)|scrollytelling|filmic|film[- ]like|immersive|chapters?|scenes?)\b/i;
+const MOTION_TERM = /\b(train|car|boat|ship|plane|line|path|route|map|object|product|book|page|ink|stroke|camera|light|sun|moon|sky|horizon|wheel|logo|mark|letter|word|type|hand|thread|needle|card|device|record|wave|sound|particle|model|bike|cabin|window)\b/i;
+const GENERIC_TRANSITION = /^\s*(fade|fades|fade[- ]ins?|fade[- ]ups?|reveal|reveals|slide[- ]ups?|smooth|subtle|on scroll|scroll reveals?)([\s,]+(fade|fades|fade[- ]ins?|fade[- ]ups?|reveal|reveals|slide[- ]ups?|smooth|subtle|on|scroll|and|in|up|with|the|sections?))*\s*\.?\s*$/i;
+export function checkMotionDirection(fields, { brief = '', dial } = {}) {
+  const out = [];
+  if (!fields) return out;
+  const asked = STORY_WORDS.test(`${brief} ${fields.MOOD || ''} ${fields.MEDIUM || ''}`) && /\b(cinematic|journey|scroll|filmic|immersive|film)\b/i.test(`${brief} ${fields.MOOD || ''} ${fields.MEDIUM || ''} ${fields.MOTION || ''}`);
+  const story = asked || /\b(cinematic|journey|scroll[- ]?(story|driven|telling)|scrollytelling|filmic|showcase)\b/i.test(fields.MOTION || '');
+  if (asked && fields.MOTION && /^\s*(still|calm|quiet|subtle|exact)\b/i.test(fields.MOTION)) out.push({ rule: 'direction-motion-dial', detail: `the brief asks for a film, a journey or a scroll story, but MOTION reads "${fields.MOTION.slice(0, 40)}"; story motion is the showcase dial (dials.md: cinematic, journey and scroll story mean showcase)` });
+  if (asked && dial && dial !== 'showcase') out.push({ rule: 'direction-motion-dial', detail: `the brief asks for a film, a journey or a scroll story, but the project's motion dial is ${dial}; set motion: showcase (cinematic, journey and scroll story mean showcase)` });
+  if (!story) return out;
+  const sig = (fields['SIGNATURE-MOTION'] || '').trim();
+  if (!sig) out.push({ rule: 'direction-signature-motion', detail: 'a scroll story or showcase page needs a SIGNATURE-MOTION line: the one animation tied to the concept that carries through the story (the train crossing the map as you scroll, the notebook opening page by page), what moves, over which scenes. A clock in the header or a one-shot opening is not it (motion-standard.md, "Signature motion")' });
+  else if (sig.split(/\s+/).length < 8 || !MOTION_TERM.test(sig) && !(fields.SUBJECT || '').split(/\W+/).filter((w) => w.length > 3).some((w) => sig.toLowerCase().includes(w.toLowerCase()))) out.push({ rule: 'direction-signature-motion', detail: `SIGNATURE-MOTION ("${sig.slice(0, 60)}") does not name a thing from the subject that moves and where; write what moves, how, and across which scenes` });
+  const tr = (fields.TRANSITIONS || '').trim();
+  if (!tr) out.push({ rule: 'direction-transitions', detail: 'a scroll story or showcase page needs a TRANSITIONS line: how each scene hands over to the next (a match cut, a mask wipe on a shape from the scene, a pinned cross-fade, a scroll-linked colour morph, an object crossing the seam). Hard cuts between scenes failed round 6 (motion-standard.md, "Scene transitions")' });
+  else if (GENERIC_TRANSITION.test(tr) || tr.split(/\s+/).length < 6) out.push({ rule: 'direction-transitions', detail: `TRANSITIONS ("${tr.slice(0, 60)}") is a stock reveal, not a designed hand-over; name the device per scene change (match cut, mask, pinned cross-fade, colour morph, an object crossing the seam)` });
   return out;
 }
 

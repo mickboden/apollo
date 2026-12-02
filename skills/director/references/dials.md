@@ -36,6 +36,8 @@ The ground (light, mid or dark) is not a dial default: it is picked per brief in
 
 `still`, `calm`, `expressive`, `showcase`. Exact limits in motion-standard.md; the motion gate enforces them.
 
+Words that map to a value: *cinematic*, *journey*, *scroll story*, *scrollytelling*, *scroll-driven*, *filmic*, *immersive* and *theatrical* mean `showcase`. *Lively*, *playful* and *springy* mean `expressive`. *Quiet*, *subtle* and *soft* mean `calm`, and *none* and *static* mean `still`. Any other value is an error (exit 2 from `context`, `motion` and `direction`), never a silent fall back to the default. A showcase page or scroll story also needs SIGNATURE-MOTION and TRANSITIONS lines in the Direction (motion-standard.md).
+
 ## density (default `balanced`)
 
 | Value | Output |

@@ -16,9 +16,13 @@ Recorded in `history.json` with `"seed": "round-5-hand"`.
 
 ## Run
 
-Run on 2026-12-01: Apollo from `langdock/apollo-round5-fixes` @ 3c2909f against a baseline with no Apollo and no design skills, same prompts, one Langdock sub-agent per arm, all 14 in parallel on one shared host. `run/` holds run.json, per-arm timings, the Apollo arms' critic-bar verdicts and gate results, and `cli.mjs variety` on the seven Apollo outputs. The arm outputs are not committed. The A/B key is not committed until the owner has rated. The blind rater was built with `node evals/rater.mjs build <runRoot> --round round5`.
+Run on 2026-12-01: Apollo from `langdock/apollo-round5-fixes` @ 3c2909f against a baseline with no Apollo and no design skills, same prompts, one Langdock sub-agent per arm, all 14 in parallel on one shared host. `run/` holds run.json, per-arm timings, the Apollo arms' critic-bar verdicts and gate results, and `cli.mjs variety` on the seven Apollo outputs. The arm outputs are not committed. The blind rater was built with `node evals/rater.mjs build <runRoot> --round round5`. After the owner rated, the A/B key (`run/sheets-key.json`) and the scored result (`run/rater-result.json`, from `node evals/rater.mjs score <runRoot> --label round5-fixes`) were committed.
 
 Deviations: runtime restarts roughly every 10–30 minutes killed arms and critics repeatedly; Apollo arms did builder work in-thread and spawned only critics; two Apollo arms (several times each) and one baseline arm were respawned to resume (never redo); the sandbox clock was unreliable across restarts, so minutes are the arms' own estimates; motion measurements were noisy under load and were re-run once where they failed; image hosts blocked automated lookups, so some arms on both sides used fewer or no photographs.
+
+### Result (rated blind, 1–5 scale, the last round on it)
+
+Apollo won 6, lost 0, tied 1 (r5-04). Both weak 2/7 (r5-01, r5-04). Shippable 0/7. Mean score Apollo 3.14, no Apollo 2.14; on 0–1, `(s − 1) / (scale − 1)`, 0.54 and 0.29. No winner was scored below its loser. Apollo per case: 2, 4, 3, 2, 4, 4, 3; no Apollo: 2, 2, 2, 2, 2, 3, 2. critic-bar's final scores were exact on 4/7 and within one point on 7/7, but its two passes (r5-05, r5-06 at 4) did not ship; from round 6 the rater and critic-bar score 1–7 and pass only at 6 or 7.
 
 ### Apollo gate status (final build)
 

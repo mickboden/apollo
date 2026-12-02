@@ -13,3 +13,30 @@ Each prompt.md is a casual request in the owner's voice plus the unattended prea
 | r7-05-handmade-brand | [New] hand-made / painted brand page · Gullsby's (seafront ice cream parlour with a hand-painted flavour board) · today's flavours, hours, order a tub | hand-made or painted, warm, light |
 | r7-06-refine-cheap | [Refine] "looks cheap and a bit of a mess, make it less cheap and less sloppy" · Pebbleford Vets (family vet practice) · start page in `fixtures/site/` (rater has a Before view) | trustworthy local practice; style open, likely light |
 | r7-07-product-ui | [New] product-UI screen · Quillon (on-air desk for a small radio station) · what's playing, time to the mic, what's next, callers, at a glance in a dim studio | dark or mid, quiet, exact |
+
+## Run
+
+Run on 2026-12-02: Apollo from `langdock/apollo-blind-round-7` @ 8b400cf (the round-7 method plus a required `data-signature` mark in the build contract), installed from a snapshot of the plugin tree, against a baseline with no Apollo and no design skills. Same prompts, one Langdock sub-agent per arm, about six to eight running at a time on one shared host, 75-minute budget per arm. `run/` holds run.json, per-arm timings and deviations, and the Apollo arms' critic-bar verdicts (1–7) and gate results. The arm outputs are not committed. The blind rater was built with `node evals/rater.mjs build <runRoot> --round round7 --scale 7`: live pages, Desktop 1440, Laptop 1024, Phone 390, and a Before view for r7-06. Every page was checked in Chrome at all three sizes, scrolled through, standalone and inside the rater. The A/B key, the scores and `cli.mjs variety` on the Apollo outputs are held until the owner has rated.
+
+Deviations:
+- Runtime restarts during the run. Apollo arms resumed 0–3 times, baselines 0–2 times. The r7-01 Apollo arm lost its agent after craft loop 2; a fresh agent resumed, never redid, and applied the motion critic's performance fixes.
+- Apollo arms did builder work in-thread and spawned only critics. They ran no board or concept mock-ups because the run was unattended. Several used lean or combined critic panels; r7-05 skipped the panel.
+- r7-05 first handed over at critic-bar 3 with fixes no critic had checked. The coordinator sent it back for one more craft loop and a critic-bar re-run.
+- r7-07 ran over budget (about 82 minutes).
+- In r7-01 and r7-04 the last build was not re-judged by critic-bar after small post-loop fixes.
+- Photo sites blocked scripted access, so some arms looked up Unsplash credits in the workspace browser or found photo IDs through web search.
+- The sandbox clock was unreliable across restarts, so minutes are estimates.
+
+### Apollo gate status (final build, critic-bar 1–7)
+
+| Case | Bar (rounds → final) | progress verify | Remaining gap (critic-bar) |
+|---|---|---|---|
+| r7-01-scroll-story | 3 → 5, fail 5 (r2) | exit 1 on repeat-gap; bar, render, scenes, style and imagery overridden in writing | the night half can read as a particle effect on dark rather than light in the water (loop-2 build not re-judged) |
+| r7-02-phone-app | 3 → 4, fail 4 (r2) | exit 1 on the bar and repeat-gap | the signature tool drawings are small, blunt one-colour stamps; secondary screens generic |
+| r7-03-product-page | 4 in all five rounds, fail 4 | exit 1 on the bar and repeat-gap | the product reads as a drawing, not a real object; closing run is template |
+| r7-04-expressive-motion | 5 → 5, fail 5 (r2) | exit 1 on the bar; scroll overridden | the signature shrinks in the last third, weakest at the ticket desk |
+| r7-05-handmade-brand | 3 → 4, fail 4 (r2) | exit 1 on the bar; style and motion opening overridden | the painted surface reads as a digital filter; below it the page falls back to template |
+| r7-06-refine-cheap | 4 → 5 → 4, fail 4 (r3) | exit 1 on repeat-gap; bar overridden at the loop cap; change 92% | the signature reads as a stock image mask; its echo repeats rather than climaxes |
+| r7-07-product-ui | 4 → 5, fail 5 (r2) | exit 1 on the bar and repeat-gap | the key controls sit beside the main instrument instead of being part of it |
+
+No Apollo arm passed critic-bar (6 or 7) in round 7. No result yet: waiting for the owner's blind rating.

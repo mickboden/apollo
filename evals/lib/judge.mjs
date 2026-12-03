@@ -1,0 +1,132 @@
+// The blind judge's side of the rater: its values pre-fill the rater in blue (raterData + --prefill), the
+// rater confirms or corrects each field, and `rater.mjs score` measures how far the judge was from the rater.
+// Nothing here needs a browser.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { ISSUES, parseSide, splitIssues } from './rater.mjs';
+
+// The nine fields the rater confirms per case. The case's ship is not one of them: it follows the winner's would-ship.
+export const FIELDS = ['winner', 'both-weak', 'note', 'score-a', 'chips-a', 'ship-a', 'score-b', 'chips-b', 'ship-b'];
+export const STATUSES = ['approved', 'edited', 'untouched'];
+
+const clampScore = (n, scale) => { const v = Math.round(Number(n)); return v >= 1 && v <= scale ? v : 0; };
+const normWinner = (w) => { const t = String(w ?? '').trim().toLowerCase(); return t === 'a' ? 'A' : t === 'b' ? 'B' : /^(tie|draw|=)$/.test(t) ? 'tie' : ''; };
+
+// One judge.json → the rater's AI values for a case. Chips not on the rater's list are dropped (the judge may
+// only use the rater's labels); scores outside the scale are dropped; per-side ship follows the score.
+export function judgeToAi(j, { scale = 7, issues = ISSUES } = {}) {
+  const side = (s = {}) => {
+    const score = clampScore(s.score, scale);
+    return { score, ship: !!s.ship && score >= scale - 1, issues: [...new Set((s.issues || []).filter((i) => issues.includes(i)))] };
+  };
+  return { winner: normWinner(j.winner), bothWeak: !!j.bothWeak, note: String(j.note || '').replace(/\s+/g, ' ').trim(), A: side(j.A), B: side(j.B) };
+}
+
+// --prefill <file|dir>: one JSON keyed by case id ({ "<case>": judge }), a JSON list of judges with `case`, or a
+// folder holding <case>/judge.json (the layout the judges write).
+export function readJudges(src) {
+  if (!existsSync(src)) throw new Error(`prefill not found: ${src}`);
+  if (statSync(src).isDirectory()) {
+    const out = {};
+    for (const d of readdirSync(src)) { const f = join(src, d, 'judge.json'); if (existsSync(f)) { const j = JSON.parse(readFileSync(f, 'utf8')); out[j.case || d] = j; } }
+    return out;
+  }
+  const j = JSON.parse(readFileSync(src, 'utf8'));
+  return Array.isArray(j) ? Object.fromEntries(j.map((x) => [x.case, x])) : (j.cases && !j.case ? j.cases : j);
+}
+
+// Attach c.ai to every case the judges rated. Returns the ids with no judge, so the build can say so.
+export function applyPrefill(data, judges, { issues } = {}) {
+  const known = issues || data.issueGroups?.flatMap((g) => g.issues) || ISSUES;
+  const missing = [];
+  for (const c of data.cases) { const j = judges[c.id]; if (j) c.ai = judgeToAi(j, { scale: data.scale, issues: known }); else missing.push(c.id); }
+  data.prefill = { source: 'judge', cases: data.cases.filter((c) => c.ai).length };
+  return missing;
+}
+
+// The pre-filled export: per case the owner lines (winner, score-a…) carry only what the rater confirmed, a
+// `status:` line gives every field's status, and `ai-*` lines the judge's values. An untouched field is not an
+// owner rating and is left blank in the owner lines.
+export function parseStatus(s) {
+  const out = {};
+  for (const p of String(s || '').split(';')) { const [k, v] = p.split('=').map((x) => (x || '').trim().toLowerCase()); if (FIELDS.includes(k) && STATUSES.includes(v)) out[k] = v; }
+  return out;
+}
+export function parsePrefilled(text) {
+  const out = {};
+  for (const block of String(text).split(/^## /m).slice(1)) {
+    const [head, ...lines] = block.split('\n');
+    const f = {};
+    for (const l of lines) { const m = /^([\w-]+):\s*(.*)$/.exec(l.trim()); if (m) f[m[1].toLowerCase()] = m[2].trim(); }
+    if (!('status' in f)) continue;
+    const yes = (v) => /^(yes|y|true)$/i.test(v || '');
+    const owner = { winner: normWinner(f.winner), bothWeak: yes(f['both-weak']), note: f.note || '', A: parseSide(f['score-a']), B: parseSide(f['score-b']) };
+    const ai = { winner: normWinner(f['ai-winner']), bothWeak: yes(f['ai-both-weak']), note: f['ai-note'] || '', A: parseSide(f['ai-score-a']), B: parseSide(f['ai-score-b']) };
+    out[head.trim()] = { owner, ai, status: parseStatus(f.status) };
+  }
+  return out;
+}
+
+const mean = (xs) => (xs.length ? +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2) : null);
+const jaccard = (a, b) => { const A = new Set(a), B = new Set(b); if (!A.size && !B.size) return 1; const inter = [...A].filter((x) => B.has(x)).length; return inter / new Set([...A, ...B]).size; };
+
+// Judge vs rater on every field the rater gave. `cases` maps id → { ai, owner, status? }: ai is the judge's
+// values, owner the rater's (from a plain owner export, or the confirmed fields of a pre-filled export; a field
+// with status untouched is skipped, it says nothing about agreement). Scores are compared on one scale.
+export function agreement(cases, { scale = 7 } = {}) {
+  const per = []; const w = []; const bw = []; const err = []; const bias = []; const chips = []; const chipHit = { judge: 0, rater: 0, both: 0 }; const st = { approved: 0, edited: 0, untouched: 0 };
+  const errSide = { A: [], B: [] };
+  for (const [id, { ai, owner, status = {} }] of Object.entries(cases)) {
+    if (!ai || !owner) continue;
+    const ok = (f) => status[f] !== 'untouched';
+    for (const f of FIELDS) if (status[f]) st[status[f]]++;
+    const row = { case: id };
+    if (ok('winner') && owner.winner && ai.winner) { row.winner = ai.winner === owner.winner; w.push(row.winner ? 1 : 0); }
+    if (ok('both-weak') && owner.winner) { row.bothWeak = ai.bothWeak === owner.bothWeak; bw.push(row.bothWeak ? 1 : 0); }
+    for (const s of ['A', 'B']) {
+      const k = s.toLowerCase();
+      if (ok(`score-${k}`) && owner[s]?.score && ai[s]?.score) { const d = ai[s].score - owner[s].score; row[`d${s}`] = d; err.push(Math.abs(d)); errSide[s].push(Math.abs(d)); bias.push(d); }
+      if (ok(`chips-${k}`) && owner.winner) {
+        const a = ai[s]?.issues || [], o = owner[s]?.issues || [];
+        if (a.length || o.length) { chips.push(jaccard(a, o)); chipHit.judge += a.length; chipHit.rater += o.length; chipHit.both += a.filter((x) => o.includes(x)).length; }
+      }
+    }
+    per.push(row);
+  }
+  const share = (xs) => (xs.length ? +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2) : null);
+  return {
+    scale, cases: per,
+    winner: { agree: w.reduce((a, b) => a + b, 0), of: w.length, rate: share(w) },
+    bothWeak: { agree: bw.reduce((a, b) => a + b, 0), of: bw.length, rate: share(bw) },
+    score: { mae: mean(err), maeA: mean(errSide.A), maeB: mean(errSide.B), bias: mean(bias), n: err.length },
+    chips: { overlap: share(chips), sidesWithChips: chips.length, judgeChips: chipHit.judge, raterChips: chipHit.rater, shared: chipHit.both },
+    ...(Object.values(st).some(Boolean) && { status: st }),
+  };
+}
+
+// When judge-only rounds are allowed: winner agreement ≥ 85% and score MAE ≤ 0.75 (1–7) in each of the last two
+// rounds the rater rated (see evals/SELF-IMPROVING-LOOP.md). `rounds` are judge-ledger entries, newest last.
+export const THRESHOLD = { winner: 0.85, mae: 0.75, rounds: 2 };
+export function judgeOnlyAllowed(rounds, t = THRESHOLD) {
+  const last = rounds.filter((r) => r.agreement?.winner?.of).slice(-t.rounds);
+  if (last.length < t.rounds) return { allowed: false, reason: `needs ${t.rounds} rated rounds, has ${last.length}` };
+  const bad = last.filter((r) => r.agreement.winner.rate < t.winner || (r.agreement.score.mae ?? 99) > t.mae);
+  return bad.length ? { allowed: false, reason: `${bad.map((r) => r.round).join(', ')} below the bar (winner ≥ ${t.winner * 100}%, MAE ≤ ${t.mae})` } : { allowed: true, reason: `last ${t.rounds} rounds at or above the bar` };
+}
+
+// The rater's corrections as calibration examples for the next judge and critic-bar: every case with the
+// rater's final values, the judge's values and what the rater changed.
+export function calibrationFromPrefilled(round, parsed, { scale = 7, meta = {} } = {}) {
+  const cases = [];
+  for (const [id, { owner, ai, status }] of Object.entries(parsed)) {
+    const confirmed = (f) => status[f] && status[f] !== 'untouched';
+    if (!confirmed('winner') && !confirmed('score-a') && !confirmed('score-b')) continue;
+    const side = (s) => ({ score: confirmed(`score-${s.toLowerCase()}`) ? owner[s].score || null : null, ship: confirmed(`ship-${s.toLowerCase()}`) ? owner[s].ship : null, issues: confirmed(`chips-${s.toLowerCase()}`) ? owner[s].issues : null });
+    cases.push({ id, ...(meta[id] || {}), winner: confirmed('winner') ? owner.winner : null, bothWeak: confirmed('both-weak') ? owner.bothWeak : null,
+      A: side('A'), B: side('B'), note: confirmed('note') ? owner.note : null, judge: ai,
+      edited: FIELDS.filter((f) => status[f] === 'edited') });
+  }
+  return { round, scale, source: "the rater's confirmations and corrections of the blind judge's pre-filled values; null = the rater left the judge's value unconfirmed", cases };
+}
+
+export { splitIssues };

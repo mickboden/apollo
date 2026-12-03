@@ -1,0 +1,162 @@
+{
+  "round": 3,
+  "scale": 5,
+  "source": "scores from the rater's blind rating; notes are short paraphrases of the rater's notes and the chips are mapped from them (round 3 had no chips and no verbatim export kept)",
+  "cases": [
+    {
+      "id": "h3-01",
+      "kind": "landing",
+      "lane": "new",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "Liked A overall, but its motion and looks need to level up. B was really good on motion and in-picture animation."
+    },
+    {
+      "id": "h3-02",
+      "kind": "event poster",
+      "lane": "new",
+      "winner": "B",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "note": "B is almost ready to ship, huge compared with A. The naive hand-drawn layer is liked, a little much. (Scores were entered swapped and are corrected here.)"
+    },
+    {
+      "id": "s2-01",
+      "kind": "portfolio",
+      "lane": "new",
+      "winner": "B",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "note": "B is almost top tier: colour, imagery and fit to the request are great. Left to do: fine-tuning, typography, small simple animations, a bit dense in places. A is generic."
+    },
+    {
+      "id": "s2-05",
+      "kind": "email",
+      "lane": "new",
+      "winner": "A",
+      "bothWeak": true,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Overloaded",
+          "Typical AI look / generic",
+          "Copy tone inappropriate"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "Both bad. A is overloaded, generic and without character, and its headline line is inappropriate. Imagery could have saved it."
+    },
+    {
+      "id": "s3-02",
+      "kind": "dense dashboard",
+      "lane": "new",
+      "winner": "A",
+      "bothWeak": true,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "No signal colour in data",
+          "Nervous ambient motion"
+        ]
+      },
+      "note": "B is black and orange only: you cannot pick out the important information, and a moving ticker on a dense screen makes it nervous. Colour as signal is essential."
+    },
+    {
+      "id": "s3-03",
+      "kind": "Fix: app home",
+      "lane": "fix",
+      "winner": "tie",
+      "bothWeak": true,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Barely changed from Before",
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "Both generic. A is almost identical to the start page, so Before and A look the same."
+    },
+    {
+      "id": "s3-05",
+      "kind": "mobile screen",
+      "lane": "new",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details",
+          "Overloaded"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details",
+          "Overloaded",
+          "Not phone-native",
+          "Core task not intuitive"
+        ]
+      },
+      "note": "Both sloppy and overloaded. B is not phone-native: no bottom bar, and the booking flow is illogical, ignoring the core task."
+    }
+  ]
+}

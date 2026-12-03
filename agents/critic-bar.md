@@ -19,7 +19,7 @@ The build's URL or HTML file, the artifact type, the core task and this round's 
 
 ## Method
 
-0. **Calibrate and check the automatic fails.** Read `${CLAUDE_PLUGIN_ROOT}/skills/director/references/bar/calibration.md` (the gold verdicts). Then, before any comparison, the build **fails** if any of these hold; say which and stop at the craft brief:
+0. **Calibrate and check the automatic fails.** Read `${CLAUDE_PLUGIN_ROOT}/skills/director/references/bar/calibration.md` (the gold verdicts). Also read the newest `${CLAUDE_PLUGIN_ROOT}/evals/judge-calibration/round-N.json` files: the rater's latest blind scores, chips and notes, and where the rater corrected the blind judge. Then, before any comparison, the build **fails** if any of these hold; say which and stop at the craft brief:
    - **Core flow missing or broken:** the build has a core task (any phone app, any booking, checkout or sign-up) and `flow.json` is missing, exited 2, or has findings. Read it first. If there is none, run `cli.mjs flow <build> --steps <the contract's flow file> --app --width 390 --out .apollo/bar/<round>/flow` yourself. This is never overridable.
    - **Non-native phone UI** on a phone app: no bottom tab bar with labelled items, the primary action out of thumb reach, choices on long pages instead of sheets (`not-native-phone`).
    - **Overload:** open `fold-overload`, `page-overload` or `type-sizes` findings in `density.json`, or a page you can't take in without tiring (`overload`).

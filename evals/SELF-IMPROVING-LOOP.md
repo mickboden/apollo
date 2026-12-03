@@ -1,0 +1,43 @@
+# The self-improving loop: blind judge, rater, calibration
+
+Every blind round costs the rater an hour or more of looking at fourteen pages. The loop below lets a blind judge do the first pass and the rater only confirm or correct it, and it measures, every round, whether the judge is close enough that some rounds could skip the rater.
+
+## The cycle
+
+1. **Run the round** as usual (`run-blind.mjs`, `collect.mjs`). Nothing changes for the arms.
+2. **Make blind copies for the judge.** `rater.mjs build` already strips markers only one arm writes (`data-signature`, see `MARKER_ATTRS` in `lib/rater.mjs`); the judge gets `brief.md`, `A.html`, `B.html` and, on a Refine or Fix, `before.html` per case. Concept-describing run notes (critic-bar verdicts, gate tables, timings) stay out of the repository until the rater has rated.
+3. **Judge each case blind**, one judge per case, in parallel ([agents/judge.md](../agents/judge.md)). Spawn each with no parent context (the judge must never learn the sides) and give it the calibration files: every `evals/judge-calibration/round-N.json` so far. The judge uses each page at 1440, 1024 and 390 with `evals/judge-look.mjs` (the opening as frames, the full scroll, the core task clicked through with `--do`), plus `cli.mjs motion --opening` and `cli.mjs scroll`, and writes `<case>/judge.json`: winner, both weak, per side a 1–7 score, chips from the rater's list and would-ship, and a short note in the rater's voice.
+4. **Build the pre-filled rater:** `node evals/rater.mjs build <runRoot> --round roundN-selfeval --prefill <judgeDir>`. Every judge value shows in **blue**. The rater clicks a blue value to keep it, or uses Approve side, Approve case (key Y); any change makes the field the rater's (**black**). A blue chip clicked is removed; kept chips and chips the rater adds are black. Each case shows "n/9 confirmed"; export warns while anything is still blue.
+5. **Score:** `node evals/rater.mjs score <runRoot> --paste <export>`. The owner lines of the export carry only confirmed values, so an untouched blue value is never counted as a rating. On top of the usual tally, score measures the judge against the rater on every confirmed field and appends it to `evals/ledger/judge.jsonl`:
+   - **winner agreement** (share of cases with the same pick; a tie only matches a tie),
+   - **score MAE** per side and overall, and **signed bias** (judge minus rater; positive = too kind),
+   - **both-weak agreement**,
+   - **chip overlap** (Jaccard over the sides where either picked a chip, plus shared / judge / rater counts),
+   - how many fields were approved, edited or left untouched.
+6. **Calibrate.** score writes the round's confirmed values and the judge's values side by side to `evals/judge-calibration/round-N.json`, with the fields the rater edited. The next round's judges read every calibration file, and critic-bar reads them too (its step 0). A round rated without pre-fill is measured with `rater.mjs agree <judgeDir> --paste <export>` and its export becomes a calibration file the same way.
+7. **Tighten when the judge drifts.** If the mean signed bias is more than +0.75 (too kind) or the judge misses the winner on more than two cases of seven, add the misses to `agents/judge.md` as named examples ("you scored X 4, the rater 2: …") before the next round, as was done for critic-bar.
+
+## When a round may skip the rater
+
+**Judge-only rounds are allowed when, in each of the last two rounds the rater rated, the judge agreed on the winner in at least 85% of cases (6 of 7) and its score MAE was at most 0.75 on the 1–7 scale** (`THRESHOLD` and `judgeOnlyAllowed()` in `lib/judge.mjs`). Both-weak agreement and bias are reported, and a bias above +0.5 in either round also blocks it (a judge that is close on average but systematically kind would pass weak work).
+
+Even then:
+- **Ship calls are never judge-only.** A page the judge would ship (6 or 7) goes to the rater before it is called shippable.
+- **Spot-checks:** in a judge-only round the rater still rates two cases chosen at random after the judge has finished (blind, without pre-fill). If either winner differs or a score is off by 2 or more, the round counts as rated by the rater only, and the next round needs the rater in full.
+- **Every third round is rated in full** by the rater regardless, so the calibration keeps up with the rater's taste.
+- A judge-only round is recorded with `source: judge` in the ledger and its means are never mixed with rater-rated rounds.
+
+## Files
+
+| File | What |
+|---|---|
+| `agents/judge.md` | The blind judge |
+| `evals/judge-look.mjs` | Contact sheets: opening, scroll, controls, task steps at 1440, 1024 and 390 |
+| `evals/lib/judge.mjs` | Pre-fill values, the pre-filled export, agreement, the judge-only threshold, calibration examples |
+| `evals/rater.mjs` | `build --prefill`, `score` (pre-filled exports), `agree` (a plain export against a judge run) |
+| `evals/judge-calibration/round-N.json` | The rater's ratings (rounds 3–6) and, from round 7, the rater's confirmations and corrections of the judge |
+| `evals/ledger/judge.jsonl` | Judge vs rater, one line per round |
+
+## Where the judge stands
+
+**Round-6 validation** (judge calibrated on rounds 3–5 only, against the rater's round-6 ratings; `evals/ledger/judge.jsonl`, label `validation`): winner 3 of 7 (43%), both weak 5 of 7, score MAE 0.77 (A 0.57, B 1.0), bias +0.31, chip overlap 0.06 (the judge picked 25 chips, the rater 3). Not too kind, but far from the winner threshold: the judge under-calls both weak, rewards a charming concept over a finished page, and over-uses chips. Those misses are now named in `agents/judge.md` and the round-6 ratings are a calibration file. Judge-only rounds are not allowed until two rated rounds in a row clear the threshold.

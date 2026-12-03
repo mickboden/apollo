@@ -48,6 +48,15 @@ export function parseLabels(s) {
   return Object.fromEntries(String(s).split(',').map((p) => p.split('=').map((x) => x.trim())).filter(([k, v]) => k && v));
 }
 
+// Markers only one arm's method writes (the build contract's data-signature) would tell a rater or a judge the arms
+// apart; every judged copy is stripped of them. They carry no styling: no page may select on them.
+export const MARKER_ATTRS = ['data-signature'];
+export function stripMarkers(html) {
+  let out = String(html);
+  for (const a of MARKER_ATTRS) out = out.replace(new RegExp(`\\s${a}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+))?(?=[\\s/>])`, 'gi'), '');
+  return out;
+}
+
 const startPage = (dir) => [join(dir, 'fixtures', 'site', 'index.html'), join(dir, 'site', 'index.html')].find((p) => existsSync(p)) || null;
 
 // One case for the rater: its pages (A, B and, for Fix and Refine, the start page) and how much each side changed it.
@@ -68,7 +77,7 @@ export function raterCase(runRoot, id, key, { reveal = false, labels = {} } = {}
   const files = {};
   for (const side of ['A', 'B']) {
     files[side] = targetFor(runRoot, key.sides[id][side], id, info);
-    c[side] = files[side] ? readFileSync(files[side], 'utf8') : '<!doctype html><p style="font:20px system-ui;padding:40px">No output was produced.</p>';
+    c[side] = files[side] ? stripMarkers(readFileSync(files[side], 'utf8')) : '<!doctype html><p style="font:20px system-ui;padding:40px">No output was produced.</p>';
   }
   const before = startPage(dir);
   if (before && (c.lane === 'refine' || c.lane === 'fix')) {

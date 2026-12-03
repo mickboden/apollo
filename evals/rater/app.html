@@ -126,6 +126,29 @@ dialog::backdrop{background:rgba(20,20,18,.35)}
 .pane.before .pane-h{background:var(--soft)}
 .dlg-b .warn{display:block;margin:0 0 10px}
 .dlg-b .warn[hidden]{display:none}
+/* pre-fill: blue = AI suggestion (not yet confirmed), black = the rater's */
+:root{--ai:#1f5bd8;--ai-soft:#e8effc}
+.pf-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);margin-top:10px;padding:7px 9px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line)}
+.pf-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pf-legend .b{background:var(--ai)}.pf-legend .k{background:var(--ink)}
+.prog{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);font-size:11px}
+.prog.all{color:var(--ok)}
+.seg button.ai[aria-pressed=true]{background:var(--ai);color:#fff}
+.seg button.ai[aria-pressed=false]{color:var(--ai)}
+.seg.pend{border-color:#b9cdf3;background:var(--ai-soft)}
+.toggle.ai{border-color:var(--ai);color:var(--ai)}
+.toggle.ai[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.prefill .toggle[aria-pressed=true]:not(.ai){background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.prefill .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.prefill .chip.ai[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.prefill .gn{background:var(--ink)}
+.prefill .gn.ai{background:var(--ai)}
+textarea.ai{color:var(--ai);border-color:#b9cdf3;background:var(--ai-soft)}
+.appr{height:24px;padding:0 9px;border-radius:6px;border:1px solid #b9cdf3;color:var(--ai);background:var(--ai-soft);font-size:11.5px;white-space:nowrap}
+.appr:hover{border-color:var(--ai)}
+.appr.case{height:30px;width:100%;margin-top:10px;font-weight:600;font-size:12px}
+.appr[hidden]{display:none}
+.tab .pp{font-size:10.5px;opacity:.7}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,6px);background:var(--ink);color:var(--paper);padding:7px 13px;border-radius:8px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -183,8 +206,24 @@ const ui = {i:0, device:'desktop', view:'A'};
 const $ = (s) => document.querySelector(s);
 function h(tag, attrs, ...kids){ const e = document.createElement(tag); for (const k in (attrs||{})) { const v = attrs[k]; if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]); else if (k === 'text') e.textContent = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); } for (const k of kids.flat()) if (k != null) e.append(k); return e; }
 function persist(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
-const rec = (id) => (S[id] ||= {winner:'', bothWeak:false, note:'', A:{score:0,ship:false,issues:[]}, B:{score:0,ship:false,issues:[]}});
-const isDone = (id) => { const r = S[id]; return !!(r && r.winner && r.A.score && r.B.score); };
+// Pre-fill: a case may carry the judge's values (c.ai). They start in blue as untouched; a click on a blue value, "Approve side"
+// or "Approve case" keeps it (approved), any change makes it the rater's (edited). r.st holds each field's status: u / ok / ed.
+const PREFILL = DATA.cases.some(c => c.ai);
+const FIELDS = ['winner','both-weak','note','score-a','chips-a','ship-a','score-b','chips-b','ship-b'];
+const STATUS_NAME = {u:'untouched', ok:'approved', ed:'edited'};
+const caseOf = (id) => DATA.cases.find(c => c.id === id);
+function fresh(id){ const ai = caseOf(id) && caseOf(id).ai; if (!ai) return {winner:'', bothWeak:false, note:'', A:{score:0,ship:false,issues:[]}, B:{score:0,ship:false,issues:[]}};
+  const side = (s) => ({score:s.score || 0, ship:!!s.ship, issues:(s.issues || []).slice(), blue:(s.issues || []).slice()});
+  return {winner:ai.winner || '', bothWeak:!!ai.bothWeak, note:ai.note || '', A:side(ai.A), B:side(ai.B), st:Object.fromEntries(FIELDS.map(f => [f, 'u']))}; }
+const rec = (id) => (S[id] ||= fresh(id));
+const pend = (r, f) => !!(r.st && r.st[f] === 'u');
+// chips are confirmed once no AI chip is left blue
+const confirmed = (r, f) => !r.st || (r.st[f] !== 'u' && !(f.startsWith('chips-') && r[f.slice(-1).toUpperCase()].blue.length));
+const nConfirmed = (r) => FIELDS.filter(f => confirmed(r, f)).length;
+function mark(r, f, how){ if (!r.st) return; if (how === 'ed') r.st[f] = 'ed'; else if (r.st[f] === 'u') r.st[f] = 'ok'; if (f.startsWith('chips-') && how === 'ok') r[f.slice(-1).toUpperCase()].blue = []; }
+function approveSide(r, side){ const k = side.toLowerCase(); for (const f of ['score-' + k, 'chips-' + k, 'ship-' + k]) mark(r, f, 'ok'); }
+function approveCase(r){ for (const f of FIELDS) mark(r, f, 'ok'); }
+const isDone = (id) => { const r = S[id] || (PREFILL && caseOf(id).ai ? rec(id) : null); return !!(r && r.winner && r.A.score && r.B.score && (!r.st || nConfirmed(r) === FIELDS.length)); };
 const cur = () => DATA.cases[ui.i];
 // The picked winner scored lower than the loser: almost always swapped scores.
 const conflict = (id) => { const r = S[id]; if (!r || (r.winner !== 'A' && r.winner !== 'B') || !r.A.score || !r.B.score) return null; const w = r.winner, l = w === 'A' ? 'B' : 'A'; return r[w].score < r[l].score ? {w, l, ws:r[w].score, ls:r[l].score} : null; };
@@ -194,36 +233,51 @@ const changeText = (c, side) => { const k = c.change && c.change[side]; return k
 function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1200); }
 // one pressed-state helper: buttons update in place, nothing is rebuilt on click
 function seg(cls, opts, get, set){ const el = h('div', {class:'seg ' + cls, role:'group'}); const btns = opts.map(([v, content]) => { const b = h('button', {type:'button', on:{click:() => { set(get() === v ? (cls.includes('sticky') ? v : (typeof v === 'number' ? 0 : '')) : v); sync(); }}}, content); b._v = v; return b; }); el.append(...btns); const sync = () => btns.forEach(b => b.setAttribute('aria-pressed', String(get() === b._v))); el._sync = sync; sync(); return el; }
+// Field-aware versions: a pending (blue) value is kept by clicking it; any other click edits it.
+let SYNCS = [];
+function fseg(cls, opts, field, get, set){ const el = h('div', {class:'seg ' + cls, role:'group'}); const r = rec(cur().id);
+  const btns = opts.map(([v, content]) => { const b = h('button', {type:'button', on:{click:() => { if (pend(r, field) && get() === v) { mark(r, field, 'ok'); toast('Kept'); } else { set(get() === v ? (typeof v === 'number' ? 0 : '') : v); mark(r, field, 'ed'); } refresh(); }}}, content); b._v = v; return b; });
+  el.append(...btns); const sync = () => { const p = pend(r, field); el.classList.toggle('pend', p); btns.forEach(b => { b.setAttribute('aria-pressed', String(get() === b._v)); b.classList.toggle('ai', p); }); }; el._sync = sync; SYNCS.push(sync); sync(); return el; }
+function ftgl(cls, label, field, get, set){ const r = rec(cur().id); const b = h('button', {type:'button', class:'toggle ' + cls, on:{click:() => { if (pend(r, field)) { mark(r, field, 'ok'); toast('Kept · click again to change'); } else { set(!get()); mark(r, field, 'ed'); } refresh(); }}});
+  const sync = () => { b.setAttribute('aria-pressed', String(get())); b.classList.toggle('ai', pend(r, field)); b.textContent = typeof label === 'function' ? label(get()) : label; b.title = pend(r, field) ? 'AI suggestion: click to keep it, click again to change' : ''; }; b._sync = sync; SYNCS.push(sync); sync(); return b; }
+function refresh(){ SYNCS.forEach(f => f()); changed(); }
 function tgl(cls, label, get, set){ const b = h('button', {type:'button', class:'toggle ' + cls, on:{click:() => { set(!get()); sync(); }}}); const sync = () => { b.setAttribute('aria-pressed', String(get())); b.textContent = typeof label === 'function' ? label(get()) : label; }; b._sync = sync; sync(); return b; }
 
 function renderTabs(){
   const n = DATA.cases.filter(c => isDone(c.id)).length;
-  $('#count').textContent = n + ' of ' + DATA.cases.length + ' rated';
+  $('#count').textContent = n + ' of ' + DATA.cases.length + (PREFILL ? ' confirmed' : ' rated');
   if (!renderTabs.built) { $('#tabs').append(...DATA.cases.map((c, i) => h('button', {type:'button', class:'tab', title:c.kind, on:{click:() => go(i)}}, h('i'), (i+1) + ' ' + c.brand))); renderTabs.built = true; }
-  [...$('#tabs').children].forEach((t, i) => { t.classList.toggle('done', isDone(DATA.cases[i].id)); t.classList.toggle('conflict', !!conflict(DATA.cases[i].id)); t.setAttribute('aria-current', String(i === ui.i)); });
+  [...$('#tabs').children].forEach((t, i) => { if (PREFILL && DATA.cases[i].ai) t.title = DATA.cases[i].kind + ' · ' + nConfirmed(rec(DATA.cases[i].id)) + '/' + FIELDS.length + ' confirmed'; t.classList.toggle('done', isDone(DATA.cases[i].id)); t.classList.toggle('conflict', !!conflict(DATA.cases[i].id)); t.setAttribute('aria-current', String(i === ui.i)); });
 }
-const changed = () => { persist(); renderTabs(); syncWarn(); };
+const changed = () => { persist(); renderTabs(); syncWarn(); syncProg(); };
+function syncProg(){ const el = $('#prog'); if (!el) return; const r = rec(cur().id); const n = nConfirmed(r); el.textContent = n + '/' + FIELDS.length + ' confirmed'; el.classList.toggle('all', n === FIELDS.length); const b = $('#apprCase'); if (b) b.hidden = n === FIELDS.length; for (const s of ['A','B']) { const a = document.getElementById('appr' + s); if (a) { const k = s.toLowerCase(); a.hidden = ['score-' + k, 'chips-' + k, 'ship-' + k].every(f => confirmed(r, f)); } } }
 
 function sideCard(side){
-  const s = rec(cur().id)[side];
+  const r = rec(cur().id), s = r[side], k = side.toLowerCase();
+  const ship = r.st ? ftgl('', on => on ? 'Would ship ✓' : 'Would ship?', 'ship-' + k, () => s.ship, v => { s.ship = v; }) : tgl('', on => on ? 'Would ship ✓' : 'Would ship?', () => s.ship, v => { s.ship = v; changed(); });
+  const score = r.st ? fseg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), 'score-' + k, () => rec(cur().id)[side].score, v => { rec(cur().id)[side].score = v; })
+    : seg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), () => rec(cur().id)[side].score, v => { rec(cur().id)[side].score = v; changed(); });
   return h('div', {class:'card'},
-    h('div', {class:'card-h'}, h('span', {class:'letter', text:(cur().labels && cur().labels[side]) || side}), cur().change ? h('span', {class:'chg' + ((cur().change[side] || {}).share < 0.35 ? ' low' : ''), title:'Share of the start page\'s code this side changed'}, h('b', {text:pct((cur().change[side] || {}).share)}), ' changed') : null, tgl('', on => on ? 'Would ship ✓' : 'Would ship?', () => s.ship, v => { s.ship = v; changed(); })),
-    (scoreSegs[side] = seg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), () => rec(cur().id)[side].score, v => { rec(cur().id)[side].score = v; changed(); })),
+    h('div', {class:'card-h'}, h('span', {class:'letter', text:(cur().labels && cur().labels[side]) || side}), cur().change ? h('span', {class:'chg' + ((cur().change[side] || {}).share < 0.35 ? ' low' : ''), title:'Share of the start page\'s code this side changed'}, h('b', {text:pct((cur().change[side] || {}).share)}), ' changed') : null,
+      r.st ? h('button', {type:'button', class:'appr', id:'appr' + side, title:'Keep the blue score, chips and would-ship of ' + side, on:{click:() => { approveSide(r, side); rerenderSide(); toast('Side ' + side + ' approved'); }}}, 'Approve side') : null, ship),
+    (scoreSegs[side] = score),
     (issueBoxes[side] = issueBox(side)));
 }
+// rebuild the panel in place (after approving several fields at once), keeping the scroll position
+function rerenderSide(){ const y = $('#side').scrollTop; renderSide(); $('#side').scrollTop = y; changed(); }
 const issueBoxes = {};
 // "Weak on": collapsible groups with a count of what is picked, then "+ add issue" (offered on every case).
 function issueBox(side){
-  const s = rec(cur().id)[side];
+  const r = rec(cur().id), s = r[side], field = 'chips-' + side.toLowerCase();
   const total = h('span');
   const syncTotal = () => { total.textContent = s.issues.length ? s.issues.length + ' picked' : ''; };
   const box = h('div', {class:'issues'}, h('div', {class:'lbl'}, h('span', {text:'Weak on'}), total));
   for (const g of issueGroups()) {
     const n = h('span', {class:'gn'});
-    const syncN = () => { const k = g.issues.filter(i => s.issues.includes(i)).length; n.textContent = k ? String(k) : ''; };
+    const syncN = () => { const k = g.issues.filter(i => s.issues.includes(i)).length; n.textContent = k ? String(k) : ''; n.classList.toggle('ai', !!s.blue && g.issues.some(i => s.blue.includes(i))); };
     const d = h('details', {class:'grp', open:OPEN.includes(g.group) || g.issues.some(i => s.issues.includes(i))},
       h('summary', {on:{click:() => { const willOpen = !d.open; OPEN = willOpen ? [...new Set([...OPEN, g.group])] : OPEN.filter(x => x !== g.group); save(OPEN_KEY, OPEN); }}}, h('span', {text:g.group}), n),
-      h('div', {class:'chips'}, g.issues.map(t => { const b = h('button', {type:'button', class:'chip', title:t, 'aria-pressed':String(s.issues.includes(t)), on:{click:() => { s.issues = s.issues.includes(t) ? s.issues.filter(x => x !== t) : [...s.issues, t]; b.setAttribute('aria-pressed', String(s.issues.includes(t))); syncN(); syncTotal(); changed(); }}}, t); return b; })));
+      h('div', {class:'chips'}, g.issues.map(t => { const b = h('button', {type:'button', class:'chip' + (s.blue && s.blue.includes(t) ? ' ai' : ''), title:s.blue && s.blue.includes(t) ? t + ' (AI suggestion: click to remove it, Approve side keeps it)' : t, 'aria-pressed':String(s.issues.includes(t)), on:{click:() => { s.issues = s.issues.includes(t) ? s.issues.filter(x => x !== t) : [...s.issues, t]; if (s.blue) { s.blue = s.blue.filter(x => x !== t); b.classList.remove('ai'); b.title = t; mark(r, field, 'ed'); } b.setAttribute('aria-pressed', String(s.issues.includes(t))); syncN(); syncTotal(); changed(); }}}, t); return b; })));
     syncN(); box.append(d);
   }
   syncTotal();
@@ -234,7 +288,7 @@ function issueBox(side){
 function addIssue(side, raw){
   const v = String(raw || '').replace(/;/g, ',').replace(/\s+/g, ' ').trim(); if (!v) return;
   if (!KNOWN.includes(v) && !ADDED.includes(v)) { ADDED.push(v); save(ADDED_KEY, ADDED); }
-  const s = rec(cur().id)[side]; if (!s.issues.includes(v)) s.issues.push(v);
+  const r = rec(cur().id), s = r[side]; if (!s.issues.includes(v)) s.issues.push(v); mark(r, 'chips-' + side.toLowerCase(), 'ed');
   if (!KNOWN.includes(v) && !OPEN.includes('Added')) { OPEN.push('Added'); save(OPEN_KEY, OPEN); }
   changed();
   for (const k of ['A','B']) { const nb = issueBox(k); issueBoxes[k].replaceWith(nb); issueBoxes[k] = nb; }
@@ -245,36 +299,42 @@ function syncWarn(){
   const el = $('#warn'); if (!el) return; const k = conflict(cur().id);
   el.classList.toggle('on', !!k);
   if (k) el.replaceChildren(h('b', {text:'Check the scores. '}), 'You picked ' + k.w + ' as better, but scored ' + k.w + ' ' + k.ws + ' and ' + k.l + ' ' + k.ls + '. Swapped by accident?', h('br'),
-    h('button', {type:'button', class:'btn', on:{click:() => { const r = rec(cur().id); [r.A.score, r.B.score] = [r.B.score, r.A.score]; scoreSegs.A._sync(); scoreSegs.B._sync(); changed(); toast('Scores swapped'); }}}, 'Swap the two scores'));
+    h('button', {type:'button', class:'btn', on:{click:() => { const r = rec(cur().id); [r.A.score, r.B.score] = [r.B.score, r.A.score]; mark(r, 'score-a', 'ed'); mark(r, 'score-b', 'ed'); scoreSegs.A._sync(); scoreSegs.B._sync(); changed(); toast('Scores swapped'); }}}, 'Swap the two scores'));
   else el.replaceChildren();
 }
 function renderSide(){
   const c = cur(), r = rec(c.id);
-  winnerSeg = seg('winner', [['A','A'],['tie','Tie'],['B','B']], () => r.winner, v => { r.winner = v; changed(); });
+  SYNCS = [];
+  winnerSeg = r.st ? fseg('winner', [['A','A'],['tie','Tie'],['B','B']], 'winner', () => r.winner, v => { r.winner = v; }) : seg('winner', [['A','A'],['tie','Tie'],['B','B']], () => r.winner, v => { r.winner = v; changed(); });
+  const weak = r.st ? ftgl('weak', 'Both weak', 'both-weak', () => r.bothWeak, v => { r.bothWeak = v; }) : tgl('weak', 'Both weak', () => r.bothWeak, v => { r.bothWeak = v; changed(); });
+  const note = h('textarea', {placeholder:'What works, what kills it…', class:pend(r, 'note') ? 'ai' : false, on:{input:e => { r.note = e.target.value; if (r.st) { mark(r, 'note', 'ed'); e.target.classList.remove('ai'); keep.hidden = true; changed(); } else persist(); }}}, r.note);
+  const keep = h('button', {type:'button', class:'appr', hidden:!pend(r, 'note'), on:{click:() => { mark(r, 'note', 'ok'); note.classList.remove('ai'); keep.hidden = true; changed(); toast('Comment kept'); }}}, 'Keep comment');
   $('#side').replaceChildren(
     h('div', {class:'sec'},
       h('div', {class:'eyebrow', text:'Case ' + (ui.i+1) + ' of ' + DATA.cases.length + ' · ' + c.kind}),
       h('div', {class:'brand', text:c.brand}),
+      r.st ? h('div', {class:'pf-legend'}, h('span', {}, h('i', {class:'b'}), 'blue = AI suggestion'), h('span', {}, h('i', {class:'k'}), 'black = yours'), h('span', {class:'prog', id:'prog'})) : null,
       h('p', {class:'task', text:c.task}),
       h('details', {}, h('summary', {text:'Full brief both sides got'}), h('ul', {}, c.facts.map(f => h('li', {text:f}))))),
     h('div', {class:'sec'},
       h('div', {class:'h'}, 'Which is better?', h('small', {text:'keys A · T · B'})),
       winnerSeg,
-      h('div', {class:'row', style:'margin-top:8px'}, h('span', {class:'dim', text:'Neither is good enough'}), tgl('weak', 'Both weak', () => r.bothWeak, v => { r.bothWeak = v; changed(); }))),
+      h('div', {class:'row', style:'margin-top:8px'}, h('span', {class:'dim', text:'Neither is good enough'}), weak),
+      r.st ? h('button', {type:'button', class:'appr case', id:'apprCase', title:'Keep every blue value on this case (key Y)', on:{click:() => { approveCase(r); rerenderSide(); toast('Case approved'); }}}, 'Approve case · Y') : null),
     h('div', {class:'sec'},
       h('div', {class:'h'}, 'Each side', h('small', {text:'score 1–' + SCALE_N})),
       h('p', {class:'legend', text:LEGEND}),
       sideCard('A'), sideCard('B'), h('div', {class:'warn', id:'warn', role:'alert'})),
     h('div', {class:'sec', style:'border-bottom:0'},
-      h('div', {class:'h'}, 'Comment', h('small', {text:'optional'})),
-      h('textarea', {placeholder:'What works, what kills it…', on:{input:e => { r.note = e.target.value; persist(); }}}, r.note)));
-  syncWarn();
+      h('div', {class:'h'}, 'Comment', r.st ? keep : h('small', {text:'optional'})),
+      note));
+  syncWarn(); syncProg();
   $('#side').scrollTop = 0;
   const last = ui.i === DATA.cases.length - 1;
   $('#nav').replaceChildren(
     h('button', {type:'button', class:'btn', disabled:ui.i === 0, on:{click:() => go(ui.i-1)}}, '← Previous'),
     last ? h('button', {type:'button', class:'btn primary', on:{click:openExport}}, 'Finish & export') : h('button', {type:'button', class:'btn primary', on:{click:() => go(ui.i+1)}}, 'Next case →'),
-    h('div', {class:'keys'}, h('kbd', {text:'Space'}), ' flip A/B  ', h('kbd', {text:'S'}), ' side by side  ', c.before ? [h('kbd', {text:'D'}), ' before | A | B  '] : null, h('kbd', {text:'←'}), h('kbd', {text:'→'}), ' case  ', h('kbd', {text:'R'}), ' replay. Click outside a page first if keys stop working.'));
+    h('div', {class:'keys'}, h('kbd', {text:'Space'}), ' flip A/B  ', h('kbd', {text:'S'}), ' side by side  ', c.before ? [h('kbd', {text:'D'}), ' before | A | B  '] : null, h('kbd', {text:'←'}), h('kbd', {text:'→'}), ' case  ', h('kbd', {text:'R'}), ' replay', r.st ? ['  ', h('kbd', {text:'Y'}), ' approve case'] : null, '. Click outside a page first if keys stop working.'));
 }
 
 // panes: built once per case, then only shown/hidden and resized (no reloads on toggles)
@@ -330,11 +390,25 @@ function go(i){
 }
 function replay(){ for (const k in panes) if (!panes[k].el.hidden) { panes[k].iframe.srcdoc = ''; panes[k].iframe.srcdoc = panes[k].html; } toast('Replaying'); }
 
+// Pre-filled export: the owner lines carry only what the rater confirmed (an untouched AI value is not an owner rating and
+// stays blank there); `status:` gives every field's status and the ai-* lines the judge's values.
+function exportPrefilled(L, c, r){
+  const k = (f) => r.st[f] !== 'u', ai = c.ai, sideTxt = (s) => (s.score || '') + (s.ship ? ' (ships)' : '') + (s.issues.length ? ' · weak on: ' + s.issues.join('; ') : '');
+  const own = (s, x) => ({score:k('score-' + x) ? s.score : 0, ship:k('ship-' + x) ? s.ship : false, issues:k('chips-' + x) ? s.issues.filter(i => !s.blue.includes(i)) : []});
+  const A = own(r.A, 'a'), B = own(r.B, 'b'), w = k('winner') ? r.winner : '';
+  const wShip = w === 'A' ? (k('ship-a') ? r.A.ship : null) : w === 'B' ? (k('ship-b') ? r.B.ship : null) : w === 'tie' ? ((k('ship-a') && r.A.ship) || (k('ship-b') && r.B.ship)) : null;
+  L.push('## ' + c.id, 'winner: ' + w, 'both-weak: ' + (k('both-weak') && r.bothWeak ? 'yes' : ''), 'ship: ' + (w && wShip !== null ? (wShip ? 'yes' : 'no') : ''), 'note: ' + (k('note') ? (r.note || '').replace(/\s*\n\s*/g, ' / ') : ''), 'score-a: ' + sideTxt(A), 'score-b: ' + sideTxt(B),
+    'status: ' + FIELDS.map(f => f + '=' + STATUS_NAME[r.st[f]]).join('; '), 'confirmed: ' + nConfirmed(r) + '/' + FIELDS.length,
+    'ai-winner: ' + (ai.winner || ''), 'ai-both-weak: ' + (ai.bothWeak ? 'yes' : ''), 'ai-note: ' + (ai.note || ''), 'ai-score-a: ' + sideTxt(ai.A), 'ai-score-b: ' + sideTxt(ai.B));
+}
+const untouchedOf = (id) => { const r = S[id] || rec(id); return r.st ? FIELDS.filter(f => !confirmed(r, f)) : []; };
 function exportText(){
   const L = ['# Blind rating · ' + DATA.round, 'scale: ' + SCALE_N];
+  if (PREFILL) L.push('prefill: judge · blue values the rater left untouched are AI suggestions, not owner ratings: they are blank in the owner lines and listed as ai-*');
   if (ADDED.length) L.push('added-issues: ' + ADDED.join('; '));
   L.push('');
   for (const c of DATA.cases) { const r = rec(c.id), w = r.winner;
+    if (r.st && c.ai) { exportPrefilled(L, c, r); const miss = missingOf(c.id); if (miss.length) L.push('missing: ' + miss.join(', ')); const un = untouchedOf(c.id); if (un.length) L.push('untouched: ' + un.join(', ')); L.push(''); continue; }
     const ship = w === 'A' ? r.A.ship : w === 'B' ? r.B.ship : (r.A.ship || r.B.ship);
     const side = (s) => (s.score || '') + (s.ship ? ' (ships)' : '') + (s.issues.length ? ' · weak on: ' + s.issues.join('; ') : '');
     L.push('## ' + c.id, 'winner: ' + (w || ''), 'both-weak: ' + (r.bothWeak ? 'yes' : ''), 'ship: ' + (w ? (ship ? 'yes' : 'no') : ''), 'note: ' + (r.note || '').replace(/\s*\n\s*/g, ' / '), 'score-a: ' + side(r.A), 'score-b: ' + side(r.B)); const miss = missingOf(c.id); if (miss.length) L.push('missing: ' + miss.join(', ')); const k = conflict(c.id); if (k) L.push('check: winner ' + k.w + ' scored ' + k.ws + ', lower than ' + k.l + ' ' + k.ls); L.push(''); }
@@ -343,19 +417,23 @@ function exportText(){
 }
 // What a case still lacks before export: a winner (A, B or tie) and a score for each side. Round 6
 // went out with one side's score blank and it was counted as missing.
-const missingOf = (id) => { const r = S[id]; const m = []; if (!r || !r.winner) m.push('winner'); if (!r || !r.A.score) m.push('score A'); if (!r || !r.B.score) m.push('score B'); return m; };
+const missingOf = (id) => { const r = S[id] || (caseOf(id).ai ? rec(id) : null); const m = []; const ok = (f) => !r || !r.st || r.st[f] !== 'u'; if (!r || !r.winner || !ok('winner')) m.push('winner'); if (!r || !r.A.score || !ok('score-a')) m.push('score A'); if (!r || !r.B.score || !ok('score-b')) m.push('score B'); return m; };
 function openExport(){
   $('#out').value = exportText();
   const bad = DATA.cases.map((c, i) => [i, conflict(c.id)]).filter(([, k]) => k);
   const gaps = DATA.cases.map((c, i) => [i, missingOf(c.id)]).filter(([, m]) => m.length);
-  const w = $('#dlgWarn'); w.hidden = !bad.length && !gaps.length;
+  const blue = PREFILL ? DATA.cases.map((c, i) => [i, untouchedOf(c.id)]).filter(([, m]) => m.length) : [];
+  const w = $('#dlgWarn'); w.hidden = !bad.length && !gaps.length && !blue.length;
   const parts = [];
-  if (gaps.length) parts.push(h('div', {class:'missing'}, h('b', {text:'Not rated yet: '}), gaps.map(([i, m]) => 'case ' + (i+1) + ' (' + m.join(', ') + ')').join(', ') + '. Missing scores count as unscored. ',
+  if (blue.length) parts.push(h('div', {class:'blue'}, h('b', {text:'Still blue: '}), blue.map(([i, m]) => 'case ' + (i+1) + ' (' + m.length + ' of ' + FIELDS.length + ')').join(', ') + '. Untouched AI values are not counted as your ratings. ',
+    h('button', {type:'button', class:'btn', on:{click:() => { $('#dlg').close(); go(blue[0][0]); }}}, 'Go to case ' + (blue[0][0] + 1)), h('br')));
+  if (gaps.length) parts.push(h('div', {class:'missing'}, h('b', {text:PREFILL ? 'Not confirmed yet: ' : 'Not rated yet: '}), gaps.map(([i, m]) => 'case ' + (i+1) + ' (' + m.join(', ') + ')').join(', ') + '. Missing scores count as unscored. ',
     h('button', {type:'button', class:'btn', on:{click:() => { $('#dlg').close(); go(gaps[0][0]); }}}, 'Go to case ' + (gaps[0][0] + 1))));
   if (bad.length) parts.push(h('div', {class:'swapped'}, h('b', {text:'Check before you send: '}), bad.map(([i, k]) => 'case ' + (i+1) + ' (winner ' + k.w + ' scored ' + k.ws + ' vs ' + k.ls + ')').join(', ') + '. Swapped scores? Fix them on the case, or send as is.'));
   w.replaceChildren(...parts);
   $('#dlg').showModal();
 }
+document.body.classList.toggle('prefill', PREFILL);
 $('#sub').textContent = '· ' + DATA.round.replace('-revealed','').replace('round', 'round ') + (DATA.cases[0].labels ? ' · sides revealed' : ' · sides hidden');
 $('#exportBtn').onclick = openExport; $('#close').onclick = () => $('#dlg').close();
 $('#copy').onclick = async () => { const t = $('#out'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } toast('Copied'); };
@@ -369,7 +447,8 @@ addEventListener('keydown', e => {
   else if (e.key === ' ') { e.preventDefault(); setView(ui.view === 'A' ? 'B' : 'A'); }
   else if (k === 's') setView(ui.view === 'both' ? 'A' : 'both');
   else if (k === 'd' && cur().before) setView(ui.view === 'trio' ? 'A' : 'trio');
-  else if (k === 'a' || k === 'b' || k === 't') { const v = k === 't' ? 'tie' : k.toUpperCase(); r.winner = r.winner === v ? '' : v; winnerSeg._sync(); changed(); }
+  else if (k === 'a' || k === 'b' || k === 't') { const v = k === 't' ? 'tie' : k.toUpperCase(); if (pend(r, 'winner') && r.winner === v) mark(r, 'winner', 'ok'); else { r.winner = r.winner === v ? '' : v; mark(r, 'winner', 'ed'); } winnerSeg._sync(); changed(); }
+  else if (k === 'y' && r.st) { approveCase(r); rerenderSide(); toast('Case approved'); }
   else if (k === 'r') replay();
   else return;
 });

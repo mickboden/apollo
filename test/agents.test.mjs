@@ -19,6 +19,7 @@ const MUST_RUN = {
   'critic-bar': ['bar'],
   'critic-core-task': ['first-screen', 'flow'],
   'critic-tone': ['style', 'direction', 'render'],
+  judge: ['motion', 'scroll'],
 };
 const toolsOf = (data) => (Array.isArray(data.tools) ? data.tools : String(data.tools || '').split(',')).map((t) => t.trim()).filter(Boolean);
 

@@ -1,0 +1,159 @@
+{
+  "round": 6,
+  "scale": 7,
+  "source": "the rater's exported blind rating, verbatim notes",
+  "cases": [
+    {
+      "id": "r6-01-scroll-landing",
+      "brand": "Owlstead",
+      "kind": "Scroll landing, first screen must grab",
+      "lane": "new",
+      "task": "Landing page for Owlstead, our night train. Most people land on it from an ad on their phone, so the first screen has to grab them straight away. The rest should feel like the journey, evening to morning. The main thing is getting them to pick a date and book a cabin.",
+      "winner": "A",
+      "bothWeak": true,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "honestly both really bad. i like the idea of animation a with the train but the whole site looks so slopped. while b keeps the good look missing and has poor image quality and looks outdated. the transitions are awful and there is no good amimation"
+    },
+    {
+      "id": "r6-02-phone-task",
+      "brand": "Spinlot",
+      "kind": "Phone app, main task end to end",
+      "lane": "new",
+      "task": "Design the Spinlot app. People open it to grab a washing machine in their building's laundry room and then forget about it until it tells them the wash is done. I want to tap through booking a machine on a phone, start to finish. Someone who's never seen it should get what it's for straight away. On desktop just show it sensibly, not stretched.",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic",
+          "Sloppy details"
+        ]
+      },
+      "note": "a is more clear and distinct. b looks sloppy. still a needs something that sets this app apart, makes it look less sloppy and higher quality."
+    },
+    {
+      "id": "r6-03-dense-screen",
+      "brand": "Northvane",
+      "kind": "Dense operations screen",
+      "lane": "new",
+      "task": "Operations screen for Northvane. Our technicians watch 64 offshore turbines from a dim control room on long night shifts. They need to see right away which turbines are down or running hot, and decide where to send a boat while the weather window is open. It's on a big screen all night.",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a looks way more distinct and as the prompt isnt asking to display the numbers/a lot of data this is definitely easier to check in a glance. b is too much and overloaded. with the boats we did something nice in a."
+    },
+    {
+      "id": "r6-04-expressive-3d",
+      "brand": "Halvard Strata",
+      "kind": "Expressive launch page: motion / 3D led",
+      "lane": "new",
+      "task": "Launch page for Strata, our new synth. When people land on it I want them to go 'woah'. Make the sound visible, big motion or 3D, the kind of page people send to each other. It still has to say what Strata is and let you pre-order. Sound on click is fine.",
+      "winner": "B",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 5,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b has worse sounds and is a little laggy in the opening. other than that its great. in this case both versions delivered. a is also solid but just a little less quality looking. b would need some finetuning."
+    },
+    {
+      "id": "r6-05-handmade-product",
+      "brand": "Fennick Bindery",
+      "kind": "Product page, hand-made look",
+      "lane": "new",
+      "task": "Product page for our Fieldbook notebook. Everything we make is sewn and bound by hand in our little workshop and I want the page to feel like that too, made by hand, not like a tech shop. People should be able to pick a cover and paper and add it to the basket.",
+      "winner": "B",
+      "bothWeak": true,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "both are sloppy. b looks a little better but both dont look ,,self built,, and high quality. animations etc all of this looks poor honestly. coloring etc doesnt catch a visitor and looks like one prompt."
+    },
+    {
+      "id": "r6-06-portfolio",
+      "brand": "Studio Halm",
+      "kind": "Portfolio site",
+      "lane": "new",
+      "task": "Portfolio site for our landscape architecture studio. We have six projects we're really proud of. It should feel calm and confident and let the projects breathe. The people who hire us look at a lot of these, so it has to stand out without shouting.",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b looks really sloppy. a also needs major improvements and does not stand out. like the opening animation"
+    },
+    {
+      "id": "r6-07-refine-sloppy",
+      "brand": "Copperspoke Cycles",
+      "kind": "Refine: make this look less sloppy and less cheap",
+      "lane": "refine",
+      "task": "This is our bike shop's website. It looks sloppy and kind of cheap. Can you make it look less sloppy, like a proper shop people trust with their bike?",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": null,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a is fine but just not special. it looks somewhat slopped and has typical sloppy colors. pictures are used quite good. b is just pure slop."
+    }
+  ]
+}

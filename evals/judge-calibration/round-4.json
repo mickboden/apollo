@@ -1,0 +1,165 @@
+{
+  "round": 4,
+  "scale": 5,
+  "source": "the rater's exported blind rating, verbatim notes",
+  "cases": [
+    {
+      "id": "r4-01-motion-landing",
+      "brand": "Kessa Aero",
+      "kind": "Landing page, motion-led",
+      "lane": "new",
+      "task": "We need a landing page for Kessa Aero. The kites are the whole story, so when you land on the page it should feel like they are flying, and the scroll should carry that movement through.",
+      "winner": "B",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a looks sloppy and somewhat boring, i really like the idea behind b but the animation is executed poorly and doesnt really work(kite) just works on very few parts, rest of the time looks off. footer looks really good."
+    },
+    {
+      "id": "r4-02-webgl-object",
+      "brand": "Arvo Bell Foundry",
+      "kind": "Real-time 3D product page",
+      "lane": "new",
+      "task": "Make the website for Arvo Bell Foundry with a real-time 3D bell as the hero, one you can turn and strike, that feels like an actual heavy bronze object rather than a model. The rest of the page should live up to it.",
+      "winner": "tie",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "both have a few good aspects as well as severe issues. both bells dont really look good while b looks a little more realistic. b in general looks sloppy, while a lacks a little quality. i like the sound idea, just could have been executed better. really like the photos in a."
+    },
+    {
+      "id": "r4-03-poster",
+      "brand": "SINTER",
+      "kind": "Event page that works like a poster",
+      "lane": "new",
+      "task": "Design the event page for SINTER. It should hit like a gig poster you would tear off a wall, but still tell people when, where and how to get in.",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": true,
+      "A": {
+        "score": 4,
+        "ship": true,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Weak type hierarchy",
+          "Typical AI look / generic",
+          "Colours poorly used",
+          "Overloaded"
+        ]
+      },
+      "note": "a is almost 5 while b looks typical ai generated. for a its only finetuning at this point. the coloros definetely match the instructions, looks great. opening animation also good."
+    },
+    {
+      "id": "r4-04-phone-task",
+      "brand": "Morrin",
+      "kind": "Phone app, main task end to end",
+      "lane": "new",
+      "task": "Design the Morrin phone app. The main thing people do is borrow a tool, and I want to be able to actually tap through borrowing a drill from start to finish, not just see one screen. On a desktop, show it sensibly, not stretched.",
+      "winner": "tie",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a is more visual while i like the real pictures of b more. dont see a reason why the cordless drill driver should be that big. both look sloppy while b looks a little less sloppy and a a little more intuitive"
+    },
+    {
+      "id": "r4-05-dense-ops",
+      "brand": "Quarrow",
+      "kind": "Data-dense operations screen",
+      "lane": "new",
+      "task": "Design the main dispatch screen for Quarrow. It is dense by nature, around 40 vans live, but a dispatcher has to see the one van in trouble within seconds and do something about it. Desktop first; it should still work on a laptop.",
+      "winner": "B",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b is better and more visual but its just too much still and overloading a little. its generally fine but not on the final level yet. still can be more visual and clear while containing less irrelevant stuff"
+    },
+    {
+      "id": "r4-06-writing-site",
+      "brand": "Oren Vaal",
+      "kind": "Personal site and journal",
+      "lane": "new",
+      "task": "I need a personal site for Oren Vaal, a field recordist who writes. Mostly it is a home for the field notes: a list, and one note open to read. Keep it personal, not a portfolio template.",
+      "winner": "A",
+      "bothWeak": false,
+      "ship": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a looks exciting, worthy, not slopped and artsy/well designed while minimal. like it a lot. i really like the picture in combination with the sound animation. this makes the site. / still doesnt take the attention off the content. b looks sloppy, too much etc."
+    },
+    {
+      "id": "r4-07-refine-sloppy",
+      "brand": "Harlow & Finch Cycle Works",
+      "kind": "Refine: make this site look less sloppy",
+      "lane": "refine",
+      "task": "This is my bike shop's website. Can you make it look less sloppy?",
+      "winner": "B",
+      "bothWeak": true,
+      "ship": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic",
+          "Template layout"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic",
+          "Template layout"
+        ]
+      },
+      "note": "both look slopped and not really high quality. the good thing for b is the footer picture. other than that most of the rest looks cheap."
+    }
+  ]
+}

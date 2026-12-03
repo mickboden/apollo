@@ -2,7 +2,16 @@
 // Blind HTML rater: the standard way to rate a round (live pages, not screenshots).
 //
 //   node evals/rater.mjs build <runRoot> [--round round4] [--reveal] [--labels new=Apollo,old=No Apollo] [--out <file>] [--seed n] [--cases a,b] [--scale 7]
-//   node evals/rater.mjs score <runRoot> [--paste <file> | -] [--label l] [--track t] [--ledger <file> | --no-ledger] [--issues <file>] [--json]
+//   node evals/rater.mjs score <runRoot> [--paste <file> | -] [--label l] [--track t] [--ledger <file> | --no-ledger] [--issues <file>] [--judge-ledger <file>] [--calibration <dir>] [--json]
+//   node evals/rater.mjs agree <judgeDir|judges.json> --paste <rater export> [--round r] [--judge-ledger <file> | --no-ledger] [--json]
+//
+// --prefill <judgeDir|judges.json> on build: the blind judge's values (agents/judge.md, one <case>/judge.json each) go into
+// the page as blue suggestions the rater approves or corrects; the export then records per field the AI value, the
+// rater's value and its status (approved / edited / untouched), and untouched values are never counted as ratings.
+// score on such an export also measures the judge against the rater (winner, both weak, score MAE and bias, chip
+// overlap), appends that to evals/ledger/judge.jsonl and writes the rater's corrections to
+// evals/judge-calibration/<round>.json for the next judge and critic-bar. agree does the same measurement for a
+// judge run against a plain rater export (a round rated without pre-fill, as when validating the judge).
 //
 // build reads <runRoot>/cases/<case>/ (prompt.md, case.json, fixtures/site/ for Fix and Refine) and
 // <runRoot>/arms/<arm>/<case>/ (from evals/collect.mjs), and writes one self-contained page:
@@ -24,9 +33,17 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from '../scripts/lib/args.mjs';
 import { readRun } from './lib/cases.mjs';
 import { appendLedger, ledgerPath } from './lib/ledger.mjs';
+import { agreement, applyPrefill, calibrationFromPrefilled, judgeToAi, parsePrefilled, readJudges } from './lib/judge.mjs';
 import { exportMeta, ISSUES_FILE, mergeIssues, newIssues, parseExport, parseLabels, raterData, raterHtml, tallyRated } from './lib/rater.mjs';
 
-const USAGE = 'Usage: node evals/rater.mjs build <runRoot> [--round r] [--reveal] [--labels new=Apollo,old=No Apollo] [--out f] [--seed n] [--cases a,b]\n       node evals/rater.mjs score <runRoot> [--paste f|-] [--label l] [--track t] [--ledger f | --no-ledger] [--issues f] [--json]';
+const USAGE = 'Usage: node evals/rater.mjs build <runRoot> [--round r] [--reveal] [--labels new=Apollo,old=No Apollo] [--out f] [--seed n] [--cases a,b] [--prefill judgeDir]\n       node evals/rater.mjs score <runRoot> [--paste f|-] [--label l] [--track t] [--ledger f | --no-ledger] [--issues f] [--judge-ledger f] [--calibration dir] [--json]\n       node evals/rater.mjs agree <judgeDir> --paste <rater export> [--round r] [--judge-ledger f | --no-ledger] [--json]';
+const JUDGE_LEDGER = join(dirname(new URL(import.meta.url).pathname), 'ledger', 'judge.jsonl');
+const CALIBRATION_DIR = join(dirname(new URL(import.meta.url).pathname), 'judge-calibration');
+const roundNo = (r) => /(\d+)/.exec(String(r || ''))?.[1] || String(r || 'round');
+function printAgreement(a) {
+  console.log(`judge vs rater: winner ${a.winner.agree}/${a.winner.of}${a.winner.rate === null ? '' : ` (${Math.round(a.winner.rate * 100)}%)`}, both weak ${a.bothWeak.agree}/${a.bothWeak.of}, score MAE ${a.score.mae ?? '-'} (A ${a.score.maeA ?? '-'}, B ${a.score.maeB ?? '-'}), bias ${a.score.bias ?? '-'} (judge minus rater, 1–${a.scale}), chip overlap ${a.chips.overlap ?? '-'} over ${a.chips.sidesWithChips} sides (${a.chips.shared} shared of judge ${a.chips.judgeChips} / rater ${a.chips.raterChips})${a.status ? `; fields approved ${a.status.approved}, edited ${a.status.edited}, untouched ${a.status.untouched}` : ''}`);
+  for (const c of a.cases) console.log(`  ${c.case.padEnd(28)} winner ${c.winner === undefined ? '-' : c.winner ? 'same' : 'DIFF'}  both weak ${c.bothWeak === undefined ? '-' : c.bothWeak ? 'same' : 'DIFF'}  A ${c.dA === undefined ? '-' : (c.dA > 0 ? '+' : '') + c.dA}  B ${c.dB === undefined ? '-' : (c.dB > 0 ? '+' : '') + c.dB}`);
+}
 const LEAK = /\b(apollo|impeccable|critic-bar|claude_plugin_root|design-taste)\b/i;
 
 function build(root, flags) {
@@ -35,6 +52,10 @@ function build(root, flags) {
     seed: flags.seed ? Number(flags.seed) : undefined, ...(flags.scale && { scale: Number(flags.scale) }), cases: flags.cases?.split(',').map((s) => s.trim()),
   });
   if (!existsSync(keyPath)) writeFileSync(keyPath, `${JSON.stringify(key, null, 2)}\n`);
+  if (flags.prefill) {
+    const missing = applyPrefill(data, readJudges(resolve(flags.prefill)));
+    console.log(`pre-filled ${data.prefill.cases} of ${data.cases.length} cases from ${flags.prefill}${missing.length ? `; no judge for ${missing.join(', ')}` : ''}`);
+  }
   const html = raterHtml(data);
   const out = resolve(flags.out || join(root, 'rater', data.revealed ? `${data.round}.html` : `rate-${data.round}.html`));
   mkdirSync(dirname(out), { recursive: true });
@@ -75,6 +96,15 @@ function score(root, flags) {
       if (iss.length) console.log(`issues ${a}: ${iss.map(([i, n]) => `${i} ${n}`).join('; ')}`);
     }
   }
+  const pre = parsePrefilled(src);
+  if (Object.keys(pre).length) {
+    const a = agreement(pre, { scale: meta.scale });
+    const round = run?.round || basename(root);
+    printAgreement(a);
+    if (!flags['no-ledger']) { appendLedger(resolve(flags['judge-ledger'] || JUDGE_LEDGER), { round, date: new Date().toISOString(), source: 'prefill', agreement: a }); console.log(`judge agreement recorded in ${flags['judge-ledger'] || JUDGE_LEDGER}`); }
+    const cal = calibrationFromPrefilled(Number(roundNo(round)) || round, pre, { scale: meta.scale });
+    if (cal.cases.length && !flags['no-ledger']) { const f = join(resolve(flags.calibration || CALIBRATION_DIR), `round-${roundNo(round)}.json`); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, `${JSON.stringify(cal, null, 2)}\n`); console.log(`calibration examples for the next judge: ${f}`); }
+  }
   const added = mergeIssues(resolve(flags.issues || ISSUES_FILE), newIssues(scores, meta), { round: run?.round || basename(root) });
   if (added.length) console.log(`new issues kept for the next rater: ${added.join('; ')}`);
   for (const k of t.conflicts) console.error(`check: ${k.case}: winner ${k.winner} scored ${k.winnerScore}, lower than the loser's ${k.loserScore}; scores probably swapped, confirm with the rater`);
@@ -86,11 +116,28 @@ function score(root, flags) {
   return t.unscored.length ? 1 : 0;
 }
 
+// A judge run against a plain rater export (no pre-fill): the same measurement, per field.
+function agree(src, flags) {
+  if (!flags.paste) throw new Error('agree needs --paste <rater export>');
+  const text = readFileSync(resolve(flags.paste), 'utf8');
+  const meta = exportMeta(text); const owner = parseExport(text); const judges = readJudges(resolve(src));
+  const cases = {};
+  for (const [id, o] of Object.entries(owner)) {
+    if (!judges[id]) continue;
+    cases[id] = { owner: { winner: o.winner || '', bothWeak: !!o.bothWeak, note: o.note, A: o.A || { score: 0, issues: [] }, B: o.B || { score: 0, issues: [] } }, ai: judgeToAi(judges[id], { scale: meta.scale }) };
+  }
+  const a = agreement(cases, { scale: meta.scale });
+  if (flags.json) console.log(JSON.stringify(a, null, 2)); else printAgreement(a);
+  if (!flags['no-ledger']) { appendLedger(resolve(flags['judge-ledger'] || JUDGE_LEDGER), { round: flags.round || basename(resolve(src)), date: new Date().toISOString(), source: flags.label || 'validation', agreement: a }); console.log(`recorded in ${flags['judge-ledger'] || JUDGE_LEDGER}`); }
+  return a;
+}
+
 let parsed;
-try { parsed = parseArgs(process.argv.slice(2), { string: ['round', 'labels', 'out', 'seed', 'cases', 'paste', 'label', 'track', 'ledger', 'issues', 'scale'], boolean: ['reveal', 'no-ledger', 'json'] }); } catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
+try { parsed = parseArgs(process.argv.slice(2), { string: ['round', 'labels', 'out', 'seed', 'cases', 'paste', 'label', 'track', 'ledger', 'issues', 'scale', 'prefill', 'judge-ledger', 'calibration'], boolean: ['reveal', 'no-ledger', 'json'] }); } catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
 const { flags, positionals: [cmd, dir] } = parsed;
 try {
   if (cmd === 'build' && dir) build(resolve(dir), flags);
   else if (cmd === 'score' && dir) process.exitCode = score(resolve(dir), flags);
+  else if (cmd === 'agree' && dir) agree(dir, flags);
   else { console.error(USAGE); process.exitCode = 2; }
 } catch (e) { console.error(e.message); process.exitCode = 1; }

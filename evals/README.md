@@ -75,6 +75,10 @@ One self-contained HTML page per round, built by `evals/rater.mjs` from `evals/r
 - **Score check:** when the picked winner has a lower score than the loser (round 3 had one, probably swapped), the case shows a warning with a one-click "Swap the two scores", its tab turns amber, the export dialog lists it, and the export carries a `check:` line. `rater.mjs score` prints the same check.
 - Autosaves in localStorage; **Export results** gives the text the owner pastes back. `score` parses it (scale, winner, both weak, ship, note, both sides' scores, ship toggles and issues), maps scores to arms and records mean score (raw and 0–1), would-ship counts and issues per arm in the ledger.
 
+### Pre-fill: the blind judge (rater confirms, does not start from scratch)
+
+`node evals/rater.mjs build <runRoot> --round roundN-selfeval --prefill <judgeDir>` builds the same rater with a blind judge's values ([`agents/judge.md`](../agents/judge.md), one `judge.json` per case) shown in blue: click to keep, Approve side or case (Y), or change it. The export carries only confirmed values, and `score` measures the judge against the rater (`evals/ledger/judge.jsonl`) and writes the round to `evals/judge-calibration/`. `rater.mjs agree <judgeDir> --paste <export>` measures a judge against a plain export. The cycle, the threshold for judge-only rounds and the current numbers are in [SELF-IMPROVING-LOOP.md](SELF-IMPROVING-LOOP.md).
+
 ### Sheets (static screenshots)
 
 `node evals/sheets.mjs <runRoot>` still makes one PNG per case (desktop 1440 above phone 390, A left, B right) for a quick look or a record, and `sheets.mjs --score` still scores a filled-in `sheets/scores.md`. The rater replaced them for rating.

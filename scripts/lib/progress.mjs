@@ -156,11 +156,14 @@ export function formatProgress(s, now = new Date().toISOString()) {
 // the rater's hidden frame and scored 1) and self-judge (the blind judge's solo score on the build: critic-bar
 // was two points kinder than the rater in round 7). self-judge passes at 4 or more; at 3 or less it needs
 // another craft loop or a written override that hands over with the score and the top three flaws.
+// The round-3..8 prune took signature out again: the mark was a process marker the rater never sees
+// (it had to be stripped from judged copies), and the timid/missing-signature checks did not track the
+// rater's scores. `cli.mjs signature` stays as an optional tool.
 // Returns findings ({ rule, detail }); empty passes.
 export const REQUIRED_GATES = {
-  New: ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'mount', 'bar', 'self-judge'],
-  Refine: ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'change', 'mount', 'bar', 'self-judge'],
-  Explore: ['lint', 'render', 'first-screen', 'signature', 'bar'],
+  New: ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge'],
+  Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'mount', 'bar', 'self-judge'],
+  Explore: ['lint', 'render', 'first-screen', 'bar'],
   Fix: ['lint', 'render', 'change', 'mount'],
   Replicate: ['lint', 'render'],
   Tweak: ['lint', 'render'],

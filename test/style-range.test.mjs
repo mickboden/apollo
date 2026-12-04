@@ -180,7 +180,7 @@ test('the Director, the New lane, gates and agents are wired to the style step',
   assert.match(nw, /at least two grounds or two type systems/);
   const g = readFileSync(join(REF, 'gates.md'), 'utf8');
   assert.match(g, /\*\*Style\*\*[^\n]*cli\.mjs direction[^\n]*cli\.mjs style/);
-  assert.match(g, /\| Lane \| Quiet pass \| Flow \| Density \| Change \| Finish \| Style \|/);
+  assert.match(g, /\| Lane \| Hard \| Check \| Style \|/);
   assert.match(read('agents/screens.md'), /cli\.mjs style/);
   assert.match(read('agents/critic-slop.md'), /house-style/);
   assert.match(read('agents/critic-bar.md'), /--ground/);

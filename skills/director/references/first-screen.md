@@ -48,10 +48,9 @@ The same idea at 390, not a squeezed desktop. A full-bleed picture crops to the 
 
 Every page has one ownable move (the contract names it): the ring of light that draws the sound, turbines and crew boats on one plan, a laundry room drawn as portholes. It has to be **big on the first screen**, once, or nobody remembers it. In blind round 6 the laundry app drew its machines as portholes, a good idea, and set them as six 64px thumbnails; the rater picked it for being clear and still asked for "something that sets this app apart". The synth page opened on its ring across the whole screen and the wind-farm screen made its plan of turbines and boats the main panel; both were remembered.
 
-- A timid signature is a **must-fix**, not a polish note: the idea is right, the scale is wrong. Give it one hero moment (the free machine as one big porthole with its drum turning, the product's one object at 60% of the screen, the map as the main panel), then let the small repeats echo it.
+- A timid signature is worth fixing: the idea is right, the scale is wrong. Give it one hero moment (the free machine as one big porthole with its drum turning, the product's one object at 60% of the screen, the map as the main panel), then let the small repeats echo it.
 - On apps and data screens the hero moment is the main panel or the status at the top, not decoration: the signature carries the screen's answer.
-- Mark it `data-signature` in the build. The mark is required by the contract (contract.md, rule 9): with nothing marked, `cli.mjs signature` fails `missing-signature-mark` instead of skipping. `cli.mjs signature <url or file>` (at 1440, and `--width 390` for a phone app) fails `timid-signature` when its largest instance covers under a tenth of the first screen, or is not on it. It measures the box, so mark the element that is the move (the plan, the stage, the porthole), not a caption next to it. On round 6 it failed the porthole grid (1%) and passed the synth's ring stage (100%) and the wind-farm plan (27%).
-- critic-bar caps a timid signature at 4 (`ownable move: present but timid`).
+- Optional measure: `cli.mjs signature <url or file> --sel <selector>` (at 1440, and `--width 390` for a phone app) reports `timid-signature` when the move's largest instance covers under a tenth of the first screen. Advisory since the round-3..8 prune; no `data-signature` mark is required.
 
 ## The command
 

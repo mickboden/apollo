@@ -465,7 +465,7 @@
     "title": "Ambient loop on a working screen",
     "why": "A ticker, marquee or looping animation on a dense or all-day screen makes it nervous and pulls the eye away from the data that matters.",
     "detect": "both",
-    "severity": "fail",
+    "severity": "warn",
     "dials": {
       "motion": [
         "still",
@@ -693,9 +693,9 @@
   {
     "id": "timid-signature",
     "title": "An ownable move set too small",
-    "why": "A good idea that only appears at thumbnail size is not remembered; a timid signature is a must-fix, not polish.",
+    "why": "A good idea that only appears at thumbnail size is not remembered; give it one hero moment.",
     "detect": "critic",
-    "severity": "fail"
+    "severity": "warn"
   },
   {
     "id": "weak-photo",

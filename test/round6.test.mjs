@@ -131,9 +131,9 @@ test('round-6 docs: the first screen is judged alone; phone apps say what they a
   const c = doc6(REF6 + 'core-task.md');
   assert.match(c, /## Purpose in three seconds[\s\S]*flow gate[\s\S]*Duolingo[\s\S]*Uber[\s\S]*Headspace[\s\S]*Airbnb[\s\S]*Monzo[\s\S]*Citymapper/);
   const g = doc6(REF6 + 'gates.md');
-  for (const s of ['cli.mjs first-screen', 'thin-strokes', 'layout-jump', 'verbose-copy', 'critic-core-task', 'critic-tone', '**Round 6 adds**', 'First screen on a phone app is hard', 'dated-slide-hero', 'purpose-unclear', 'tone-drift']) assert.ok(g.includes(s), `gates: ${s}`);
+  for (const s of ['cli.mjs first-screen', 'thin-strokes', 'layout-jump', 'verbose-copy', 'critic-core-task', 'critic-tone', 'First screen on a phone app is hard', 'dated-slide-hero', 'purpose-unclear', 'tone-drift']) assert.ok(g.includes(s), `gates: ${s}`);
   const k = doc6('skills/director/SKILL.md');
-  for (const s of ['**Round-6 passes**', 'references/first-screen.md', 'critic-core-task', 'critic-tone', 'first screen, flow, density']) assert.ok(k.includes(s), `SKILL: ${s}`);
+  for (const s of ['**Passes before the bar check**', 'references/first-screen.md', 'critic-core-task', 'critic-tone', 'first screen (`dated-slide`), density']) assert.ok(k.includes(s), `SKILL: ${s}`);
 });
 
 test('round-6 docs: tone lead and accents, a tone spec for hand-made work, a zoomed Refine finish, 3D lessons', () => {

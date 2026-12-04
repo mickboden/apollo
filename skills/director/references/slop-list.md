@@ -340,7 +340,7 @@ Instead: Add exactly one move from base-taste.md §0 (a big specific line, a rea
 
 ### ambient-loop
 
-**Ambient loop on a working screen** · fail · checked by lint and critic
+**Ambient loop on a working screen** · warn · checked by lint and critic
 
 Why: A ticker, marquee or looping animation on a dense or all-day screen makes it nervous and pulls the eye away from the data that matters.
 
@@ -564,11 +564,11 @@ Instead: Record each verdict with `cli.mjs progress bar --score --gap --kind`; o
 
 ### timid-signature
 
-**An ownable move set too small** · fail · checked by critic
+**An ownable move set too small** · warn · checked by critic
 
-Why: A good idea that only appears at thumbnail size is not remembered; a timid signature is a must-fix, not polish. Round 6's laundry app drew its machines as portholes and set them as six 64px thumbnails; the rater: "still needs something that sets this app apart".
+Why: A good idea that only appears at thumbnail size is not remembered; give it one hero moment. Round 6's laundry app drew its machines as portholes and set them as six 64px thumbnails; the rater: "still needs something that sets this app apart".
 
-Instead: Give the ownable move one hero moment on the first screen, then let small repeats echo it (first-screen.md, "Signature at hero scale"). Mark it `data-signature`; `cli.mjs signature` fails `timid-signature` under a tenth of the first screen.
+Instead: Give the ownable move one hero moment on the first screen, then let small repeats echo it (first-screen.md, "Signature at hero scale"). `cli.mjs signature --sel <selector>` reports `timid-signature` under a tenth of the first screen (advisory).
 
 ### weak-photo
 

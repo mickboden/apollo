@@ -7,9 +7,11 @@ import { parseArgs } from '../args.mjs';
 
 const USAGE = 'Usage: imagery <url|file> [--width 1440] [--out dir] [--no-crops] [--json]';
 
-// For any page with photographs (imagery.md, "Photo quality" and "One grade"): fails `dim-photo`,
+// For any page with photographs (imagery.md, "Photo quality" and "One grade"): fails
 // `low-detail-photo`, `past-native`, `weak-product-photo` and `mixed-grade`; and at 1440, 1024 and 390
-// (crops.mjs) `cut-subject`; `focus-unmarked` and `uncredited-photo` are notes, not failures.
+// (crops.mjs) `cut-subject`; `dim-photo` (unless it is the product photo, which fails as
+// `weak-product-photo`), `focus-unmarked` and `uncredited-photo` are notes, not failures. dim-photo
+// became a note in the round-3..8 prune: it fired on pages the rater liked (moody, dark grounds on purpose).
 export async function run(argv) {
   const { flags, positionals } = parseArgs(argv, { string: ['width', 'out'], boolean: ['json', 'no-crops'] });
   if (!positionals[0]) { console.error(USAGE); return 2; }
@@ -17,12 +19,14 @@ export async function run(argv) {
     const width = Number(flags.width || 1440);
     const r = await readImagery(positionals[0], { width, height: width < 600 ? 844 : 900 });
     if (flags.out) mkdirSync(flags.out, { recursive: true });
+    r.notes = r.findings.filter((f) => f.rule === 'dim-photo');
+    r.findings = r.findings.filter((f) => f.rule !== 'dim-photo');
     if (!flags['no-crops']) {
       const c = await readCrops(positionals[0], { out: flags.out });
       r.crops = { photos: c.photos, sheet: c.sheet || null };
       // Only a cut subject fails; a missing focus mark or credit is a note (it costs the rater nothing to see).
       r.findings.push(...c.findings.filter((f) => f.rule === 'cut-subject'));
-      r.notes = c.findings.filter((f) => f.rule !== 'cut-subject');
+      r.notes.push(...c.findings.filter((f) => f.rule !== 'cut-subject'));
     }
     if (flags.out) { writeFileSync(join(flags.out, 'imagery.json'), JSON.stringify({ at: new Date().toISOString(), target: positionals[0], ...r }, null, 2)); }
     if (flags.json) console.log(JSON.stringify(r, null, 2));

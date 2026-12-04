@@ -85,7 +85,7 @@ test('cli: repeatable --gate/--finding flags, show --json, and "no run" output',
   assert.ok(existsSync(join(d, '.design/progress.md')));
 });
 
-test('verify: a New run needs lint, render, first-screen, signature, density, finish and bar; missing bar is its own finding', () => {
+test('verify: a New run needs lint, render, first-screen, density, finish, mount, bar and self-judge; missing bar is its own finding', () => {
   const d = tmp();
   startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
   addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'signature=passed', 'density=within budget', 'finish=passed', 'mount=passed', 'self-judge=score 4; flaws: small type'], now: '2026-01-01T10:20:00.000Z' });
@@ -94,7 +94,7 @@ test('verify: a New run needs lint, render, first-screen, signature, density, fi
   assert.match(f[0].detail, /first-screen has no recorded result/);
   addProgress(d, { phase: 'gates', gates: ['first-screen=passed'], now: '2026-01-01T10:21:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule), ['bar-missing']);
-  assert.deepEqual(REQUIRED_GATES.New, ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'mount', 'bar', 'self-judge']);
+  assert.deepEqual(REQUIRED_GATES.New, ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge']);
   assert.ok(REQUIRED_GATES.Refine.includes('change'));
   for (const lane of ['New', 'Refine', 'Explore']) assert.ok(REQUIRED_GATES[lane].includes('first-screen'), lane);
   assert.ok(!REQUIRED_GATES.Fix.includes('first-screen') && !REQUIRED_GATES.Tweak.includes('first-screen'));

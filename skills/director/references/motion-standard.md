@@ -43,7 +43,7 @@ In round 6 the night-train page (the only loss) had a small header clock and a h
 
 **Every scene change is designed.** A scroll story is a sequence of scenes, and each hand-over is part of the film. It can be a match cut on a shape, a mask wipe using a form from the scene (a window, a page edge), a pinned cross-fade, a scroll-linked colour morph, or an object that crosses the seam. Write the device per change in the Direction's TRANSITIONS line. A photograph that stops dead on a flat block is a hard cut, and so is a full-width straight edge where the colour jumps. Round 6's night train had eight of them: "the transitions are awful".
 
-`cli.mjs scenes <url or file>` checks both on showcase and scroll-story pages. It fails `no-signature-motion` when nothing big keeps moving through the story (or the marked element doesn't move), and `hard-cut-scenes` at two or more hard cuts (full-width edges, fixed chrome excluded). On round 6 it failed the night-train page on both rules and passed both synth pages, whose canvases run in real time with no hard seams.
+`cli.mjs scenes <url or file>` notes both on showcase and scroll-story pages: `no-signature-motion` when nothing big keeps moving through the story (or the marked element doesn't move), and `hard-cut-scenes` at two or more hard cuts (full-width edges, fixed chrome excluded). These are **advisory** since the round-3..8 prune: `no-signature-motion` fired on half of the 70 rated pages (rounds 4–8), on 7 of the 12 the rater liked, and more often on the better-scored ones, and hard cuts did not track the rater's scores. Judge the signature and the seams by eye on the scroll contact sheets; what is hard is that motion runs (`scroll`, `mount --motion`).
 
 ## Content that changes place animates
 

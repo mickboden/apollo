@@ -29,9 +29,10 @@ test('ambient-loop: spinners, finite animations and showcase pages pass', () => 
 
 test('round-3 failure rules exist as critic rules with a fail severity', () => {
   const byId = Object.fromEntries(loadRules().map((r) => [r.id, r]));
+  // ambient-loop became a warning in the round-3..8 prune (density's ambient-motion still fails on data screens).
   for (const id of ['overload', 'core-task-buried', 'not-native-phone', 'monochrome-data', 'literal-personality-copy', 'reveal-only-motion', 'unchanged-fix', 'unfinished-finish', 'ambient-loop']) {
     assert.ok(byId[id], id);
-    assert.equal(byId[id].severity, 'fail', id);
+    assert.equal(byId[id].severity, id === 'ambient-loop' ? 'warn' : 'fail', id);
     assert.ok(['critic', 'both'].includes(byId[id].detect), id);
   }
 });
@@ -76,9 +77,11 @@ test('lanes: new/refine/explore run the passes, fix lifts a weak start page, twe
   const lane = (n) => doc(`${REF}lanes/${n}.md`);
   const n = lane('new');
   assert.match(n, /core task/i);
-  const order = ['Quiet pass', 'Flow', 'Density', 'Finish'].map((s) => n.indexOf(`**${s}**`));
-  assert.ok(order.every((i) => i > 0) && order.every((i, k) => k === 0 || i > order[k - 1]), 'quiet → flow → density → finish');
-  assert.ok(n.indexOf('**Finish**') < n.indexOf('then the **bar check**'), 'finish before the bar');
+  // Since the round-3..8 prune: hard passes (flow, mount, scroll, imagery), then checks (density, finish), then advisory (quiet pass), all before the bar.
+  const order = ['**Hard:**', 'cli.mjs flow', 'cli.mjs mount', '**Check:**', 'cli.mjs density', 'cli.mjs finish', '**Advisory:**', 'restraint.md'].map((s) => n.indexOf(s));
+  assert.ok(order.every((i) => i > 0) && order.every((i, k) => k === 0 || i > order[k - 1]), 'hard → check → advisory');
+  assert.ok(n.indexOf('cli.mjs finish') < n.indexOf('then the **bar check**'), 'finish before the bar');
+  assert.match(n, /don't cut toward plain/);
   assert.match(lane('refine'), /restraint\.md[\s\S]*change <before> <after> --weak/);
   assert.match(lane('explore'), /restraint\.md/);
   assert.match(lane('fix'), /Start-page check[\s\S]*below the bar[\s\S]*--weak/);
@@ -88,7 +91,8 @@ test('lanes: new/refine/explore run the passes, fix lifts a weak start page, twe
 test('gates: round-4 passes in order, hard gates never overridable, calibration read by the bar check', () => {
   const g = doc(REF + 'gates.md');
   for (const cmd of ['flow', 'density', 'change']) assert.match(g, new RegExp(`cli\\.mjs ${cmd} `), cmd);
-  assert.match(g, /## Round-4 passes and hard gates[\s\S]*never overridable/);
+  assert.match(g, /\*\*Hard: block the hand-over\.\*\*[\s\S]*\*\*Check: fix it, or override it in writing\.\*\*[\s\S]*\*\*Advisory: notes/);
+  assert.match(g, /## Passes by lane[\s\S]*\*\*Never overridable:\*\*/);
   assert.match(g, /Never override:[^\n]*\*\*flow\*\* failure[^\n]*minimal-diff/);
   assert.match(g, /bar\/calibration\.md/);
   assert.match(g, /\| Fix \| only when the start page was below the bar/);

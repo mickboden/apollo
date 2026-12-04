@@ -116,11 +116,14 @@ test('scenes: a one-shot or fixed layer is not a signature; a scrubbed object ov
   assert.deepEqual(rules(judgeSeams(shots, { scale: 0.5 }).findings), ['hard-cut-scenes']);
 });
 
-test('cli scenes: hard-cut sections with nothing moving fail; a scrubbed signature over a gradient passes', { skip: skipChrome, timeout: 120000 }, () => {
+test('cli scenes: hard-cut sections with nothing moving are notes (exit 0), and fail only with --strict; a scrubbed signature over a gradient passes', { skip: skipChrome, timeout: 120000 }, () => {
   const bad = cliRun('scenes', join(FX, 'story-hardcut.html'));
-  assert.equal(bad.status, 1, bad.stdout + bad.stderr);
-  assert.match(bad.stdout, /no-signature-motion/);
-  assert.match(bad.stdout, /hard-cut-scenes/);
+  assert.equal(bad.status, 0, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /NOTE no-signature-motion/);
+  assert.match(bad.stdout, /NOTE hard-cut-scenes/);
+  const strict = cliRun('scenes', join(FX, 'story-hardcut.html'), '--strict');
+  assert.equal(strict.status, 1, strict.stdout + strict.stderr);
+  assert.match(strict.stdout, /FAIL no-signature-motion/);
   const good = cliRun('scenes', join(FX, 'story-signature.html'));
   assert.equal(good.status, 0, good.stdout + good.stderr);
   assert.match(good.stdout, /div#train \(marked\)/);
@@ -190,7 +193,8 @@ test('imagery: the round-6 photos as measured: night train fails dim, soft, past
 test('cli imagery: a dim, blown-up product photo and a mixed set fail; bright, sharp, one-grade photos pass', { skip: skipChrome, timeout: 90000 }, () => {
   const bad = cliRun('imagery', join(FX, 'photos-weak.html'));
   assert.equal(bad.status, 1, bad.stderr);
-  for (const r of ['dim-photo', 'low-detail-photo', 'past-native', 'weak-product-photo', 'mixed-grade']) assert.match(bad.stdout, new RegExp(`FAIL ${r}`), r);
+  for (const r of ['low-detail-photo', 'past-native', 'weak-product-photo', 'mixed-grade']) assert.match(bad.stdout, new RegExp(`FAIL ${r}`), r);
+  assert.match(bad.stdout, /NOTE dim-photo/, 'dim-photo is a note since the round-3..8 prune');
   const good = cliRun('imagery', join(FX, 'photos-good.html'));
   assert.equal(good.status, 0, good.stdout + good.stderr);
 });
@@ -228,7 +232,7 @@ test('critic-bar: round-6 caps, the top-tier neighbour above 4, and a gap kind f
   const kinds = b.match(/gap kind: <([^>]+)>/)[1].split('|').map((k) => k.trim());
   assert.deepEqual(kinds, GAP_KINDS, 'the Return format lists exactly the progress gap kinds');
   assert.match(cal, /## Round 6: verdicts[\s\S]*critic-bar 4\.86, rater 3\.29/);
-  for (const cap of [/looks like one prompt.*\*\*3\*\*/, /Fine but not special.*\*\*3\*\*/, /no signature motion.*\*\*3\*\*/, /timid signature.*\*\*4\*\*/]) assert.match(cal, cap);
+  for (const cap of [/looks like one prompt.*\*\*3\*\*/, /Fine but not special.*\*\*3\*\*/, /nothing moves past the opening.*\*\*3\*\*/, /timid signature.*\*\*4\*\*/]) assert.match(cal, cap);
 });
 
 // --- opening and sound -----------------------------------------------------------------------

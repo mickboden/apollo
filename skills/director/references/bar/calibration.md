@@ -167,7 +167,7 @@ Your own craft briefs saw it. On the night train you wrote that the cabin, the p
 |---|---|
 | Sloppy, or "looks like one prompt" (any page the critic-slop or finish gates flag, or that you would call generic) | **3** |
 | Fine but not special: clean, correct, nothing anyone would describe an hour later | **3** |
-| A showcase page or scroll story with no signature motion, or hard cuts between scenes (`cli.mjs scenes`) | **3** |
+| A showcase page or scroll story where nothing moves past the opening, or motion that runs in some sections only (`cli.mjs scroll`; the `scenes` notes alone no longer cap: no-signature-motion fired on 7 of the 12 pages the rater liked) | **3** |
 | The product shown in a weak photo (dim, soft, dated, past native; `weak-product-photo`) | **3** |
 | An AI-default or predictable palette (`cli.mjs palette`; the rater's "typical sloppy colours") | **3** |
 | The same gap as last loop with no change of method (`repeat-gap` in `progress verify`) | **3** |

@@ -4,20 +4,28 @@ Nothing reaches the person until it has passed the gates. Gates run on the **ren
 
 ## Order
 
-0. **Round-4 passes** (New, Refine, Explore; Fix on a page below the bar; never Tweak), in this order, before everything below:
-   - **Quiet pass** ([restraint.md](restraint.md)): one focal point per view, a written cut list.
-   - **First screen** (New, Refine, Explore; [first-screen.md](first-screen.md)): `cli.mjs first-screen <url or file> --type <type>` judges the opening alone, at 1440 and 390. Sites, posters and editorial fail `dated-slide` (three of: split halves, word-stacked headline, body paragraph, button pair). Apps and data screens (`--type app --task "<core task>"`) fail `purpose-unnamed`, `cryptic-first-screen`, `no-first-action` and `competing-actions`. Writes `first-screen.json` and a shot per width. **Hard on phone apps.**
-   - **Flow** (any build with a core task; [core-task.md](core-task.md)): `cli.mjs flow <url or file> --steps .design/flow.json --app --width 390` walks the core task tap by tap on a phone and writes `flow.json` plus a screenshot per step. **Hard gate** on phone apps.
-   - **Density**: `cli.mjs density <url or file> --type <type>` checks fold and page budgets per type, type sizes and families, colour as signal on data screens, ambient motion, measure and leading. On data, app and settings screens it counts helper sentences (`verbose-copy-note` at 3, `verbose-copy` fails at 5 in the first screen or 8 on the page): labels, not sentences ([copy.md](copy.md)). Writes `density.json`.
-   - **Change** (Fix, and Refine on a page that started below the bar): `cli.mjs change <before> <after> --weak` fails with `minimal-diff` when under 35% of the page changed. **Every Refine** also runs `cli.mjs change <before url> <after url> --structure`: it reads both pages' skeletons (section kinds in order: form, table, quotes, cards, full-bleed, split, text) and fails with `reskin` when the after keeps 60% or more of the before's middle sections in the same order, and `reskin-cards` when the old card sections survive. New words in the old layout is not a refine.
-   - **Finish** ([finish.md](finish.md)): `cli.mjs finish <url or file>` at 1440 and 390 counts what reads as sloppy: more than three corner radii (`radius-mix`), more than two shadows (`shadow-mix`), section padding from more than three scales (`section-rhythm`), edges that almost line up (`near-miss-edges`), type sizes too close to be a step (`type-steps`), stretched or blown-up images, controls with no hover or focus state (`no-states`), and type whose strokes are too thin on a light ground (`thin-strokes`: a quarter or more of a line's stroke length under half a CSS pixel, a third for short strings like a wordmark). Then the by-eye pass: measure, leading, rag, two or three micro-animations. **A hard gate in New and Refine:** each finding is fixed or carries a written override.
-   - **Scroll** (anything that moves, reveals or pins on scroll): `cli.mjs scroll <url or file>` scrubs the whole scroll range at 1440, 1024 and 390 and writes a contact sheet per size. It fails blank frames (`empty-frame`), reveals that never fire (`hidden-content`), animated layers that run through text, hang across section seams, get cut or collapse (`layer-off`), and motion that works in some sections and looks off in the rest (`half-working`). **Open the contact sheets**: the moving element has to be legible and placed in every frame, at every size. Where it can't be, cut it from that section; never leave it half there. A hard gate like finish.
-   - **Scenes** (showcase pages and scroll stories; [motion-standard.md](motion-standard.md)): `cli.mjs scenes <url or file>` fails `no-signature-motion` when no big element keeps moving through the story (or the one marked `data-motion="signature"` doesn't move), and `hard-cut-scenes` when scenes meet at hard straight edges. A hard gate like scroll.
-   - **Imagery** (any page with photographs; [imagery.md](imagery.md)): `cli.mjs imagery <url or file>` fails `dim-photo`, `low-detail-photo`, `past-native`, `weak-product-photo` (mark the product photo `data-product`) and `mixed-grade`. A hard gate: replace or regrade the photo, or override in writing.
-   - **Signature** (New, Refine, Explore; [first-screen.md](first-screen.md), "Signature at hero scale"): the contract requires the ownable move marked `data-signature` (contract.md, rule 9); a page with nothing marked fails `missing-signature-mark`, so this gate always runs and `progress verify` requires its result; `cli.mjs signature <url or file>` (and `--width 390` for phone apps) fails `timid-signature` when its largest instance covers under a tenth of the first screen. A must-fix, like the first-screen gate.
-   - **Mount** (every New, Refine and Fix build; [motion-standard.md](motion-standard.md), "Works everywhere or not at all"): `cli.mjs mount <url or file> --out .apollo/mount` loads the page in a 0×0 frame and shows it, and opens it at the phone size and resizes it. Fails `hidden-mount-blank`, `hidden-mount-frozen` and `canvas-not-resized`; with `--motion` (showcase, story, 3D and motion pages) also `no-early-motion`, a first screen that doesn't move within 2 s. A hard gate: round 7's WebGL page came up blank in the rater's hidden frame and scored 1.
-   - **Opening** (showcase pages, 3D, canvas and any page with a load animation; [three-d.md](three-d.md), "A smooth opening"): `cli.mjs motion <url or file> --opening` fails `opening-jank` when the first two seconds stutter on a mid laptop (CPU 4× slower, DPR 2, median of three loads). A must-fix: a laggy opening was the one complaint on round 6's best page.
-   - **Style** (New, Refine, Explore; [style.md](style.md)): `cli.mjs direction --project <project>` before building, then `cli.mjs style <url or file> --project <project>` on the build. Fails a Direction with no reason for its ground or tools, a build that drifts from its ground or type, and a two-tone headline the Direction didn't choose. It also checks that PALETTE-SOURCE names a source. On the build, `cli.mjs palette <url or file> --project <project>` fails an AI-default palette (`default-palette`), and with the critic's blind guess (`--guess`) a predictable one (`predictable-palette`). In evals, `cli.mjs variety <folder>` on a round's outputs fails a house look across different briefs.
+0. **Passes** (New, Refine, Explore; Fix on a page below the bar; never Tweak). Three kinds. The round-3..8 prune kept as **hard** only what the rater punishes every time (broken, blank or half-running pages, a core task that can't be walked, cut or cheap photos) and made advisory what fired on pages the rater liked.
+
+   **Hard: block the hand-over.**
+   - **Flow** (any build with a core task; [core-task.md](core-task.md)): `cli.mjs flow <url or file> --steps .design/flow.json --app --width 390` walks the core task tap by tap on a phone and writes `flow.json` plus a screenshot per step. Never overridden.
+   - **Mount** (every New, Refine and Fix build; [motion-standard.md](motion-standard.md), "Works everywhere or not at all"): `cli.mjs mount <url or file> --out .apollo/mount` loads the page in a 0×0 frame and shows it, and opens it at the phone size and resizes it. Fails `hidden-mount-blank`, `hidden-mount-frozen` and `canvas-not-resized`; with `--motion` (showcase, story, 3D and motion pages) also `no-early-motion`, a first screen that doesn't move within 2 s. Round 7's WebGL page came up blank in the rater's hidden frame and scored 1.
+   - **Scroll** (anything that moves, reveals or pins on scroll): `cli.mjs scroll <url or file>` scrubs the whole scroll range at 1440, 1024 and 390 and writes a contact sheet per size. Fails blank frames (`empty-frame`), reveals that never fire (`hidden-content`), animated layers that run through text, hang across seams, get cut or collapse (`layer-off`), and motion that works in some sections only (`half-working`). **Open the contact sheets**: where the moving element can't be legible and placed, cut it from that section; never leave it half there.
+   - **Render basics** (step 3 below): horizontal scroll, text overflowing its box, overlapping text, contrast below the minimum.
+   - **Imagery** (any page with photographs; [imagery.md](imagery.md)): `cli.mjs imagery <url or file>` fails `cut-subject` (at 1440, 1024 and 390), `weak-product-photo` (mark the product photo `data-product`), `low-detail-photo`, `past-native` and `mixed-grade`. Replace or regrade, or override in writing.
+   - **First screen of a phone app** (below) and `minimal-diff` from `change --weak` on a Fix or a lifted Refine (never overridden).
+
+   **Check: fix it, or override it in writing.**
+   - **First screen** ([first-screen.md](first-screen.md)): `cli.mjs first-screen <url or file> --type <type>` judges the opening alone, at 1440 and 390, before the rest is polished. Sites, posters and editorial fail `dated-slide` (three of: split halves, word-stacked headline, body paragraph, button pair). Apps and data screens (`--type app --task "<core task>"`) fail `purpose-unnamed`, `cryptic-first-screen`, `no-first-action` and `competing-actions` (hard on phone apps).
+   - **Density**: `cli.mjs density <url or file> --type <type>` checks fold and page budgets per type, type sizes and families, colour as signal on data screens, ambient motion, measure and leading, and helper sentences on data, app and settings screens (`verbose-copy` at 5 in the first screen or 8 on the page; [copy.md](copy.md)). Overload is the rater's complaint on data screens; on showcase pages the budget is a ceiling, not a target.
+   - **Finish** ([finish.md](finish.md)): `cli.mjs finish <url or file>` at 1440 and 390: `radius-mix`, `shadow-mix`, `section-rhythm`, `near-miss-edges`, `type-steps`, stretched or blown-up images, `no-states`, `thin-strokes`. Then the by-eye pass: measure, leading, rag, two or three micro-animations. Near-miss edges and overload tracked the rater's scores most closely of all the rules.
+   - **Change** on a Refine: `cli.mjs change <before url> <after url> --structure` fails `reskin` when the after keeps 60% or more of the before's middle sections in the same order, and `reskin-cards` when the old card sections survive. On a weak start page also `change --weak` (`minimal-diff` under 35% changed: hard).
+   - **Style** (New, Refine, Explore; [style.md](style.md)): `cli.mjs direction --project <project>` before building, then `cli.mjs style <url or file> --project <project>` on the build (ground, type, an unchosen two-tone headline), and `cli.mjs palette <url or file> --project <project>` (`default-palette`).
+
+   **Advisory: notes, judged by eye, never a reason to strip a page plain.**
+   - **Scenes** (`cli.mjs scenes`): `no-signature-motion` and `hard-cut-scenes` are notes. In rounds 4–8 `no-signature-motion` fired on half of the 70 rated pages and on 7 of the 12 the rater liked. A story still wants one idea that carries through it; the rater judges it by eye.
+   - **Signature** (`cli.mjs signature <url> --sel <selector>`): `timid-signature` when the ownable move covers under a tenth of the first screen. Optional; no mark is required.
+   - **Opening** (`cli.mjs motion <url or file> --opening`): `opening-jank` on a CPU 4× slower, DPR 2. Fix a stutter you can see; the hard part (the page comes up and moves) is mount's.
+   - `dim-photo` (a dark ground on purpose is fine), lint warnings (`ambient-loop`, `timid-signature`), `predictable-palette`, the quiet pass ([restraint.md](restraint.md)) on showcase and story pages.
 1. **Self-review** (the building specialist): put a screenshot next to the profile's top reference. Would it hold up? Fix before continuing.
 2. **Lint**: `cli.mjs lint <changed files or folders> --project <project>`
 3. **Render**: `cli.mjs render <url or html file> --out .apollo/render/<round>`
@@ -68,40 +76,32 @@ The CLI gates are cheap and always run where they apply. Critics are the expensi
 
 | Lane | CLI gates | Critics | Fix loops |
 |---|---|---|---|
-| Tweak | none of the round-4 passes. Lint on the changed file; render (or motion, if the tweak was motion); the touched contract line | none | 1 |
-| Fix | the gate that showed the bug, before and after; render on the whole page; on a weak start page also the round-4 passes | one combined critic, focused on break and contract | 2 |
-| Refine | quiet pass, first screen, flow (if a core task), density, finish; `change --weak` on a weak start page; lint, render, motion if anything animates | one combined critic (with before-screenshots and brief-fit), plus `critic-tone`; plus `critic-core-task` on a phone app | 2 |
-| New | concepts: lint and render only. Final build: quiet pass, first screen, flow, density, finish, then lint, render, motion | full panel (four in parallel) on the **final build only**, plus `critic-core-task` on a phone app and `critic-tone` when the Direction has a TONE line or a tone spec | 2 |
-| Explore | quiet pass, first screen and density, lint and render on the concept mockups | none (no build; the ratings are the check) | 1 |
+| Tweak | none of the passes. Lint on the changed file; render (or motion, if the tweak was motion); the touched contract line | none | 1 |
+| Fix | the gate that showed the bug, before and after; render and mount on the whole page; on a weak start page also the passes | one combined critic, focused on break and contract | 2 |
+| Refine | the passes (hard, then check); lint, render, motion if anything animates | one combined critic (with before-screenshots and brief-fit), plus `critic-tone`; plus `critic-core-task` on a phone app | 2 |
+| New | concepts: lint and render only. Final build: the passes (hard, then check), then lint, render, motion | full panel (four in parallel) on the **final build only**, plus `critic-core-task` on a phone app and `critic-tone` when the Direction has a TONE line or a tone spec | 2 |
+| Explore | first screen and density, lint and render on the concept mockups | none (no build; the ratings are the check) | 1 |
 | Replicate | lint, render, motion | one combined critic with the replica note (fidelity and the twist) | 2 |
 | Review | render, lint, motion on the target | full panel in parallel; no builder, no fixes unless asked | none |
 
 The person asking for "thorough", "full review" or similar gets the full panel in any build lane.
 
-## Round-4 passes and hard gates
+## Passes by lane
 
-Blind round 3 failed on overload, a core task that couldn't be walked on a phone, monochrome data, over-literal copy, an unfinished finish and a Fix that changed nothing visible. The round-4 passes (Order, step 0) catch those before the critics:
+| Lane | Hard | Check | Style |
+|---|---|---|---|
+| New | flow (any core task; `--app` on phone apps), mount, scroll, imagery | first screen, density, finish | `direction` before building, `style` and `palette` on the build |
+| Refine | flow, mount, scroll, imagery; `change --weak` when the start page was weak | first screen, density, finish, `change --structure` | `style` against the project's Direction |
+| Explore | none | first screen and density on the concepts | concepts span two grounds or type systems |
+| Fix | mount; flow when the bug is on the core task; `change --weak` on a weak start page | the passes only on a weak start page | keeps the page's style |
+| Review | reports | reports | reports `style` and `house-style` |
+| Tweak, Replicate | no | no | no |
 
-| Lane | Quiet pass | Flow | Density | Change | Finish | Style |
-|---|---|---|---|---|---|---|
-| New | yes | any core task; `--app` on phone apps | yes | no | yes | `direction` before building, `style` on the build |
-| Refine | yes, the core of "less sloppy" | any core task | yes | `--weak` when the start page was weak | yes | `style` against the project's Direction |
-| Explore | on the concepts | no | on the concepts | no | no | concepts span two grounds or type systems |
-| Fix | only on a weak start page | when the bug is on the core task | only on a weak start page | `--weak` on a weak start page | only on a weak start page | keeps the page's style |
-| Review | reports | reports | reports | no | reports | reports `style` and `house-style` |
-| Tweak, Replicate | no | no | no | no | no | no |
+`cli.mjs progress verify` checks that every hard and check finding was fixed or carries a written override (`cli.mjs progress override`).
 
-**Round 5 adds** (blind round 4: "sloppy" in five of seven notes, a kite animation that worked in a few places, a Refine that stayed the same template): `finish` in New and Refine (and on a Fix that lifts a weak page), `scroll` on any page with scroll-driven motion, and `change --structure` on every Refine. All three block the hand-over until each finding is fixed or carries a written override (`cli.mjs progress override`); `cli.mjs progress verify` checks that before hand-over.
+**First screen on a phone app is hard:** `purpose-unnamed`, `cryptic-first-screen`, `no-first-action` or `competing-actions` on a phone app blocks the hand-over and the bar pass, as does a `critic-core-task` fail. A `purpose-unnamed` that comes from thin purpose words may be overridden only when `critic-core-task`'s cold read named the purpose correctly; record that read as the reason.
 
-**Round 6 adds** (blind round 5: an opening that "looks like a 2019 PowerPoint", a phone app whose purpose nobody could tell, thin type in light mode, a place change that jumped, verbose helper text on a data screen, two pages short of the brief's tone):
-- `first-screen` in New, Refine and Explore, before the rest of the page is polished: `dated-slide` blocks the hand-over like a finish finding; on a phone app the purpose findings are hard (below).
-- `thin-strokes` in `finish`, `layout-jump` in `motion --click`, `verbose-copy` in `density`; each is fixed or carries a written override.
-- `critic-core-task` on every phone app (New, Refine, Fix on the core task), `critic-tone` on every Refine and wherever the Direction has a TONE line or a tone spec.
-- `cli.mjs direction` fails a mixed-register mood with no TONE line (`direction-tone-balance`) and hand-made work with no tone spec (`direction-tone-spec`).
-
-**First screen on a phone app is hard:** `purpose-unnamed`, `cryptic-first-screen`, `no-first-action` or `competing-actions` on a phone app blocks the hand-over and the bar pass, as does a `critic-core-task` fail. A `purpose-unnamed` that comes from thin purpose words (the task line had no nouns the screen would use) may be overridden only when `critic-core-task`'s cold read named the purpose correctly; record that read as the reason.
-
-**Hard gates, never overridable:** a `flow` failure on a build with a core task (and always on a phone app at 390), and a `minimal-diff` from `change --weak`. Either one blocks the hand-over as done and blocks the bar check from passing.
+**Never overridable:** a `flow` failure on a build with a core task (and always on a phone app at 390), and a `minimal-diff` from `change --weak`.
 
 ## Self-judge (round 8)
 
@@ -143,7 +143,7 @@ In lean mode the bar check stays (it is one agent), but it may run in this threa
 
 ## Before hand-over
 
-`cli.mjs progress verify --files <the build's files, comma-separated>` (add `--require scroll` when anything moves on scroll). It fails when a gate the lane needs has no result (New: lint, render, first-screen, density, finish, bar; Refine adds change; Explore: lint, render, first-screen, bar; Fix: lint, render, change), when a recorded result failed with no written override, or when any result, the bar verdict included, is older than the last change to the files. Exit 1 means not ready: run what it names. Never hand over past it.
+`cli.mjs progress verify --files <the build's files, comma-separated>` (add `--require scroll` when anything moves on scroll). It fails when a gate the lane needs has no result (New: lint, render, first-screen, density, finish, mount, bar, self-judge; Refine adds change; Explore: lint, render, first-screen, bar; Fix: lint, render, change, mount), when a recorded result failed with no written override, or when any result, the bar verdict included, is older than the last change to the files. Exit 1 means not ready: run what it names. Never hand over past it.
 
 ## Lean mode
 

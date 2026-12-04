@@ -1,0 +1,82 @@
+{
+  "name": "writing-column",
+  "title": "Writing column",
+  "summary": "A narrow reading column with a measuring ruler that maps the piece and tracks the screen, a margin contents list, sidenotes, link previews and one live figure.",
+  "covers": [
+    "writing-column"
+  ],
+  "tags": [
+    "blog",
+    "essay",
+    "editorial",
+    "writing",
+    "docs",
+    "personal site",
+    "long read",
+    "sidenotes",
+    "table of contents",
+    "engineering notes"
+  ],
+  "types": [
+    "editorial",
+    "portfolio"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Rauno Freiberg",
+      "url": "https://rauno.me/"
+    }
+  ],
+  "libraries": [],
+  "motion": "calm",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Apparent wind, replayed from the log",
+      "a summer of arguing about it on the water",
+      "Mounting the vane in clean air",
+      "What the vane says",
+      "Reading the cloth",
+      "Choosing the lag",
+      "steering up and down to chase a needle",
+      "W1 wind display, firmware"
+    ],
+    "colors": [
+      "#fcfcfb",
+      "#f1f3f3",
+      "#171a1b",
+      "#5f6b70",
+      "#8b979b",
+      "#e2e6e6",
+      "#c9d0d1",
+      "#2d738c",
+      "#d5e6ec",
+      "#101517",
+      "#172024",
+      "#e4eae9",
+      "#97a5a8",
+      "#6d7b7e",
+      "#232e31",
+      "#34444a",
+      "#79b6ca",
+      "#0d1416",
+      "#24414b",
+      "#c4645a",
+      "#6fa596",
+      "#131c1f",
+      "#a9b5b7",
+      "#5d6d71"
+    ],
+    "fonts": [
+      "Geist",
+      "Geist Mono"
+    ],
+    "assets": [
+      "sloop-nassau.webp"
+    ]
+  },
+  "judge": {
+    "score": 4,
+    "status": "candidate"
+  }
+}

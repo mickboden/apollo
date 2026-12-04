@@ -1,6 +1,6 @@
 # Pattern library
 
-Proven, polished building blocks: each folder is one pattern with a live demo (light and dark), its CSS and JS, its assets, a README and a `pattern.json`. Every pattern here passed the gates (finish, motion, opening, scroll, mount, reduced motion, 390/1024/1440) and scored 5 or more with a fresh blind judge; patterns that couldn't were dropped.
+Proven, polished building blocks: each folder is one pattern with a live demo (light and dark), its CSS and JS, its assets, a README and a `pattern.json`. Every pattern here passed the gates (finish, motion, opening, scroll, mount, reduced motion, 390/1024/1440) and was scored by a fresh blind judge. **Status** says where it stands: `kept` scored 5 or more; `candidate` scored 4 and waits for the rater's keep or drop in the pattern gallery (prefer a kept pattern when both fit; a candidate needs the closer look). Patterns at 3 or below were dropped.
 
 They exist because a good idea built half-done scores worse than a plain page: weak transitions, cheap 3D, AI colours and a plain page below the first screen are the rater's standing complaints. A pattern carries the mechanics that make a move whole (timing, easing, pinning, mount safety, reduced motion) so a build spends its effort on the brand.
 
@@ -16,11 +16,12 @@ Each pattern's root element carries `data-pattern="<name>"`. Like `data-signatur
 
 ## Add a pattern
 
-A folder `<name>/` with `demo.html`, `pattern.css`, `pattern.js`, `assets/` (≤ 600 KB, referenced only as `assets/<file>`), `README.md` (fields **Inspired by**, **Use when**, **Don't use when**, **Covers**, **Libraries**, **Ground**; sections "Adapt it" with **Type**, **Colour** and **Pacing** knobs and "Never ship the demo look", "Phone, reduced motion, hidden mount", "PALETTE-SOURCE", "Credits") and `pattern.json` (name, title, summary, covers, tags, types, inspiredBy, libraries, motion, and a `fingerprint` of the demo's copy, colours, fonts and assets for the unadapted check). Light and dark are styled only through `html[data-theme]`, set by the standard head script. CDN libraries are pinned (gsap 3.15.1, lenis 1.3.30, three 0.187.0). `cli.mjs patterns validate` checks all of it; `cli.mjs patterns index --write` refreshes the table below.
+A folder `<name>/` with `demo.html`, `pattern.css`, `pattern.js`, `assets/` (≤ 600 KB, referenced only as `assets/<file>`), `README.md` (fields **Inspired by**, **Use when**, **Don't use when**, **Covers**, **Libraries**, **Ground**; sections "Adapt it" with **Type**, **Colour** and **Pacing** knobs and "Never ship the demo look", "Phone, reduced motion, hidden mount", "PALETTE-SOURCE", "Credits") and `pattern.json` (name, title, summary, covers, tags, types, inspiredBy, libraries, motion, and a `fingerprint` of the demo's copy, colours, fonts and assets for the unadapted check, plus `judge: {score, status}` once judged). Light and dark are styled only through `html[data-theme]`, set by the standard head script. CDN libraries are pinned (gsap 3.15.1, lenis 1.3.30, three 0.187.0). `cli.mjs patterns validate` checks all of it; `cli.mjs patterns index --write` refreshes the table below.
 
 ## Index
 
 <!-- index:start -->
-| Pattern | What it is | Covers | Motion | Inspired by |
-|---|---|---|---|---|
+| Pattern | What it is | Covers | Motion | Inspired by | Status |
+|---|---|---|---|---|---|
+| [writing-column](writing-column/README.md) | A narrow reading column with a measuring ruler that maps the piece and tracks the screen, a margin contents list, sidenotes, link previews and one live figure. | writing-column | calm | Rauno Freiberg | candidate (judge 4) |
 <!-- index:end -->

@@ -89,6 +89,13 @@ export function validatePattern(p) {
   need(Array.isArray(fp.colors) && fp.colors.filter((c) => hex6(c) && !TRIVIAL.has(hex6(c))).length >= 2, 'fingerprint.colors needs the demo palette (2+ non-trivial hex colours)');
   need(Array.isArray(fp.fonts) && fp.fonts.length >= 1, 'fingerprint.fonts needs the demo font families');
   need(Array.isArray(fp.assets), 'fingerprint.assets is a list (may be empty)');
+  if (m.judge !== undefined) {
+    const j = m.judge || {};
+    need(Number.isInteger(j.score) && j.score >= 1 && j.score <= 7, 'judge.score is the blind judge score, 1–7');
+    need(['kept', 'candidate'].includes(j.status), 'judge.status is "kept" (judge 5+) or "candidate" (judge 4, the rater decides)');
+    need(j.status !== 'kept' || j.score >= 5, 'judge.status "kept" needs a judge score of 5 or more');
+    need(j.status !== 'candidate' || j.score === 4, 'judge.status "candidate" is for a judge score of 4');
+  }
   for (const f of ['demo.html', 'README.md', 'pattern.css', 'pattern.js']) need(existsSync(join(p.dir, f)), `missing ${f}`);
   if (p.readme) {
     for (const f of README_FIELDS) need(new RegExp(`\\*\\*${f.replace(/'/g, "['’]")}:?\\*\\*`, 'i').test(p.readme), `README needs the **${f}:** line`);
@@ -133,8 +140,8 @@ export function pickPatterns(brief, { type, limit = 3, dir } = {}) {
       if (tt.includes(' ') ? text.replace(/-/g, ' ').includes(tt) : words.has(tt)) { score += tt.includes(' ') ? 3 : 2; why.push(t); }
     }
     if (type && (m.types || []).includes(type)) { score += 2; why.push(`type ${type}`); }
-    return { name: p.name, title: m.title, summary: m.summary, score, why: [...new Set(why)] };
-  }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, limit);
+    return { name: p.name, title: m.title, summary: m.summary, status: statusOf(m), score, why: [...new Set(why)] };
+  }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || rank(a.status) - rank(b.status) || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
 // Read a page and the local CSS/JS and assets it references.
@@ -195,13 +202,18 @@ export function checkPage(target, { dir } = {}) {
 }
 
 // The library's index: one row per pattern, for skills/screens/patterns/README.md.
+// A pattern's standing: "kept" (blind judge 5+), "candidate" (judge 4, the rater keeps or drops it in the gallery) or "" (not judged).
+export function statusOf(m = {}) { return m.judge && m.judge.status ? m.judge.status : ''; }
+const rank = (s) => ({ kept: 0, '': 1, candidate: 2 }[s] ?? 1);
+export function statusLabel(m = {}) { return m.judge && m.judge.status ? `${m.judge.status} (judge ${m.judge.score})` : ''; }
+
 export function indexTable(lib) {
   const cell = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
   const rows = lib.map((p) => {
     const m = p.meta;
-    return `| [${p.name}](${p.name}/README.md) | ${cell(m.summary)} | ${cell((m.covers || []).join(', '))} | ${cell(m.motion)} | ${cell((m.inspiredBy || []).map((r) => (typeof r === 'string' ? r : r.name)).join(', '))} |`;
+    return `| [${p.name}](${p.name}/README.md) | ${cell(m.summary)} | ${cell((m.covers || []).join(', '))} | ${cell(m.motion)} | ${cell((m.inspiredBy || []).map((r) => (typeof r === 'string' ? r : r.name)).join(', '))} | ${cell(statusLabel(m))} |`;
   });
-  return ['| Pattern | What it is | Covers | Motion | Inspired by |', '|---|---|---|---|---|', ...rows].join('\n');
+  return ['| Pattern | What it is | Covers | Motion | Inspired by | Status |', '|---|---|---|---|---|---|', ...rows].join('\n');
 }
 
 export function describe(p) {

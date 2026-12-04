@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findChrome, launch } from '../scripts/lib/cdp.mjs';
-import { checkPage, colorsIn, copyIn, fontsIn, hex6, indexTable, loadPatterns, PATTERNS_DIR, pickPatterns, validatePattern } from '../scripts/lib/patterns.mjs';
+import { checkPage, colorsIn, copyIn, fontsIn, hex6, indexTable, loadPatterns, PATTERNS_DIR, pickPatterns, statusLabel, validatePattern } from '../scripts/lib/patterns.mjs';
 import { MARKER_ATTRS, stripMarkers } from '../evals/lib/rater.mjs';
 import { galleryData, galleryHtml, inlineDemo, parseGalleryExport } from '../evals/lib/pattern-gallery.mjs';
 
@@ -43,6 +43,18 @@ test('the fixture library validates; a broken pattern lists every problem', () =
   writeFileSync(join(tmp, 'broken', 'README.md'), '# Broken\n\n**Inspired by:** x\n');
   const probs = validatePattern(loadPatterns(tmp)[0]).join('\n');
   for (const re of [/fingerprint\.copy/, /pin gsap at @3\.15\.1/, /assets\/missing\.webp is referenced but missing/, /markers carry no styling/, /\*\*Use when:\*\*/, /## Adapt it/, /\*\*Type:\*\* knob/, /Never ship the demo look/]) assert.match(probs, re);
+});
+
+test('judge standing: kept needs 5+, candidate is a 4, and the index shows it', () => {
+  const p = loadPatterns(join(FIX, 'lib'))[0];
+  const withJudge = (judge) => validatePattern({ ...p, meta: { ...p.meta, judge } });
+  assert.deepEqual(withJudge({ score: 5, status: 'kept' }), []);
+  assert.deepEqual(withJudge({ score: 4, status: 'candidate' }), []);
+  assert.match(withJudge({ score: 4, status: 'kept' }).join('\n'), /kept" needs a judge score of 5/);
+  assert.match(withJudge({ score: 3, status: 'candidate' }).join('\n'), /candidate" is for a judge score of 4/);
+  assert.match(withJudge({ score: 5, status: 'maybe' }).join('\n'), /judge.status/);
+  assert.equal(statusLabel({ judge: { score: 4, status: 'candidate' } }), 'candidate (judge 4)');
+  assert.match(indexTable([{ ...p, meta: { ...p.meta, judge: { score: 6, status: 'kept' } } }]), /\| kept \(judge 6\) \|$/m);
 });
 
 test('patterns check: the demo look shipped unadapted fails; an adapted page passes', () => {
@@ -90,6 +102,7 @@ test('patterns CLI: list, show, pick, check and validate exit codes', () => {
 test('the library: every pattern validates, and a pattern\'s own demo fails its unadapted check', () => {
   const lib = loadPatterns(PATTERNS_DIR);
   for (const p of lib) assert.deepEqual(validatePattern(p), [], p.name);
+  for (const p of lib) assert.ok(['kept', 'candidate'].includes(p.meta.judge?.status), `${p.name}: pattern.json needs judge {score, status} (kept 5+ or candidate 4)`);
   for (const p of lib) {
     const r = checkPage(p.demo);
     assert.ok(r.used.includes(p.name), `${p.name}: demo carries its data-pattern marker`);

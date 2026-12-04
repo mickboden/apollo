@@ -211,7 +211,7 @@ function renderSide(){
   const p = cur(), r = rec(p.name);
   scoreSeg = seg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), () => r.score, v => { r.score = v; changed(); });
   verdictSeg = seg('winner verdict', [['keep','Keep'],['drop','Drop']], () => r.verdict, v => { r.verdict = v; changed(); });
-  const meta = [['Inspired by', p.inspiredBy.join(', ')], ['Covers', p.covers.join(', ')], ['Motion', p.motion], ['Libraries', p.libraries.join(', ') || 'none']].filter(([, v]) => v);
+  const meta = [['Inspired by', p.inspiredBy.join(', ')], ['Covers', p.covers.join(', ')], ['Motion', p.motion], ['Libraries', p.libraries.join(', ') || 'none'], ['Status', p.status || '']].filter(([, v]) => v);
   $('#side').replaceChildren(
     h('div', {class:'sec'},
       h('div', {class:'eyebrow', text:'Pattern ' + (ui.i+1) + ' of ' + DATA.patterns.length + ' · ' + p.name}),

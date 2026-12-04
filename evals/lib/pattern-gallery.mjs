@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPatterns } from '../../scripts/lib/patterns.mjs';
+import { loadPatterns, statusLabel } from '../../scripts/lib/patterns.mjs';
 
 export const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'rater', 'pattern-gallery.html');
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', svg: 'image/svg+xml',
@@ -54,6 +54,7 @@ export function galleryData({ dir, id = new Date().toISOString().slice(0, 10), o
         summary: m.summary || '',
         covers: m.covers || [],
         motion: m.motion || '',
+        status: statusLabel(m),
         inspiredBy: (m.inspiredBy || []).map((r) => (typeof r === 'string' ? r : r.name)).filter(Boolean),
         libraries: (m.libraries || []).map((l) => (typeof l === 'string' ? l : `${l.name}${l.version ? ` ${l.version}` : ''}`)),
         useWhen: field(p.readme, 'Use when'),

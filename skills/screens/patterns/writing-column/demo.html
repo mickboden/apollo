@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A needle that lags on purpose · Sund Journal</title>
+<meta name="description" content="Why the wind needle on the Sund W1 display trails the vane by 1.2 seconds, with a live comparison of four damping settings.">
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  /* the brand mark is a tiny W1: its needle follows the replayed wind while Fig. 1 plays */
+  .brand-dial { width: 15px; height: 15px; vertical-align: -3px; margin-right: 7px; overflow: visible; }
+  .brand-dial circle { fill: none; stroke: currentColor; stroke-width: 1.3; }
+  .brand-needle { fill: var(--p-accent); transform-box: view-box; transform-origin: 8px 8px; transform: rotate(36deg); }
+  /* ---- the demo's own figure: the W1 wind display, replayed ---- */
+  .w1-panel { padding: 22px 0 6px; }
+  .w1-body { display: grid; grid-template-columns: 228px 1fr; gap: 22px; align-items: start; }
+  /* the instrument is an object: the same dark face in both themes */
+  .w1 {
+    --w1-face: #0d1416; --w1-glass: #131c1f; --w1-tick: #a9b5b7; --w1-dim: #5d6d71; --w1-needle: #79b6ca;
+    --w1-port: #c4645a; --w1-stbd: #6fa596; --w1-text: #e4eae9;
+    position: relative; width: 228px; aspect-ratio: 1; border-radius: 22px; box-sizing: border-box; padding: 9px;
+    background: linear-gradient(160deg, #1d272b, var(--w1-face) 46%);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .07), 0 1px 2px rgb(13 20 22 / .18), 0 12px 28px -10px rgb(13 20 22 / .45);
+  }
+  html[data-theme="dark"] .w1 { box-shadow: 0 0 0 1px #2a373b, inset 0 1px 0 rgb(255 255 255 / .06), 0 14px 30px -12px rgb(0 0 0 / .7); }
+  .w1-screen { position: relative; height: 100%; border-radius: 14px; background: radial-gradient(120% 90% at 50% 18%, #18242a, var(--w1-glass) 60%); overflow: hidden; }
+  .w1 .dial { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
+  .dial .tk { stroke: var(--w1-dim); stroke-width: 1; }
+  .dial .tk.l { stroke: var(--w1-tick); stroke-width: 1.4; }
+  .dial .num { font: 500 8.5px var(--p-font-mono); fill: var(--w1-tick); }
+  .dial .sector { fill: none; stroke-width: 2.5; opacity: .6; }
+  .dial .ring { fill: none; stroke: var(--w1-dim); stroke-width: .75; stroke-dasharray: 1 3; opacity: .8; }
+  .dial .sector.port { stroke: var(--w1-port); }
+  .dial .sector.stbd { stroke: var(--w1-stbd); }
+  .dial .hull { fill: none; stroke: var(--w1-tick); stroke-width: 1; opacity: .75; }
+  /* the lag: the band between the vane and the needle, edged so it reads as one shape */
+  .dial .lag { fill: var(--w1-needle); fill-opacity: .34; }
+  .dial .lag-edge { fill: none; stroke: var(--w1-needle); stroke-width: 1.5; }
+  .dial .raw { stroke: var(--w1-text); stroke-width: 1.75; stroke-linecap: round; }
+  .dial .raw-tip { fill: var(--w1-text); }
+  .dial .damp { fill: var(--w1-needle); stroke: var(--w1-needle); stroke-width: 1; stroke-linejoin: round; }
+  .dial .needle { transform-box: view-box; transform-origin: 105px 105px; }
+  .w1-read { position: absolute; left: 0; right: 0; top: 94px; text-align: center; color: var(--w1-text); font: 500 30px/1 var(--p-font-mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .w1-read sup { position: absolute; font-size: 15px; line-height: 1; margin: 1px 0 0 1px; }
+  .w1-c { position: absolute; font: 500 8.5px/1 var(--p-font-mono); letter-spacing: .08em; color: var(--w1-dim); }
+  .w1-c b { font-weight: 500; color: var(--w1-text); }
+  .w1-tl { left: 11px; top: 11px; } .w1-tr { right: 11px; top: 11px; text-align: right; }
+  .w1-bl { left: 11px; bottom: 11px; } .w1-br { right: 11px; bottom: 11px; text-align: right; }
+  .w1-br.is-port b { color: var(--w1-port); } .w1-br.is-stbd b { color: var(--w1-stbd); }
+  .w1-bl b { color: var(--w1-needle); }
+
+  .chart-wrap { position: relative; min-width: 0; }
+  .chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 2px 0 8px; }
+  .dial-label { font-size: var(--p-small); line-height: 1.4; color: var(--p-ink); }
+  .chart { display: block; width: 100%; height: 168px; }
+  .chart-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font: 400 12.5px/1.4 var(--p-font-text); color: var(--p-muted); }
+  .chart-key i { display: inline-block; width: 14px; height: 0; border-top: 1px solid var(--p-faint); vertical-align: middle; margin-right: 6px; }
+  .chart-key i.k-d { border-top: 2px solid var(--p-accent); }
+  .chart-key i.k-g { border-top: 1.5px dashed var(--p-muted); }
+  .chart-key i.k-l { width: 4px; height: 11px; border: 0; background: color-mix(in srgb, var(--p-accent) 34%, transparent); box-shadow: inset 0 0 0 1px var(--p-accent); margin-top: -2px; }
+  .chart-key .k-ghost { opacity: 0; visibility: hidden; transition: opacity 160ms var(--p-ease), visibility 0s linear 160ms; }
+  .chart-key .k-ghost.is-on { opacity: 1; visibility: visible; transition: opacity 160ms var(--p-ease), visibility 0s; }
+  .play { appearance: none; border: 0; background: none; cursor: pointer; color: var(--p-muted); font: 400 12.5px/1 var(--p-font-text); padding: 8px 6px; margin: -8px -6px; border-radius: 2px; transition: color 140ms var(--p-ease); }
+  .play:hover { color: var(--p-ink); }
+
+  /* the setting, drawn as a scale like the ruler above: four stops on one hairline */
+  .tau { display: grid; grid-template-columns: 228px 1fr; gap: 22px; align-items: end; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--p-hair); }
+  .tau-k { font-size: var(--p-small); line-height: 1.35; color: var(--p-muted); padding-bottom: 12px; }
+  .tau-k b { display: block; font-weight: 500; color: var(--p-ink); }
+  .tau-scale { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tau-scale::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: var(--p-hair-strong); }
+  .tau button {
+    position: relative; appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 0 22px; min-height: 44px;
+    font: 400 12.5px/1.2 var(--p-font-text); color: var(--p-muted); text-align: left; border-radius: 2px;
+    transition: color 140ms var(--p-ease);
+  }
+  .tau button::after { content: ""; position: absolute; left: 0; bottom: 8px; width: 1px; height: 9px; background: var(--p-hair-strong); transition: background-color 140ms var(--p-ease); }
+  .tau button:hover { color: var(--p-ink); }
+  .tau button:hover::after { background: var(--p-ink); }
+  .tau button[aria-pressed="true"] { color: var(--p-ink); font-weight: 500; }
+  .tau button[aria-pressed="true"]::after { background: var(--p-accent); }
+  .tau-mark { position: absolute; left: 0; bottom: 7px; width: 25%; height: 3px; background: var(--p-accent); border-radius: 1px; transform-origin: 0 50%; transition: transform 220ms var(--p-ease-move); pointer-events: none; z-index: 1; }
+  @media (max-width: 600px) {
+    .w1-panel { padding: 18px 0 4px; }
+    .w1-body { grid-template-columns: 1fr; justify-items: center; gap: 16px; }
+    .chart-wrap { width: 100%; }
+    .chart { height: 132px; }
+    .tau { grid-template-columns: 1fr; gap: 4px; }
+    .tau-k { padding-bottom: 0; }
+    .tau-k b { display: inline; margin-right: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tau-mark { transition: none; } }
+  /* the Fig. 1 card carries a snapshot of the live chart */
+  .wc-pv img.pv-chart { width: 100%; height: auto; margin: 2px 0 12px; border-radius: 0; object-fit: fill; padding-bottom: 10px; border-bottom: 1px solid var(--p-hair); }
+  .wc-peek .wc-pv img.pv-chart { width: 100%; margin: 4px 0 12px; height: auto; border-radius: 0; }
+</style>
+</head>
+<body class="wc-page">
+
+<header class="wc-bar">
+  <a class="wc-brand" href="#top"><svg class="brand-dial" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><g class="brand-needle"><path d="M8 2.4 L9.4 8.8 L6.6 8.8 Z"/></g></svg>Sund <span>Journal</span></a>
+  <nav class="wc-ruler" aria-label="Sections of this note" data-motion="reveal">
+    <div class="wc-ticks" aria-hidden="true"></div>
+    <span class="wc-window" aria-hidden="true"></span>
+    <div class="wc-hits"></div>
+    <span class="wc-tip" aria-hidden="true"></span>
+    <span class="wc-where" aria-hidden="true"></span>
+  </nav>
+  <div class="wc-bar-end">
+    <button class="wc-textbtn wc-contents-btn" type="button" aria-expanded="false" aria-controls="contents-sheet">Contents</button>
+    <button class="wc-textbtn wc-theme-btn" type="button">Dark</button>
+  </div>
+</header>
+
+<div class="wc-sheet" id="contents-sheet">
+  <ol>
+    <li><a href="#reading">Reading the cloth <span>1</span></a></li>
+    <li><a href="#vane">What the vane says <span>2</span></a></li>
+    <li><a href="#constant">Choosing the lag <span>3</span></a></li>
+    <li><a href="#setting">The one setting <span>4</span></a></li>
+  </ol>
+  <button class="wc-sheet-theme wc-theme-btn" type="button">Dark</button>
+</div>
+
+<main class="wc-layout" id="top" data-pattern="writing-column">
+  <aside class="wc-toc" aria-label="Contents">
+    <div class="wc-toc-inner">
+      <span class="wc-toc-mark" aria-hidden="true" data-motion="place"></span>
+      <ol>
+        <li><a href="#reading">Reading the cloth</a></li>
+        <li><a href="#vane">What the vane says</a></li>
+        <li><a href="#constant">Choosing the lag</a></li>
+        <li><a href="#setting">The one setting</a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <article class="wc-column" data-signature>
+    <header class="wc-head">
+      <h1 class="wc-title">A needle that lags on&nbsp;purpose</h1>
+      <div class="wc-meta"><span>Ines Varga, firmware</span><span>·</span><time datetime="2026-11-18">18 Nov 2026</time></div>
+      <dl class="wc-facts">
+        <div><dt>Applies to</dt><dd>W1 wind display, firmware&nbsp;3.2</dd></div>
+        <div><dt>Setting</dt><dd>Damping, 1.2&nbsp;s by default</dd></div>
+        <div><dt>Reading</dt><dd>6 minutes, one live figure</dd></div>
+      </dl>
+    </header>
+
+    <div class="wc-prose">
+      <p>The wind display on the W1 shows one thing: where the wind is coming from, relative to the bow. The vane at the masthead measures that eight times a second. If we drew every reading, the needle would never stop shaking, and after a few minutes you would stop looking at&nbsp;it.</p>
+      <p>So the needle lags. Not by accident and not by much: 1.2 seconds, chosen after a summer of arguing about it on the water. This note is how we got to that number, and why it is the only setting on the display you can&nbsp;change.</p>
+
+      <figure class="wc-figure w1-fig" id="fig-1" data-motion="signature">
+        <div class="wc-panel w1-panel">
+          <div class="w1-body">
+            <div class="w1">
+              <div class="w1-screen">
+                <svg class="dial" viewBox="0 0 210 210" role="img" aria-label="The W1 wind display: the white line is the raw vane reading, the blue needle is what the display shows, and the shaded band between them is the lag">
+                  <g class="scale"></g>
+                  <circle class="ring" cx="105" cy="105" r="44"/>
+                  <path class="hull" d="M105 67 C108.6 71 109.6 76 109 82 L108 86.5 L102 86.5 L101 82 C100.4 76 101.4 71 105 67 Z"/>
+                  <path class="lag" d=""/>
+                  <path class="lag-edge" d=""/>
+                  <g class="needle raw-n"><line class="raw" x1="105" y1="62" x2="105" y2="31"/><circle class="raw-tip" cx="105" cy="31" r="2"/></g>
+                  <g class="needle damp-n"><path class="damp" d="M101.6 60 L108.4 60 L105.9 27.5 Q105 25.5 104.1 27.5 Z"/></g>
+                </svg>
+                <div class="w1-read" aria-live="off"><span class="read">36</span><sup>&deg;</sup></div>
+                <span class="w1-c w1-tl">AWA</span>
+                <span class="w1-c w1-tr">DAMP <b class="w1-damp">1.2</b></span>
+                <span class="w1-c w1-bl">LAG <b class="w1-lag">0&deg;</b></span>
+                <span class="w1-c w1-br is-stbd"><b class="w1-side">STBD</b></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-head"><span class="dial-label">Apparent wind, replayed from the log</span><button class="play" type="button">Pause</button></div>
+              <canvas class="chart" aria-hidden="true"></canvas>
+              <div class="chart-key"><span><i></i>vane</span><span><i class="k-d"></i>needle</span><span><i class="k-l"></i>lag now</span><span class="k-ghost"><i class="k-g"></i>1.2 s, as shipped</span></div>
+            </div>
+          </div>
+          <div class="tau" role="group" aria-label="Time constant">
+            <span class="tau-k"><b>Time constant</b>How long the needle takes to follow</span>
+            <div class="tau-scale">
+              <span class="tau-mark" aria-hidden="true" data-motion="place"></span>
+              <button type="button" data-tau="0" aria-pressed="false">Raw</button>
+              <button type="button" data-tau="0.4" aria-pressed="false">0.4 s</button>
+              <button type="button" data-tau="1.2" aria-pressed="true">1.2 s</button>
+              <button type="button" data-tau="4" aria-pressed="false">4 s</button>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="wc-fig-n">Fig. 1</span>A minute of a gusty upwind leg from our test boat&rsquo;s log, played back through the W1. Pick a time constant: the whole trace is recomputed, so you can see how far the needle trails the vane through each&nbsp;shift.</figcaption>
+      </figure>
+
+      <h2 id="reading">Reading the cloth</h2>
+      <p>Before instruments, sailors read the wind from the sails. In Winslow Homer&rsquo;s <a href="https://www.metmuseum.org/art/collection/search/11139" data-preview="pv-homer">Sloop, Nassau</a>, the mainsail has been let go and is flogging, and anyone aboard can see where the wind is from by the shape it makes. Nobody watches the flapping edge. They watch the curve, which is the average of a thousand small&nbsp;flaps.</p>
+      <figure class="wc-figure" id="fig-2">
+        <img src="assets/sloop-nassau.webp" width="1200" height="824" alt="Watercolour of a white sloop at anchor with its mainsail loose and billowing, a red dinghy alongside, blue water and a grey sky with pink clouds" loading="lazy" decoding="async">
+        <figcaption><span class="wc-fig-n">Fig. 2</span>Winslow Homer, <em>Sloop, Nassau</em>, 1899. Watercolour. The Metropolitan Museum of Art, public&nbsp;domain.</figcaption>
+      </figure>
+      <p>A good wind needle should behave like that curve. It should move when the wind moves, and ignore the wind when it only&nbsp;fidgets.</p>
+
+      <h2 id="vane">What the vane says</h2>
+      <p>A masthead vane is a small weathervane on a bearing. It swings with every wave that rolls the boat, every eddy shed by the sail and every shudder in the mast. On a six-metre dinghy in a steady twelve knots, the raw reading wanders across about 18&deg; several times a second, while the real wind direction moves perhaps two degrees in the same&nbsp;time.<a class="wc-ref" href="#note-1" data-note="n1" aria-label="Note 1">1</a></p>
+      <aside class="wc-note" id="note-1" data-for="n1"><b>1</b>Measured on our test boat over forty minutes of upwind sailing in October. The boat&rsquo;s roll accounted for about two thirds of that spread on its&nbsp;own.</aside>
+      <p>Drawn directly, that noise is worse than useless, because it looks like information. Crews on our first prototype began reacting to it: steering up and down to chase a needle that was measuring the mast, not the&nbsp;wind.</p>
+
+      <h2 id="constant">Choosing the lag</h2>
+      <p>Damping lets the needle follow the vane with a delay. The <a href="https://en.wikipedia.org/wiki/Time_constant" data-preview="pv-tau">time constant</a> says how much: after one time constant, the needle has covered about 63% of a sudden change. Short constants keep the jitter. Long ones hide the gust you need to&nbsp;see.<a class="wc-ref" href="#note-2" data-note="n2" aria-label="Note 2">2</a></p>
+      <aside class="wc-note" id="note-2" data-for="n2"><b>2</b>We use a <a class="wc-link" href="https://en.wikipedia.org/wiki/Damping" data-preview="pv-crit">critically damped</a> spring rather than a moving average, so the needle never overshoots. A needle that swings past the new angle and comes back reports a shift that never&nbsp;happened.</aside>
+      <p>We tried four values with six crews. At 0.4 seconds the needle still shivered in chop. At 4 seconds, crews noticed lifts after they had already sailed through them. 1.2 seconds was the shortest value at which nobody steered at the noise, and the longest at which a header still showed before the luff of the sail began to&nbsp;lift.</p>
+      <p>The difference is plainest in a gust. Set <a href="#fig-1" data-preview="pv-fig" class="fig-link">Fig. 1</a> to 4 seconds and watch the blue line arrive late at every step; then go back to 1.2 and see it keep up without the&nbsp;fuzz.</p>
+
+      <h2 id="setting">The one setting</h2>
+      <p>A dinghy in chop and a keelboat on flat water need different instruments. Heavier boats roll slowly, so their vanes are quieter and can take less damping. Holding the dial for two seconds steps through 0.4, 1.2 and 2.5 seconds; the value shows once, small, and then the screen goes back to the&nbsp;needle.<a class="wc-ref" href="#note-3" data-note="n3" aria-label="Note 3">3</a></p>
+      <aside class="wc-note" id="note-3" data-for="n3"><b>3</b>We left 4 seconds out of the product. Every crew that tried it switched it off before the end of a&nbsp;race.</aside>
+      <p>That is the whole interface: one needle, one number, and a lag short enough to trust and long enough to read at a glance from the&nbsp;rail.</p>
+    </div>
+
+    <footer class="wc-foot">
+      <span><strong>Sund Instruments</strong>Wind and heading displays for small boats, made in&nbsp;Gothenburg.</span>
+      <span class="wc-foot-next"><strong>Next note, in December</strong>Mounting the vane in clean air<a class="wc-foot-top" href="#top">Back to the top</a></span>
+    </footer>
+  </article>
+</main>
+
+<div class="wc-preview"><div class="wc-preview-in"></div></div>
+
+<template id="pv-homer">
+  <p class="pv-src">metmuseum.org · object 11139</p>
+  <p class="pv-title">Winslow Homer, Sloop, Nassau, 1899</p>
+  <p class="pv-body">Watercolour and graphite on paper, 37.8 × 54.3 cm, painted on Homer&rsquo;s winter trip to the Bahamas. Shown in full as Fig.&nbsp;2 below.</p>
+</template>
+<template id="pv-tau">
+  <p class="pv-src">en.wikipedia.org</p>
+  <p class="pv-title">Time constant</p>
+  <p class="pv-body">The time a system takes to cover about 63% of a step change. After three time constants it has covered 95%.</p>
+</template>
+<template id="pv-crit">
+  <p class="pv-src">en.wikipedia.org</p>
+  <p class="pv-title">Damping</p>
+  <p class="pv-body">With a damping ratio of exactly one, a spring returns to rest as fast as it can without swinging past it.</p>
+</template>
+<template id="pv-fig">
+  <img class="pv-chart" alt="">
+  <p class="pv-src">This note</p>
+  <p class="pv-title">Fig. 1 · Apparent wind, replayed</p>
+  <p class="pv-body">The live comparison at the top. Four settings: raw, 0.4 s, 1.2 s and 4 s.</p>
+</template>
+
+<script src="./pattern.js"></script>
+<script>
+  const wc = initWritingColumn({ introLabel: 'Introduction', onPreview: (a, card) => figPreview(a, card) });
+
+  /* theme switch (optional in the pattern) */
+  const tbs = document.querySelectorAll('.wc-theme-btn');
+  const label = () => { const dark = document.documentElement.dataset.theme === 'dark'; tbs.forEach((b) => { b.textContent = b.classList.contains('wc-sheet-theme') ? (dark ? 'Light theme' : 'Dark theme') : (dark ? 'Light' : 'Dark'); }); };
+  label();
+  tbs.forEach((tb) => tb.addEventListener('click', (e) => { e.stopPropagation(); const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; label(); redraw(); }));
+
+  /* "Fig. 1" link: scroll to the figure and outline it briefly */
+  document.querySelector('.fig-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    const f = document.getElementById('fig-1');
+    wc.go(f); f.classList.add('is-flash'); setTimeout(() => f.classList.remove('is-flash'), 1600);
+  });
+
+  /* ---------- Fig. 1: the W1 display replaying a logged gust sequence ---------- */
+  const fig = document.getElementById('fig-1');
+  const svg = fig.querySelector('.dial');
+  const C = 105, NS = 'http://www.w3.org/2000/svg';
+  const el = (n, at) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const polar = (r, a) => { const t = a * Math.PI / 180; return `${(C + r * Math.sin(t)).toFixed(2)} ${(C - r * Math.cos(t)).toFixed(2)}`; };
+  const arc = (r, a0, a1) => `M${polar(r, a0)} A${r} ${r} 0 0 1 ${polar(r, a1)}`;
+  const scale = svg.querySelector('.scale');
+  // close-hauled sectors, as on every masthead wind display: red to port, green to starboard
+  // the needle stays inside the tick ring; the numbers sit outside it, so nothing ever crosses a label
+  scale.append(el('path', { class: 'sector port', d: arc(81.5, -60, -20) }), el('path', { class: 'sector stbd', d: arc(81.5, 20, 60) }));
+  for (let a = -180; a < 180; a += 10) {
+    const long = a % 30 === 0, r0 = long ? 68 : 72, r1 = 78;
+    scale.append(el('line', { class: long ? 'tk l' : 'tk', x1: polar(r0, a).split(' ')[0], y1: polar(r0, a).split(' ')[1], x2: polar(r1, a).split(' ')[0], y2: polar(r1, a).split(' ')[1] }));
+    if (long && a !== 0) {
+      const [x, y] = polar(90, a).split(' ').map(Number);
+      const t = el('text', { class: 'num', x, y: y + 3, 'text-anchor': 'middle' }); t.textContent = Math.abs(a); scale.append(t);
+    }
+  }
+  const rawN = svg.querySelector('.raw-n'), dampN = svg.querySelector('.damp-n'), lagP = svg.querySelector('.lag'), lagE = svg.querySelector('.lag-edge');
+  const lagEl = fig.querySelector('.w1-lag'), brandN = document.querySelector('.brand-needle');
+  let lastLag = -1;
+  const read = fig.querySelector('.read'), sideEl = fig.querySelector('.w1-side'), sideBox = fig.querySelector('.w1-br'), dampEl = fig.querySelector('.w1-damp');
+
+  // the "log": a deterministic 64 s sequence sampled at 8 Hz (true wind + roll + vane jitter)
+  const HZ = 8, LOOP = 64, N = HZ * LOOP;
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const shifts = [[5, 7], [14, -5], [23, 9], [33, -8], [43, 6], [53, -9]];
+  const smooth = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const trueAt = (t) => 34 + 3 * Math.sin(2 * Math.PI * t / 32) + 2 * Math.sin(2 * Math.PI * t / (64 / 3) + 1)
+    + shifts.reduce((s, [at, d]) => s + d * smooth((t - at) / 1.4), 0);
+  const raw = new Float32Array(N);
+  let jit = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / HZ;
+    jit = jit * 0.55 + (rnd() - 0.5) * 5.2;
+    raw[i] = trueAt(t) + 5 * Math.sin(2 * Math.PI * t / 3.2) + 2.2 * Math.sin(2 * Math.PI * t / 1.6 + 2) + jit;
+  }
+  const rawAt = (t) => raw[Math.floor(((t % LOOP) + LOOP) % LOOP * HZ) % N];
+
+  // a critically damped spring toward the raw reading; one for the chosen setting, one for the shipped 1.2 s
+  const spring = (st, tau, target, dt) => {
+    if (tau === 0) { st.p = target; st.v = 0; return; }
+    const w = 2.15 / tau;
+    st.v += (w * w * (target - st.p) - 2 * w * st.v) * dt;
+    st.p += st.v * dt;
+  };
+  const SHIPPED = 1.2, WIN = 12, H = 1 / 120;
+  let tau = 1.2, simT = 18;
+  let need = { p: rawAt(18), v: 0 }, ghost = { p: rawAt(18), v: 0 };
+  const hist = [];                 // chart history: [t, raw, needle, shipped]
+  function advance(dt) {
+    let left = dt;
+    while (left > 1e-6) { const h = Math.min(left, H); simT += h; const r = rawAt(simT); spring(need, tau, r, h); spring(ghost, SHIPPED, r, h); left -= h; }
+    // the trace keeps 30 samples a second: enough for a 12 s strip, a third of the points of one per frame
+    if (!hist.length || simT - hist[hist.length - 1][0] >= 1 / 30 - 1e-6) hist.push([simT, rawAt(simT), need.p, ghost.p]);
+    while (hist.length && hist[0][0] < simT - WIN - 0.5) hist.shift();
+  }
+  // a new setting recomputes the whole visible trace from the log (as if it had always been set)
+  function resim() {
+    const t0 = hist.length ? hist[0][0] - 6 : simT - WIN - 6;
+    const st = { p: rawAt(t0), v: 0 };
+    let t = t0, k = 0;
+    while (k < hist.length) {
+      const h = Math.min(H, hist[k][0] - t);
+      if (h > 1e-6) { t += h; spring(st, tau, rawAt(t), h); }
+      if (hist[k][0] - t <= 1e-6) { hist[k][2] = st.p; k++; }
+    }
+    need = st;
+  }
+  // poster frame: fill the chart before anything is shown
+  { simT -= WIN + 6; need.p = ghost.p = rawAt(simT); for (let k = 0; k < (WIN + 6) * 30; k++) advance(1 / 30); }
+
+  const cv = fig.querySelector('.chart'), ctx = cv.getContext('2d');
+  let cw = 0, ch = 0, dpr = 1;
+  const alpha = (hex, a) => { const n = parseInt(hex.replace('#', ''), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let colors = {};
+  const readColors = () => { colors = { faint: css('--p-faint'), hair: css('--p-hair-strong'), acc: css('--p-accent'), muted: css('--p-muted'), vane: css('--p-faint') }; colors.lag = alpha(colors.acc, 0.34); };
+  readColors();
+  new ResizeObserver(() => {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cw = r.width; ch = r.height;
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    draw();
+  }).observe(cv);
+
+  // switching settings morphs from the old trace to the recomputed one (240 ms)
+  let morph = null;                // { from: Float32Array, start, pos0 }
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const morphK = (now) => morph ? ease(Math.min(1, (now - morph.start) / 240)) : 1;
+  const LO = 22, HI = 56;
+  function draw(now = performance.now()) {
+    if (!cw) return;
+    const k = morphK(now);
+    if (morph && k >= 1) morph = null;
+    const shown = drawTo(ctx, cw, ch, dpr, k, {});
+    paintDial(shown);
+  }
+  // the strip chart, drawn into any 2d context: the live canvas, or a card-sized snapshot for the Fig. 1 preview
+  function drawTo(c, w, h, scale, k, o) {
+    const nd = (i) => morph && i < morph.from.length ? morph.from[i] + (hist[i][2] - morph.from[i]) * k : hist[i][2];
+    const lw = o.card ? 1.4 : 1;
+    c.setTransform(scale, 0, 0, scale, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const axisH = o.card ? 0 : 16;
+    const padL = o.card ? 0 : 22, padR = 6, ph = h - axisH;
+    const x = (t) => padL + (1 - (simT - t) / WIN) * (w - padL - padR);
+    let i0 = 0; while (i0 < hist.length && x(hist[i0][0]) < padL) i0++;
+    // the live chart keeps a fixed range (so a gust looks like a gust); the card fits the range to its trace
+    let lo = LO, hi = HI;
+    if (o.card) {
+      lo = Infinity; hi = -Infinity;
+      for (let i = i0; i < hist.length; i++) for (const v of [hist[i][1], nd(i)]) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (!(hi > lo)) { lo = LO; hi = HI; } else { const m = (hi - lo) * 0.08; lo -= m; hi += m; }
+    }
+    const y = (v) => 5 + (1 - (v - lo) / (hi - lo)) * (ph - 10);
+    c.font = '400 9.5px "Geist Mono", ui-monospace, monospace'; c.textBaseline = 'middle';
+    for (const g of [30, 40, 50]) {
+      if (g < lo || g > hi) continue;
+      if (!o.card) { c.fillStyle = colors.faint; c.textAlign = 'left'; c.fillText(String(g), 0, y(g)); }
+      c.fillStyle = colors.hair; c.fillRect(padL, Math.round(y(g)) + 0.5, w - padL, 1 / scale);
+    }
+    if (!o.card) {
+      // time axis: the strip reads right to left, now at the right edge
+      c.fillStyle = colors.hair; c.fillRect(padL, ph, w - padL, 1 / scale);
+      c.fillStyle = colors.faint; c.textBaseline = 'alphabetic';
+      for (const [s, lab] of [[WIN, '\u221212 s'], [WIN / 2, '\u22126 s'], [0, 'now']]) {
+        const px = x(simT - s);
+        c.fillRect(Math.round(px) - (s === 0 ? 1 : 0), ph, 1 / scale, 4);
+        c.textAlign = s === WIN ? 'left' : s === 0 ? 'right' : 'center';
+        c.fillText(lab, s === 0 ? w : px, h - 1);
+      }
+      c.textAlign = 'left';
+    }
+    // vane: steps at 8 Hz
+    c.beginPath(); c.lineWidth = lw; c.strokeStyle = colors.vane;
+    for (let i = i0; i < hist.length; i++) { const px = x(hist[i][0]), py = y(hist[i][1]); if (i === i0) c.moveTo(px, py); else { c.lineTo(px, y(hist[i - 1][1])); c.lineTo(px, py); } }
+    c.stroke();
+    // the shipped 1.2 s, dashed, whenever another setting is on
+    if (tau !== SHIPPED) {
+      c.beginPath(); c.lineWidth = 1.5 * lw; c.strokeStyle = colors.muted; c.setLineDash([3, 3]);
+      for (let i = i0; i < hist.length; i++) { const px = x(hist[i][0]); if (i === i0) c.moveTo(px, y(hist[i][3])); else c.lineTo(px, y(hist[i][3])); }
+      c.stroke(); c.setLineDash([]);
+    }
+    const shown = morph && hist.length ? nd(hist.length - 1) : need.p;
+    const xe = w - padR;
+    // the lag right now: the gap between the vane and the needle at the right edge, the same band as on the dial
+    const rv = hist.length ? hist[hist.length - 1][1] : shown;
+    const ya = y(Math.max(rv, shown)), yb = y(Math.min(rv, shown));
+    if (yb - ya > 1) {
+      c.fillStyle = colors.lag; c.fillRect(xe - 2, ya, 4, yb - ya);
+      c.fillStyle = colors.acc; c.fillRect(xe + 2 - 1 / scale, ya, 1 / scale, yb - ya);
+    }
+    c.beginPath(); c.lineWidth = 2 * (o.card ? 1.25 : 1); c.strokeStyle = colors.acc; c.lineJoin = 'round';
+    for (let i = i0; i < hist.length; i++) { const px = x(hist[i][0]); if (i === i0) c.moveTo(px, y(nd(i))); else c.lineTo(px, y(nd(i))); }
+    if (hist.length) c.lineTo(xe, y(shown));
+    c.stroke();
+    c.fillStyle = colors.acc; c.beginPath(); c.arc(xe, y(shown), 2.5, 0, Math.PI * 2); c.fill();
+    return shown;
+  }
+  function paintDial(shown = need.p) {
+    const rv = rawAt(simT), a0 = Math.min(rv, shown), a1 = Math.max(rv, shown);
+    const big = a1 - a0 >= 0.2;
+    lagP.setAttribute('d', big ? `M${polar(46, a0)} L${polar(66, a0)} A66 66 0 0 1 ${polar(66, a1)} L${polar(46, a1)} A46 46 0 0 0 ${polar(46, a0)}Z` : '');
+    lagE.setAttribute('d', big ? arc(66, a0, a1) : '');
+    const lg = Math.round(a1 - a0);
+    if (lg !== lastLag) { lastLag = lg; lagEl.textContent = `${lg}\u00b0`; }
+    if (brandN) brandN.style.transform = `rotate(${shown.toFixed(1)}deg)`;
+    rawN.style.transform = `rotate(${rv.toFixed(2)}deg)`;
+    dampN.style.transform = `rotate(${shown.toFixed(2)}deg)`;
+    const v = Math.round(Math.abs(shown)), side = shown < 0 ? 'PORT' : 'STBD';
+    if (read.textContent !== String(v)) read.textContent = v;
+    if (sideEl.textContent !== side) { sideEl.textContent = side; sideBox.classList.toggle('is-port', shown < 0); sideBox.classList.toggle('is-stbd', shown >= 0); }
+  }
+  function redraw() { readColors(); draw(); }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reduce, visible = false, last = 0, loop = 0;
+  const playBtn = fig.querySelector('.play');
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  function frame(now) {
+    loop = 0;
+    if (!visible || document.hidden || (!playing && !morph)) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (playing) advance(dt);
+    draw(now);
+    loop = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!loop && (playing || morph) && visible && !document.hidden) { last = 0; loop = requestAnimationFrame(frame); } };
+  new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); kick(); }).observe(fig);
+  document.addEventListener('visibilitychange', kick);
+  playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; kick(); });
+
+  const mark = fig.querySelector('.tau-mark'), tauBtns = [...fig.querySelectorAll('.tau button')], ghostKey = fig.querySelector('.k-ghost');
+  const placeMark = () => { const i = tauBtns.findIndex((b) => b.getAttribute('aria-pressed') === 'true'); mark.style.transform = `translateX(${i * 100}%)`; };
+  placeMark();
+  for (const b of tauBtns) {
+    b.addEventListener('click', () => {
+      const next = Number(b.dataset.tau);
+      if (next === tau) return;
+      const from = Float32Array.from(hist, (h) => h[2]);
+      tau = next; resim();
+      morph = reduce ? null : { from, start: performance.now() };
+      tauBtns.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      placeMark();
+      dampEl.textContent = next === 0 ? 'OFF' : String(next);
+      ghostKey.classList.toggle('is-on', next !== SHIPPED);
+      draw(); kick();
+    });
+  }
+  document.fonts?.ready.then(redraw);
+  paintDial();
+
+  /* previews: the Fig. 1 card carries a snapshot of the live chart */
+  function figPreview(a, card) {
+    if (a.dataset.preview !== 'pv-fig' || !cw) return;
+    const img = card.querySelector('img'); if (!img) return;
+    // drawn at the card's own size with heavier lines, not a shrunken copy of the big chart
+    const w = Math.round(img.isConnected && img.clientWidth ? img.clientWidth : Math.min(innerWidth - 20, 460) - 32), h = Math.round(w * 0.36);
+    const off = document.createElement('canvas'); off.width = w * 2; off.height = h * 2;
+    drawTo(off.getContext('2d'), w, h, 2, morphK(performance.now()), { card: true });
+    img.width = w; img.height = h; img.src = off.toDataURL('image/png');
+  }
+</script>
+</body>
+</html>

@@ -50,6 +50,8 @@ Brief the **screens** agent (and **motion** for openings and signature motion) w
 
 Before showing, run lint and render on the mockups; fix what fails. Then a `concepts` deck on the board. The person rates 1–5 and may mix picks.
 
+**Best of 3, judged** (always when nobody is there to pick: unattended, lean, eval runs; otherwise as the order on the deck). Build **3 distinct directions as quick first screens** (real type, real photos or the real 3D object, the opening motion running; about 10 minutes each, nothing below the fold yet). A fresh blind `judge` in **pick mode** scores all three on the rater's scale and `critic-bar` scores each against the Bar; record it: `cli.mjs polish first --candidates a.html,b.html,c.html --scores <judge> --bar <critic-bar>`. The best total is built. The Director may override with a reason in one line (`--pick b.html --reason "…"`), for example when the top scorer is the safe stock layout and the second carries the brief; the reason goes in the hand-over.
+
 ## 5. Contract
 
 Write `.design/contract.md` ([contract.md](../contract.md)): the **Core task** (one line, plus its 3–5 step flow, saved as `.design/flow.json` for the flow gate), the **Bar** section (the picked concept's references, borrowed moves and ownable move, from the specialist), then every agreed colour, type decision, motion, element, copy line and pick, each with its value and source. Show it to the person in a short list; their go is the approval.
@@ -70,6 +72,13 @@ First the three round-4 passes, in this order, on the final build:
 5. **Scroll**, when anything moves on scroll: `cli.mjs scroll <url>`, then open the contact sheets at 1440, 1024 and 390. The moving idea reads in every frame or is cut from the frames where it can't ([motion-standard.md](../motion-standard.md), "Works everywhere or not at all").
 
 Then all gates ([gates.md](../gates.md)): self-review against the top reference, lint, render, motion for every animation that matters (and `--reduced`), then the **bar check** on the final build: `critic-bar` against two of the Bar references; a fail buys **a craft loop** (the craft brief back to the specialist, CLI gates again, `critic-bar` once more; a second only when the remaining gap is concrete; gates.md, "Bar check and craft loop"). Any change after a bar verdict means `critic-bar` runs again before hand-over, and `cli.mjs progress verify --files <build files>` passes before hand-over. Then **critic-slop**, **critic-motion**, **critic-break** and **critic-contract** in parallel (plus **critic-core-task** on a phone app and **critic-tone** when the Direction has a TONE line or a tone spec), on the **final build only** (concept mockups get lint and render, nothing more). Give the critics this round's render and motion folders. Failures go back to the specialist; at most 2 fix loops (the craft loop doesn't count against them). In lean mode, one combined critic instead of the panel.
+
+## 7b. Polish loop (judge-driven)
+
+After the gates pass, a fresh blind `judge` in solo mode scores the **full page** (the three sizes, scrolled to the end, the core task walked) and names its top three flaws; record it: `cli.mjs polish record --file <page> --score <n> --flaws "first|second|third"`. While the score is under **5** and the time budget lasts (default two loops after the first build; about 15 minutes each):
+- The loop fixes **exactly those three flaws**, execution over new ideas: a better photo, a finished section, motion that runs all the way, spacing on the phone. No new sections, no new concept. **Look below the fold**: the rater scrolls to the end, and faded, unfinished lower sections cost as much as a weak hero.
+- Re-run the CLI gates the change touches, then a fresh judge, then `polish record`. **A score that fell fails** (`score-fell`): restore the best (`polish restore`) and try a different fix. The same top flaw twice means change method (replace the photo, rebuild the section, cut it), not another tweak.
+- Stop at 5 or when the budget runs out. **Never hand over a version whose score fell**: `cli.mjs polish verify --file <page>` must pass. Hand over honestly with the judge's score and its three biggest flaws, and the minutes the page took (`polish show`).
 
 ## 8. Hand over
 

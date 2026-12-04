@@ -73,7 +73,7 @@ One line per call; it takes seconds. A `--next` like "brief screens with picks B
 
 ## 4. Time budget
 
-Before New, Explore and any routed work (decks, Figma, figures, imagery), give one line: "About 20 minutes: references, then 3 concepts on the board." Keep it honest.
+Before New, Explore and any routed work (decks, Figma, figures, imagery), give one line: "About 20 minutes: references, then 3 concepts on the board." Keep it honest. A full New page with the best-of-3 first screens and the polish loop takes about 60–90 minutes unattended (3 first screens about 30, the build about 30, each polish loop about 15); `cli.mjs polish show` records the minutes per page, and the hand-over states them.
 
 - When work reaches **twice the estimate**, stop adding. Finish what's in hand, run the gates on it, and hand over with what's missing listed first. Ask before spending more.
 - Routed work keeps its scope tight: build what was asked in one pass (for example six slide layouts, one idea each), then the gates. No extra concept rounds unless the person asks.

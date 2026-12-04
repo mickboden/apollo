@@ -49,3 +49,12 @@ test('polish loop: the same top flaw twice asks for a change of method; 5 meets 
 });
 
 test('the CLI lists polish', () => assert.match(COMMANDS.polish, /Best-of-3/));
+
+test('the docs carry best-of-3, the polish loop and the round-8 judge lessons', () => {
+  const rd = (p) => readFileSync(join(import.meta.dirname, '..', p), 'utf8');
+  const lane = rd('skills/director/references/lanes/new.md');
+  for (const s of ['Best of 3, judged', 'polish first', '## 7b. Polish loop', 'Look below the fold', 'score-fell', 'polish verify']) assert.ok(lane.includes(s), s);
+  const j = rd('agents/judge.md');
+  for (const s of ['carried out well', 'Upward credit for a moment that lands', '## Pick mode', 'judge-pick.json', 'Scroll to the end at every size']) assert.ok(j.includes(s), s);
+  assert.match(rd('agents/critic-bar.md'), /carried out well[\s\S]*really cool/);
+});

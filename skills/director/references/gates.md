@@ -108,7 +108,8 @@ Blind round 3 failed on overload, a core task that couldn't be walked on a phone
 critic-bar scored round 7's Apollo pages 4.43 on average; the rater gave 2.43. From round 8 the build's last check before hand-over is the **blind judge in solo mode** (agents/judge.md, "Solo mode"): a fresh judge that never saw the build being made scores it on the rater's scale with the hard rules (start at 3; one or two cap flaws cap at 3, three or a whole-page AI look at 2, a working page with a real idea is at least 3; broken motion 1–2) and lists its flaws first.
 
 - Record it: `cli.mjs progress add --phase gates --gate "self-judge=score <n>; flaws: <top three>"`. `progress verify` requires it in New and Refine and fails `self-judge-low` at 3 or less.
-- **At 3 or less with a craft loop left:** the top flaw becomes the craft brief and the loop runs; then the judge runs again on the new build.
+- **The polish loop** (lanes/new.md, 7b): record every judged version with `cli.mjs polish record --file <page> --score <n> --flaws "a|b|c"`; each loop fixes the judge's top three flaws (execution, below the fold too) until the judge gives 5 or the budget is spent; a score that fell is restored, never handed over (`polish verify`).
+- **At 3 or less with a craft loop left:** the top flaws become the craft brief and the loop runs; then the judge runs again on the new build.
 - **At 3 or less with no loop left:** record an override and hand over with the honest score and the top three flaws first ("The blind judge scores this 3: the first screen is still, the photos are stock, the copy runs long"). Never present it as good.
 - critic-bar's score more than one point above the judge's is void; the judge's stands.
 - **List your own flaws before claiming anything is good**, in the hand-over and in every progress note.

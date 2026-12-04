@@ -32,6 +32,7 @@ export const COMMANDS = {
   style: 'Read the look a build shipped and compare it with its Direction: style <url|file> [--project dir] [--json]',
   palette: 'Is the palette an AI default or predictable from the brief, and what does a source photograph give? palette <url|file> [--type t] [--guess "#hex,#hex"] [--guess-page <file>] | palette sample <image>',
   scenes: 'Does a scroll story have a signature animation and designed scene changes? scenes <url|file> [--width 1440] [--out dir] [--json]',
+  assets: 'Real materials with no key: CC0 / public-domain photos (Openverse, Wikimedia Commons), models, HDRIs and textures (Poly Haven, Khronos), verified for real pixel size, recorded with credits: assets search "<shot>" [--kind photo|model|hdri|texture] [--sheet png] | assets add <n> [--focus x,y,w,h] | assets list [--html]',
   imagery: 'Are the photos good enough and one set? dim, low-detail, past native width, weak product photo, mixed grade: imagery <url|file> [--width 1440] [--out dir] [--json]',
   signature: 'Is the ownable move at hero scale on the first screen? signature <url|file> [--sel "css"] [--width 1440] (marks: data-signature)',
   handmade: 'Hand-made toolkit pieces: handmade filters [--ink #hex] (paint, crayon, rough, stamp) | handmade stroke "x,y x,y ..." [--width 3] (a pressure stroke)',

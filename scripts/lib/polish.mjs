@@ -1,0 +1,97 @@
+// Best-of-3 first screens and the judge-driven polish loop. Round 8: "Apollo knows how good its pages are but
+// cannot make them better" — the self-judge scored every page 3 and nothing changed. This keeps the loop honest:
+//   first   three distinct first screens are scored by the judge (+ critic-bar); the best one is picked unless the
+//           Director overrides it with a reason.
+//   record  every polish loop snapshots the page with the judge's score and top three flaws.
+//   verify  the page handed over is the best-scoring snapshot, never one whose score fell, and the hand-over
+//           states the score and its three biggest flaws.
+// State lives in <project>/.design/polish.json; snapshots in <project>/.design/polish/.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
+import { join, resolve, basename } from 'node:path';
+import { createHash } from 'node:crypto';
+
+export const TARGET = 5;
+export class PolishError extends Error {}
+const statePath = (dir) => join(dir, '.design', 'polish.json');
+const snapDir = (dir) => join(dir, '.design', 'polish');
+export const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
+export function readPolish(dir) { try { return JSON.parse(readFileSync(statePath(dir), 'utf8')); } catch { return { first: null, versions: [], started: null }; } }
+const save = (dir, s) => { mkdirSync(join(dir, '.design'), { recursive: true }); writeFileSync(statePath(dir), JSON.stringify(s, null, 2)); return s; };
+const score = (v) => { const n = Number(v); if (!Number.isFinite(n) || n < 1 || n > 7) throw new PolishError(`--score must be 1-7 (got ${v})`); return n; };
+const flawList = (f) => (Array.isArray(f) ? f : String(f || '').split('|')).map((x) => String(x).trim()).filter(Boolean);
+
+// Best-of-3: candidates with judge (and critic-bar) scores; the pick is the best unless overridden with a reason.
+export function recordFirst(dir, { candidates, scores, bar = [], pick, reason, now = Date.now() }) {
+  const files = candidates.map((c) => String(c).trim()).filter(Boolean); const sc = scores.map(score); const br = bar.map(score);
+  if (files.length < 3) throw new PolishError('best-of-3 needs three distinct first screens (--candidates a,b,c)');
+  if (sc.length !== files.length) throw new PolishError('one judge score per candidate (--scores)');
+  if (br.length && br.length !== files.length) throw new PolishError('one critic-bar score per candidate (--bar), or none');
+  const hashes = files.map((f) => (existsSync(f) ? hashOf(f) : null));
+  if (hashes.some((h) => !h)) throw new PolishError(`missing candidate file: ${files[hashes.indexOf(null)]}`);
+  if (new Set(hashes).size < files.length) throw new PolishError('two candidates are the same file: the three directions must be distinct');
+  const total = sc.map((s, i) => s + (br[i] ?? s));
+  const best = total.indexOf(Math.max(...total));
+  const chosen = pick == null ? best : files.findIndex((f) => f === pick || basename(f) === pick || String(files.indexOf(f) + 1) === String(pick));
+  if (chosen < 0) throw new PolishError(`--pick ${pick} is not one of the candidates`);
+  const overridden = chosen !== best && total[chosen] < total[best];
+  if (overridden && !String(reason || '').trim()) throw new PolishError(`the judge and critic-bar prefer ${basename(files[best])} (${total[best]}) over ${basename(files[chosen])} (${total[chosen]}): an override needs --reason`);
+  const s = readPolish(dir); s.started ??= now;
+  s.first = { at: now, candidates: files.map((f, i) => ({ file: f, judge: sc[i], bar: br[i] ?? null })), best, chosen, overridden, reason: overridden ? reason : null };
+  return save(dir, s);
+}
+
+// One polish loop: snapshot the page with its judge score and top flaws.
+export function recordVersion(dir, { file, score: sc, flaws, note, now = Date.now() }) {
+  if (!file || !existsSync(file)) throw new PolishError(`--file ${file} not found`);
+  const n = score(sc); const fl = flawList(flaws);
+  if (fl.length < 3 && n < TARGET) throw new PolishError('give the judge\'s top three flaws (--flaws "a|b|c"): the next loop targets them');
+  const s = readPolish(dir); s.started ??= now;
+  const v = s.versions.length + 1; mkdirSync(snapDir(dir), { recursive: true });
+  const snap = join(snapDir(dir), `v${v}-${basename(file)}`); copyFileSync(file, snap);
+  s.versions.push({ v, at: now, file: resolve(file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null });
+  save(dir, s);
+  return { state: s, findings: loopFindings(s) };
+}
+
+export const bestVersion = (s) => s.versions.reduce((b, v) => (!b || v.score > b.score ? v : b), null);
+
+// What the latest record means for the loop.
+export function loopFindings(s) {
+  const out = []; const vs = s.versions; if (!vs.length) return out;
+  const last = vs[vs.length - 1], prev = vs[vs.length - 2], best = bestVersion(s);
+  if (prev && last.score < prev.score) out.push({ rule: 'score-fell', detail: `the judge scored v${last.v} ${last.score}, below v${prev.v} (${prev.score}): this loop made the page worse. Restore v${best.v} (\`cli.mjs polish restore --file ${last.file}\`) and try a different fix for its flaws` });
+  else if (last.score < best.score) out.push({ rule: 'below-best', detail: `v${last.v} (${last.score}) is still below v${best.v} (${best.score}); restore the best before handing over` });
+  if (last.score >= TARGET) out.push({ rule: 'target-met', pending: true, detail: `judge ${last.score} ≥ ${TARGET}: hand over v${last.v}` });
+  else out.push({ rule: 'next-loop', pending: true, detail: `next loop targets: ${last.flaws.map((f, i) => `${i + 1}. ${f}`).join('  ')} — execution, not new ideas; look below the fold` });
+  const repeated = prev && last.flaws[0] && prev.flaws.some((f) => f.toLowerCase() === last.flaws[0].toLowerCase());
+  if (repeated) out.push({ rule: 'same-top-flaw', pending: true, detail: `"${last.flaws[0]}" survived a loop: change method for it (a different photo, rebuild the section, cut it), not another tweak` });
+  return out;
+}
+
+export function restoreBest(dir, { file }) {
+  const s = readPolish(dir); const b = bestVersion(s); if (!b) throw new PolishError('no versions recorded');
+  copyFileSync(b.snap, file || b.file); return b;
+}
+
+// Before hand-over: the file is the best snapshot (or an equal-scoring later one), never a fallen version.
+export function verifyPolish(dir, { file }) {
+  const s = readPolish(dir); const out = [];
+  if (!s.versions.length) return [{ rule: 'no-polish-record', detail: 'no judged versions recorded: run the self-judge and `cli.mjs polish record` before hand-over' }];
+  const best = bestVersion(s); const target = file || s.versions[s.versions.length - 1].file;
+  if (!existsSync(target)) return [{ rule: 'missing-file', detail: `${target} not found` }];
+  const h = hashOf(target); const match = s.versions.filter((v) => v.hash === h);
+  if (!match.length) out.push({ rule: 'unjudged-changes', detail: `${basename(target)} differs from every judged snapshot: judge it and record it, or restore v${best.v}` });
+  else if (Math.max(...match.map((v) => v.score)) < best.score) out.push({ rule: 'not-best', detail: `${basename(target)} is v${match[match.length - 1].v} (${match[match.length - 1].score}) but v${best.v} scored ${best.score}: restore it (\`cli.mjs polish restore\`)` });
+  return out;
+}
+
+export function summary(s) {
+  const best = bestVersion(s); const t0 = s.started; const last = s.versions[s.versions.length - 1];
+  const mins = (t) => Math.round((t - t0) / 60000);
+  return {
+    first: s.first && { picked: s.first.candidates[s.first.chosen].file, overridden: s.first.overridden, reason: s.first.reason, scores: s.first.candidates.map((c) => c.judge) },
+    loops: s.versions.map((v) => ({ v: v.v, score: v.score, minutes: t0 != null ? mins(v.at) : null, flaws: v.flaws })),
+    best: best && { v: best.v, score: best.score, flaws: best.flaws },
+    minutes: t0 != null && last ? mins(last.at) : null,
+  };
+}

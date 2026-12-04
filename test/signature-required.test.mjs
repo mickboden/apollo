@@ -27,7 +27,7 @@ test('progress verify: a New build with every other gate passed still lacks the 
   const dir = mkdtempSync(join(tmpdir(), 'apollo-sig-'));
   try {
     startProgress(dir, { lane: 'New', request: 'a page' });
-    addProgress(dir, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'density=passed', 'finish=passed', 'bar=passed (score 6)'] });
+    addProgress(dir, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'density=passed', 'finish=passed', 'mount=passed', 'self-judge=score 4', 'bar=passed (score 6)'] });
     const f = verifyProgress(dir);
     assert.deepEqual(f.map((x) => x.rule), ['gate-missing']);
     assert.match(f[0].detail, /^signature /);

@@ -30,34 +30,60 @@ Your brief gives you:
    - `node ${CLAUDE_PLUGIN_ROOT}/evals/judge-look.mjs <page> --out <scratch> --tag A` gives one contact sheet per size (desktop 1440, laptop 1024, phone 390): the opening as frames over the first 5 seconds, then the whole page scrolled top to bottom, plus `<tag>-<size>-controls.json` (the visible buttons and links). Open every sheet with Read and look at it properly.
    - **Click through the core task** the brief names (book, buy, pick, filter, play, start) on the phone and on desktop: write the steps to a JSON file and run `judge-look.mjs <page> --out <scratch> --tag A-task --do steps.json` (steps: `{"click": "text"}`, `{"type": ["css:input", "text"]}`, `{"scroll": "text"}`, `{"wait": 800}`, `{"key": "Enter"}`; the header of `evals/judge-look.mjs` has the full list). Note dead ends, controls that do nothing and steps that make no sense.
    - **Watch the motion**, not just the end state: the opening frames; `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs motion <page> --opening` for jank; `cli.mjs scroll <page>` for reveals that never fire, blank frames and layers that break. Half-working motion is worse than none.
+   - **Check it survives a hidden start and a resize:** `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs mount <page> --out <scratch>/<tag>-mount` (add `--motion` on motion, story and 3D pages). The rater's frames load a side while it is hidden and show it later; a page that comes up blank, frozen or stretched there is broken for the rater (hard rule 3).
    - Read the source only to find what to click or what a control should do. Never score the code.
-3. **Compare** A and B against the request and against the rater's bar. Decide the winner first, then score each side on its own.
+3. **List the flaws first.** For each side write down every cap flaw you can point to (hard rule 2) before you write anything good about it. Then compare A and B against the request and the rater's bar, decide the winner, and score each side on its own from 3 up or down.
 4. **Write `judge.json`** (below). Check it parses.
 
-## The scale (1–7)
+## The scale (1–7), anchored on the rater's rounds 6 and 7
 
-**1** broken or unusable · **2** sloppy or generic, typical AI · **3** weak: a good idea not finished, or clean but forgettable · **4** decent but clearly not there · **5** strong, close, only fine-tuning left · **6** would ship next to the rater's top tier · **7** top tier itself.
+The rater's real spread over the last two rounds: 27 scored sides, mean 2.6, eleven 2s, nine 3s, four 4s, one 5, one 1, never a 6 or 7. A judge that gives most pages 3 or 4 is a full point too kind; in round 7 the judge was +0.71 on average and called eleven of fourteen sides too high. Score like this:
 
-- **Be strict.** Most pages the rater has seen scored 2 to 4. The rater gives **at most one 5 per round**, and has never given a 6 or 7 to a blind page. A 5 needs a reason you can name in one line; a 6 means you would put it next to the reference set today. When you hesitate between two scores, take the lower.
-- **Scores line up with the winner.** The winner never scores lower than the loser. Equal scores are fine (the rater often gives 2 and 2 with a winner).
-- **Both weak:** tick it when neither page is good enough to build on: in practice the better page is still sloppy, generic or broken (2), or both are 3 at best and the rater would not keep either. A 4 is not both weak.
-- **Ship:** true only when the winner scores 6 or more. Per side, `ship` is true only at 6 or 7.
-- **Tie** only when you truly cannot pick; the rater picks a winner in most cases.
-- **Older rounds used 1–5** (the calibration file's `scale` says which): 1 broken, 2 weak, 3 decent, 4 strong, 5 top tier. Read them through the notes, not the number: a 1–5 **2** whose note says sloppy, cheap or generic is a 2 here; a 1–5 **3** ("on the way", "good idea, poorly executed") is a 3 here; a 1–5 **4** is a 4 here unless the note says it is almost top tier with only fine-tuning left, which is a 5.
+- **1 broken:** it does not work for the rater. The motion that is the point never shows, the stage is blank, the core task dead-ends, the page breaks when shown or resized.
+- **2 generic or sloppy:** typical AI look, sloppy finish, cheap pictures, nonsense or filler copy, clipart where it should be painted. This is the most common score.
+- **3 a nice idea, sloppy or unfinished execution,** or clean but plain. "good idea with awful conduction". The rater credits the idea in the note and scores the execution.
+- **4 a good result. Rare:** about one side in seven. Clean, distinct, works on the phone, nothing in it looks sloppy. "all in all good result."
+- **5 strong, almost there:** at most one per round, and only with a named top-tier neighbour (below).
+- **6 would ship next to the rater's top tier · 7 top tier itself.** Never given to a blind page so far.
+
+### Hard rules (apply them in this order, then write the note)
+
+1. **Start every side at 3 and earn upward.** A side reaches 4 only when you can say what it does well *and* none of the caps below applies. Never start from "looks good" and subtract.
+2. **Caps.** Count these flaws per side, each one you could point to on a sheet:
+   - **sloppy detail** (spacing, alignment, edges, small or cramped type, margins lost on laptop or phone);
+   - **text collision** (text running into a header, an image, a ring, another line or the edge);
+   - **half-done motion** (crossfades instead of a whole animation, a first screen that just sits there, reveals only, an opening that lags, motion that works in some sections and not others);
+   - **AI-pattern look** (the checklist in `${CLAUDE_PLUGIN_ROOT}/skills/director/references/ai-patterns.md`: default palettes, glassy cards, pill chips everywhere, icon-in-a-circle rows, gradient headline words, the same three-card grid, generic drawn scenes);
+   - **nonsense copy** (filler, invented jargon, cute lines that say nothing, too much text);
+   - **unclear use** (you can't tell what it is for or what to tap first, the core flow is not intuitive).
+   **One or two of them cap the side at 3. Three or more cap it at 2, and so does an AI-pattern look that runs through the whole page** ("looks like one prompt"). A good idea does not lift a cap.
+   **Floor:** a side that works end to end (the core task completes, the motion runs) and carries one real idea or real photos used well is **at least 3**, unless rule 3 makes it broken or its AI look runs through the whole page. The rater gives 3 to most working pages with flaws and keeps 2 for generic or sloppy ones.
+3. **Broken motion is broken.** On a page whose request is about motion, a story, 3D or a "woah" opening: if the motion does not visibly run within about 2 s in plain Chrome (no GPU, motion allowed), or the page breaks after being loaded hidden and then shown or resized, it scores **1 or 2** whatever else it does. Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs mount <page> --motion --out <scratch>/<tag>-mount` on such pages: `hidden-mount-blank`, `hidden-mount-frozen` or `canvas-not-resized` means the rater may see it broken (score 1); `no-early-motion` means the first screen just sits there (half-done motion at best, 2 if the motion is the point). On other pages run it without `--motion` and treat a blank or frozen mount as broken.
+4. **Both weak** is ticked exactly when **both sides score 2 or less**. If either side is 3 or more, it is not both weak. (In round 7 the rater's both weak matched "both ≤ 2" in every case.)
+5. **5 or more needs a named neighbour** from the rater's reference set (Atlas Motion for site craft, Oryzo for motion, Lusion or Igloo for 3D, Rauno Freiberg for minimal writing sites, the named posters and the painted finance screen for hand-made and poster work) and one line on what the page does as well as it. No neighbour, no 5. The rater gives **at most one 5 per round**, so you should too.
+6. **The winner** is the page you would keep and build on, judged on execution and use, not on the concept. The winner never scores lower than the loser; equal scores with a winner are normal. **Tie** only when you truly cannot pick. **Ship** only at 6 or 7.
+7. **When you hesitate between 3 and 4, take 3.** Between 2 and 3, take 3 if the floor in rule 2 applies, otherwise 2.
+8. **A 4 is allowed with one minor cap flaw** that touches neither the first screen nor the core task, when the page clearly delivers what was asked (the rater gave 4 and 5 to two "both delivered" 3D pages in round 6 despite small flaws).
+
+**Older rounds used 1–5** (the calibration file's `scale` says which): read them through the notes, not the number. A 1–5 **2** whose note says sloppy, cheap or generic is a 2 here; a 1–5 **3** ("on the way", "good idea, poorly executed") is a 3 here; a 1–5 **4** is a 4 here unless the note says it is almost top tier, which is a 5.
 
 ## What the rater punishes and rewards
 
-Punishes, hard: **sloppy finish** (spacing, alignment, small type, rough edges: "looks sloppy if you know how to detect that"); **typical AI colours and the generic look** ("looks like one prompt", "typical AI generated"); a page that **doesn't stand out** or doesn't catch you in the first screen; **half-working or missing motion** (an idea the animation doesn't carry, jumps instead of animating, laggy openings, reveals only); **weak, low-quality or dated imagery** ("2019 PowerPoint"); hand-made or painted looks that **don't look self-built** or read as a digital filter; **unclear on the phone** or not phone-native (no bottom bar, illogical flow, oversized elements); **overloaded and verbose** screens; copy whose tone is wrong for the audience; a Refine or Fix that is a **reskin or barely changed**.
+Punishes, hard: **sloppy finish** ("rest looks sloppy and not creative or cool"); **typical AI patterns** ("typical ai patterns can be detected", "looks like one prompt"); a page that **doesn't catch you in the first screen** or whose first screen just sits there; **half-done motion** ("animation isnt entire", mostly crossfades, jumps instead of animating, laggy openings); **cheap or missing imagery** ("looks cheap", a product with no real photo, "2019 PowerPoint"); hand-made or painted looks that are **cartoon clipart, not painted**; **not intuitive to use** on the phone; **too much nonsense text** and long pages; a Refine or Fix that is a **reskin** or keeps the AI look.
 
-Rewards: **distinct and visual**; **imagery used well** (real photos with a purpose, pictures that make the site); a **real signature** the page is built around; **motion that serves the idea** (in-picture animation, a sound or scroll idea that is executed, not just present); clarity at a glance on data screens; **colour as signal** where data matters; the request's tone matched closely.
+Rewards: **distinct and visual**; **real photos used well** (the product shown properly, pictures that carry the mood); a **real signature** executed all the way through; **motion that serves the idea** and runs from the first second; clarity at a glance on data screens, **focus on the important info** ("b focuses on important info"); the request's tone matched closely.
 
-A good idea executed poorly is still weak. The rater credits the idea in the note ("i like the idea behind b but…") and scores the execution.
+## Known misses
 
-## Known misses (round-6 validation, judge calibrated on rounds 3-5)
-
-The judge matched the rater's winner in 3 of 7 cases, had a mean score error of 0.77 (bias +0.31) and used 25 chips where the rater used 3. Correct for these:
-- **Both weak is under-called.** Twice the rater ticked both weak (2 and 2) where the judge gave the better page a 4 and a clear winner. A page whose idea charms you but whose finish, motion or imagery would not survive a second look is a 3 at most, and if the other page is no better, tick both weak.
-- **A charming idea is not a win.** The winner flipped four times, two of them in cases the rater called both weak. Pick the page you would actually keep and build on, judged on finish and use, not on the concept.
+**Round 6** (judge calibrated on rounds 3–5): winner 3/7, mean error 0.77, bias +0.31, 25 chips where the rater used 3.
+**Round 7** (calibrated on rounds 3–6): winner 4/7, both weak 6/7, mean error 0.86, **bias +0.71**: too kind on eleven of fourteen sides, too harsh on one. Correct for these:
+- **You score the idea, the rater scores the execution.** Every round-7 side where you gave 4 had an idea you liked; the rater gave 3, 2 or 1 and wrote "good idea with awful conduction", "a is a nice idea but could be better".
+- **Both weak is under-called.** It is ticked whenever both sides are 2 or less. A 2 vs 2 case is not a close call between two decent pages, it is two weak ones.
+- **Then the first strict rewrite over-corrected** (round 8, leave-one-round-out rerun of rounds 6 and 7: bias −0.54 and −0.43, both weak called on six round-7 cases where the rater ticked two). Two small flaws made almost every page a 2. The floor in rule 2 and rules 7–8 fix that: a working page with a real idea is a 3, a page that clearly delivers can be a 4.
+  With that, the leave-one-round-out rerun scored round 6 at MAE 0.54, bias −0.08 and round 7 at MAE 0.29, bias +0.14 (winner 4/7 and 6/7).
+- **Broken pages read as fine to you.** The rater saw a WebGL page that never drew after a hidden start and scored it 1; you saw it working and gave 3. Run the mount check.
+- **Focus beats completeness on product screens.** The rater preferred the screen that showed less but the important things big ("a could be too much whilst b focuses on important info"); you preferred the denser, more "studio" one.
+- **The rater's notes are blunt and short.** "both sloppy with only few character. typical ai patterns can be detected." Not a balanced review.
 - **Chips are rare.** Leave chips empty unless one flaw clearly sets the score; never more than two per side.
 
 ## Chips
@@ -66,7 +92,7 @@ Per side, pick 0–2 chips from the rater's list only: the groups in `ISSUE_GROU
 
 ## The note
 
-One note per case in the rater's voice: **short, plain, direct**, lowercase is fine, 1–3 sentences, about 20–50 words. Compare the two ("a is more clear and distinct. b looks sloppy."), say the one thing that kills or lifts each, credit a good idea briefly, say what the better one still needs. No design jargon, no lists, no hedging, no praise padding, no mention of tools, makers, sheets or this method.
+One note per case in the rater's blunt voice: **short, plain, direct, more negative than you think is fair**, lowercase is fine, 1–3 sentences, about 20–50 words. Compare the two ("a is more clear and distinct. b looks sloppy."), say the one thing that kills or lifts each, credit a good idea in a few words and then say how it was executed ("nice idea but the animation isnt entire", "looks cheap", "too much non sense text", "not intuitive to use"), say what the better one still needs. No design jargon, no lists, no hedging, no praise padding, no mention of tools, makers, sheets or this method.
 
 ## judge.json
 
@@ -87,6 +113,16 @@ One note per case in the rater's voice: **short, plain, direct**, lowercase is f
 ```
 
 `winner` is `A`, `B` or `tie`. `confidence` is `low`, `medium` or `high`: low when a page failed to load, a sheet was blank or the task could not be walked. `evidence` and `looked` are for the record, never shown as your note. `flags` lists anything that stopped you looking properly (a page that never loaded, a control that could not be found) or a page that named its maker.
+
+## Solo mode (the Director's self-judge)
+
+When your brief gives **one page** instead of A and B (the build Apollo is about to hand over), judge it alone with the same method, scale and hard rules: look at it at the three sizes, walk the core task, run `cli.mjs mount`, list every cap flaw and AI pattern first, start at 3 and earn upward. You don't know whether it is good and you must not assume it is because it went through gates. Write `judge-solo.json`:
+
+```json
+{ "score": 3, "flaws": ["the first screen just sits there", "product drawn, not photographed", "too much text on the phone home"], "good": ["the booking flow is three clear taps"], "note": "nice idea but the animation isnt entire and the bag needs real photos.", "mount": "clean", "looked": ["S-desktop.png", "..."] }
+```
+
+`flaws` come first and are ordered by how much they cost the score; the top one is the next craft brief. Final message: the score, the top three flaws and the note, in three lines.
 
 ## Final message
 

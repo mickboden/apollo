@@ -29,6 +29,10 @@ The motion CLI enforces exactly this table.
 - **The memory test:** would someone remember it an hour later and describe it to a colleague? "It faded in nicely" fails. Rework until the answer is a specific image.
 - Smoothness still applies: measure it with `cli.mjs motion`.
 
+### The first screen moves (round 7)
+
+Round 7's best-liked story page still lost points because "the first screen just sits there and it's mostly crossfades … the animation isnt entire". On a showcase page, a scroll story or a motion piece, **the first screen is already moving within 2 seconds of load, before any scroll or click**: the signature element drifting, the scene's light changing, the object arriving. It has to run in plain Chrome with no GPU and motion allowed, and after the page was loaded hidden and shown later (`cli.mjs mount <url> --motion` fails `no-early-motion`, `hidden-mount-blank` and `hidden-mount-frozen`). **Crossfades are not animation:** a scroll story whose scenes swap by fading one picture into the next has no signature, however good the pictures. The thing the page is about moves through the frame, whole, from start to end of its beat (the boat crosses the water, the flock turns, the board gets painted), and every scene has its own motion inside the picture.
+
 ## Signature motion
 
 Every `showcase` page and every scroll story has **one signature animation tied to the concept**. It is written in the Direction as SIGNATURE-MOTION before the build and marked `data-motion="signature"` in it. It carries the idea across the story: the train crossing the map as you read the night, the notebook opening page by page, the synth's sound drawn live as you scroll. It is big, at least a tenth of the viewport. It keeps moving across at least a third of the scroll range, or it plays in real time. These are not a signature: a clock in the header, a one-shot push-in on the hero, a sky that changes colour, block reveals.
@@ -122,6 +126,7 @@ In blind round 4 a landing page's idea, a kite carried through the page by scrol
 - **Cut where it can't work,** above all on the phone. Swap a scrubbed scene for a still at its best frame rather than shrink it until it collides.
 - **Check it with the scroll gate:** `cli.mjs scroll <url>` samples the whole scroll range at 1440, 1024 and 390, writes a contact sheet per size, and fails blank frames, reveals that never fire, layers that run through text, hang across seams, get cut or collapse, and motion that works in some sections and looks off in others (`half-working-motion`, slop-list.md). Then open the sheets and look at every frame: the gate can't tell an unanchored object in empty space from a placed one.
 - **3D and sound** follow [three-d.md](three-d.md): real-looking or not the hero.
+- **Hidden start and resize.** Every canvas and every layout script sizes from its box and follows it: a `ResizeObserver` on the canvas (or its container) sets the drawing buffer to box × devicePixelRatio, updates the camera aspect and redraws; set-up waits until the box has a size; the animation loop starts on first visibility, not only at load. Round 7's WebGL flock measured the window once while hidden at 0×0 and stayed blank for the rater: scored 1, "b is broken". `cli.mjs mount <url>` is a hard gate on any page with a canvas, WebGL or a scripted layout.
 
 ## Small-step tuning
 

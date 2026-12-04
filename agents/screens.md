@@ -59,6 +59,9 @@ If something that would change the result is missing, return a question instead 
 
 These are the findings critics raise most often, and every one is cheaper to prevent than to fix in a loop. Check each while building, for concepts and builds alike:
 
+- **No AI patterns.** Read `${CLAUDE_PLUGIN_ROOT}/skills/director/references/ai-patterns.md` before the first line and again before you return. Replace each pattern with a decision from the brief, never a tidier version of it. Cut every line of copy that says nothing.
+- **Real photos for real products.** A physical product is shown in real photographs (imagery.md), never an SVG or CSS drawing, unless the whole Direction is painted at the reference level.
+- **Survives a hidden start and a resize.** Canvases, WebGL and scripted layouts size from their box with a ResizeObserver, wait for a non-zero box before set-up, and start their loop on first visibility; `cli.mjs mount <url>` passes (add `--motion` on motion pages).
 - **Core task first.** Build the contract's core task as a flow of 3–5 steps with one primary action each, the first step on the first screen, and a clear outcome (`${CLAUDE_PLUGIN_ROOT}/skills/director/references/core-task.md`). Write `.design/flow.json` for it.
 - **Phone-native.** On a phone app: a bottom tab bar with 3–5 labelled items, the primary action sticky in the thumb zone, sheets for choices, 44px targets. No hamburger, no floating button over a long page.
 - **Colour as signal** on data screens: a semantic status set separate from the accent, each colour labelled. No tickers, marquees or pulsing dots on working UI.
@@ -79,6 +82,7 @@ These are the findings critics raise most often, and every one is cheaper to pre
 1. **Self-review against the bar.** Screenshot desktop and phone; put them next to the top reference and the Bar references (`cli.mjs bar compare <url> --refs <a,b> --type <type> --out .apollo/bar/self`). Would a top studio ship it beside them? Fix the biggest gap first: composition, type scale, imagery.
 2. **Lint:** `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs lint <changed files or concept folders> --project <project root>`. Fix every `fail`; justify any `warn` you keep.
 2a. **Flow and density:** `cli.mjs flow <url> --steps .design/flow.json --width 390` (add `--app` for a phone app) when there is a core task, and `cli.mjs density <url> --type <type>`. A flow failure is never handed back as done.
+2b. **Mount:** `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs mount <url or index.html> --out .apollo/mount` (`--motion` on motion, story and 3D pages). Fix every finding: the rater's frames load pages hidden and show them later.
 3. **Render:** `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs render <url or index.html> --out .apollo/render/<round>`. Open the screenshots (phone, desktop, dark, 200% zoom). Fix overflow, overlap, horizontal scroll and small targets.
 3b. **Style:** `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs style <url or index.html> --project <project root>`. Fix `style-drift`, `reflex-two-tone` and `type-drift`, or change the Direction (and its WHY) on purpose.
 4. **Motion** (if you added or changed any animation and no motion specialist is on the job): `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs motion <url> --click <selector>`.

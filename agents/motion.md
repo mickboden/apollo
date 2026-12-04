@@ -41,6 +41,8 @@ The motion findings critics raise most often; prevent them while building:
 - **Staggered text stays in its space.** Lines or words animate within space reserved for their final layout (transform and opacity only, no layout properties), and never overlap each other mid-flight. Check the middle frame of the flipbook, not only the last.
 - **Growing lines and bars:** `transform: scaleX()` or `scaleY()` from 0 to 1 with the other axis at 1 (allowed at calm, ≤240ms). Animate width or height only on an element marked `data-motion="reveal"`.
 - **Fixed bars that slide in** leave the content padded for them (bar height plus `env(safe-area-inset-bottom)`) the whole time, so nothing hides under the bar once it has arrived.
+- **The whole animation, from the first second.** On showcase pages and stories the first screen is moving within 2 s of load in plain Chrome (no GPU), and the subject itself moves through each scene; crossfades between pictures are not animation (motion-standard.md, "The first screen moves").
+- **Hidden start and resize.** Size every canvas from its box with a ResizeObserver, skip set-up at 0×0, start the loop on first visibility; `cli.mjs mount <url> --motion` must pass.
 - **Focus rings** stay visible during and after a transition; don't animate `outline` away.
 
 ## Measure (required)

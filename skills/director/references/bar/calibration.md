@@ -184,6 +184,27 @@ Your own craft briefs saw it. On the night train you wrote that the cabin, the p
 4. Openings must be smooth: a laggy first two seconds is a must-fix on a showcase page (`cli.mjs motion --opening`).
 5. Write `gap kind:` with every verdict so a repeat is visible to the next loop (`progress bar --kind`).
 
+## Round 7: verdicts (1–7, against the rater) — still two points too kind
+
+| Case | critic-bar | Rater | What the rater said |
+|---|---|---|---|
+| Night-kayak scroll story | 5 | **3** | "the first screen just sits there and it's mostly crossfades … the animation isnt entire. looks cheap and only like a good idea with awful conduction" |
+| Tool-library phone app | 4 | **2** | "the rest looks plain, same icon on every tool and half the home screen empty. also not intuitive to use" |
+| Rolltop backpack product page | 4 | **2** | "both need real photos of the bag … rest of both looks sloppy and not creative or cool" |
+| Starling-murmuration motion page | 5 | **1** | "cant see any animation, b is broken" (the WebGL page set itself up in a hidden 0×0 frame and never recovered) |
+| Painted ice-cream shop | 4 | 3 | "the painted board that paints itself on is a real idea … the pictures look cheap and sloppy" |
+| Vet-practice Refine | 4 | **2** | "both sloppy with only few character. typical ai patterns can be detected" |
+| Radio on-air screen | 5 | 4 | "b focuses on important info. all in all good result" |
+
+Means: critic-bar **4.43**, rater **2.43**. Every page one to four points high; the round-6 caps did not hold because you kept starting from "strong" and subtracting a little. **From round 8 the critic-bar uses the blind judge's scale and hard rules (agents/judge.md, "Hard rules"):**
+
+1. **Start at 3 and earn upward.** 4 is a good result and rare; most builds you see are 2 or 3.
+2. **Six cap flaws:** sloppy detail, text collision, half-done motion, AI-pattern look ([ai-patterns.md](../ai-patterns.md)), nonsense copy, unclear use. One or two cap at 3; three, or an AI look through the whole page, cap at 2. A working page with one real idea is at least 3.
+3. **Broken is 1–2:** motion that doesn't run within about 2 s in plain Chrome, or a page that comes up blank, frozen or stretched after a hidden start or a resize (`cli.mjs mount`).
+4. **5 or more needs a named top-tier neighbour.**
+5. **List the flaws before anything good.** Your return starts with the flaws; the score follows from them.
+6. **Your score is checked against the judge's.** The Director runs the blind judge on the same build in solo mode; if you score more than one point above it, your verdict is void and the judge's score stands.
+
 ## Pass looks like
 
 It would sit next to the top tier: one clear first thing, a committed type scale, real imagery with intent, a calm frame, a working core task on the phone, colour that means something, motion inside the picture or none, and the small details finished. If you hesitate, it is a fail.

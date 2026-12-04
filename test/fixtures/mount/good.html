@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#0d1b2a}canvas{display:block;width:100vw;height:100vh}</style></head><body>
+<canvas id="c"></canvas>
+<script>
+// Sizes from its box on every change and starts drawing when the box first has a size.
+const c = document.getElementById('c'); const g = c.getContext('2d'); let running = false;
+function f(t){ g.fillStyle = '#0d1b2a'; g.fillRect(0, 0, c.width, c.height); for (let i = 0; i < 40; i++) { const x = (c.width * ((i * 0.137 + t / 4000) % 1)), y = c.height * (0.2 + 0.6 * ((i * 0.311) % 1)); g.fillStyle = i % 2 ? '#f4a261' : '#e9edc9'; g.beginPath(); g.arc(x, y, 18 + (i % 5) * 6, 0, 7); g.fill(); } requestAnimationFrame(f); }
+new ResizeObserver(() => { const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; c.width = Math.round(w * devicePixelRatio); c.height = Math.round(h * devicePixelRatio); if (!running) { running = true; requestAnimationFrame(f); } }).observe(c);
+</script></body></html>

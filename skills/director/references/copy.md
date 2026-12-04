@@ -13,6 +13,10 @@ Words are part of the design. Most AI-looking pages give themselves away in the 
 7. **No exclamation marks** in interface copy.
 8. **Controls say what they do.** "Copy titles", not "Submit". Errors say what went wrong and how to fix it.
 
+### Cut it (round 7)
+
+The rater's note on a tool-library app: "too much non sense text". On a vet Refine: "typical ai patterns". Before handover, read every line aloud and delete the ones that say nothing: taglines that could sit on any brand ("Where craft meets calm"), cute lines acting out the brief, a sub-paragraph repeating the headline, captions on obvious pictures, invented numbers, "how it works" steps nobody needs. Keep what a visitor needs to decide or act. **A page is too long when the rater would scroll past half of it:** a phone home screen says what it is for and shows the one thing to do, nothing else. When in doubt, cut; [ai-patterns.md](ai-patterns.md) items 11–12.
+
 ## Tone
 
 Personality words in a brief ("theatrical", "playful", "bold", "warm") shape the **visual voice**: the imagery, the crop, the type, the one bold move. The copy stays appropriate to the audience and the purpose. A garden shop asked to feel theatrical gets a dramatic photograph and a stage-like hero, not "your soil takes the stage". Over-literal copy is the fastest way to make a page read as AI-made (critic rule `literal-personality-copy`).

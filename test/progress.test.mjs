@@ -88,13 +88,13 @@ test('cli: repeatable --gate/--finding flags, show --json, and "no run" output',
 test('verify: a New run needs lint, render, first-screen, signature, density, finish and bar; missing bar is its own finding', () => {
   const d = tmp();
   startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'signature=passed', 'density=within budget', 'finish=passed'], now: '2026-01-01T10:20:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'signature=passed', 'density=within budget', 'finish=passed', 'mount=passed', 'self-judge=score 4; flaws: small type'], now: '2026-01-01T10:20:00.000Z' });
   const f = verifyProgress(d);
   assert.deepEqual(f.map((x) => x.rule), ['gate-missing', 'bar-missing']);
   assert.match(f[0].detail, /first-screen has no recorded result/);
   addProgress(d, { phase: 'gates', gates: ['first-screen=passed'], now: '2026-01-01T10:21:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule), ['bar-missing']);
-  assert.deepEqual(REQUIRED_GATES.New, ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'bar']);
+  assert.deepEqual(REQUIRED_GATES.New, ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'mount', 'bar', 'self-judge']);
   assert.ok(REQUIRED_GATES.Refine.includes('change'));
   for (const lane of ['New', 'Refine', 'Explore']) assert.ok(REQUIRED_GATES[lane].includes('first-screen'), lane);
   assert.ok(!REQUIRED_GATES.Fix.includes('first-screen') && !REQUIRED_GATES.Tweak.includes('first-screen'));
@@ -103,7 +103,7 @@ test('verify: a New run needs lint, render, first-screen, signature, density, fi
 test('verify: a failed bar fails until fixed or overridden; a clean run passes', () => {
   const d = tmp();
   startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=failed: shadow-mix @390', 'bar=fail: half-working motion'], now: '2026-01-01T10:20:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=failed: shadow-mix @390', 'mount=passed', 'self-judge=score 5', 'bar=fail: half-working motion'], now: '2026-01-01T10:20:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule).sort(), ['bar-failed', 'gate-failed']);
   addOverride(d, { gate: 'finish', finding: 'shadow-mix @390', reason: 'third shadow is the focus ring of the input, a state not a surface', now: '2026-01-01T10:21:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule), ['bar-failed']);
@@ -114,7 +114,7 @@ test('verify: a failed bar fails until fixed or overridden; a clean run passes',
 test('verify: a bar verdict older than the last build change is stale', () => {
   const d = tmp();
   startProgress(d, { lane: 'fix', request: 'Fix the nav overlap', now: '2026-01-01T10:00:00.000Z' });
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'change=passed', 'bar=pass'], now: '2026-01-01T10:20:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'change=passed', 'mount=passed', 'bar=pass'], now: '2026-01-01T10:20:00.000Z' });
   const times = { 'index.html': Date.parse('2026-01-01T10:25:00.000Z'), 'style.css': Date.parse('2026-01-01T10:10:00.000Z') };
   const mtime = (f) => { if (!(f in times)) throw new Error('ENOENT'); return times[f]; };
   const f = verifyProgress(d, { files: ['index.html', 'style.css', 'gone.js'], mtime });
@@ -123,7 +123,7 @@ test('verify: a bar verdict older than the last build change is stale', () => {
   assert.ok(rules.includes('stale-gate'));
   assert.ok(rules.includes('file-missing'));
   assert.match(f.find((x) => x.rule === 'stale-bar').detail, /index\.html/);
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'change=passed', 'bar=pass'], now: '2026-01-01T10:26:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'change=passed', 'mount=passed', 'bar=pass'], now: '2026-01-01T10:26:00.000Z' });
   assert.deepEqual(verifyProgress(d, { files: ['index.html', 'style.css'], mtime }), []);
   assert.deepEqual(verifyProgress(d, { require: ['scroll'] }).map((x) => x.rule), ['gate-missing']);
 });
@@ -135,7 +135,7 @@ test('progress verify CLI: 1 on findings, 0 when ready, 2 with no run', () => {
   const bad = cli(d, 'verify');
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /FAIL gate-missing/);
-  assert.equal(cli(d, 'add', '--phase', 'gates', '--gate', 'lint=passed', '--gate', 'render=passed', '--gate', 'change=passed').status, 0);
+  assert.equal(cli(d, 'add', '--phase', 'gates', '--gate', 'lint=passed', '--gate', 'render=passed', '--gate', 'change=passed', '--gate', 'mount=passed').status, 0);
   writeFileSync(join(d, 'old.html'), '<p>x</p>');
   const ok = cli(d, 'verify', '--json');
   assert.equal(ok.status, 0);
@@ -145,4 +145,21 @@ test('progress verify CLI: 1 on findings, 0 when ready, 2 with no run', () => {
   const r = cli(d, 'verify', '--files', 'new.html');
   assert.equal(r.status, 1);
   assert.match(r.stdout, /stale-gate/);
+});
+
+test('verify: self-judge passes at 4 or more; at 3 or less it needs another loop or an override with the flaws', async () => {
+  const { selfJudgeScore, SELF_JUDGE_PASS } = await import('../scripts/lib/progress.mjs');
+  assert.equal(SELF_JUDGE_PASS, 4);
+  assert.equal(selfJudgeScore('score 3; flaws: crossfades, small type, stock photo'), 3);
+  assert.equal(selfJudgeScore('4/7 clean'), 4);
+  assert.equal(selfJudgeScore('looks fine'), null);
+  const d = tmp();
+  startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=passed', 'mount=passed', 'bar=pass', 'self-judge=score 3; flaws: crossfades'], now: '2026-01-01T10:20:00.000Z' });
+  const f = verifyProgress(d);
+  assert.deepEqual(f.map((x) => x.rule), ['self-judge-low']);
+  assert.match(f[0].detail, /top three flaws/);
+  addOverride(d, { gate: 'self-judge', finding: 'score 3', reason: 'craft loops used up; handed over at 3 with flaws: crossfades, small type, stock photo', now: '2026-01-01T10:21:00.000Z' });
+  assert.deepEqual(verifyProgress(d), []);
+  assert.ok(REQUIRED_GATES.Refine.includes('mount') && REQUIRED_GATES.Fix.includes('mount') && REQUIRED_GATES.New.includes('self-judge'));
 });

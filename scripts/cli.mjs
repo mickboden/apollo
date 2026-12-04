@@ -20,6 +20,7 @@ export const COMMANDS = {
   motion: 'Measure frame timing and animated properties; after a --click or --eval, content that jumps to a new place in one frame fails layout-jump: motion <url|file> [--click sel]; --opening: the first 2s on a mid laptop fail opening-jank',
   scroll: 'Scrub the whole scroll range at 1440, 1024 and 390; fail on blank frames, reveals that never fire and animated layers that break (through text, across seams, cut, jumping, half-faded): scroll <url|file> [--samples 16] [--sizes desktop,laptop,phone]',
   'first-screen': 'The first screen on its own: sites and posters fail a dated-slide opening (split halves, word-stacked headline, body paragraph, button pair); apps and data screens fail when the screen does not say what it is for or what to tap first: first-screen <url|file> [--type t] [--app] [--words "nouns"] [--task "line"] [--steps flow.json]',
+  mount: 'Robustness: the page loaded hidden in a 0×0 frame and then shown, and opened at the phone size and resized, still renders and moves, and every canvas follows its box: mount <url|file> [--width 1440] [--motion] [--out dir]',
   finish: 'The finish pass as a hard check at 1440 and 390: radius and shadow mix, section rhythm, near-miss edges, type steps too close, stretched or blown-up images, controls with no states, thin strokes on a light ground: finish <url|file> [--widths 1440,390]',
   privacy: 'Scan a folder for private data before publishing: privacy [dir]',
   board: 'Rating board: board serve <deck.json> | board results <deck.json>',

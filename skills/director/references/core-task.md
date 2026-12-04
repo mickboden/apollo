@@ -46,6 +46,10 @@ For the round-5 swim app that means: title "Swim lessons"; one card "Theo missed
 
 Every element is as large as its job in the core task, and no larger. The primary action and the thing being chosen are the biggest things on a step; promotions, features and decoration are smaller than the list the person came to scroll. In round 4 a neighbourhood borrowing app opened on an oversized feature card for one cordless drill: the rater's note was that there was no reason for it to be that big. A utility Home has no hero; it has the start of the task. `cli.mjs density --type app` fails a single image or card that takes 15% or more of a phone screen at six times its peers (`oversized-media`), and critic rule `unearned-scale` (slop-list.md) catches the rest.
 
+## Intuitive in one try (round 7)
+
+The rater on a phone app with a nice pegboard idea: "same icon on every tool and half the home screen empty. also not intuitive to use". A core flow is intuitive when someone who has never seen it does the task without reading: the first screen shows the things themselves (the tools, the machines, the flavours) with real pictures or distinct icons, the one primary action is labelled with the verb of the task ("Borrow", "Book", "Order"), each step shows where you are and what comes next, and the end confirms what happened in one glance. Walk it cold on the phone before handover (`cli.mjs flow` plus your own taps): any step where you hesitate is a fix, not a note. Distinct items get distinct pictures; a list of identical icons is unreadable.
+
 ## The hard gate
 
 `cli.mjs flow <url or file> --steps <flow.json> --app --width 390` walks the core task tap by tap on a 390px phone. `flow.json` lists the steps from the contract:

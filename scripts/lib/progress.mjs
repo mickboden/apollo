@@ -152,17 +152,24 @@ export function formatProgress(s, now = new Date().toISOString()) {
 // is stale: round 4 handed over on one. Round 6 adds first-screen to New, Refine and Explore: round 5's
 // weakest pages had good middles and openings nobody checked. Round 7 adds signature to the same lanes:
 // the contract requires the ownable move marked data-signature, so the check always has something to measure.
+// Round 8 adds mount (the page survives a hidden start and a resize: round 7's WebGL page came up blank in
+// the rater's hidden frame and scored 1) and self-judge (the blind judge's solo score on the build: critic-bar
+// was two points kinder than the rater in round 7). self-judge passes at 4 or more; at 3 or less it needs
+// another craft loop or a written override that hands over with the score and the top three flaws.
 // Returns findings ({ rule, detail }); empty passes.
 export const REQUIRED_GATES = {
-  New: ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'bar'],
-  Refine: ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'change', 'bar'],
+  New: ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'mount', 'bar', 'self-judge'],
+  Refine: ['lint', 'render', 'first-screen', 'signature', 'density', 'finish', 'change', 'mount', 'bar', 'self-judge'],
   Explore: ['lint', 'render', 'first-screen', 'signature', 'bar'],
-  Fix: ['lint', 'render', 'change'],
+  Fix: ['lint', 'render', 'change', 'mount'],
   Replicate: ['lint', 'render'],
   Tweak: ['lint', 'render'],
   Review: [],
 };
 const PASSED = /^(pass(ed)?|ok|clean|holds( up)?|within budget|n\/a)\b/i;
+export const SELF_JUDGE_PASS = 4;
+// "score 3; flaws: …" or "3/7 …" → 3; null when no score is written.
+export function selfJudgeScore(result = '') { const m = String(result).match(/(?:score\s*[:=]?\s*)([1-7])\b/i) || String(result).match(/^\s*([1-7])\s*(?:\/\s*7)?\b/); return m ? Number(m[1]) : null; }
 
 export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync(f).mtimeMs, require: extra = [] } = {}) {
   const s = need(readProgress(projectDir));
@@ -173,6 +180,7 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
   for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; run it and record it (\`progress add --gate ${g}=<result>\`)`);
   for (const f of judgeRepeats(s.bars || [])) if (!f.pending || !PASSED.test(s.gates.bar?.result || '')) add(f.rule, f.detail);
   for (const [g, r] of Object.entries(s.gates)) {
+    if (g === 'self-judge') { const n = selfJudgeScore(r.result); if ((n !== null && n >= SELF_JUDGE_PASS) || overridden(g)) continue; add('self-judge-low', `self-judge: "${r.result}". The blind judge scores this build ${n ?? '(no score)'}; at ${SELF_JUDGE_PASS - 1} or less run another craft loop on its top flaw, or, with no loop left, record an override and hand over with the score and the top three flaws first`); continue; }
     if (PASSED.test(r.result) || overridden(g)) continue;
     add(g === 'bar' ? 'bar-failed' : 'gate-failed', `${g}: "${r.result}". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override`);
   }

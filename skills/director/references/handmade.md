@@ -4,6 +4,10 @@ For briefs that say made by hand, painted, drawn, crafted, tactile, hand-bound, 
 
 Round 6's notebook brief asked for something that would "feel made by hand, not a tech shop". The build was a cream page, olive cloth, the stock "old book" face IM Fell English, and a notebook drawn as clean CSS shapes with an even outline. critic-bar scored it 4, 4, 4 over three loops with the same gap each time: "the notebook never looks like a real made object". The rater: "both don't look self-built and high quality … looks like one prompt". Round 5's painted poster, built with real paint filters and textures, "looks actually drawn".
 
+## Painted means painted (round 7)
+
+Round 7's ice-cream shop: the page whose painted board "paints itself on" was the real idea and won; the other "looks like cartoon clipart, not painted". Flat vector shapes with a texture overlay are clipart. Painted work shows the brush: uneven edges, pigment that pools and drags, layered strokes, paper or board showing through, a limited pigment family, at the level of the painted finance screen in the rater's references. If the painting can't reach that level in the time, paint less (one board, one scene) and paint it well, and use real photographs for everything else, graded to the painting's palette. Photos next to a painted world must look as good as the painting, or they make the page look cheap ("the pictures in a look cheap and sloppy").
+
 ## The toolkit
 
 Use at least three of these on any hand-made page. Each comes with the way it fails.

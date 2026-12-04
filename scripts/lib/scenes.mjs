@@ -96,9 +96,15 @@ export function judgeSeams(shots, { scale = 1, limits = SCENES } = {}) {
   const rows = new Map();
   for (const s of shots) for (const e of s.edges) { const k = Math.round(e.y / 4); rows.set(k, (rows.get(k) || 0) + 1); }
   const chrome = new Set([...rows.entries()].filter(([, n]) => n / shots.length >= limits.chrome).map(([k]) => k));
+  // An edge that sits at the same viewport row in a neighbouring shot while the page scrolled is pinned to
+  // the screen (a fixed bar, a fixed frame, a sticky band), not a seam between scenes: real seams move with
+  // the document. Caught even when the fixed element shows in fewer shots than the chrome share.
+  const tol = 4 * scale + 2;
+  const pinned = (i, e) => [shots[i - 1], shots[i + 1]].some((n) => n && Math.abs(n.y - shots[i].y) > 8 && n.edges.some((f) => Math.abs(f.y - e.y) <= tol));
   const cuts = [];
-  for (const s of shots) for (const e of s.edges) {
+  for (const [i, s] of shots.entries()) for (const e of s.edges) {
     if (chrome.has(Math.round(e.y / 4)) || chrome.has(Math.round(e.y / 4) - 1) || chrome.has(Math.round(e.y / 4) + 1)) continue;
+    if (pinned(i, e)) continue;
     const doc = Math.round(s.y + e.y / scale);
     if (!cuts.some((c) => Math.abs(c.y - doc) < 24)) cuts.push({ y: doc, share: e.share, jump: e.mean });
   }

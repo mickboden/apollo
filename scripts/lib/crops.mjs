@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { launch, toUrl, sleep } from './cdp.mjs';
-import { waitForImages } from './images.mjs';
+import { waitForImages, primeLazy } from './images.mjs';
 
 export const CROPS = { minArea: 0.04, bigArea: 0.15, keep: 0.9, widths: [[1440, 900], [1024, 768], [390, 844]] };
 
@@ -121,16 +121,24 @@ export async function readCrops(target, { browser, out, limits = CROPS, navTimeo
       await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
       await page.goto(toUrl(target), { timeoutMs: navTimeoutMs });
       await waitForImages(page).catch(() => null);
-      // Scroll through once so lazy images and scroll-placed photos settle, then measure each photo where it sits.
-      await page.eval(`(async () => { document.documentElement.style.scrollBehavior = 'auto'; const H = document.documentElement.scrollHeight; for (let y = 0; y < H; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); })()`);
+      // Scroll through once so lazy images (data-src too) and scroll-placed photos settle.
+      await primeLazy(page).catch(() => null);
+      await page.eval(`(() => { document.documentElement.style.scrollBehavior = 'auto'; return true; })()`);
       await sleep(400);
-      const all = []; const seen = new Set();
+      // Measure at every half screen and keep, per photo, the position where most of it is on screen.
+      // A photo in a layer that is off screen at one scroll position (a pinned stage still to slide in,
+      // a horizontal track) is judged where it actually shows, not reported as "0% shows".
+      const best = new Map();
       const H = await page.eval('document.documentElement.scrollHeight');
-      for (let y = 0; y < H; y += height) {
-        await page.eval(`scrollTo(0, ${y})`); await sleep(250);
-        for (const m of await page.eval(MEASURE(limits.minArea))) { if (seen.has(m.src)) continue; if (m.box.t < -m.box.h * 0.5 || m.box.t > height) continue; seen.add(m.src); all.push(m); }
+      const onScreen = (m) => Math.max(0, Math.min(m.clip.r, width) - Math.max(m.clip.l, 0)) * Math.max(0, Math.min(m.clip.b, height) - Math.max(m.clip.t, 0));
+      for (let y = 0; y < H; y += Math.round(height / 2)) {
+        await page.eval(`(() => { scrollTo(0, ${y}); dispatchEvent(new Event('scroll')); return true; })()`); await sleep(250);
+        for (const m of await page.eval(MEASURE(limits.minArea))) {
+          const a = onScreen(m); if (a <= 0) continue;
+          const prev = best.get(m.src); if (!prev || a > prev.a) best.set(m.src, { a, m });
+        }
       }
-      byWidth.push([width, all]);
+      byWidth.push([width, [...best.values()].map((v) => v.m)]);
       await page.close().catch(() => null);
     }
     const r = judgeCrops(byWidth, { limits });

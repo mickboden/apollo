@@ -26,6 +26,8 @@ export const LIMITS = {
   revealZone: 0.7, // hidden text whose top sits below this share of the viewport height is still arriving, not missing
   revealMs: 1600, // extra wait before text left invisible in the viewport counts as a reveal that never fired
   offShare: 0.25, // a layer that shows in some frames and is broken in more than this share of them fails as half-working
+  covered: 0.6, // share of the layer's on-screen box under an opaque later element: the frame is skipped, the layer is not showing
+  clipVisible: 0.2, // share of a text box an overflow-clipping ancestor must leave on screen for the text to count as showing
 };
 
 // In the page: mark the animated layers. Explicit ones first ([data-motion~=scroll], [data-scroll-scene],
@@ -55,6 +57,8 @@ const PROBE = String.raw`(() => {
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
   const skip = (el) => el.closest('[aria-hidden="true"], [inert], [hidden], dialog:not([open]), [data-apollo-layer], script, style, noscript, template');
   const effOpacity = (el) => { let o = 1; for (let x = el; x && x.nodeType === 1; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
+  // Text an overflow-clipping ancestor cuts away (a marquee track, a closed accordion, a masked line) is not on screen.
+  const clipped = (el, r) => { const a0 = r.width * r.height; for (let x = el.parentElement; x && x !== document.documentElement; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.overflow !== 'clip') continue; const q = x.getBoundingClientRect(); const w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (w <= 0 || h <= 0 || (w * h) / a0 < ${LIMITS.clipVisible}) return true; } return false; };
   let chars = 0; const texts = []; const hidden = [];
   for (const el of document.body.querySelectorAll('*')) {
     const t = ownText(el); if (t.length < 2 || skip(el)) continue;
@@ -62,6 +66,7 @@ const PROBE = String.raw`(() => {
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     const inside = r.top >= 0 && r.bottom <= vh && r.left >= 0 && r.right <= vw;
     if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
+    if (clipped(el, r)) continue;
     const op = effOpacity(el);
     if (cs.visibility !== 'hidden' && op >= 0.15) {
       chars += t.length;
@@ -80,6 +85,26 @@ const ABOVE = (index, pts) => String.raw`(() => {
   const prev = el.style.pointerEvents; el.style.setProperty('pointer-events', 'auto', 'important');
   const out = ${JSON.stringify(pts)}.map(([x, y]) => { const stack = document.elementsFromPoint(x, y); const li = stack.findIndex((n) => n === el || el.contains(n)); if (li < 0) return false; const ti = stack.findIndex((n) => !(n === el || el.contains(n)) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())); return ti < 0 || li < ti; });
   el.style.pointerEvents = prev; return out;
+})()`;
+
+// How much of the layer's on-screen box sits under an opaque element drawn above it (a later
+// section sliding over a fixed canvas). isolate() hides everything else, so without this a covered
+// layer would still be measured as if it showed. Sampled on a 7×7 grid of the visible box.
+const COVER = (index) => String.raw`(() => {
+  const el = document.querySelector('[data-apollo-layer="${index}"]'); if (!el) return 0;
+  const r = el.getBoundingClientRect(); const vw = document.documentElement.clientWidth, vh = innerHeight;
+  const x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(vw, r.right), y1 = Math.min(vh, r.bottom);
+  if (x1 <= x0 || y1 <= y0) return 0;
+  const opaque = (n) => { if (/^(IMG|VIDEO|CANVAS|IFRAME|PICTURE)$/.test(n.tagName)) return true; const cs = getComputedStyle(n); if (cs.backgroundImage && cs.backgroundImage !== 'none') return true; const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) return false; const v = m[1].split(/[ ,/]+/).filter(Boolean); return v.length < 4 || parseFloat(v[3]) >= 0.5; };
+  const prev = el.style.pointerEvents; el.style.setProperty('pointer-events', 'auto', 'important');
+  let n = 0, hid = 0;
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+    const x = x0 + ((i + 0.5) / 7) * (x1 - x0), y = y0 + ((j + 0.5) / 7) * (y1 - y0);
+    const stack = document.elementsFromPoint(x, y); const li = stack.findIndex((m) => m === el || el.contains(m)); n++;
+    if (li < 0) { hid++; continue; }
+    if (stack.slice(0, li).some((m) => !m.contains(el) && opaque(m))) hid++;
+  }
+  el.style.pointerEvents = prev; return n ? hid / n : 0;
 })()`;
 
 // Pixel analysis runs in a second, blank page: two screenshots in, numbers out.
@@ -153,7 +178,7 @@ export function judgeSamples(samples, layers, { size, limits = LIMITS } = {}) {
   }
   for (const L of layers) {
     const rows = samples.map((s) => ({ s, l: s.layers[L.index] })).filter((r) => r.l && r.l.inView);
-    const showing = rows.filter((r) => r.l.paint && r.l.paint.share >= limits.painted);
+    const showing = rows.filter((r) => r.l.paint && r.l.paint.share >= limits.painted && (r.l.covered ?? 0) < limits.covered);
     if (!showing.length) continue;
     const areas = showing.map((r) => r.l.paint.share).sort((a, b) => a - b);
     const median = areas[Math.floor(areas.length / 2)];
@@ -161,7 +186,7 @@ export function judgeSamples(samples, layers, { size, limits = LIMITS } = {}) {
     let prev = null;
     for (const r of rows) {
       const p = r.l.paint; const where = `${pct(r.s.y, r.s.maxScroll)}% (y=${Math.round(r.s.y)})`;
-      if (!p || p.share < limits.painted) { prev = null; continue; }
+      if (!p || p.share < limits.painted || (r.l.covered ?? 0) >= limits.covered) { prev = null; continue; }
       const why = [];
       // A sprite (a kite, a line, an object) paints a small part of its box; a backdrop (a photo,
       // a full scene) fills it and is meant to sit behind the text, so only sprites are held to text.
@@ -169,7 +194,8 @@ export function judgeSamples(samples, layers, { size, limits = LIMITS } = {}) {
       // Only a layer that moves against the content can collide with it: one pinned to the screen
       // (fixed or sticky) or marked as a scroll scene. In-flow art was placed with its text on purpose.
       const moving = !!p.pinned || L.explicit;
-      if (moving && sprite && p.onTextPx >= limits.coverTextPx) why.push(`runs through text (${Math.round(p.onTextPx)}px² of it on the words)`);
+      // Only paint drawn above the words covers them; a layer behind the text is a backdrop there.
+      if (moving && sprite && p.above !== false && p.onTextPx >= limits.coverTextPx) why.push(`runs through text (${Math.round(p.onTextPx)}px² of it on the words)`);
       if (moving && sprite && p.straddle) why.push('hangs across the seam between two sections, caught between stages');
       // Cut and shrink only count while the layer's whole box is on screen; a box half scrolled in is just arriving.
       if (moving && sprite && r.l.whole && p.edge >= limits.edgeShare && p.share > limits.painted * 4) why.push(`is cut by the frame edge (${Math.round(p.edge * 100)}% of its paint in the outer band)`);
@@ -232,6 +258,7 @@ export async function scrubScroll(target, { outDir, samples = 16, sizes = SIZES,
         lastY = probe.y;
         for (const l of probe.layers) {
           if (!l.inView) { row.layers[l.index] = { inView: false }; continue; }
+          const covered = await page.eval(COVER(l.index)).catch(() => 0);
           const iso = await isolate(page, l.index);
           const r = await lab.eval(ANALYSE(a, iso, probe.texts, probe.vw, probe.vh, W));
           const p = r.layer;
@@ -245,8 +272,8 @@ export async function scrubScroll(target, { outDir, samples = 16, sizes = SIZES,
             p.pinned = layers[l.index]?.pinned || null;
           }
           delete p.hits;
-          row.layers[l.index] = { inView: true, whole: l.whole, opacity: l.opacity, paint: p };
-          if (p.share >= limits.painted) row.layersShowing = true;
+          row.layers[l.index] = { inView: true, whole: l.whole, opacity: l.opacity, covered: +covered.toFixed(2), paint: p };
+          if (p.share >= limits.painted && covered < limits.covered) row.layersShowing = true;
         }
         rows.push(row);
         if (outDir) { const file = `${size.name}-${String(i).padStart(2, '0')}.jpg`; writeFileSync(join(outDir, file), Buffer.from(a.split(',')[1], 'base64')); frames.push({ file, pct: maxScroll ? Math.round((probe.y / maxScroll) * 100) : 0, w: size.width, i }); }
@@ -258,7 +285,7 @@ export async function scrubScroll(target, { outDir, samples = 16, sizes = SIZES,
         for (const fr of frames) { const hit = f.filter((x) => x.rule !== 'half-working' && x.at.startsWith(`${fr.pct}%`)); if (hit.length) fr.off = hit.map((x) => x.rule).join(', '); }
         writeFileSync(join(outDir, `sheet-${size.name}.html`), sheetHtml(`Scroll scrub · ${size.name} ${size.width}×${size.height} · ${target}`, frames));
       }
-      views.push({ size: size.name, width: size.width, height: size.height, maxScroll, samples: rows.length, layers: layers.map((l) => ({ ...l })), frames: rows.map((r) => ({ y: r.y, flat: +r.flat.toFixed(2), chars: r.chars, hidden: r.hidden.length, layers: Object.fromEntries(Object.entries(r.layers).map(([k, v]) => [k, v.paint ? { share: +v.paint.share.toFixed(4), fill: v.paint.fill !== undefined ? +v.paint.fill.toFixed(3) : undefined, edge: +(v.paint.edge || 0).toFixed(2), onTextPx: Math.round(v.paint.onTextPx || 0), straddle: !!v.paint.straddle, seams: v.paint.seams, opacity: v.opacity } : { inView: v.inView }])) })) });
+      views.push({ size: size.name, width: size.width, height: size.height, maxScroll, samples: rows.length, layers: layers.map((l) => ({ ...l })), frames: rows.map((r) => ({ y: r.y, flat: +r.flat.toFixed(2), chars: r.chars, hidden: r.hidden.length, layers: Object.fromEntries(Object.entries(r.layers).map(([k, v]) => [k, v.paint ? { share: +v.paint.share.toFixed(4), fill: v.paint.fill !== undefined ? +v.paint.fill.toFixed(3) : undefined, edge: +(v.paint.edge || 0).toFixed(2), onTextPx: Math.round(v.paint.onTextPx || 0), straddle: !!v.paint.straddle, seams: v.paint.seams, opacity: v.opacity, covered: v.covered } : { inView: v.inView }])) })) });
     }
     await lab.close(); await page.close();
   } finally { if (own) await b.close(); }

@@ -3,6 +3,10 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, toUrl } from './cdp.mjs';
 
+// Wait (up to maxMs) until finite animations and transitions are done, so an opening that slides display
+// type into place is not caught halfway and reported as overlapping text.
+const SETTLE = (maxMs) => `(async () => { const t0 = Date.now(); while (Date.now() - t0 < ${maxMs}) { const n = document.getAnimations().filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming?.().endTime)).length; if (!n) return true; await new Promise((r) => setTimeout(r, 200)); } return false; })()`;
+
 // Runs inside the page. Returns findings for the current viewport.
 const PROBE = String.raw`(() => {
   const vw = document.documentElement.clientWidth;
@@ -46,11 +50,26 @@ const PROBE = String.raw`(() => {
       if (under.some((r) => !revealable(r, br))) out.push({ rule: 'overlap', selector: sel(it.el) + ' × ' + sel(bar), detail: 'text stays under the ' + getComputedStyle(bar).position + ' bar at every scroll position; pad the content by the bar height' });
     }
   }
+  // Text that is still moving (an endless marquee, a looping ticker, anything mid-animation) is not a layout break.
+  const moving = new Set(); for (const an of document.getAnimations()) if (an.playState === 'running' && an.effect && an.effect.target) moving.add(an.effect.target);
+  const isMoving = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) if (moving.has(x)) return true; return false; };
+  // Display type set tight: line boxes of one heading (or one block split into spans per line) overlap by
+  // design when line-height is under the font size. Glyph boxes from neighbouring lines of one block that
+  // touch by less than 40% of a line are leading, not a collision.
+  const blockOf = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) { const d = getComputedStyle(x).display; if (!d.startsWith('inline') && d !== 'contents') return x; } return document.body; };
+  const tight = (el) => { const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight), fs = parseFloat(cs.fontSize); return Number.isFinite(lh) && fs > 0 && lh / fs < 1.05; };
+  const headOf = (el) => el.closest('h1,h2,h3,h4,h5,h6,[role=heading]');
+  for (const it of items) { it.block = blockOf(it.el); it.head = headOf(it.el); it.moving = isMoving(it.el); }
+  let pairs = 0;
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j];
     if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
     if (!a.pin !== !b.pin) continue; // flow text vs a pinned bar: judged by the scroll check above
-    const hit = a.rects.some((ra) => b.rects.some((rb) => Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 4 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 4));
+    if (a.moving || b.moving) continue;
+    if (a.head && a.head === b.head && tight(a.head)) continue;
+    const sameBlock = a.block === b.block;
+    const hit = a.rects.some((ra) => b.rects.some((rb) => { const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top); if (ox <= 4 || oy <= 4) return false; if (sameBlock && oy < 0.4 * Math.min(ra.height, rb.height)) return false; return true; }));
+    if (hit && ++pairs > 40) continue;
     if (hit) out.push({ rule: 'overlap', selector: sel(a.el) + ' × ' + sel(b.el), detail: 'text boxes overlap' });
   }
   for (const el of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [onclick]')) {
@@ -62,7 +81,7 @@ const PROBE = String.raw`(() => {
   return { findings: out, title: document.title };
 })()`;
 
-export async function renderMatrix(target, { widths = [390, 768, 1440], themes = ['light', 'dark'], zoom = [2], height = 900, outDir, browser, navTimeoutMs = 30000 } = {}) {
+export async function renderMatrix(target, { widths = [390, 768, 1440], themes = ['light', 'dark'], zoom = [2], height = 900, outDir, browser, navTimeoutMs = 30000, settleMaxMs = 3000 } = {}) {
   const url = toUrl(target);
   mkdirSync(outDir, { recursive: true });
   const own = !browser;
@@ -78,6 +97,7 @@ export async function renderMatrix(target, { widths = [390, 768, 1440], themes =
       await page.send('Emulation.setDeviceMetricsOverride', { width: Math.round(c.width / c.zoom), height: Math.round(height / c.zoom), deviceScaleFactor: c.zoom, mobile: c.width < 600 });
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: c.theme }] });
       await page.goto(url, { timeoutMs: navTimeoutMs });
+      await page.eval(SETTLE(settleMaxMs)).catch(() => null);
       const { findings: f, title } = await page.eval(PROBE);
       const path = join(outDir, `${c.width}-${c.theme}${c.zoom > 1 ? `-zoom${c.zoom * 100}` : ''}.png`);
       await page.screenshot(path, { captureBeyondViewport: false });

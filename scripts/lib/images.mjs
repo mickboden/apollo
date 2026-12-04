@@ -25,3 +25,26 @@ export async function waitForImages(page, { timeoutMs = IMAGE_TIMEOUT_MS } = {})
   })()`);
 }
 
+
+// Lazy images that only load on scroll (data-src / data-srcset, a lazysizes-style loader, loading=lazy):
+// scroll through the page once so the page's own loader fires, then copy any data-src the loader still
+// left unset (what the loader would do once the image comes near), then wait for them. Checks that read
+// photos (imagery, crops) call this first, so a lazy photo is measured, not skipped.
+export async function primeLazy(page, { stepMs = 160, timeoutMs = IMAGE_TIMEOUT_MS } = {}) {
+  await page.eval(`(async () => {
+    const de = document.documentElement; const prev = de.style.scrollBehavior; de.style.scrollBehavior = 'auto';
+    const H = de.scrollHeight;
+    for (let y = 0; y < H; y += innerHeight * 0.7) { scrollTo(0, y); dispatchEvent(new Event('scroll')); await new Promise((r) => setTimeout(r, ${stepMs})); }
+    scrollTo(0, 0); dispatchEvent(new Event('scroll')); de.style.scrollBehavior = prev;
+    for (const i of document.querySelectorAll('img')) {
+      if (i.loading === 'lazy') i.loading = 'eager';
+      if (i.naturalWidth) continue;
+      const ds = i.getAttribute('data-srcset'), d = i.getAttribute('data-src') || i.getAttribute('data-lazy-src') || i.getAttribute('data-original');
+      if (ds && !i.getAttribute('srcset')) i.setAttribute('srcset', ds);
+      if (d && (!i.getAttribute('src') || i.getAttribute('src').startsWith('data:'))) i.setAttribute('src', d);
+    }
+    for (const s of document.querySelectorAll('picture source[data-srcset]')) if (!s.getAttribute('srcset')) s.setAttribute('srcset', s.getAttribute('data-srcset'));
+    return true;
+  })()`);
+  return waitForImages(page, { timeoutMs });
+}

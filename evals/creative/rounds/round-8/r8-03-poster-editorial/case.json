@@ -1,0 +1,30 @@
+{
+  "id": "r8-03-poster-editorial",
+  "seed": "round-8-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "event-programme",
+    "domain": "silent-film-festival",
+    "brand": {
+      "name": "Flickerquay",
+      "premise": "Flickerquay is a four-night silent film festival in an old harbour warehouse, where every film is shown with a live score played by a different band or musician in the room."
+    },
+    "quirk": "The musicians never get to see the film before the night, so every score is part improvised and never played the same way twice.",
+    "audience": "film lovers, music fans and people after an unusual night out; many on a phone",
+    "tone": "graphic, playful and a bit theatrical",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "poster-led and typographic, editorial; light or mid, style open",
+  "rater": {
+    "brand": "Flickerquay",
+    "kind": "Poster / editorial page"
+  },
+  "summary": "[New] poster / editorial page · Flickerquay (silent film festival) · for film lovers, music fans and people after an unusual night out; many on a phone · graphic, playful and a bit theatrical"
+}

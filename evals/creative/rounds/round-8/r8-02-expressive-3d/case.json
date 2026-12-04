@@ -1,0 +1,30 @@
+{
+  "id": "r8-02-expressive-3d",
+  "seed": "round-8-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "launch-page",
+    "domain": "trail-running-shoes",
+    "brand": {
+      "name": "Scarn",
+      "premise": "Scarn is a small trail-running brand from a mountain town; its first shoe, the Talus, has a midsole printed as a lattice of thousands of tiny cells, soft under the heel and stiff under the toes for climbing."
+    },
+    "quirk": "Every pair is printed to order, and the lattice is tuned to the runner's weight band, so the preorder asks for your weight as well as your size.",
+    "audience": "trail and mountain runners who care how things are made, and people who share product launches",
+    "tone": "precise, restless and a little wild",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "bold and expressive, 3D-led (WebGL), style open",
+  "rater": {
+    "brand": "Scarn",
+    "kind": "Expressive piece: 3D / WebGL led"
+  },
+  "summary": "[New] expressive piece: 3d / webgl led · Scarn (trail running shoes) · for trail and mountain runners who care how things are made, and people who share product launches · precise, restless and a little wild"
+}

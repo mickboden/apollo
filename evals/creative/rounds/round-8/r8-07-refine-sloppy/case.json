@@ -1,0 +1,30 @@
+{
+  "id": "r8-07-refine-sloppy",
+  "seed": "round-8-hand",
+  "index": 7,
+  "track": "creative",
+  "lane": "refine",
+  "handWritten": true,
+  "axes": {
+    "artifact": "small-business-site",
+    "domain": "dance-school",
+    "brand": {
+      "name": "Marrowby School of Dance",
+      "premise": "Marrowby School of Dance is a family-run dance school in a town-centre former chapel, teaching ballet, tap, contemporary and street dance to children from 3 and adults of any age."
+    },
+    "quirk": "Every new pupil gets a free first class, and parents can watch the last ten minutes of every children's class through the gallery window.",
+    "audience": "parents of young children, teenagers and adult beginners; most on a phone",
+    "tone": "lively, warm and encouraging",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": "fixtures/site/index.html",
+  "generator": 2,
+  "intendedStyle": "lively local dance school; style open",
+  "rater": {
+    "brand": "Marrowby School of Dance",
+    "kind": "Refine: make this site look less sloppy"
+  },
+  "summary": "[Refine] refine: make this site look less sloppy · Marrowby School of Dance (dance school) · for parents of young children, teenagers and adult beginners; most on a phone · lively, warm and encouraging"
+}

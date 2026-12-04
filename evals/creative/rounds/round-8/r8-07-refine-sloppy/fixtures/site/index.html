@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marrowby School of Dance | Ballet | Tap | Street | Contemporary | Classes for all ages</title>
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,800|Lobster|Open+Sans:300,400|Playfair+Display:700i" rel="stylesheet">
+<style>
+* { box-sizing: border-box }
+body { margin:0; font-family:'Open Sans', Arial, sans-serif; color:#777; background:#f4f4f4; font-size:15px; line-height:1.7 }
+a { color:#e6007e }
+.topbar { background:#222; color:#bbb; font-size:12px; padding:6px 40px; }
+.topbar span { margin-right:25px }
+.topbar .soc { float:right; letter-spacing:8px }
+nav { background:#fff; padding:14px 40px; box-shadow:0 2px 6px rgba(0,0,0,.15); position:sticky; top:0; z-index:9 }
+nav .logo { font-family:'Lobster', cursive; font-size:34px; color:#e6007e; display:inline-block; vertical-align:middle }
+nav .logo small { font-family:Montserrat; font-size:10px; color:#999; letter-spacing:3px; display:block; margin-top:-10px }
+nav ul { list-style:none; display:inline-block; float:right; margin:12px 0 0 }
+nav li { display:inline; margin-left:22px; font-family:Montserrat; font-weight:800; font-size:12px; text-transform:uppercase }
+nav li a { color:#333; text-decoration:none }
+nav li.cta a { background:#ffcc00; color:#222; padding:10px 18px; border-radius:30px }
+.hero { height:620px; background: linear-gradient(rgba(60,0,80,.55), rgba(230,0,126,.45)), radial-gradient(circle at 30% 40%, #9b6bb5, #2b1240); color:#fff; text-align:center; padding-top:170px; position:relative }
+.hero h1 { font-family:Montserrat; font-weight:800; font-size:64px; text-transform:uppercase; margin:0; letter-spacing:4px; text-shadow:0 4px 12px rgba(0,0,0,.5) }
+.hero h2 { font-family:'Playfair Display'; font-style:italic; font-size:28px; margin:10px 0 40px; color:#ffd6ec }
+.hero .btn { margin:0 6px }
+.dots { position:absolute; bottom:25px; left:0; right:0; text-align:center; font-size:30px; letter-spacing:6px; color:rgba(255,255,255,.6) }
+.btn { display:inline-block; padding:14px 34px; font-family:Montserrat; font-weight:800; font-size:13px; text-transform:uppercase; text-decoration:none; border-radius:4px }
+.btn-pink { background:#e6007e; color:#fff }
+.btn-outline { border:2px solid #fff; color:#fff; border-radius:40px; padding:12px 26px }
+.btn-green { background:#2ecc71; color:#fff; border-radius:0 }
+.section { padding:70px 40px; max-width:1170px; margin:0 auto }
+.section h3 { font-family:Montserrat; font-weight:800; font-size:34px; color:#333; text-align:center; text-transform:uppercase; margin:0 0 6px }
+.section .sub { text-align:center; color:#aaa; margin-bottom:45px }
+.sep { width:60px; height:4px; background:#e6007e; margin:0 auto 20px }
+.welcome { display:flex; gap:40px; align-items:flex-start }
+.welcome .txt { flex:1.3 }
+.welcome .pic { flex:1; height:330px; background:linear-gradient(135deg,#ffd1e8,#c9b6ff); border:8px solid #fff; box-shadow:0 10px 30px rgba(0,0,0,.2); transform:rotate(3deg); display:flex; align-items:center; justify-content:center; font-size:80px }
+.styles { display:grid; grid-template-columns:repeat(4,1fr); gap:18px }
+.style { background:#fff; padding:30px 18px 24px; text-align:center; border-radius:10px; box-shadow:0 3px 10px rgba(0,0,0,.08) }
+.style:nth-child(2) { padding-top:44px; border-top:5px solid #ffcc00 }
+.style:nth-child(3) { border-radius:0 }
+.style .ic { width:90px; height:90px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:42px; color:#fff }
+.style h4 { font-family:Montserrat; margin:0 0 8px; color:#333; font-size:18px }
+.style p { font-size:13px; margin:0 }
+.timetable-wrap { background:#fff; padding:30px; border-radius:6px }
+table { width:100%; border-collapse:collapse; font-size:13px }
+th { background:#e6007e; color:#fff; padding:10px; text-align:left; font-family:Montserrat }
+td { padding:9px 10px; border-bottom:1px solid #eee }
+tr:nth-child(even) td { background:#fdf0f7 }
+td.full { color:#e74c3c; font-weight:bold }
+.counters { background:#2b1240; color:#fff; padding:50px 40px; display:flex; justify-content:space-around; text-align:center }
+.counters b { display:block; font-family:Montserrat; font-size:46px; color:#ffcc00 }
+.teachers { display:flex; flex-wrap:wrap; justify-content:center; gap:30px }
+.t { width:220px; text-align:center }
+.t .face { width:160px; height:160px; border-radius:50%; margin:0 auto 12px; background:#ddd; border:5px solid #e6007e; display:flex; align-items:center; justify-content:center; font-size:60px }
+.t h5 { margin:0; font-size:17px; color:#333; font-family:'Playfair Display' }
+.t i { font-size:12px; color:#e6007e }
+.testi { background:#ffcc00; padding:60px 40px; text-align:center; font-family:'Playfair Display'; font-style:italic; font-size:24px; color:#222 }
+.testi small { display:block; font-family:'Open Sans'; font-style:normal; font-size:13px; margin-top:12px }
+.news { display:grid; grid-template-columns:2fr 1fr 1fr; gap:24px }
+.news div { background:#fff; padding:20px; }
+.news h6 { font-size:16px; margin:0 0 6px; color:#333; font-family:Montserrat }
+.trial { background:linear-gradient(90deg,#e6007e,#9b59b6); color:#fff; padding:50px 40px; }
+.trial form { max-width:900px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px }
+.trial input, .trial select { padding:13px; border:0; font-size:14px; flex:1 1 180px }
+.trial h3 { color:#fff }
+footer { background:#1a1a1a; color:#888; padding:40px; font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap }
+footer h6 { color:#fff; font-size:14px; margin:0 0 10px; text-transform:uppercase }
+.copy { background:#111; color:#555; text-align:center; font-size:11px; padding:10px }
+@media (max-width: 800px) {
+  .hero h1 { font-size:40px } .styles { grid-template-columns:1fr 1fr } nav ul { display:none }
+  .welcome { display:block } .news { display:block } .counters { flex-wrap:wrap }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><span>&#9742; 01632 960 772</span><span>&#9993; Email us via the contact form!</span><span>Old Chapel, 14 Bridge Street, Marrowby</span><span class="soc">f t i y</span></div>
+<nav>
+  <div class="logo">Marrowby <small>SCHOOL OF DANCE &bull; EST. 1994</small></div>
+  <ul><li><a href="#">Home</a></li><li><a href="#classes">Classes</a></li><li><a href="#timetable">Timetable</a></li><li><a href="#teachers">Our Teachers</a></li><li><a href="#news">News &amp; Events</a></li><li><a href="#">Shows</a></li><li><a href="#">Uniform</a></li><li><a href="#find">Contact</a></li><li class="cta"><a href="#trial">FREE TRIAL!</a></li></ul>
+</nav>
+<div class="hero">
+  <h1>Dance Your Heart Out</h1>
+  <h2>Where every step tells a story...</h2>
+  <a class="btn btn-pink" href="#trial">Book a free class</a><a class="btn btn-outline" href="#classes">Our Classes</a><a class="btn btn-green" href="#timetable">Timetable &raquo;</a>
+  <div class="dots">&bull; &#9702; &#9702; &#9702;</div>
+</div>
+<div class="section" id="about">
+  <h3>Welcome!</h3><div class="sep"></div>
+  <div class="welcome">
+    <div class="txt">
+      <p>Welcome to <b>Marrowby School of Dance</b>!! We are a friendly family run dance school based in the beautiful Old Chapel on Bridge Street in the centre of Marrowby. Founded by Mrs. Jean Abbott in 1994 and now run by her daughter Hannah, we teach Ballet, Tap, Contemporary and Street Dance to children from age 3 and adults of ALL ages and abilities.</p>
+      <p>Whether your little one wants to twirl in their first tutu, your teenager wants to learn the latest moves or you fancy dusting off your own tap shoes, there is a class for you. <b>Your first class is always FREE!</b></p>
+      <p style="font-size:13px">Parents are welcome to watch the last 10 minutes of every children's class from our gallery window upstairs.</p>
+      <p>We are members of the ISTD and RAD and offer graded exams (optional!) and a big summer show at the Marrowby Playhouse every July.</p>
+      <a class="btn btn-pink" href="#trial" style="border-radius:30px">Read more</a>
+    </div>
+    <div class="pic">&#128131;</div>
+  </div>
+</div>
+<div class="section" id="classes" style="padding-top:20px">
+  <h3>Our Classes</h3><div class="sep"></div><div class="sub">Something for everyone from 3 to 93!</div>
+  <div class="styles">
+    <div class="style"><div class="ic" style="background:#f78fb3">&#129648;</div><h4>Ballet</h4><p>Classical ballet from Pre-Primary (age 3-4) up to Advanced. RAD syllabus, exams optional. Adult Ballet Beginners on Tuesdays!</p></div>
+    <div class="style"><div class="ic" style="background:#3dc1d3">&#128094;</div><h4>Tap</h4><p>Fun and noisy! Ages 5+ and Adult Tap (all levels).</p></div>
+    <div class="style"><div class="ic" style="background:#f5cd79">&#127775;</div><h4>CONTEMPORARY</h4><p>Expressive, creative movement for ages 10+ and adults. Great for building strength and confidence and also for students thinking about dance at college or university.</p></div>
+    <div class="style"><div class="ic" style="background:#574b90">&#127911;</div><h4>Street Dance</h4><p>Hip hop, breaking &amp; commercial for ages 7-11 and 12-18.</p></div>
+  </div>
+</div>
+<div class="section" id="timetable">
+  <h3>Timetable</h3><div class="sep"></div><div class="sub">Autumn Term 2026 (Sept 7th - Dec 12th) - half term week 26th Oct no classes</div>
+  <div class="timetable-wrap">
+  <table>
+    <tr><th>Day</th><th>Time</th><th>Class</th><th>Age</th><th>Teacher</th><th>Price</th></tr>
+    <tr><td>Monday</td><td>4.00-4.45</td><td>Baby Ballet (Pre-Primary)</td><td>3-4</td><td>Miss Hannah</td><td>&pound;7.50</td></tr>
+    <tr><td>Monday</td><td>5.00-6.00</td><td>Street Dance Juniors</td><td>7-11</td><td>Kofi</td><td>&pound;8</td></tr>
+    <tr><td>Monday</td><td>7.30-8.30pm</td><td>Adult Tap (Improvers)</td><td>Adults</td><td>Miss Hannah</td><td>&pound;9</td></tr>
+    <tr><td>Tuesday</td><td>4.15-5.00</td><td>Primary Ballet</td><td>5-7</td><td>Miss Rosa</td><td>&pound;7.50</td></tr>
+    <tr><td>Tuesday</td><td>5.00-6.00</td><td>Grade 3 Ballet</td><td>8-11</td><td>Miss Rosa</td><td class="full">FULL - waiting list</td></tr>
+    <tr><td>Tuesday</td><td>7.00 - 8.00</td><td>Adult Ballet Beginners</td><td>Adults</td><td>Miss Rosa</td><td>&pound;9</td></tr>
+    <tr><td>Wednesday</td><td>4.30-5.15</td><td>Tap Tots</td><td>5-7</td><td>Miss Hannah</td><td>&pound;7.50</td></tr>
+    <tr><td>Wednesday</td><td>6.00-7.15</td><td>Contemporary Seniors</td><td>12-18</td><td>Dan</td><td>&pound;9</td></tr>
+    <tr><td>Thursday</td><td>5.00-6.00</td><td>Street Dance Seniors</td><td>12-18</td><td>Kofi</td><td>&pound;8</td></tr>
+    <tr><td>Thursday</td><td>7.30-8.45</td><td>Adult Contemporary (all levels)</td><td>Adults</td><td>Dan</td><td>&pound;9</td></tr>
+    <tr><td>Saturday</td><td>9.30-10.15</td><td>Baby Ballet (Pre-Primary)</td><td>3-4</td><td>Miss Hannah</td><td class="full">FULL</td></tr>
+    <tr><td>Saturday</td><td>10.30-11.30</td><td>Mixed Tap &amp; Ballet</td><td>5-8</td><td>Miss Rosa</td><td>&pound;8</td></tr>
+  </table>
+  <p style="font-size:12px;margin-bottom:0">*Pay by the term and get 10% off. Sibling discount 10%. Uniform available from reception (see Uniform page)</p>
+  </div>
+</div>
+<div class="counters"><div><b>32</b>Years dancing</div><div><b>260+</b>Happy pupils</div><div><b>18</b>Classes a week</div><div><b>4</b>Amazing teachers</div></div>
+<div class="section" id="teachers">
+  <h3>Meet Our Teachers</h3><div class="sep"></div><div class="sub">Qualified, DBS checked and lovely!!</div>
+  <div class="teachers">
+    <div class="t"><div class="face">&#128105;</div><h5>Hannah Abbott</h5><i>Principal - Ballet &amp; Tap</i><p style="font-size:13px">Trained at Elmhurst, danced on cruise ships for 6 years before coming home to run the school.</p></div>
+    <div class="t"><div class="face">&#128105;&#127997;</div><h5>Rosa Delgado</h5><i>Ballet</i></div>
+    <div class="t"><div class="face">&#128104;&#127998;</div><h5>Kofi Mensah</h5><i>Street Dance</i><p style="font-size:13px">Battle champion, choreographer, and the reason our seniors won regionals in 2025!</p></div>
+    <div class="t"><div class="face">&#129489;</div><h5>Dan Whitlow</h5><i>Contemporary</i></div>
+  </div>
+</div>
+<div class="testi">&ldquo;My daughter was so shy and now she can't stop dancing round the kitchen. Hannah is amazing with the little ones&rdquo;<small>- Sarah, mum of Evie (4)</small></div>
+<div class="section" id="news">
+  <h3>Latest News</h3><div class="sep"></div>
+  <div class="news">
+    <div><h6>Summer Show 2027 - SAVE THE DATE!!!</h6><p>Our summer show "Under the Big Top" is on Saturday 10th July at the Marrowby Playhouse. Tickets go on sale in May. Costume letters will be sent home after Easter.</p></div>
+    <div><h6>Exam results</h6><p>Congratulations to all 41 pupils who took RAD exams this term, 12 distinctions!</p></div>
+    <div><h6>New adult class</h6><p>Adult Contemporary now on Thursdays.</p></div>
+  </div>
+</div>
+<div class="trial" id="trial">
+  <h3>Book Your FREE Trial Class</h3><div class="sub" style="color:#fff">No commitment, just come along and have fun!</div>
+  <form onsubmit="alert('Thanks! We will be in touch within 48 hours to confirm.');return false">
+    <input placeholder="Your name"><input placeholder="Phone number"><input placeholder="Email">
+    <select><option>Choose a class...</option><option>Ballet</option><option>Tap</option><option>Contemporary</option><option>Street Dance</option></select>
+    <input placeholder="Dancer's age"><button class="btn btn-pink" style="border:0">SUBMIT</button>
+  </form>
+</div>
+<footer id="find">
+  <div><h6>Find us</h6>The Old Chapel<br>14 Bridge Street<br>Marrowby<br>Free parking behind the Co-op after 5pm</div>
+  <div><h6>Opening hours</h6>Reception open Mon-Thu 3.30-8.30pm<br>Sat 9am-12pm</div>
+  <div><h6>Quick links</h6>Classes<br>Timetable<br>Uniform<br>Term dates<br>Policies &amp; Safeguarding</div>
+  <div><h6>Newsletter</h6><input placeholder="Email address"> <button>Go</button></div>
+</footer>
+<div class="copy">&copy; Copyright 2014 Marrowby School of Dance. All rights reserved. | Website by Abbott Web Solutions | Theme: DanceStar v2.1</div>
+</body>
+</html>

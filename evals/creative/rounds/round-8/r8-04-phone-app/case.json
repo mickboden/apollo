@@ -1,0 +1,31 @@
+{
+  "id": "r8-04-phone-app",
+  "seed": "round-8-hand",
+  "index": 4,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "mobile-app",
+    "domain": "island-ferry",
+    "brand": {
+      "name": "Skerrie",
+      "premise": "Skerrie runs the small car ferry between a mainland harbour and two islands, with crossings of 25 and 50 minutes."
+    },
+    "quirk": "The boat only takes 18 cars, so the app shows how many car spaces are left on each crossing, and the crew scan tickets on the ramp with a phone.",
+    "audience": "islanders, first-time visitors and delivery drivers; outdoors, in a hurry",
+    "tone": "plain-spoken, salty and reassuring",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, everyday utility with character, sea air",
+  "rater": {
+    "brand": "Skerrie",
+    "kind": "Phone app, main task end to end",
+    "defaultDevice": "phone"
+  },
+  "summary": "[New] phone app, main task end to end · Skerrie (island ferry) · for islanders, first-time visitors and delivery drivers; outdoors, in a hurry · plain-spoken, salty and reassuring"
+}

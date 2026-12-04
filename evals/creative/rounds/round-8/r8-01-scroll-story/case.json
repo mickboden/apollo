@@ -1,0 +1,30 @@
+{
+  "id": "r8-01-scroll-story",
+  "seed": "round-8-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "scroll-story",
+    "domain": "hot-air-balloon-flights",
+    "brand": {
+      "name": "Aloftry",
+      "premise": "Aloftry flies small hot-air balloons at sunrise over a river valley that fills with morning fog, with at most eight passengers in the basket."
+    },
+    "quirk": "Passengers help inflate the balloon in the dark field before take-off, and the flight is so quiet between burns that you can hear dogs barking in the villages below.",
+    "audience": "couples, families and gift-buyers; many on a phone",
+    "tone": "calm, light and quietly thrilling",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "pre-dawn into morning light: light or pale, airy, cinematic",
+  "rater": {
+    "brand": "Aloftry",
+    "kind": "Cinematic scroll story"
+  },
+  "summary": "[New] cinematic scroll story · Aloftry (hot air balloon flights) · for couples, families and gift-buyers; many on a phone · calm, light and quietly thrilling"
+}

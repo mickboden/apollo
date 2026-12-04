@@ -515,6 +515,90 @@
       "brand": "Quillon",
       "generator": 2,
       "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-01-scroll-story",
+      "lane": "new",
+      "artifact": "scroll-story",
+      "domain": "hot-air-balloon-flights",
+      "tone": "calm, light and quietly thrilling",
+      "constraint": null,
+      "brand": "Aloftry",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-02-expressive-3d",
+      "lane": "new",
+      "artifact": "launch-page",
+      "domain": "trail-running-shoes",
+      "tone": "precise, restless and a little wild",
+      "constraint": null,
+      "brand": "Scarn",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-03-poster-editorial",
+      "lane": "new",
+      "artifact": "event-programme",
+      "domain": "silent-film-festival",
+      "tone": "graphic, playful and a bit theatrical",
+      "constraint": null,
+      "brand": "Flickerquay",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-04-phone-app",
+      "lane": "new",
+      "artifact": "mobile-app",
+      "domain": "island-ferry",
+      "tone": "plain-spoken, salty and reassuring",
+      "constraint": null,
+      "brand": "Skerrie",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-05-dense-ui",
+      "lane": "new",
+      "artifact": "dashboard",
+      "domain": "pottery-kiln-studio",
+      "tone": "exact, warm and unflappable",
+      "constraint": null,
+      "brand": "Kilnwise",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-06-painted",
+      "lane": "new",
+      "artifact": "small-business-site",
+      "domain": "botanic-garden",
+      "tone": "gentle, curious and a little old-fashioned",
+      "constraint": null,
+      "brand": "Wrenhallow Garden",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-8-hand",
+      "id": "r8-07-refine-sloppy",
+      "lane": "refine",
+      "artifact": "small-business-site",
+      "domain": "dance-school",
+      "tone": "lively, warm and encouraging",
+      "constraint": null,
+      "brand": "Marrowby School of Dance",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

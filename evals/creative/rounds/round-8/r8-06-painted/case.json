@@ -1,0 +1,30 @@
+{
+  "id": "r8-06-painted",
+  "seed": "round-8-hand",
+  "index": 6,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "small-business-site",
+    "domain": "botanic-garden",
+    "brand": {
+      "name": "Wrenhallow Garden",
+      "premise": "Wrenhallow is a two-acre walled garden behind an old rectory, run by a charity and four gardeners, with a kitchen garden, a long double border, a pond and a glasshouse."
+    },
+    "quirk": "The head gardener paints a new watercolour map every season, and a chalkboard at the gate lists the five things that are best this week.",
+    "audience": "garden lovers, older couples, families and painters; planning on a phone",
+    "tone": "gentle, curious and a little old-fashioned",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "hand-painted watercolour and ink, warm, light",
+  "rater": {
+    "brand": "Wrenhallow Garden",
+    "kind": "Hand-made / painted page"
+  },
+  "summary": "[New] hand-made / painted page · Wrenhallow Garden (botanic garden) · for garden lovers, older couples, families and painters; planning on a phone · gentle, curious and a little old-fashioned"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "r8-05-dense-ui",
+  "seed": "round-8-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "dashboard",
+    "domain": "pottery-kiln-studio",
+    "brand": {
+      "name": "Kilnwise",
+      "premise": "Kilnwise is the kiln-scheduling software of a shared pottery studio with 140 members and six electric kilns, from a small test kiln to a big 300-litre one."
+    },
+    "quirk": "A firing can't be stopped or opened once it's over about 600 °C, so the screen has to make clear which kilns are locked and when each one will be cool enough to open.",
+    "audience": "the studio technician all day at a desktop, and the manager on a laptop",
+    "tone": "exact, warm and unflappable",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, dense and exact, a working tool",
+  "rater": {
+    "brand": "Kilnwise",
+    "kind": "Dense product UI: scheduling and logs"
+  },
+  "summary": "[New] dense product ui: scheduling and logs · Kilnwise (pottery kiln studio) · for the studio technician all day at a desktop, and the manager on a laptop · exact, warm and unflappable"
+}

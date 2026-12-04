@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern gallery</title>
+<style>
+:root{--bg:#f3f2ee;--paper:#fbfaf8;--ink:#141412;--ink2:#3a3935;--mute:#7a7871;--line:#e0ded7;--soft:#ebe9e3;--ok:#2f6f3e;--bad:#a23b2a;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app{display:grid;grid-template-rows:48px minmax(0,1fr);height:100vh}
+/* header */
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+header h1{font-size:13px;font-weight:600;white-space:nowrap}
+header h1 span{color:var(--mute);font-weight:400}
+.tabs{display:flex;gap:2px;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;height:28px;padding:0 10px;border-radius:6px;color:var(--mute);display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab[aria-current=true]{background:var(--ink);color:var(--paper)}
+.tab i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;opacity:.55}
+.tab.done i{background:currentColor;box-shadow:none;opacity:1}
+.right{display:flex;align-items:center;gap:12px}
+.count{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{height:28px;padding:0 11px;border-radius:6px;border:1px solid var(--line);background:var(--paper);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#c8c5bc}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+/* layout */
+main{display:grid;grid-template-columns:clamp(356px,30vw,392px) minmax(0,1fr);min-height:0}
+aside{border-right:1px solid var(--line);background:var(--paper);display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.scroll{overflow-y:auto;overscroll-behavior:contain}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.brand{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.kind{color:var(--mute)}
+.task{margin-top:10px;color:var(--ink2)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mute);list-style:none;display:inline-flex;gap:6px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details ul{margin-top:8px;padding-left:16px;color:var(--ink2)}
+details li{margin:3px 0}
+.h{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:8px}
+.h small{font-weight:400;color:var(--mute);font-size:11px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.seg button{height:30px;border-radius:6px;color:var(--ink2);transition:background-color .12s,color .12s}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.winner button{height:36px;font-weight:600}
+.score button{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.05;padding:0 1px;min-width:0}
+.score b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.score span{font-size:9.5px;color:inherit;opacity:.72;white-space:nowrap;letter-spacing:-.01em}
+.legend{font-size:11px;color:var(--mute);line-height:1.45;margin:-2px 0 10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--paper)}
+.card+.card{margin-top:10px}
+.card-h{display:flex;align-items:center;justify-content:space-between}
+.letter{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.toggle{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink2);transition:background-color .12s,color .12s,border-color .12s}
+.toggle:hover{border-color:#c8c5bc}
+.toggle[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.toggle.weak[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.issues{display:grid;gap:2px}
+.issues .lbl{font-size:11px;color:var(--mute);display:flex;justify-content:space-between}
+.grp{margin-top:0;border-top:1px solid var(--soft)}
+.grp:first-of-type{border-top:0}
+.grp summary{display:flex;width:100%;height:28px;font-size:12px;color:var(--ink2)}
+.grp summary:hover{color:var(--ink)}
+.gn{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.gn:empty{display:none}
+.grp .chips{padding:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.add{display:flex;gap:4px;margin-top:4px}
+.add input{flex:1;min-width:0;height:26px;border:1px dashed #cfccc3;border-radius:6px;padding:0 8px;font:inherit;font-size:12px;background:var(--bg);color:var(--ink)}
+.add input:focus{outline:2px solid var(--ink);outline-offset:-1px;border-style:solid}
+.add .btn{height:26px;font-size:12px;padding:0 9px}
+.chip:hover{border-color:#c8c5bc}
+.chip[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+textarea{width:100%;min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:var(--r);padding:9px 10px;font:inherit;background:var(--bg);color:var(--ink)}
+textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
+.nav .btn{height:34px;justify-content:center}
+.keys{grid-column:1/-1;color:var(--mute);font-size:11px;line-height:1.8}
+kbd{font:inherit;font-size:10px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg);color:var(--ink2)}
+/* stage */
+.stage{display:grid;grid-template-rows:44px minmax(0,1fr);min-width:0;min-height:0}
+.bar{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--paper);overflow-x:auto;scrollbar-width:none}
+.bar>*{flex:none}
+.bar .seg{grid-auto-columns:auto}
+.bar .seg button{height:26px;padding:0 10px;font-size:12px;white-space:nowrap}
+@media (max-width:1240px){.bar{gap:8px}.bar .seg button{padding:0 7px}.hint{display:none}}
+.spacer{flex:1}
+.hint{color:var(--mute);font-size:12px;white-space:nowrap}
+.panes{display:grid;gap:10px;padding:10px;min-height:0;min-width:0}
+.pane{display:grid;grid-template-rows:34px minmax(0,1fr);min-width:0;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pane[hidden]{display:none}
+.pane-h{display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;border-bottom:1px solid var(--line)}
+.pane-h .letter{font-size:14px}
+.dim{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.pane-h .btn{height:24px;font-size:12px;padding:0 8px}
+.view{position:relative;overflow:hidden;background:#e6e4de;contain:strict}
+.dev{position:absolute;top:0;left:0;transform-origin:0 0;background:#fff}
+.view.phone .dev{top:12px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.10)}
+.dev iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+/* dialog */
+dialog{margin:auto;border:1px solid var(--line);border-radius:12px;padding:0;width:min(720px,92vw);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(20,20,18,.35)}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.dlg-b{padding:14px 18px}
+.dlg-b p{color:var(--mute);margin-bottom:10px}
+.dlg-b textarea{min-height:46vh;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.warn{display:none;margin-top:10px;padding:9px 11px;border-radius:var(--r);background:#fdf1dc;border:1px solid #e7c58a;color:#6b4a12;font-size:12px;line-height:1.45}
+.warn.on{display:block}
+.warn b{font-weight:600}
+.warn .btn{height:24px;margin-top:7px;font-size:12px;background:#fffaf1;border-color:#e7c58a}
+.tab.conflict i{background:#d08a1c;box-shadow:none;opacity:1}
+.chg{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chg b{color:var(--ink2);font-weight:600}
+.chg.low b{color:var(--bad)}
+.pane.before .pane-h{background:var(--soft)}
+.dlg-b .warn{display:block;margin:0 0 10px}
+.dlg-b .warn[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,6px);background:var(--ink);color:var(--paper);padding:7px 13px;border-radius:8px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.verdict button[aria-pressed=true][data-v=keep]{background:var(--ok);color:#fff}
+.verdict button[aria-pressed=true][data-v=drop]{background:var(--bad);color:#fff}
+.tab.keep i{background:var(--ok);box-shadow:none;opacity:1}
+.tab.drop i{background:var(--bad);box-shadow:none;opacity:1}
+.tab[aria-current=true] i{box-shadow:inset 0 0 0 1px currentColor}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:12px;font-size:12px}
+.meta dt{color:var(--mute)}
+.meta dd{color:var(--ink2)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.tags span{height:20px;padding:0 7px;border-radius:999px;background:var(--soft);font-size:11px;color:var(--ink2);display:inline-flex;align-items:center}
+.uses{margin-top:10px;color:var(--ink2)}
+.uses b{font-weight:600;color:var(--ink)}
+.pane.dark .pane-h{background:#24231f;color:#f3f2ee;border-color:#24231f}
+.pane.dark .pane-h .dim{color:#a9a69d}
+.pane.dark .pane-h .btn{background:#2f2e29;border-color:#45433c;color:#f3f2ee}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Pattern gallery <span id="sub"></span></h1>
+    <nav class="tabs" id="tabs" aria-label="Patterns"></nav>
+    <div class="right"><span class="count" id="count"></span><button class="btn primary" id="exportBtn">Export verdicts</button></div>
+  </header>
+  <main>
+    <aside>
+      <div class="scroll" id="side"></div>
+      <div class="nav" id="nav"></div>
+    </aside>
+    <section class="stage">
+      <div class="bar">
+        <div id="viewSeg" aria-label="Theme"></div>
+        <div id="devSeg" aria-label="Viewport"></div>
+        <span class="hint" id="hint"></span>
+        <span class="spacer"></span>
+        <button class="btn" id="replay" title="Reload the visible demos (replays the opening)">Replay</button>
+      </div>
+      <div class="panes" id="panes"></div>
+    </section>
+  </main>
+</div>
+<dialog id="dlg">
+  <div class="dlg-h">Your verdicts</div>
+  <div class="dlg-b"><div class="warn" id="dlgWarn" hidden></div><p>Copy this and paste it into the chat. Patterns marked drop leave the library.</p><textarea id="out" readonly></textarea></div>
+  <div class="dlg-f"><button class="btn" id="dl">Download .md</button><button class="btn" id="close">Close</button><button class="btn primary" id="copy">Copy</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const DATA = /*__DATA__*/null;
+const STORE = 'apollo-pattern-gallery-' + DATA.id;
+const SCALE = [[1,'Broken'],[2,'Sloppy'],[3,'Weak'],[4,'Decent'],[5,'Strong'],[6,'Ships'],[7,'Top tier']];
+const LEGEND = '1 = broken · 4 = decent but clearly not there · 6 = would ship next to your top tier · 7 = top tier itself';
+const DEVICES = {desktop:{w:1440,label:'Desktop'},laptop:{w:1024,label:'Laptop'},phone:{w:390,h:844,label:'Phone'}};
+const VIEWS = [['light','Light'],['dark','Dark'],['both','Side by side']];
+let S = {}; try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+const ui = {i:0, device:'desktop', view:'light'};
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...kids){ const e = document.createElement(tag); for (const k in (attrs||{})) { const v = attrs[k]; if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]); else if (k === 'text') e.textContent = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); } for (const k of kids.flat()) if (k != null) e.append(k); return e; }
+function persist(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+const cur = () => DATA.patterns[ui.i];
+const rec = (n) => S[n] || (S[n] = {score:0, verdict:'', comment:''});
+const isDone = (n) => { const r = S[n]; return !!(r && r.score && r.verdict); };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1400); }
+function seg(cls, opts, get, set){
+  const el = h('div', {class:'seg ' + cls, role:'group'});
+  const sync = () => { for (const b of el.children) b.setAttribute('aria-pressed', String(String(get()) === b.dataset.v)); };
+  for (const [v, label] of opts) el.append(h('button', {type:'button', 'data-v':String(v), 'aria-pressed':'false', on:{click:() => { set(String(get()) === String(v) ? (typeof v === 'number' ? 0 : '') : v); sync(); }}}, label));
+  el._sync = sync; sync(); return el;
+}
+function changed(){ persist(); renderTabs(); }
+function renderTabs(){
+  const n = DATA.patterns.filter(p => isDone(p.name)).length;
+  $('#count').textContent = n + ' of ' + DATA.patterns.length + ' rated';
+  if (!renderTabs.built) { $('#tabs').append(...DATA.patterns.map((p, i) => h('button', {type:'button', class:'tab', title:p.title, on:{click:() => go(i)}}, h('i'), (i+1) + ' ' + p.name))); renderTabs.built = true; }
+  [...$('#tabs').children].forEach((t, i) => { const r = S[DATA.patterns[i].name] || {}; t.classList.toggle('keep', r.verdict === 'keep'); t.classList.toggle('drop', r.verdict === 'drop'); t.setAttribute('aria-current', String(i === ui.i)); });
+  const tab = $('#tabs').children[ui.i]; if (tab && tab.scrollIntoView) tab.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+let scoreSeg, verdictSeg;
+function renderSide(){
+  const p = cur(), r = rec(p.name);
+  scoreSeg = seg('score', SCALE.map(([n, l]) => [n, [h('b', {text:String(n)}), h('span', {text:l})]]), () => r.score, v => { r.score = v; changed(); });
+  verdictSeg = seg('winner verdict', [['keep','Keep'],['drop','Drop']], () => r.verdict, v => { r.verdict = v; changed(); });
+  const meta = [['Inspired by', p.inspiredBy.join(', ')], ['Covers', p.covers.join(', ')], ['Motion', p.motion], ['Libraries', p.libraries.join(', ') || 'none']].filter(([, v]) => v);
+  $('#side').replaceChildren(
+    h('div', {class:'sec'},
+      h('div', {class:'eyebrow', text:'Pattern ' + (ui.i+1) + ' of ' + DATA.patterns.length + ' · ' + p.name}),
+      h('div', {class:'brand', text:p.title}),
+      h('p', {class:'task', text:p.summary}),
+      h('dl', {class:'meta'}, meta.flatMap(([k, v]) => [h('dt', {text:k}), h('dd', {text:v})])),
+      p.useWhen ? h('p', {class:'uses'}, h('b', {text:'Use when '}), p.useWhen) : null,
+      p.dontUse ? h('p', {class:'uses'}, h('b', {text:"Don't use when "}), p.dontUse) : null,
+      p.readme ? h('details', {}, h('summary', {text:'README'}), h('pre', {style:'white-space:pre-wrap;margin-top:8px;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)', text:p.readme})) : null),
+    h('div', {class:'sec'},
+      h('div', {class:'h'}, 'Score', h('small', {text:'keys 1–7'})),
+      h('p', {class:'legend', text:LEGEND}),
+      scoreSeg),
+    h('div', {class:'sec'},
+      h('div', {class:'h'}, 'Keep in the library?', h('small', {text:'keys K · X'})),
+      verdictSeg),
+    h('div', {class:'sec', style:'border-bottom:0'},
+      h('div', {class:'h'}, 'Comment', h('small', {text:'optional'})),
+      h('textarea', {placeholder:'What works, what to fix, where it would fit…', on:{input:e => { r.comment = e.target.value; persist(); }}}, r.comment)));
+  $('#side').scrollTop = 0;
+  const last = ui.i === DATA.patterns.length - 1;
+  $('#nav').replaceChildren(
+    h('button', {type:'button', class:'btn', disabled:ui.i === 0, on:{click:() => go(ui.i-1)}}, '← Previous'),
+    last ? h('button', {type:'button', class:'btn primary', on:{click:openExport}}, 'Finish & export') : h('button', {type:'button', class:'btn primary', on:{click:() => go(ui.i+1)}}, 'Next pattern →'),
+    h('div', {class:'keys'}, h('kbd', {text:'Space'}), ' flip light/dark  ', h('kbd', {text:'S'}), ' side by side  ', h('kbd', {text:'←'}), h('kbd', {text:'→'}), ' pattern  ', h('kbd', {text:'R'}), ' replay. Click outside a demo first if keys stop working.'));
+}
+// The demo once per theme: the theme is pre-set on <html>, which every demo's head script respects.
+const themed = (html, theme) => /<html\b[^>]*\bdata-theme=/i.test(html) ? html.replace(/(<html\b[^>]*\bdata-theme=)("[^"]*"|'[^']*'|[^\s>]+)/i, '$1"' + theme + '"') : html.replace(/<html\b/i, '<html data-theme="' + theme + '"');
+// panes: built once per pattern, then only shown/hidden and resized. A pane's demo loads the first time it is shown,
+// at its real size: a page loaded in a hidden 0x0 frame measures 0x0 (canvas, WebGL, scroll scenes) and its opening
+// would play unseen.
+let panes = {}, ro;
+function buildPanes(){
+  for (const k in panes) panes[k].iframe.srcdoc = '';
+  if (ro) ro.disconnect();
+  ro = new ResizeObserver(() => fitAll());
+  panes = {}; const p = cur();
+  const wrap = $('#panes'); wrap.replaceChildren();
+  for (const k of ['light','dark']) {
+    const html = themed(p.html, k);
+    const iframe = h('iframe', {title:p.title + ' · ' + k});
+    const dev = h('div', {class:'dev'}, iframe), view = h('div', {class:'view'}, dev), dim = h('span', {class:'dim'});
+    const open = () => window.open(URL.createObjectURL(new Blob([html], {type:'text/html'})), '_blank');
+    const el = h('div', {class:'pane ' + k}, h('div', {class:'pane-h'}, h('span', {class:'letter', text:k === 'light' ? 'Light' : 'Dark'}), dim, h('span', {class:'spacer'}), h('button', {type:'button', class:'btn', on:{click:open}}, 'Open full size ↗')), view);
+    wrap.append(el); ro.observe(view);
+    panes[k] = {el, view, dev, dim, iframe, html, loaded:false};
+  }
+}
+function fit(p){
+  const d = DEVICES[ui.device], W = p.view.clientWidth, H = p.view.clientHeight; if (!W || !H) return;
+  const phone = ui.device === 'phone'; p.view.classList.toggle('phone', phone);
+  let sc, hh;
+  if (phone) { sc = Math.min(1, (W - 24) / d.w, (H - 24) / d.h); hh = d.h; }
+  else { sc = Math.min(1, W / d.w); hh = Math.ceil(H / sc); }
+  p.dev.style.width = d.w + 'px'; p.dev.style.height = hh + 'px';
+  p.dev.style.transform = 'translate3d(' + Math.max(0, Math.round((W - d.w * sc) / 2)) + 'px,0,0) scale(' + sc + ')';
+  p.dim.textContent = d.w + ' px · ' + Math.round(sc * 100) + '%';
+}
+function fitAll(){ for (const k in panes) { const p = panes[k]; if (p.el.hidden) continue; fit(p); if (!p.loaded && p.view.clientWidth) { p.loaded = true; p.iframe.srcdoc = p.html; } } }
+function layout(){
+  const vis = ui.view === 'both' ? ['light','dark'] : [ui.view];
+  for (const k in panes) { panes[k].el.hidden = !vis.includes(k); panes[k].el.style.order = String(vis.indexOf(k)); }
+  $('#panes').style.gridTemplateColumns = 'repeat(' + vis.length + ',minmax(0,1fr))';
+  $('#hint').textContent = ui.view === 'both' ? '' : 'Space flips to ' + (ui.view === 'light' ? 'dark' : 'light');
+  $('#viewSeg').replaceChildren(seg('sticky', VIEWS, () => ui.view, v => setView(v || ui.view)));
+  $('#devSeg').replaceChildren(seg('sticky dseg', Object.entries(DEVICES).map(([k, d]) => [k, d.label + ' ' + d.w]), () => ui.device, v => { ui.device = v || ui.device; layout(); }));
+  fitAll(); requestAnimationFrame(fitAll);
+}
+function setView(v){ ui.view = v; layout(); }
+function go(i){
+  if (i < 0 || i >= DATA.patterns.length) return;
+  ui.i = i; history.replaceState(null, '', '#' + (i + 1));
+  buildPanes(); renderSide(); renderTabs(); layout();
+}
+function replay(){ for (const k in panes) if (!panes[k].el.hidden) { panes[k].loaded = true; panes[k].iframe.srcdoc = ''; panes[k].iframe.srcdoc = panes[k].html; } toast('Replaying'); }
+function exportText(){
+  const L = ['# Pattern gallery verdicts · ' + DATA.id, 'scale: 7', ''];
+  for (const p of DATA.patterns) { const r = S[p.name] || {};
+    L.push('## ' + p.name, 'score: ' + (r.score || ''), 'verdict: ' + (r.verdict || ''), 'comment: ' + (r.comment || '').trim().replace(/\s*\n\s*/g, ' / '), ''); }
+  const n = DATA.patterns.filter(p => isDone(p.name)).length; if (n < DATA.patterns.length) L.splice(2, 0, '(' + n + ' of ' + DATA.patterns.length + ' fully rated)');
+  return L.join('\n');
+}
+function openExport(){
+  $('#out').value = exportText();
+  const gaps = DATA.patterns.map((p, i) => [i, p]).filter(([, p]) => !isDone(p.name));
+  const w = $('#dlgWarn'); w.hidden = !gaps.length;
+  w.replaceChildren(...(gaps.length ? [h('b', {text:'Not rated yet: '}), gaps.map(([i, p]) => (i+1) + ' ' + p.name).join(', ') + '. ', h('br'), h('button', {type:'button', class:'btn', on:{click:() => { $('#dlg').close(); go(gaps[0][0]); }}}, 'Go to ' + gaps[0][1].name)] : []));
+  $('#dlg').showModal();
+}
+$('#sub').textContent = '· ' + DATA.patterns.length + ' patterns · ' + DATA.id;
+$('#exportBtn').onclick = openExport; $('#close').onclick = () => $('#dlg').close();
+$('#copy').onclick = async () => { const t = $('#out'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } toast('Copied'); };
+$('#dl').onclick = () => { const a = h('a', {href:URL.createObjectURL(new Blob([exportText()], {type:'text/markdown'})), download:'pattern-gallery-' + DATA.id + '.md'}); document.body.append(a); a.click(); a.remove(); };
+$('#replay').onclick = replay;
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('textarea,input') || e.metaKey || e.ctrlKey || e.altKey || $('#dlg').open) return;
+  const r = rec(cur().name), k = e.key.toLowerCase();
+  if (e.key === 'ArrowRight') go(ui.i + 1);
+  else if (e.key === 'ArrowLeft') go(ui.i - 1);
+  else if (e.key === ' ') { e.preventDefault(); setView(ui.view === 'light' ? 'dark' : 'light'); }
+  else if (k === 's') setView(ui.view === 'both' ? 'light' : 'both');
+  else if (/^[1-7]$/.test(k)) { r.score = r.score === +k ? 0 : +k; scoreSeg._sync(); changed(); }
+  else if (k === 'k' || k === 'x') { const v = k === 'k' ? 'keep' : 'drop'; r.verdict = r.verdict === v ? '' : v; verdictSeg._sync(); changed(); }
+  else if (k === 'r') replay();
+  else return;
+});
+addEventListener('hashchange', () => { const n = (parseInt(location.hash.slice(1)) || 1) - 1; if (n !== ui.i) go(n); });
+if (!DATA.patterns.length) document.body.replaceChildren(h('p', {style:'padding:40px', text:'No patterns in the library yet.'}));
+else go(Math.max(0, Math.min(DATA.patterns.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+</script>
+</body>
+</html>

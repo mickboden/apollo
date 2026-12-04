@@ -1,0 +1,48 @@
+{
+  "name": "tide-wipe",
+  "title": "Tide wipe",
+  "summary": "A fixture pattern: a section handover that wipes like a tide line.",
+  "covers": [
+    "page-transition"
+  ],
+  "tags": [
+    "scroll story",
+    "transition",
+    "harbour"
+  ],
+  "types": [
+    "landing"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Fixture",
+      "url": "https://example.com/"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "gsap",
+      "version": "3.15.1"
+    }
+  ],
+  "motion": "expressive",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "The ferry leaves at the turn of the tide",
+      "Four crossings a day from the north quay",
+      "Bicycles ride free on the early boat"
+    ],
+    "colors": [
+      "#125a78",
+      "#f2e6d0",
+      "#0b2230"
+    ],
+    "fonts": [
+      "Familjen Grotesk"
+    ],
+    "assets": [
+      "harbour.png"
+    ]
+  }
+}

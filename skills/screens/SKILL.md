@@ -20,6 +20,7 @@ Core principles:
 2. Read `references/base-taste.md` and `references/density.md`. Read `references/motion-standard.md` before any motion work, and `references/copy.md` before writing interface copy.
 3. Read PRODUCT.md and DESIGN.md if they exist, plus the project's real tokens, components and representative screens. **Host first:** inside an existing product, inventory its tokens and components before designing anything.
 4. Load the request's playbook from the Commands table, or [reference/new-work.md](reference/new-work.md) for a new surface or replacement visual world.
+4a. **Pattern library first** for new work and refines: `node ${CLAUDE_PLUGIN_ROOT}/scripts/cli.mjs patterns pick --brief "<request>" --type <type>` names the proven building blocks in [patterns/](patterns/README.md) (scroll stories, section transitions, 3D heroes, openings, micro-motion) that fit. Adapt 1–3 deeply to the Direction (type, colours from its PALETTE-SOURCE, the product's copy, pictures and pacing); never ship the demo look (`cli.mjs patterns check <page>`).
 5. After resolving analysis and direction, read [reference/craft-floor.md](reference/craft-floor.md) immediately before any UI edit, including small refinements. It carries the quality floor, the absolute bans and the reflexes no linter catches. Do not load it for planning-only work.
 
 ## How to design

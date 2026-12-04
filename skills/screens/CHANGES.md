@@ -17,3 +17,4 @@ The `screens` skill is a modified fork of Impeccable's text (SKILL.md and refere
 - `/impeccable <command>` references became `screens <command>`; `.impeccable/design.json` became `.design/design.json`.
 - quieter.md and distill.md point to the Director's quiet pass (restraint.md) and the density gate; polish.md points to the finish pass (finish.md).
 - new-work.md §4–5 start from the Director's Direction (style read from the brief: ground, colour, type, tools and a why line, style.md) instead of picking dark or light by scene alone; the calibration ruts gained the Linear look and Apollo's own dark + grotesk + orange + two-tone rut, and spent cream-and-serif no longer swings to dark.
+- Added `patterns/`: Apollo's pattern library of proven building blocks (not from Impeccable). Setup step 4a looks it up (`cli.mjs patterns pick`) before new work and refines; `cli.mjs patterns check` fails a pattern shipped with its demo look.

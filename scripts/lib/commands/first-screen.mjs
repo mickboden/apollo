@@ -33,6 +33,7 @@ export async function run(argv) {
       }
       if (r.kind === 'purpose' && !words.length) console.log('note: pass --words "<what it is, in nouns>" or --task (or --steps with a "task") so the check can see whether the screen names its purpose');
       console.log(r.findings.length ? r.findings.map((f) => `FAIL ${f.rule} @${f.width}: ${f.detail}`).join('\n') : (r.kind === 'purpose' ? 'first-screen: says what it is and offers a first tap' : 'first-screen: no dated-slide pattern'));
+      console.log('measured with reduced motion and finished entrance animations (the settled screen); judge the opening with motion --opening');
       console.log(`screenshots: ${outDir}/first-screen-<width>.png (look at them: the checks catch the template, not a missing idea)`);
     }
     return r.findings.length ? 1 : 0;

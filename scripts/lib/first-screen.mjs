@@ -200,5 +200,7 @@ export async function measureFirstScreen(target, { kind = 'impact', widths, word
     }
     await page.close();
   } finally { if (own) await b.close(); }
-  return { kind, words, views, findings };
+  // Measured with prefers-reduced-motion: reduce and finite animations finished, so the settled screen is
+  // judged (not a frame mid-entrance). Say so: an opening that only exists with motion is not seen here.
+  return { kind, words, views, findings, reducedMotion: true };
 }

@@ -7,9 +7,10 @@ import { launch, toUrl } from '../cdp.mjs';
 import { waitForImages } from '../images.mjs';
 
 const USAGE = `Usage:
-  assets search "<what the shot shows>" [--kind photo|model|hdri|texture] [--min 1600] [--orientation landscape|portrait] [--limit 12] [--sources openverse,commons] [--res 1k|2k] [--sheet <png>] [--project dir] [--json]
+  assets search "<what the shot shows>" [--kind photo|model|hdri|texture] [--min 1600] [--orientation landscape|portrait] [--limit 12] [--sources openverse,commons[,unsplash,pexels]] [--res 1k|2k] [--sheet <png>] [--project dir] [--json]
   assets add <n | id> [--as <role>] [--focus x,y,w,h] [--alt "text"] [--project dir]   (n = number from the last search)
-  assets list [--project dir] [--html]`;
+  assets list [--project dir] [--html]
+  unsplash / pexels need UNSPLASH_ACCESS_KEY / PEXELS_API_KEY and are used only when named in --sources.`;
 
 const lastPath = (root) => join(root, '.apollo', 'assets', 'last-search.json');
 const manifestPath = (root) => join(root, '.design', 'assets.json');
@@ -46,8 +47,9 @@ export async function run(argv) {
     mkdirSync(dirname(lastPath(root)), { recursive: true }); writeFileSync(lastPath(root), JSON.stringify(r, null, 2));
     if (flags.sheet && r.candidates.length) { try { await sheet(r.candidates, flags.sheet); } catch (e) { r.errors.push(`sheet: ${e.message}`); } }
     if (flags.json) { console.log(JSON.stringify(r, null, 2)); return r.candidates.length ? 0 : 1; }
-    console.log(`${r.candidates.length} ${kind} candidate${r.candidates.length === 1 ? '' : 's'} for "${q}" (CC0 / public domain only${kind === 'photo' ? `, verified ≥ ${flags.min || 1600}px` : ''})`);
-    r.candidates.forEach((c, i) => console.log(`  ${String(i + 1).padStart(2)}. ${c.kind === 'photo' ? `${c.width}×${c.height} ${c.format}${c.cors ? ' cors' : ''}` : c.provider} · ${c.licence} · ${String(c.title).slice(0, 50)} — ${c.creator.slice(0, 30)}\n      ${c.kind === 'photo' ? c.url : JSON.stringify(c.files).slice(0, 200)}`));
+    console.log(`${r.candidates.length} ${kind} candidate${r.candidates.length === 1 ? '' : 's'} for "${q}" (${/unsplash|pexels/.test(flags.sources || '') ? 'CC0 / public domain, plus stock under its licence' : 'CC0 / public domain only'}${kind === 'photo' ? `, verified ≥ ${flags.min || 1600}px, best first` : ''})`);
+    if (r.variants?.length > 1) console.log(`  searched: ${r.variants.map((v) => `"${v.q}" (${v.found})`).join(', ')}`);
+    r.candidates.forEach((c, i) => console.log(`  ${String(i + 1).padStart(2)}. ${c.kind === 'photo' ? `${c.width}×${c.height} ${c.format}${c.cors ? ' cors' : ''}` : c.provider} · ${c.licence} · ${String(c.title).slice(0, 50)} — ${c.creator.slice(0, 30)}${c.quality?.notes?.length ? ` [${c.quality.notes.join(', ')}]` : ''}${c.broadened ? ` (from "${c.broadened}")` : ''}\n      ${c.kind === 'photo' ? c.url : JSON.stringify(c.files).slice(0, 200)}`));
     if (r.rejected?.length) console.log(`  (${r.rejected.length} rejected: too small or not loading)`);
     if (flags.sheet && r.candidates.length) console.log(`contact sheet: ${resolve(flags.sheet)} — open it and look before you pick (imagery.md, "Pick by eye")`);
     if (r.errors.length) console.log(`warnings: ${r.errors.join('; ')}`);

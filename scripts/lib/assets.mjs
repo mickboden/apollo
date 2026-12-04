@@ -8,6 +8,10 @@
 //   textures Poly Haven (CC0)
 // Every candidate is verified before it is offered: the actual pixel size of the URL we would use (not the
 // size the index claims), whether it loads, and whether it sends CORS headers (needed for WebGL textures).
+// Optional licensed stock: Unsplash and Pexels, only when asked for in --sources and their key is set
+// (UNSPLASH_ACCESS_KEY, PEXELS_API_KEY); their licence is recorded on the candidate.
+// Candidates are ranked by quality, not index order: resolution, colour over greyscale, modern photo over a
+// historic scan, aspect and orientation fit, and file weight (a 6 MB original stalls the first screen).
 // Pure helpers are exported for tests; network calls go through an injectable fetch.
 
 export const UA = 'apollo-design-plugin/0.1 (asset search; https://github.com)';
@@ -45,6 +49,23 @@ export function imageSize(buf) {
   return null;
 }
 
+// Number of colour components in a JPEG frame header: 1 = greyscale, 3 = colour, 4 = CMYK. null otherwise.
+// (Kept apart from imageSize so its result stays {type, width, height}.)
+export function jpegComponents(buf) {
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  const u16 = (i) => (b[i] << 8) | b[i + 1];
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return b[i + 9];
+    if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
+    i += 2 + u16(i + 2);
+  }
+  return null;
+}
+
 const strip = (html) => String(html || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 // Openverse result → candidate.
@@ -54,8 +75,36 @@ export const upgradeUrl = (url) => String(url || '');
 // Same file from two indexes (Openverse also indexes Commons): compare without query strings.
 export const urlKey = (u) => String(u || '').split('?')[0].replace(/\/thumb(\/.+?)\/\d+px-[^/]+$/, '$1').toLowerCase();
 export function fromOpenverse(r) {
-  return { kind: 'photo', provider: 'openverse', source: r.source, id: `ov:${r.id}`, title: r.title || '', creator: r.creator || 'unknown', licence: (r.license || '').toUpperCase() === 'PDM' ? 'Public Domain Mark' : (r.license || '').toUpperCase(), licenceUrl: r.license_url, page: r.foreign_landing_url, url: upgradeUrl(r.url), claimed: { width: r.width, height: r.height } };
+  return { kind: 'photo', provider: 'openverse', source: r.source, id: `ov:${r.id}`, title: r.title || '', creator: r.creator || 'unknown', licence: (r.license || '').toUpperCase() === 'PDM' ? 'Public Domain Mark' : (r.license || '').toUpperCase(), licenceUrl: r.license_url, page: r.foreign_landing_url, url: normalizeWikimedia(upgradeUrl(r.url)), claimed: { width: r.width, height: r.height } };
 }
+
+// Commons serves thumbnails at any width but only caches the standard steps; other widths (2400, 2560) are
+// rendered on demand, often time out or return 429. Snap every request to a standard step.
+export const THUMB_STEPS = [1280, 1920, 3840];
+export const snapWidth = (w) => THUMB_STEPS.find((s) => s >= w) || THUMB_STEPS[THUMB_STEPS.length - 1];
+// A thumbnail URL → the original file on upload.wikimedia.org.
+export function commonsOriginal(url) {
+  const u = String(url || '').split('?')[0];
+  const m = u.match(/^https?:\/\/[^/]+(\/wikipedia\/[^/]+)\/thumb(\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+)\/[^/]+$/i);
+  if (m) return `https://upload.wikimedia.org${m[1]}${m[2]}`;
+  return normalizeWikimedia(u);
+}
+// Wikimedia files reached through another host (thumb.wikimedia, commons.wikimedia.org/wiki/Special:FilePath,
+// http) → the upload.wikimedia.org URL that sends CORS headers and caches.
+export function normalizeWikimedia(url) {
+  const u = String(url || '');
+  const m = u.match(/^https?:\/\/(?:upload|thumb|commons)\.wikimedia\.org(\/wikipedia\/.+)$/i);
+  return m ? `https://upload.wikimedia.org${m[1]}` : u;
+}
+// An original on upload.wikimedia.org → its thumbnail at a standard step (Openverse indexes Commons but
+// links the originals, some of them 20 MB). Returns the URL unchanged when it is not a Commons original.
+export function commonsThumb(url, width) {
+  const u = normalizeWikimedia(String(url || '').split('?')[0]);
+  const m = u.match(/^https:\/\/upload\.wikimedia\.org(\/wikipedia\/[^/]+)(\/[0-9a-f]\/[0-9a-f]{2}\/)([^/]+\.(jpe?g|png|webp))$/i);
+  return m ? `https://upload.wikimedia.org${m[1]}/thumb${m[2]}${m[3]}/${snapWidth(width)}px-${m[3]}` : u;
+}
+// Above this many bytes an original is too heavy to hotlink; use a thumbnail at a standard step instead.
+export const HEAVY_BYTES = 800 * 1024;
 
 // Commons page (prop=imageinfo with extmetadata) → candidate, or null when the licence is not free.
 export function fromCommons(p, width) {
@@ -64,12 +113,27 @@ export function fromCommons(p, width) {
   const licence = md.LicenseShortName?.value || md.License?.value || '';
   if (!isFree(licence)) return null;
   if (!/^image\/(jpeg|png|webp)/.test(ii.mime || '')) return null;
-  const url = (ii.thumburl && ii.width > width ? ii.thumburl : ii.url).split('?')[0];
-  return { kind: 'photo', provider: 'commons', source: 'wikimedia', id: `wc:${p.pageid}`, title: strip(md.ObjectName?.value) || p.title.replace(/^File:/, ''), creator: strip(md.Artist?.value) || 'unknown', licence, licenceUrl: md.LicenseUrl?.value, page: ii.descriptionurl, url, claimed: { width: ii.width, height: ii.height } };
+  // The thumbnail when the original is wider than needed or too heavy to hotlink; never a resized original.
+  const thumb = ii.thumburl && (ii.width > width || (ii.size > HEAVY_BYTES && ii.thumbwidth >= Math.min(width, ii.width)));
+  const url = normalizeWikimedia((thumb ? ii.thumburl : ii.url).split('?')[0]);
+  return { kind: 'photo', provider: 'commons', source: 'wikimedia', id: `wc:${p.pageid}`, title: strip(md.ObjectName?.value) || p.title.replace(/^File:/, ''), creator: strip(md.Artist?.value) || 'unknown', licence, licenceUrl: md.LicenseUrl?.value, page: ii.descriptionurl, url, original: commonsOriginal(ii.url), originalBytes: ii.size, description: strip(md.ImageDescription?.value).slice(0, 300), date: strip(md.DateTimeOriginal?.value).slice(0, 40), claimed: { width: ii.width, height: ii.height } };
 }
 
-async function json(fetchFn, url) {
-  const r = await fetchFn(url, { headers: { 'user-agent': UA, accept: 'application/json' } });
+// Optional licensed stock (needs a key; used only when asked for in sources).
+export function fromUnsplash(r, width = 1920) {
+  const raw = r.urls?.raw; if (!raw) return null;
+  return { kind: 'photo', provider: 'unsplash', source: 'unsplash', id: `us:${r.id}`, title: r.alt_description || r.description || '', creator: r.user?.name || 'unknown', licence: 'Unsplash License', licenceUrl: 'https://unsplash.com/license', page: r.links?.html, url: `${raw}${raw.includes('?') ? '&' : '?'}w=${width}&q=80&auto=format&fit=max`, claimed: { width: r.width, height: r.height }, download: r.links?.download_location };
+}
+export function fromPexels(r, width = 1920) {
+  const orig = r.src?.original; if (!orig) return null;
+  return { kind: 'photo', provider: 'pexels', source: 'pexels', id: `px:${r.id}`, title: r.alt || '', creator: r.photographer || 'unknown', licence: 'Pexels License', licenceUrl: 'https://www.pexels.com/license/', page: r.url, url: `${orig.split('?')[0]}?auto=compress&cs=tinysrgb&w=${width}`, claimed: { width: r.width, height: r.height } };
+}
+const STOCK = /^(unsplash|pexels) license$/i;
+// Free for the page: CC0 / public domain, or a stock licence from a source the caller asked for.
+const allowed = (c) => isFree(c.licence) || (STOCK.test(c.licence || '') && (c.provider === 'unsplash' || c.provider === 'pexels'));
+
+async function json(fetchFn, url, headers = {}) {
+  const r = await fetchFn(url, { headers: { 'user-agent': UA, accept: 'application/json', ...headers } });
   if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`);
   return r.json();
 }
@@ -82,11 +146,28 @@ export async function searchOpenverse(q, { limit = 20, orientation, fetchFn = fe
   return (d.results || []).map(fromOpenverse).filter((c) => isFree(c.licence));
 }
 
-export async function searchCommons(q, { limit = 20, width = 2000, fetchFn = fetch } = {}) {
+export async function searchCommons(q, { limit = 20, width = 1920, fetchFn = fetch } = {}) {
+  const w = snapWidth(width);
   const u = new URL(COMMONS);
-  for (const [k, v] of Object.entries({ action: 'query', format: 'json', generator: 'search', gsrsearch: `${q} filetype:bitmap haswbstatement:P275=Q6938433|P6216=Q19652`, gsrnamespace: '6', gsrlimit: String(limit), prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(width), origin: '*' })) u.searchParams.set(k, v);
+  for (const [k, v] of Object.entries({ action: 'query', format: 'json', generator: 'search', gsrsearch: `${q} filetype:bitmap haswbstatement:P275=Q6938433|P6216=Q19652`, gsrnamespace: '6', gsrlimit: String(limit), prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(w), origin: '*' })) u.searchParams.set(k, v);
   const d = await json(fetchFn, u.href);
-  return Object.values(d.query?.pages || {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).map((p) => fromCommons(p, width)).filter(Boolean);
+  return Object.values(d.query?.pages || {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).map((p) => fromCommons(p, w)).filter(Boolean);
+}
+
+export async function searchUnsplash(q, { limit = 20, orientation, width = 1920, fetchFn = fetch, key = process.env.UNSPLASH_ACCESS_KEY } = {}) {
+  if (!key) throw new Error('UNSPLASH_ACCESS_KEY is not set');
+  const u = new URL('https://api.unsplash.com/search/photos'); u.searchParams.set('query', q); u.searchParams.set('per_page', String(Math.min(30, limit))); u.searchParams.set('content_filter', 'high');
+  if (orientation) u.searchParams.set('orientation', orientation === 'square' ? 'squarish' : orientation);
+  const d = await json(fetchFn, u.href, { authorization: `Client-ID ${key}`, 'accept-version': 'v1' });
+  return (d.results || []).map((r) => fromUnsplash(r, width)).filter(Boolean);
+}
+
+export async function searchPexels(q, { limit = 20, orientation, width = 1920, fetchFn = fetch, key = process.env.PEXELS_API_KEY } = {}) {
+  if (!key) throw new Error('PEXELS_API_KEY is not set');
+  const u = new URL('https://api.pexels.com/v1/search'); u.searchParams.set('query', q); u.searchParams.set('per_page', String(Math.min(40, limit)));
+  if (orientation) u.searchParams.set('orientation', orientation);
+  const d = await json(fetchFn, u.href, { authorization: key });
+  return (d.photos || []).map((r) => fromPexels(r, width)).filter(Boolean);
 }
 
 // Read the real size of the URL we would use: the first 128 KB is enough for any header.
@@ -98,7 +179,10 @@ export async function verify(c, { fetchFn = fetch, timeoutMs = 15000 } = {}) {
     const buf = new Uint8Array(await r.arrayBuffer());
     const size = imageSize(buf);
     if (!size) return { ...c, ok: false, why: 'not a readable image' };
-    return { ...c, ok: true, width: size.width, height: size.height, format: size.type, cors: r.headers.get('access-control-allow-origin') === '*' };
+    // Total file size: from Content-Range on a 206, Content-Length on a full answer.
+    const range = /\/(\d+)\s*$/.exec(r.headers.get('content-range') || '');
+    const bytes = range ? Number(range[1]) : r.status === 200 ? Number(r.headers.get('content-length')) || buf.length : null;
+    return { ...c, ok: true, width: size.width, height: size.height, format: size.type, bytes, components: size.type === 'jpeg' ? jpegComponents(buf) : null, cors: r.headers.get('access-control-allow-origin') === '*' };
   } catch (e) { return { ...c, ok: false, why: e.name === 'AbortError' ? 'timed out' : String(e.message || e) }; }
   finally { clearTimeout(t); }
 }
@@ -112,37 +196,99 @@ export function usable(c, { minWidth = 1600 } = {}) {
   return { ok: true };
 }
 
-// Indexes match all words, so a precise shot description often finds nothing. Search the full description
-// first, then drop words from the end until there are enough candidates (the art direction happens by eye).
+// Words that describe the look, not the subject: indexes match them literally and find nothing.
+const STOP = new Set('a an the of and or with in on at for to from by into over under near its their this that is are very some few close up closeup close-up shot photo photograph image picture view detail details beautiful stunning moody dramatic cinematic editorial minimal minimalist aesthetic atmospheric warm cool soft hard light lit dark bright golden hour high quality hd 4k 8k background texture style vibe mood feel premium luxury elegant'.split(' '));
+const MODIFIER = new Set('hot cold warm old new big small tiny large huge red orange yellow green blue purple pink brown black white grey gray dark pale raw wet dry low high top long short young antique vintage modern traditional handmade wooden glass metal steel stone'.split(' '));
+const singular = (w) => /ies$/.test(w) && w.length > 4 ? `${w.slice(0, -3)}y` : /(ss|us|is)$/.test(w) ? w : /(ch|sh|x|z|ss)es$/.test(w) ? w.slice(0, -2) : /s$/.test(w) && w.length > 3 ? w.slice(0, -1) : w;
+// Search variants from most to least precise: the subject words, then dropping words from the end, then
+// subject + setting (first and last word), then the subject alone; each also in singular. Capped at max.
+export function queryVariants(q, { max = 6 } = {}) {
+  const raw = String(q || '').toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/).filter(Boolean);
+  const words = raw.filter((w) => !STOP.has(w));
+  const base = words.length ? words : raw;
+  const out = [];
+  const add = (ws) => { const v = ws.join(' ').trim(); if (v && !out.includes(v)) out.push(v); };
+  add(base);
+  const sing = base.map(singular); add(sing);
+  const drops = []; for (let n = base.length - 1; n >= 2; n--) drops.push(sing.slice(0, n));
+  // The last two always make the cut: subject + setting, then the subject alone.
+  const tail = [];
+  // (A first word that is a modifier, "hot air balloon", "old mill", is not the subject: skip those.)
+  const mod = MODIFIER.has(sing[0]);
+  if (base.length > 2 && !mod) tail.push([sing[0], sing[sing.length - 1]].join(' '));
+  if (base.length > 1 && !mod) tail.push(sing[0]);
+  for (const d of drops) { if (out.length + tail.filter((t) => !out.includes(t)).length >= max) break; add(d); }
+  for (const t of tail) add(t.split(' '));
+  return out.slice(0, max);
+}
+
+// Words in a title, description or date that mark a historic scan, not a photograph of today.
+const HISTORIC = /\b(scan(ned)?|postcard|engraving|lithograph|etching|woodcut|plate \d|plate [ivx]+|archive|archival|negative|glass plate|daguerreotype|black and white|b&w|monochrome|sepia|illustration|drawing|painting|map of|catalogue|catalog)\b|\b1[5-8]\d\d\b|\b19[0-6]\d\b/i;
+// Quality of a verified candidate: higher is better. Each term is explained in notes for the CLI.
+export function quality(c, { minWidth = 1600, orientation } = {}) {
+  const notes = []; let score = 0;
+  const w = c.width || 0, h = c.height || 0, long = Math.max(w, h), short = Math.min(w, h);
+  // Resolution: credit up to 2× what is needed, nothing beyond (bigger is only heavier).
+  score += Math.min(2, w / Math.max(1, minWidth)) * 2;
+  if (c.components === 1) { score -= 3; notes.push('greyscale'); }
+  const text = `${c.title || ''} ${c.description || ''} ${c.date || ''} ${c.url || ''}`;
+  if (HISTORIC.test(text)) { score -= 2.5; notes.push('historic scan'); }
+  const ar = short ? long / short : 9;
+  if (ar > 2.4) { score -= 2; notes.push(`extreme aspect ${ar.toFixed(1)}:1`); }
+  if (orientation && w && h) { if (fits(c, orientation)) score += 1.5; else { score -= 1.5; notes.push(`not ${orientation}`); } }
+  if (c.bytes && c.bytes > HEAVY_BYTES) { score -= Math.min(2, c.bytes / HEAVY_BYTES - 1 + 0.5); notes.push(`heavy ${(c.bytes / 1048576).toFixed(1)} MB`); }
+  if (c.cors) score += 0.25;
+  return { score: Math.round(score * 100) / 100, notes };
+}
+
+// Indexes match all words, so a precise shot description often finds nothing. Try the query variants in
+// order until there are enough candidates, then rank everything found by quality (the art direction
+// still happens by eye on the contact sheet).
 export async function searchPhotos(q, opts = {}) {
-  const words = String(q).trim().split(/\s+/); const limit = opts.limit ?? 12;
-  let merged = null;
-  for (let n = words.length; n >= Math.min(2, words.length); n--) {
-    const r = await searchPhotosOnce(words.slice(0, n).join(' '), opts);
-    if (!merged) merged = r; else {
-      const seen = new Set(merged.candidates.map((c) => urlKey(c.url)));
-      merged.candidates.push(...r.candidates.filter((c) => !seen.has(urlKey(c.url))).map((c) => ({ ...c, broadened: words.slice(0, n).join(' ') })));
-      merged.rejected.push(...r.rejected); merged.errors.push(...r.errors);
-    }
+  const limit = opts.limit ?? 12; const variants = queryVariants(q);
+  const merged = { query: q, variants: [], candidates: [], rejected: [], errors: [] };
+  const seen = new Set(), seenRej = new Set();
+  for (const [i, v] of variants.entries()) {
+    const r = await searchPhotosOnce(v, opts);
+    merged.variants.push({ q: v, found: r.candidates.length });
+    for (const c of r.candidates) { const k = urlKey(c.url); if (seen.has(k)) continue; seen.add(k); merged.candidates.push(i ? { ...c, broadened: v } : c); }
+    for (const x of r.rejected) { const k = urlKey(x.url); if (seen.has(k) || seenRej.has(k)) continue; seenRej.add(k); merged.rejected.push(x); }
+    for (const e of r.errors) if (!merged.errors.includes(e)) merged.errors.push(e);
     if (merged.candidates.length >= Math.ceil(limit / 2)) break;
   }
-  merged.query = q; merged.candidates = merged.candidates.slice(0, limit);
+  // Rank: quality first; candidates from a broader query lose a little against an exact match.
+  const rank = (c) => c.quality.score - (c.broadened ? 0.75 : 0);
+  merged.candidates = merged.candidates.map((c, i) => ({ c, i })).sort((a, b) => rank(b.c) - rank(a.c) || a.i - b.i).map((x) => x.c).slice(0, limit);
   return merged;
 }
 async function searchPhotosOnce(q, { sources = ['openverse', 'commons'], limit = 12, minWidth = 1600, orientation, fetchFn = fetch, verifyFn = verify } = {}) {
   const want = Math.max(limit * 2, 16); const errors = [];
+  const width = snapWidth(minWidth);
   const lists = await Promise.all(sources.map(async (s) => {
-    try { return s === 'openverse' ? await searchOpenverse(q, { limit: want, orientation, fetchFn }) : s === 'commons' ? await searchCommons(q, { limit: want, width: minWidth > 1920 ? 2560 : 1920, fetchFn }) : []; }
-    catch (e) { errors.push(`${s}: ${e.message}`); return []; }
+    try {
+      if (s === 'openverse') return await searchOpenverse(q, { limit: want, orientation, fetchFn });
+      if (s === 'commons') return await searchCommons(q, { limit: want, width, fetchFn });
+      if (s === 'unsplash') return await searchUnsplash(q, { limit: want, orientation, width, fetchFn });
+      if (s === 'pexels') return await searchPexels(q, { limit: want, orientation, width, fetchFn });
+      errors.push(`${s}: unknown source`); return [];
+    } catch (e) { errors.push(`${s}: ${e.message}`); return []; }
   }));
   // Interleave the sources so one does not crowd out the other.
   const all = [], seen = new Set();
-  for (let i = 0; i < want; i++) for (const l of lists) { const c = l[i]; if (!c || seen.has(urlKey(c.url))) continue; seen.add(urlKey(c.url)); all.push(c); }
+  for (let i = 0; i < want; i++) for (const l of lists) { const c = l[i]; if (!c || !allowed(c) || seen.has(urlKey(c.url))) continue; seen.add(urlKey(c.url)); all.push(c); }
+  // A Commons original much wider than needed (often reached through Openverse): use the standard thumbnail.
+  const thin = (c) => { const t = commonsThumb(c.url, width); return t !== c.url ? { ...c, url: t, original: c.original || c.url } : c; };
+  for (const [i, c] of all.entries()) if (c.claimed?.width > width) all[i] = thin(c);
   const checked = [];
-  for (let i = 0; i < all.length; i += 6) checked.push(...await Promise.all(all.slice(i, i + 6).map((c) => verifyFn(c, { fetchFn }))));
+  for (let i = 0; i < all.length; i += 6) checked.push(...await Promise.all(all.slice(i, i + 6).map(async (c) => {
+    const v = await verifyFn(c, { fetchFn });
+    // Too heavy and wider than needed: try the thumbnail once, keep it when it loads and is big enough.
+    if (v.ok && v.bytes > HEAVY_BYTES && v.width > width) { const t = thin(c); if (t.url !== c.url) { const tv = await verifyFn(t, { fetchFn }); if (tv.ok && tv.width >= Math.min(width, v.width)) return tv; } }
+    return v;
+  })));
   const out = checked.map((c) => ({ ...c, verdict: usable(c, { minWidth }) }));
-  const good = out.filter((c) => c.verdict.ok);
-  if (orientation) good.sort((a, b) => Number(fits(b, orientation)) - Number(fits(a, orientation)));
+  const good = out.filter((c) => c.verdict.ok).map((c) => ({ ...c, quality: quality(c, { minWidth, orientation }) }));
+  good.sort((a, b) => b.quality.score - a.quality.score);
   return { query: q, candidates: good.slice(0, limit), rejected: out.filter((c) => !c.verdict.ok).map((c) => ({ id: c.id, url: c.url, why: c.verdict.why })), errors };
 }
 const fits = (c, o) => o === 'landscape' ? c.width > c.height * 1.15 : o === 'portrait' ? c.height > c.width * 1.1 : true;
@@ -203,7 +349,7 @@ export async function search3d(kind, q, { limit = 8, res = '1k', fetchFn = fetch
 
 // ---- Credits: the manifest and the snippet ----
 export function creditLine(a) {
-  return `${a.title ? `"${a.title}"` : 'Untitled'} by ${a.creator || 'unknown'}, ${a.licence}${a.source ? `, via ${a.provider === 'openverse' ? `Openverse / ${a.source}` : a.provider === 'commons' ? 'Wikimedia Commons' : a.provider}` : a.provider ? `, via ${a.provider}` : ''}${a.page ? ` (${a.page})` : ''}`;
+  return `${a.title ? `"${a.title}"` : 'Untitled'} by ${a.creator || 'unknown'}, ${a.licence}${a.source ? `, via ${a.provider === 'openverse' ? `Openverse / ${a.source}` : a.provider === 'commons' ? 'Wikimedia Commons' : a.provider === 'unsplash' ? 'Unsplash' : a.provider === 'pexels' ? 'Pexels' : a.provider}` : a.provider ? `, via ${a.provider}` : ''}${a.page ? ` (${a.page})` : ''}`;
 }
 export function snippet(a) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/--/g, '—');

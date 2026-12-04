@@ -3,6 +3,7 @@
 //
 //   node evals/judge-look.mjs <file|url> --out <dir> [--sizes desktop,laptop,phone] [--steps 10] [--no-opening]
 //   node evals/judge-look.mjs <file|url> --out <dir> --do <steps.json> [--sizes phone] [--tag task]
+//   add --fast to force fast mode, --no-fast to keep full detail on a WebGL page
 //
 // Per size (desktop 1440×900, laptop 1024×768, phone 390×844):
 //   opening  viewport frames at 0, 0.3, 0.7, 1.2, 2, 3.5 and 5 s after load (is there an opening, does it jump, is it blank)
@@ -16,6 +17,10 @@
 //   {"scroll": 1200} or {"scroll": "Prices"}   scroll to a y or to the element with that text
 //   {"wait": 800}  {"shot": "after picking a night"}   {"key": "Enter"}
 // Prints a line per sheet; the judge opens the PNGs. Errors thrown by the page are listed in the controls file.
+// --fast (automatic when the page draws WebGL and Chrome renders it in software, SwiftShader: a 3D page then
+// took minutes per size): renders at half the pixels (same CSS layout, deviceScaleFactor 0.5), four opening
+// frames, at most 6 scroll steps and shorter waits. --no-fast turns the automatic switch off.
+// Sheets are capped at about 7000 px tall: frames shrink to fit rather than produce an image too big to read.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -25,6 +30,19 @@ import { composeSheet } from './lib/shoot.mjs';
 
 export const SIZES = { desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, phone: { width: 390, height: 844, mobile: true } };
 export const OPENING_MS = [0, 300, 700, 1200, 2000, 3500, 5000];
+export const FAST = { scale: 0.5, openingMs: [0, 700, 2000, 5000], maxSteps: 6, subSteps: 3, subWaitMs: 80, settleMs: 450 };
+export const SHEET_MAX_H = 7000;
+// Records whether the page asks for a WebGL context (installed before any page script runs).
+const WEBGL_HOOK = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/i.test(String(t))) window.__jlWebgl = true; return g.call(this, t, ...a); };
+  if (window.OffscreenCanvas) { const o = OffscreenCanvas.prototype.getContext; OffscreenCanvas.prototype.getContext = function (t, ...a) { if (/webgl/i.test(String(t))) window.__jlWebgl = true; return o.call(this, t, ...a); }; } })()`;
+const RENDERER = `(() => { try { const gl = document.createElement('canvas').getContext('webgl'); if (!gl) return 'none'; const d = gl.getExtension('WEBGL_debug_renderer_info'); return String(d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch { return 'none'; } })()`;
+export const isSoftwareGl = (renderer) => /swiftshader|llvmpipe|software|softpipe/i.test(String(renderer || ''));
+// Frame width for a sheet so it stays under maxH: rows × (frame height + caption) per group.
+export function sheetFrameWidth({ w, cols, vp, groups, maxH = SHEET_MAX_H }) {
+  const est = (fw) => 40 + groups.reduce((s, n) => s + 30 + Math.ceil(n / cols) * (Math.round((fw * vp.height) / vp.width) + 26), 0);
+  let fw = w; while (fw > 160 && est(fw) > maxH) fw -= 10;
+  return fw;
+}
 const CLICKABLE = 'button,a[href],[role=button],[role=tab],[role=option],[role=radio],[role=checkbox],input,select,textarea,summary,label,[onclick],[tabindex]:not([tabindex="-1"])';
 
 // Find a visible element by "css:<selector>" or by its text (shortest visible match wins); returns its centre.
@@ -43,8 +61,8 @@ const CONTROLS = `(() => { const out = []; for (const e of document.querySelecto
   const text = (e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.getAttribute('title') || '').replace(/\\s+/g, ' ').trim().slice(0, 60);
   out.push({ tag: e.tagName.toLowerCase(), text, y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) }); if (out.length >= 80) break; } return out; })()`;
 
-async function setSize(page, vp) {
-  await page.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: !!vp.mobile });
+async function setSize(page, vp, scale = 1) {
+  await page.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: scale, mobile: !!vp.mobile });
   if (vp.mobile) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true }).catch(() => {});
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
 }
@@ -53,11 +71,12 @@ async function click(page, x, y) {
   for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
 }
 
-async function open(browser, url, vp) {
+async function open(browser, url, vp, scale = 1) {
   const page = await browser.newPage();
   const errors = [];
   page.onEvent('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description?.split('\n')[0] || p.exceptionDetails?.text));
-  await setSize(page, vp);
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: WEBGL_HOOK }).catch(() => {});
+  await setSize(page, vp, scale);
   const t0 = Date.now();
   await page.goto(url, { until: 'dom', timeoutMs: 45000 }).catch(() => {});
   return { page, errors, t0 };
@@ -65,22 +84,31 @@ async function open(browser, url, vp) {
 
 // One sheet: rows of frames with captions, screenshotted as one PNG (no image library needed).
 async function sheet(browser, frames, path, { title, vp }) {
-  const w = vp.mobile ? 260 : vp.width >= 1440 ? 470 : 400; const cols = vp.mobile ? 7 : vp.width >= 1440 ? 4 : 5;
+  const cols = vp.mobile ? 7 : vp.width >= 1440 ? 4 : 5;
+  const w = sheetFrameWidth({ w: vp.mobile ? 260 : vp.width >= 1440 ? 470 : 400, cols, vp, groups: frames.map((g) => g.items.length) });
   const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#2a2a28;color:#eee;font:13px system-ui;padding:12px}h1{font-size:15px;margin:0 0 10px}h2{font-size:12px;margin:14px 0 6px;color:#bbb;font-weight:500}.g{display:grid;grid-template-columns:repeat(${cols},${w}px);gap:8px}figure{margin:0}img{width:${w}px;display:block;border:1px solid #555}figcaption{font-size:11px;color:#aaa;padding:2px 0}</style><h1>${title}</h1>${frames.map((g) => `<h2>${g.label}</h2><div class=g>${g.items.map((f) => `<figure><img src="${f.src}"><figcaption>${f.cap}</figcaption></figure>`).join('')}</div>`).join('')}`;
   const tmp = join(tmpdir(), `judge-look-${process.pid}-${Date.now()}.html`); writeFileSync(tmp, html);
   return composeSheet(browser, tmp, path, { width: cols * (w + 8) + 24 });
 }
 
-export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone'], steps = 10, opening = true, task = null, tag = 'look' } = {}) {
+// fast: true, false or 'auto' (on once the page asks for WebGL and Chrome's WebGL is software).
+export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone'], steps = 10, opening = true, task = null, tag = 'look', fast = 'auto' } = {}) {
   mkdirSync(out, { recursive: true });
   const url = toUrl(target); const browser = await launch(); const done = [];
+  let on = fast === true; let software = null;
   try {
     for (const size of sizes) {
       const vp = SIZES[size]; if (!vp) throw new Error(`unknown size ${size} (desktop, laptop, phone)`);
-      const { page, errors, t0 } = await open(browser, url, vp); const groups = [];
+      const { page, errors, t0 } = await open(browser, url, vp, on ? FAST.scale : 1); const groups = [];
+      // Decide once: does the page draw WebGL, and is Chrome's WebGL software? Then the rest goes fast.
+      const decide = async () => {
+        if (on || fast !== 'auto') return;
+        if (software === null) software = isSoftwareGl(await page.eval(RENDERER).catch(() => ''));
+        if (software && await page.eval('!!window.__jlWebgl').catch(() => false)) { on = true; console.log(`fast mode: WebGL in software rendering; half-resolution frames, fewer steps (${size} on)`); await setSize(page, vp, FAST.scale); }
+      };
       try {
         if (task) {
-          await sleep(1500); const items = [{ src: await shot(page), cap: '0 · loaded' }]; let n = 0;
+          await sleep(1500); await decide(); const items = [{ src: await shot(page), cap: '0 · loaded' }]; let n = 0;
           for (const st of task) {
             n++; let cap = '';
             if (st.click) { const f = await page.eval(FIND(st.click)); if (!f) cap = `click "${st.click}": NOT FOUND`; else { await sleep(150); await click(page, f.x, f.y); cap = `click ${f.tag} "${f.text}"`; } await sleep(st.after ?? 700); }
@@ -94,15 +122,17 @@ export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone']
         } else {
           if (opening) {
             const items = [];
-            for (const ms of OPENING_MS) { const wait = t0 + ms - Date.now(); if (wait > 0) await sleep(wait); items.push({ src: await shot(page), cap: `${(ms / 1000).toFixed(1)} s` }); }
+            for (const ms of (on ? FAST.openingMs : OPENING_MS)) { const wait = t0 + ms - Date.now(); if (wait > 0) await sleep(wait); items.push({ src: await shot(page), cap: `${(ms / 1000).toFixed(1)} s` }); }
             groups.push({ label: 'Opening (viewport, time after load)', items });
-          } else await sleep(1500);
+          } else await sleep(on ? 900 : 1500);
+          await decide();
           const H = await page.eval('Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0) - innerHeight');
-          const items = []; let prev = 0; const n = H > 8 ? steps : 0;
+          const items = []; let prev = 0; const n = H > 8 ? (on ? Math.min(steps, FAST.maxSteps) : steps) : 0;
+          const sub = on ? FAST.subSteps : 6;
           for (let i = 0; i <= n; i++) {
             const y = n ? Math.round((H * i) / n) : 0;
-            for (let k = 1; k <= 6; k++) { await page.eval(`window.scrollTo({top:${Math.round(prev + ((y - prev) * k) / 6)},behavior:'instant'})`); await sleep(110); }
-            prev = y; await sleep(800);
+            for (let k = 1; k <= sub; k++) { await page.eval(`window.scrollTo({top:${Math.round(prev + ((y - prev) * k) / sub)},behavior:'instant'})`); await sleep(on ? FAST.subWaitMs : 110); }
+            prev = y; await sleep(on ? FAST.settleMs : 800);
             const src = await shot(page);
             if (items.length && items.at(-1).src === src) items.at(-1).cap += `, same at ${y}`; else items.push({ src, cap: `${i} · y ${y} of ${Math.max(0, H)} (${H > 0 ? Math.round((y / H) * 100) : 100}%)` });
           }
@@ -111,7 +141,7 @@ export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone']
           writeFileSync(join(out, `${tag}-${size}-controls.json`), `${JSON.stringify({ size, pageHeight: H + vp.height, errors, controls: await page.eval(CONTROLS) }, null, 2)}\n`);
         }
         const p = join(out, `${tag}-${size}.png`);
-        await sheet(browser, groups, p, { title: `${tag} · ${size} ${vp.width}×${vp.height}`, vp });
+        await sheet(browser, groups, p, { title: `${tag} · ${size} ${vp.width}×${vp.height}${on ? ' · fast (half-resolution frames)' : ''}`, vp });
         done.push(p); console.log(`${p}${errors.length ? `  (page errors: ${errors.length})` : ''}`);
       } finally { await page.close?.().catch(() => {}); }
     }
@@ -120,9 +150,9 @@ export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone']
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { flags, positionals: [target] } = parseArgs(process.argv.slice(2), { string: ['out', 'sizes', 'steps', 'do', 'tag'], boolean: ['no-opening'] });
-  if (!target || !flags.out) { console.error('Usage: node evals/judge-look.mjs <file|url> --out <dir> [--sizes desktop,laptop,phone] [--steps 10] [--no-opening] [--do steps.json] [--tag t]'); process.exit(2); }
+  const { flags, positionals: [target] } = parseArgs(process.argv.slice(2), { string: ['out', 'sizes', 'steps', 'do', 'tag'], boolean: ['no-opening', 'fast', 'no-fast'] });
+  if (!target || !flags.out) { console.error('Usage: node evals/judge-look.mjs <file|url> --out <dir> [--sizes desktop,laptop,phone] [--steps 10] [--no-opening] [--do steps.json] [--tag t] [--fast | --no-fast]'); process.exit(2); }
   const task = flags.do ? JSON.parse(readFileSync(resolve(flags.do), 'utf8')) : null;
-  look(target, { out: resolve(flags.out), sizes: (flags.sizes || (task ? 'phone,desktop' : 'desktop,laptop,phone')).split(','), steps: Number(flags.steps || 10), opening: !flags['no-opening'], task, tag: flags.tag || (task ? 'task' : 'look') })
+  look(target, { out: resolve(flags.out), sizes: (flags.sizes || (task ? 'phone,desktop' : 'desktop,laptop,phone')).split(','), steps: Number(flags.steps || 10), opening: !flags['no-opening'], task, tag: flags.tag || (task ? 'task' : 'look'), fast: flags.fast ? true : flags['no-fast'] ? false : 'auto' })
     .catch((e) => { console.error(e.message); process.exit(1); });
 }

@@ -25,7 +25,7 @@ Pin the exact version in the URL (never `@latest`); a page must render the same 
 
 ## Real fonts
 
-Google Fonts (`https://fonts.googleapis.com/css2?family=…&display=swap`) and Fontshare (`https://api.fontshare.com/v2/css?f[]=satoshi@400,700&f[]=gambetta@400i&display=swap`, free for commercial use, no key) both serve real families by URL. Fontshare adds faces Google lacks (Satoshi, General Sans, Cabinet Grotesk, Clash Display, Gambetta, Zodiak, Erode, Sentient, Switzer, Boska, Tanker, Ranade). The overused-font lint still applies: a face is chosen for this brand (style.md), not because it is free and familiar. Load only the weights used.
+Google Fonts (`https://fonts.googleapis.com/css2?family=…&display=swap`) and Fontshare (one family per `<link>`: `https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap`, then `https://api.fontshare.com/v2/css?f[]=gambetta@401&display=swap` for its italic; free for commercial use, no key) both serve real families by URL. Fontshare adds faces Google lacks (Satoshi, General Sans, Cabinet Grotesk, Clash Display, Gambetta, Zodiak, Erode, Sentient, Switzer, Boska, Tanker, Ranade). The overused-font lint still applies: a face is chosen for this brand (style.md), not because it is free and familiar. Load only the weights used. Fontshare quirks, seen in round 9: a request with two `f[]=` families silently drops or swaps families, `400i` is not an italic code (italic is the weight + 1: `401`, `501`), and a request can answer with other families than asked; so request one family per link, and check the CSS names the family you asked for (`curl -g '<url>' | grep font-family`, `-g` because of the brackets). The lint flags a multi-family or `400i` Fontshare URL.
 
 ## Real 3D materials
 

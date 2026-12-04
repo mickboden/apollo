@@ -585,3 +585,11 @@ Instead: Reject dim, low-detail and dated photos before building, never show one
 Why: Stutter in the first two seconds is the first impression; heavy canvas, shader or audio set-up landing while the opening plays reads as cheap. Round 6's synth page, the round's best: "a little laggy in the opening".
 
 Instead: Start on a still poster frame, ramp effects in once idle, and move set-up out of the opening (three-d.md, "A smooth opening"). `cli.mjs motion --opening` fails `opening-jank` at laptop budget (CPU 4× slower, DPR 2).
+
+### fontshare-multi-family
+
+**Fontshare request with several families or an 'i' weight** · fail · checked by lint
+
+Why: Fontshare's CSS API silently drops or swaps families when one URL asks for two (`f[]=a&f[]=b`), and `400i` is not an italic code (italic is weight + 1: `401`). The page falls back to a system face and nobody notices until the rater sees the wrong type.
+
+Instead: One family per `<link>`, italics as `401` / `501`, and check the URL answers with `curl -g` before building (libraries.md, Fontshare).

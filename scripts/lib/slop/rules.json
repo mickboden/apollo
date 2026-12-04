@@ -710,5 +710,17 @@
     "why": "Stutter in the first two seconds is the first impression; heavy canvas, shader or audio set-up landing while the opening plays reads as cheap.",
     "detect": "critic",
     "severity": "fail"
+  },
+  {
+    "id": "fontshare-multi-family",
+    "title": "Fontshare request with several families or an 'i' weight",
+    "why": "Fontshare's CSS API silently drops or swaps families when one URL asks for two (f[]=a&f[]=b), and '400i' is not an italic code (italic is weight + 1: 401). The page then falls back to a system face without anyone noticing. One family per <link>, italics as 401/501 (libraries.md).",
+    "detect": "lint",
+    "severity": "fail",
+    "matcher": {
+      "kind": "regex",
+      "pattern": "api\\.fontshare\\.com/v2/css\\?[^\"'\\s)]*(f(\\[\\]|%5B%5D)=[^\"'\\s)&]*&(amp;)?[^\"'\\s)]*f(\\[\\]|%5B%5D)=|@[0-9,]*[0-9]i\\b)",
+      "scope": "any"
+    }
   }
 ]

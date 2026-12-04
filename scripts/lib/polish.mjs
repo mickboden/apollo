@@ -21,39 +21,57 @@ const score = (v) => { const n = Number(v); if (!Number.isFinite(n) || n < 1 || 
 const flawList = (f) => (Array.isArray(f) ? f : String(f || '').split('|')).map((x) => String(x).trim()).filter(Boolean);
 
 // Best-of-3: candidates with judge (and critic-bar) scores; the pick is the best unless overridden with a reason.
-export function recordFirst(dir, { candidates, scores, bar = [], pick, reason, now = Date.now() }) {
+// motion / material: the pick judge's scores for each direction's proof (the core motion running, the real
+// material at full size). A direction counts as the lowest of its score, motion + 1 and material + 1: round 9
+// picked on the first frame and every page then stalled at 3 on a weak core motion or a drawn material.
+export function recordFirst(dir, { candidates, scores, bar = [], motion = [], material = [], pick, reason, now = Date.now() }) {
   const files = candidates.map((c) => String(c).trim()).filter(Boolean); const sc = scores.map(score); const br = bar.map(score);
+  const mo = motion.map(score); const ma = material.map(score);
+  if (mo.length && mo.length !== files.length) throw new PolishError('one motion score per candidate (--motion), or none');
+  if (ma.length && ma.length !== files.length) throw new PolishError('one material score per candidate (--material), or none');
   if (files.length < 3) throw new PolishError('best-of-3 needs three distinct first screens (--candidates a,b,c)');
   if (sc.length !== files.length) throw new PolishError('one judge score per candidate (--scores)');
   if (br.length && br.length !== files.length) throw new PolishError('one critic-bar score per candidate (--bar), or none');
   const hashes = files.map((f) => (existsSync(f) ? hashOf(f) : null));
   if (hashes.some((h) => !h)) throw new PolishError(`missing candidate file: ${files[hashes.indexOf(null)]}`);
   if (new Set(hashes).size < files.length) throw new PolishError('two candidates are the same file: the three directions must be distinct');
-  const total = sc.map((s, i) => s + (br[i] ?? s));
+  const capped = sc.map((s, i) => Math.min(s, mo.length ? mo[i] + 1 : 7, ma.length ? ma[i] + 1 : 7));
+  const total = capped.map((s, i) => s + (br[i] ?? s));
   const best = total.indexOf(Math.max(...total));
   const chosen = pick == null ? best : files.findIndex((f) => f === pick || basename(f) === pick || String(files.indexOf(f) + 1) === String(pick));
   if (chosen < 0) throw new PolishError(`--pick ${pick} is not one of the candidates`);
   const overridden = chosen !== best && total[chosen] < total[best];
   if (overridden && !String(reason || '').trim()) throw new PolishError(`the judge and critic-bar prefer ${basename(files[best])} (${total[best]}) over ${basename(files[chosen])} (${total[chosen]}): an override needs --reason`);
   const s = readPolish(dir); s.started ??= now;
-  s.first = { at: now, candidates: files.map((f, i) => ({ file: f, judge: sc[i], bar: br[i] ?? null })), best, chosen, overridden, reason: overridden ? reason : null };
+  s.first = { at: now, candidates: files.map((f, i) => ({ file: f, judge: sc[i], counted: capped[i], motion: mo[i] ?? null, material: ma[i] ?? null, bar: br[i] ?? null })), best, chosen, overridden, reason: overridden ? reason : null };
   return save(dir, s);
 }
 
 // One polish loop: snapshot the page with its judge score and top flaws.
-export function recordVersion(dir, { file, score: sc, flaws, note, now = Date.now() }) {
+// hardFail: the hard gates (flow, mount, scroll, render, imagery) this snapshot fails; such a snapshot is never
+// the one handed over, whatever the judge scored it.
+export function recordVersion(dir, { file, score: sc, flaws, note, hardFail = [], now = Date.now() }) {
   if (!file || !existsSync(file)) throw new PolishError(`--file ${file} not found`);
   const n = score(sc); const fl = flawList(flaws);
   if (fl.length < 3 && n < TARGET) throw new PolishError('give the judge\'s top three flaws (--flaws "a|b|c"): the next loop targets them');
   const s = readPolish(dir); s.started ??= now;
   const v = s.versions.length + 1; mkdirSync(snapDir(dir), { recursive: true });
   const snap = join(snapDir(dir), `v${v}-${basename(file)}`); copyFileSync(file, snap);
-  s.versions.push({ v, at: now, file: resolve(file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null });
+  const hf = (Array.isArray(hardFail) ? hardFail : String(hardFail || '').split(',')).map((x) => String(x).trim()).filter((x) => x && x !== 'none');
+  s.versions.push({ v, at: now, file: resolve(file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null, hardFail: hf });
   save(dir, s);
   return { state: s, findings: loopFindings(s) };
 }
 
-export const bestVersion = (s) => s.versions.reduce((b, v) => (!b || v.score > b.score ? v : b), null);
+// The best snapshot: highest judge score among the snapshots that pass the hard gates; on a tie the newest one
+// (a later loop at the same score has fixed named defects). Round 9: every loop tied at 3 and the old rule
+// (earliest wins) pointed six arms at a v1 with known overlap and contrast bugs. If every snapshot fails a hard
+// gate, the best of them is returned and verify fails.
+const passes = (v) => !(v.hardFail && v.hardFail.length);
+export const bestVersion = (s) => {
+  const pool = s.versions.some(passes) ? s.versions.filter(passes) : s.versions;
+  return pool.reduce((b, v) => (!b || v.score >= b.score ? v : b), null);
+};
 
 // What the latest record means for the loop.
 export function loopFindings(s) {
@@ -73,7 +91,8 @@ export function restoreBest(dir, { file }) {
   copyFileSync(b.snap, file || b.file); return b;
 }
 
-// Before hand-over: the file is the best snapshot (or an equal-scoring later one), never a fallen version.
+// Before hand-over: the file is the best snapshot (or an equal-scoring one), never a fallen version and never one
+// that fails a hard gate.
 export function verifyPolish(dir, { file }) {
   const s = readPolish(dir); const out = [];
   if (!s.versions.length) return [{ rule: 'no-polish-record', detail: 'no judged versions recorded: run the self-judge and `cli.mjs polish record` before hand-over' }];
@@ -81,6 +100,7 @@ export function verifyPolish(dir, { file }) {
   if (!existsSync(target)) return [{ rule: 'missing-file', detail: `${target} not found` }];
   const h = hashOf(target); const match = s.versions.filter((v) => v.hash === h);
   if (!match.length) out.push({ rule: 'unjudged-changes', detail: `${basename(target)} differs from every judged snapshot: judge it and record it, or restore v${best.v}` });
+  else if (match.every((v) => !passes(v))) out.push({ rule: 'hard-gate-failed', detail: `${basename(target)} is v${match[match.length - 1].v}, which fails ${match[match.length - 1].hardFail.join(', ')}: fix it and record again${passes(best) ? `, or restore v${best.v}` : ''}` });
   else if (Math.max(...match.map((v) => v.score)) < best.score) out.push({ rule: 'not-best', detail: `${basename(target)} is v${match[match.length - 1].v} (${match[match.length - 1].score}) but v${best.v} scored ${best.score}: restore it (\`cli.mjs polish restore\`)` });
   return out;
 }

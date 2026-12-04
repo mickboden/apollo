@@ -2,29 +2,30 @@ import { parseArgs } from '../args.mjs';
 import { recordFirst, recordVersion, restoreBest, verifyPolish, readPolish, summary, PolishError, TARGET } from '../polish.mjs';
 
 const USAGE = `Usage:
-  polish first --candidates a.html,b.html,c.html --scores 3,4,2 [--bar 3,4,3] [--pick b.html --reason "<why the Director overrides>"]
-  polish record --file out/index.html --score <1-7> --flaws "top flaw|second|third" [--note "<what this loop changed>"]
+  polish first --candidates a.html,b.html,c.html --scores 3,4,2 [--motion 2,4,3 --material 3,3,2] [--bar 3,4,3] [--pick b.html --reason "<why the Director overrides>"]
+  polish record --file out/index.html --score <1-7> --flaws "top flaw|second|third" [--note "<what this loop changed>"] [--hard-fail mount,scroll | none]
   polish restore [--file out/index.html]      copy the best-scoring snapshot back
-  polish verify [--file out/index.html]       before hand-over: the file is the best judged snapshot
+  polish verify [--file out/index.html]       before hand-over: the file is the best judged snapshot that passes
+                                              the hard gates (ties go to the newest)
   polish show [--json]                        loops, scores, minutes per page
 All take [--project <dir>] (default: current folder). State lives in <project>/.design/polish.json.`;
 
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags;
-  try { ({ flags } = parseArgs(rest, { string: ['project', 'candidates', 'scores', 'bar', 'pick', 'reason', 'file', 'score', 'flaws', 'note'], boolean: ['json'] })); }
+  try { ({ flags } = parseArgs(rest, { string: ['project', 'candidates', 'scores', 'bar', 'motion', 'material', 'pick', 'reason', 'file', 'score', 'flaws', 'note', 'hard-fail'], boolean: ['json'] })); }
   catch (e) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
   const dir = flags.project || process.cwd();
   const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
   try {
     if (sub === 'first') {
-      const s = recordFirst(dir, { candidates: list(flags.candidates), scores: list(flags.scores), bar: list(flags.bar), pick: flags.pick, reason: flags.reason });
+      const s = recordFirst(dir, { candidates: list(flags.candidates), scores: list(flags.scores), bar: list(flags.bar), motion: list(flags.motion), material: list(flags.material), pick: flags.pick, reason: flags.reason });
       const f = s.first; console.log(`polish: best of ${f.candidates.length} → ${f.candidates[f.chosen].file}${f.overridden ? ` (Director override: ${f.reason})` : ''}`);
       return 0;
     }
     if (sub === 'record') {
-      const { state, findings } = recordVersion(dir, { file: flags.file, score: flags.score, flaws: flags.flaws, note: flags.note });
-      console.log(`polish: v${state.versions.length} recorded at ${flags.score}`);
+      const { state, findings } = recordVersion(dir, { file: flags.file, score: flags.score, flaws: flags.flaws, note: flags.note, hardFail: flags['hard-fail'] });
+      console.log(`polish: v${state.versions.length} recorded at ${flags.score}${state.versions.at(-1).hardFail.length ? ` (fails hard gates: ${state.versions.at(-1).hardFail.join(', ')})` : ''}`);
       for (const x of findings) console.log(`${x.pending ? 'NEXT' : 'FAIL'} ${x.rule}: ${x.detail}`);
       return findings.some((x) => !x.pending) ? 1 : 0;
     }

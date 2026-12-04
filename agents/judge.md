@@ -115,9 +115,13 @@ One note per case in the rater's blunt voice: **short, plain, direct, more negat
 
 `winner` is `A`, `B` or `tie`. `confidence` is `low`, `medium` or `high`: low when a page failed to load, a sheet was blank or the task could not be walked. `evidence` and `looked` are for the record, never shown as your note. `flags` lists anything that stopped you looking properly (a page that never loaded, a control that could not be found) or a page that named its maker.
 
-## Pick mode (best of 3 first screens)
+## Pick mode (best of 3 directions)
 
-When your brief gives **three first screens** of the same request (the Director's best-of-3), score each 1–7 on the same scale and hard rules, as if each were a finished page's opening: does it catch you in the first second, is the idea visible and carried out well, would the real photo or 3D object hold at full size, does the motion run. Prefer the one that would be the best page once finished over the one that is safest now; a stock layout done neatly is a 2 or 3, not a 4. Write `judge-pick.json`: `{ "scores": { "a": 3, "b": 4, "c": 2 }, "pick": "b", "why": "one line", "risks": { "b": "what could still sink it" } }`. Final message: the three scores and the pick, in two lines.
+When your brief gives **three directions** of the same request (the Director's best-of-3), each is a first screen **plus a short proof**: one or two screens of scroll (or a few seconds of animation) that run the core motion the request names (the take-apart, the pour, the flight, the press) with the real material (the photo, the 3D object, the type) at full size. Look at each with `judge-look.mjs` (opening frames and the scroll) and score three things per direction on the same 1–7 scale and hard rules:
+- **first** — the first screen as a finished page's opening: does it catch you in the first second, is the idea visible and carried out well.
+- **motion** — does the proof's motion run, whole, as the idea (not a crossfade, a still that slides, reveals only, or a motion that stops after the first screen). No proof, or a proof that just scrolls static panels, is a 2.
+- **material** — does the real photo, 3D object or drawn material hold at full size next to the rater's top tier (a 2D gradient blob, a code-built product that looks plastic, a flat cutout or a faded photo is a 2).
+The direction's **score** is the lowest of first, motion + 1 and material + 1: a great first frame cannot carry a direction whose motion or material will cap the page at 3. Round 9: every pick was decided on the first frame; every finished page then stalled at 3 because its core motion or material was weak, and no polish loop could fix that. Prefer the one that would be the best page once finished over the one that is safest now; a stock layout done neatly is a 2 or 3, not a 4. Write `judge-pick.json`: `{ "scores": { "a": 3, "b": 4, "c": 2 }, "first": { "a": 4, "b": 4, "c": 3 }, "motion": { "a": 2, "b": 4, "c": 2 }, "material": { "a": 3, "b": 3, "c": 1 }, "pick": "b", "why": "one line", "risks": { "b": "what could still sink it" } }`. Final message: the three scores and the pick, in two lines.
 
 ## Solo mode (the Director's self-judge)
 

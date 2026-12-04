@@ -1,0 +1,37 @@
+{
+  "seed": 8817,
+  "arms": [
+    "new",
+    "old"
+  ],
+  "sides": {
+    "r8-01-scroll-story": {
+      "A": "new",
+      "B": "old"
+    },
+    "r8-02-expressive-3d": {
+      "A": "old",
+      "B": "new"
+    },
+    "r8-03-poster-editorial": {
+      "A": "new",
+      "B": "old"
+    },
+    "r8-04-phone-app": {
+      "A": "new",
+      "B": "old"
+    },
+    "r8-05-dense-ui": {
+      "A": "old",
+      "B": "new"
+    },
+    "r8-06-painted": {
+      "A": "new",
+      "B": "old"
+    },
+    "r8-07-refine-sloppy": {
+      "A": "new",
+      "B": "old"
+    }
+  }
+}

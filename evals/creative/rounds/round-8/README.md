@@ -16,4 +16,8 @@ Each prompt.md is a casual request in the owner's voice plus the unattended prea
 
 ## Run
 
-Both arms ran unattended from the plugin snapshot of commit 2abf752 (the round-8 method, before the four 6 anchors were added to the top tier), one Apollo arm and one baseline arm per case, about 75 active minutes each. The blind rater (`--scale 7`, pre-filled by seven blind judges on the strict scale) is in the project files as `evals/rate-round8-selfeval.html`. Results, key and run metadata are committed only after the rater has rated.
+Both arms ran unattended from the plugin snapshot of commit 2abf752 (the round-8 method, before the four 6 anchors were added to the top tier), one Apollo arm and one baseline arm per case, about 75 active minutes each. The blind rater (`--scale 7`, pre-filled by seven blind judges on the strict scale) is in the project files as `evals/rate-round8-selfeval.html`. The rater has rated; key and run metadata are in `run/`.
+
+## Result
+
+Apollo 5 wins, 1 loss, 1 tie; both weak 0/7; shippable 0/7. Mean (1–7) Apollo 2.86, no Apollo 2.43 (0–1: 0.31 / 0.24). Per case, Apollo / none: r8-01 3/2, r8-02 2/3 (loss), r8-03 4/4 (tie), r8-04 3/2, r8-05 3/2, r8-06 2/2, r8-07 3/2. The pre-filling judge (strict v3) agreed on 5/7 winners and 7/7 both weak, score MAE 0.50, bias +0.07; critic-bar was within one point on every case (bias −0.14). The best Apollo page has been a 4 for two rounds (5 in round 6, a shipped 6-equivalent in round 4): the floor and the middle moved, the ceiling did not.

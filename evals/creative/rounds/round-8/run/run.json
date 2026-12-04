@@ -1,0 +1,10 @@
+{
+  "track": "creative",
+  "round": "round8",
+  "label": "round8-strict",
+  "casesDir": "evals/creative/rounds/round-8",
+  "cases": ["r8-01-scroll-story","r8-02-expressive-3d","r8-03-poster-editorial","r8-04-phone-app","r8-05-dense-ui","r8-06-painted","r8-07-refine-sloppy"],
+  "apollo": { "version": "0.1.0", "commit": "2abf752", "branch": "langdock/apollo-round-8-strict", "dirty": false },
+  "arms": { "new": "apollo (langdock/apollo-round-8-strict @ 2abf752: round-8 strict judge, mount gate, AI-patterns, self-judge)", "old": "baseline (no Apollo, no design skills)" },
+  "startedAt": "2026-12-04T12:30:41Z"
+}

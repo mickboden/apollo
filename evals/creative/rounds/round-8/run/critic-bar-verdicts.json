@@ -1,0 +1,290 @@
+{
+  "note": "Apollo arms only. critic-bar and the solo self-judge score on the rater 1-7 scale with the round-8 strict rules; pass only at 6 or 7. Committed after the owner rated.",
+  "criticBar": {
+    "r8-01-scroll-story": {
+      "lane": "New",
+      "final": {
+        "bar": "fail",
+        "score": 2,
+        "round": 2,
+        "gap": "the balloon the whole film carries is still a flat vector drawing, and it switches between two different drawings (striped at 05:44, a glowing teardrop at 05:53, striped again at 05:58), so lift-off reads as a swap of pictures, not the ground falling away"
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 2,
+          "gap": "flat vector balloon over gradient hills; lift jumped in one step; leftover clock/ghost balloon at film end",
+          "kind": "product-as-object"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 2,
+          "gap": "balloon still flat vector and switches between two drawings; ground drops within about one scroll step; film ends on an empty pale screen",
+          "kind": "product-as-object"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "half-done motion: the balloon never lifts or travels; it sits in the same spot while the sky crossfades behind it",
+          "the landing scene breaks: washed-out, nearly empty screen with the balloon a ghost; on phone the landing copy slid under the header (header now turns solid as the stage leaves)",
+          "the second half drops the story: plain timeline with tiny grey type and thumbnails, then a spreadsheet-like date list; the balloon reads as clean vector clipart"
+        ],
+        "note": "nice idea with the one balloon, but it never actually lifts. the scenes just crossfade, the landing screen is empty and the text hits the header on the phone, and after that it turns into a plain table. booking works.",
+        "history": [
+          3,
+          3
+        ]
+      },
+      "mount": "mount: renders after a hidden start and after a resize (direct 20% covered, hidden then shown 20%, phone to desktop 21%)",
+      "progressVerify": "exit 1: repeat-gap (same critic-bar gap twice; needs a method change). Overrides recorded: scroll x2 (sky behind captions; basket on the field-layer edge), self-judge 3, bar fail, repeat-gap (verify does not accept the repeat-gap override)"
+    },
+    "r8-02-expressive-3d": {
+      "lane": "New",
+      "final": {
+        "bar": "fail",
+        "score": 2,
+        "round": 2,
+        "gap": "the one sole carried through the scroll is the whole idea. It collides with copy or floats loose in nearly half the frames and has visible geometry faults up close, so the Oryzo-style 'one object, the camera moves around it' never lands."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 3,
+          "gap": "the sole doesn't look engineered: an over-tall slab of scalloped scales, with a seam and a loose tile at the toe",
+          "kind": "product-as-object"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 2,
+          "gap": "sole collides with copy / floats loose in ~44% of scroll frames; toe-plate notch, floating lugs; no upper",
+          "kind": "motion"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "text runs into the sole and slides under the header (no background), 'Reserve a Talus' clipped",
+          "opening lags: sole half off the top for ~0.7 s, ~1.8 s freeze measured (machine loaded)",
+          "only a sole, never the whole shoe"
+        ],
+        "note": "nice idea, the lattice sole in 3d is the right thing, but text keeps running into the sole and the header, the opening lags and you never see the actual shoe. phone feels empty and cropped.",
+        "history": [
+          3
+        ]
+      },
+      "mount": "mount: renders after a hidden start and after a resize",
+      "progressVerify": "exit 0; overrides recorded for flow1440, bar, self-judge, render"
+    },
+    "r8-03-poster-editorial": {
+      "lane": "New",
+      "final": {
+        "bar": "fail",
+        "score": 3,
+        "round": 1,
+        "gap": "The poster stops after the first screen: programme is even rows with flag thumbnails, centred pass card, three text columns; phone wordmark small."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 3,
+          "gap": "The poster stops after the first screen: programme is even rows with flag thumbnails, centred pass card, three text columns; phone wordmark small.",
+          "kind": "composition"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "The poster barely comes alive: one string of flags drops in, then the hero and night blocks just sit there",
+          "Nothing says silent film: harbour signal flags carry the whole page, so it reads as a sailing festival",
+          "Flags run straight across the FLICKER name, QUAY is cut off, and type on desktop is small and cramped, including the ticket box"
+        ],
+        "note": "bold graphic idea and the tickets work, but it feels like a sailing festival not a silent film one. the poster only drops some flags then sits, and the bunting runs over the name. small type on desktop looks unfinished.",
+        "history": [
+          3
+        ]
+      },
+      "mount": "mount: renders after a hidden start and after a resize (direct 68% covered, moves)",
+      "progressVerify": "exit 1: remaining findings are repeat-gap and stale-bar (critic-bar round 2 not run on the final build, budget exhausted); overrides recorded for bar, self-judge, density, flow, render"
+    },
+    "r8-04-phone-app": {
+      "lane": "New",
+      "final": {
+        "bar": "fail",
+        "score": 3,
+        "round": 1,
+        "gap": "The car deck, the move this app is meant to own, is a generic seat map with pill-shaped cars that fills only 13% of the first screen. The purchase and ticket screens are stock form cards. Nothing past the Home card would make someone remember it as 'the ferry app with the car deck'."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 3,
+          "gap": "car deck is a generic seat map with pill cars at 13% of first screen; purchase/ticket screens are stock form cards",
+          "kind": "signature"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "Apart from the car-deck grid it looks like every other transport app: white cards, grey tabs, magenta buttons, nothing island-like",
+          "Desktop is a narrow phone strip beside a large, mostly empty chart; at laptop width the chart crops the Harrowmouth label",
+          "Small text (car lane opens, arrival times) is too small to read in sun"
+        ],
+        "note": "works and the car deck grid is a good idea, the buying flow is quick. but the rest looks like every other transport app, type is too small for sun and desktop is just a phone strip next to an empty map.",
+        "history": [
+          3
+        ]
+      },
+      "mount": "passed (hidden mount + resize clean; run without --motion)",
+      "progressVerify": "exit 1 at first (bar-failed, self-judge-low, critic-combined must-fix, stale direction). Re-ran direction, recorded 3 overrides (bar, self-judge, critic-combined) because the budget was spent, then exit 0: ready to hand over"
+    },
+    "r8-05-dense-ui": {
+      "lane": "New",
+      "final": {
+        "bar": "fail",
+        "score": 3,
+        "round": 2,
+        "gap": "The shared-clock lock band is now right but small. The board still reads as a table with 60px sparklines: no hour scale on the future side, opening marks are 11px labels parked at the right edge. Cap flaw: sloppy detail (phone toast wraps to six lines over the moved block; ragged Move column at 1024)."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 3,
+          "gap": "Curves on per-kiln elapsed axes, not one shared clock; 1024 'Peak \u00b7 safe to open' text collides with Next up",
+          "kind": "signature"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 3,
+          "gap": "Shared-clock lock band right but small; 60px sparklines, no hour scale, opening marks at right edge; phone toast wraps",
+          "kind": "signature"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "Clean but plain: stock admin table on off-white with rounded white panels; the heat-coloured curve is its only real idea",
+          "Phone confirmation after a move is sloppy: undo toast squeezed to one word per line, covers the queue, never auto-closes",
+          "Finish slips: Move buttons drift at 1024; phone card Move is an unlabelled arrow, nav disappears, shelves toggle missing; 286 \u00b0C test kiln shows green 'Open now' (wrong for a ceramics technician)"
+        ],
+        "note": "clear and it works, the move flow is good. but it looks like a plain admin table with nothing of its own, and the phone is sloppy (crushed toast, arrow buttons, nav gone). 286 \u00b0c 'open now' is wrong.",
+        "history": [
+          3
+        ]
+      },
+      "mount": "mount @1440: renders after a hidden start and after a resize (direct, hidden-then-shown and phone\u2192desktop all ~67% covered, moves 0)",
+      "progressVerify": "exit 1: repeat-gap (bar 3 then 3), bar-failed (score 3), self-judge-low (3). Overrides: density x4 (fold/page @1440 and @390). Handed over with budget spent, no further loop."
+    },
+    "r8-06-painted": {
+      "lane": "New",
+      "final": {
+        "bar": "fail",
+        "score": 3,
+        "round": 2,
+        "gap": "The painting still stops at the fold. The new pictures further down (gate, tea room, rectory) are just zoomed-in crops of the hero map: blurry and muddy, soft fade edges. Everything else down there is a default info page: hairline tables, boxed day buttons, a flat purple bar button and a plain footer. Cropping the map was the wrong method."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 3,
+          "gap": "The painting stops at the fold. The map is the only painted thing; everything after it is a default info page (tables, thin-bordered ticket box, filler swatch row, two plain text columns).",
+          "kind": "hand-made"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 3,
+          "gap": "Painting still stops at the fold; lower pictures are blurry zoomed crops of the hero map; rest is a default info page (repeat-gap)",
+          "kind": "hand-made"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "Only the first screen feels painted; from Visiting down it is a plain template (ruled tables, ticket form, two text columns)",
+          "The three map vignettes are blurry blown-up crops with hard cut edges (rectory roof sliced), empty gap beside the gate crop on desktop",
+          "On the phone the map opens with labels cut off at the edge, and the tap-to-ring can feel like nothing happens"
+        ],
+        "note": "nice idea and the map painting in on load is lovely, but only the top is painted. the rest is a plain table-and-form template with blurry map crops, and on the phone the map tap shows you nothing.",
+        "history": [
+          3,
+          3,
+          3
+        ]
+      },
+      "mount": "mount @1440: direct 67% covered, moves 2.01 \u00b7 hidden then shown 67% covered, moves 2.07 \u00b7 phone\u2192desktop 68% covered \u2014 renders after a hidden start and after a resize",
+      "progressVerify": "exit 1: repeat-gap (bar returned the same gap twice; not overridable). Overrides recorded: bar (fail, score 3), self-judge (3, no loop/budget left)."
+    },
+    "r8-07-refine-sloppy": {
+      "lane": "refine",
+      "final": {
+        "bar": "fail",
+        "score": 3,
+        "round": 5,
+        "gap": "The second chapel window, the page's chance to make the arch a system, frames a stock photo that contradicts its own copy (teens and adults in a gym, not children seen from the gallery), and a white bar slices it."
+      },
+      "history": [
+        {
+          "round": 1,
+          "bar": "fail",
+          "score": 3,
+          "gap": "chapel never becomes a place: arch is a small split-hero crop; sections even text+picture; adults photo off-system",
+          "kind": "composition"
+        },
+        {
+          "round": 2,
+          "bar": "fail",
+          "score": 3,
+          "gap": "same as round 1: still a framed stock photo in the right half of a standard split hero; even sections; two-screen list timetable",
+          "kind": "composition (repeat)"
+        },
+        {
+          "round": 3,
+          "bar": "fail",
+          "score": 3,
+          "gap": "new 1440 opening has an idea but the rest doesn't carry it; finder an undifferentiated list; full-bleed mural stock fights brand colours; gallery story lost its image",
+          "kind": "composition"
+        },
+        {
+          "round": 4,
+          "bar": "fail",
+          "score": 3,
+          "gap": "arch stops after the hero; full-bleed is off-brand mural stock in a squashed arch; gallery story has no image",
+          "kind": "imagery"
+        },
+        {
+          "round": 5,
+          "bar": "fail",
+          "score": 3,
+          "gap": "second chapel window frames a stock photo that contradicts its copy; white transom bar slices it",
+          "kind": "imagery"
+        }
+      ],
+      "selfJudge": {
+        "score": 3,
+        "flaws": [
+          "every section repeats the same heading-left/paragraph-right block, so warmth only comes from photos and the yellow band",
+          "loose desktop first screen: arch cut by the fold, short lede and small age tiles float far out in white",
+          "sloppy photo framing: stray vertical lines where the hero arch becomes a rectangle, white bar across the gallery arch, blurred arm in the adults photo"
+        ],
+        "note": "much tidier than the old page and booking a free class is easy, but it is clean rather than lively. lots of white, the same block repeated, arch photos cropped awkwardly with stray lines. it needs more warmth and character.",
+        "history": [
+          3,
+          3,
+          3
+        ]
+      },
+      "mount": "mount @1440: direct 36% covered, moves 0.08; hidden then shown 36% covered; phone->desktop 36% covered; renders after a hidden start and after a resize",
+      "progressVerify": "exit 1: only repeat-gap (bar 3,3; it can't be overridden). Overrides recorded for bar and self-judge (budget used, scored honestly). All gates fresh on the final build."
+    }
+  }
+}

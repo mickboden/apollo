@@ -1,0 +1,159 @@
+{
+  "at": "2026-12-04T14:01:14.765Z",
+  "pages": 7,
+  "grounds": {
+    "light": 6,
+    "dark": 1
+  },
+  "darkLed": 1,
+  "twoTone": 1,
+  "faces": {
+    "atkinson hyperlegible next": 2,
+    "libre caslon display": 1,
+    "anybody": 1,
+    "big shoulders stencil": 1,
+    "alegreya": 1,
+    "bricolage grotesque": 1
+  },
+  "accents": {
+    "red": 3,
+    "purple": 2,
+    "yellow": 1
+  },
+  "findings": [
+    {
+      "rule": "ground-monoculture",
+      "detail": "6 of 7 pages are light; the briefs differ, the ground didn't. Each direction picks light, mid or dark from its own brief (style.md)"
+    }
+  ],
+  "styles": [
+    {
+      "target": "artifacts/round8/run/arms/new/r8-01-scroll-story/index.html",
+      "width": 1440,
+      "ground": "dark",
+      "firstScreen": "dark",
+      "dark": 0.64,
+      "light": 0.06,
+      "meanL": 26,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "libre caslon display",
+      "displayCase": "mixed",
+      "displayWeight": 400,
+      "body": "hanken grotesk",
+      "pairing": "libre caslon display / hanken grotesk",
+      "accent": "red"
+    },
+    {
+      "target": "artifacts/round8/run/arms/new/r8-02-expressive-3d/index.html",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.12,
+      "light": 0.86,
+      "meanL": 82,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "anybody",
+      "displayCase": "caps",
+      "displayWeight": 900,
+      "body": "instrument sans",
+      "pairing": "anybody / instrument sans",
+      "accent": "yellow"
+    },
+    {
+      "target": "artifacts/round8/run/arms/new/r8-03-poster-editorial/index.html",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.14,
+      "light": 0.63,
+      "meanL": 65,
+      "headline": "two-tone",
+      "twoToneCount": 1,
+      "twoToneExamples": [
+        "Flickerquay"
+      ],
+      "display": "big shoulders stencil",
+      "displayCase": "caps",
+      "displayWeight": 900,
+      "body": "archivo",
+      "pairing": "big shoulders stencil / archivo",
+      "accent": "red"
+    },
+    {
+      "target": "artifacts/round8/run/arms/new/r8-04-phone-app/index.html",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.01,
+      "light": 0.97,
+      "meanL": 94,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "atkinson hyperlegible next",
+      "displayCase": "mixed",
+      "displayWeight": 800,
+      "body": "atkinson hyperlegible next",
+      "pairing": "atkinson hyperlegible next / atkinson hyperlegible next",
+      "accent": "purple"
+    },
+    {
+      "target": "artifacts/round8/run/arms/new/r8-05-dense-ui/index.html",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.04,
+      "light": 0.94,
+      "meanL": 92,
+      "headline": "none",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "atkinson hyperlegible next",
+      "displayCase": "mixed",
+      "displayWeight": 600,
+      "body": "atkinson hyperlegible next",
+      "pairing": "atkinson hyperlegible next / atkinson hyperlegible next",
+      "accent": "red"
+    },
+    {
+      "target": "artifacts/round8/run/arms/new/r8-06-painted/index.html",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0,
+      "light": 0.92,
+      "meanL": 89,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "alegreya",
+      "displayCase": "mixed",
+      "displayWeight": 400,
+      "body": "alegreya sans",
+      "pairing": "alegreya / alegreya sans",
+      "accent": "none"
+    },
+    {
+      "target": "artifacts/round8/run/arms/new/r8-07-refine-sloppy/index.html",
+      "width": 1440,
+      "ground": "light",
+      "firstScreen": "light",
+      "dark": 0.02,
+      "light": 0.9,
+      "meanL": 92,
+      "headline": "single",
+      "twoToneCount": 0,
+      "twoToneExamples": [],
+      "display": "bricolage grotesque",
+      "displayCase": "mixed",
+      "displayWeight": 700,
+      "body": "figtree",
+      "pairing": "bricolage grotesque / figtree",
+      "accent": "purple"
+    }
+  ]
+}

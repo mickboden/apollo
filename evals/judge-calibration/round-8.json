@@ -1,0 +1,289 @@
+{
+  "round": 8,
+  "scale": 7,
+  "source": "the rater's confirmations and corrections of the blind judge's pre-filled values; null = the rater left the judge's value unconfirmed",
+  "cases": [
+    {
+      "id": "r8-01-scroll-story",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": [
+          "Animation half-working"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "a catches you right away, the glowing burner in the dark field works and booking and gift are easy. but after that the balloon just sits while the sky changes, then a blank screen and a plain list. b has the nicer story with the balloon filling on the ground, but the first screen is a still dark slide, text runs into the header and the balloon, typical ai look. the ballon on the ground looks extremely awfully generated. both sites look sloppy, i like the coloring in b more but transitions etc are just so incredibly weak.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a catches you right away, the glowing burner in the dark field works and booking and gift are easy. but after that the balloon just sits while the sky changes, then a blank screen and a plain list. b has the nicer story with the balloon filling on the ground, but the first screen is a still dark slide, text runs into the header and the balloon, typical ai look.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Animation half-working"
+          ]
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "note"
+      ]
+    },
+    {
+      "id": "r8-02-expressive-3d",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "a shows the squash best, the lattice shoe presses and springs back from the first second and reserving is easy. but black with neon green and mono labels everywhere is a typical ai look, text slides under the header. b is more distinct with the big talus and the runner photo, but the sole in the opener rarely is usable and  the 3d model looks rather cheap while its motion is weird.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a shows the squash best, the lattice shoe presses and springs back from the first second and reserving is easy. but black with neon green and mono labels everywhere is a typical ai look, text slides under the header. b is more distinct with the big talus and the runner photo, but the sole runs over the text everywhere and the white slab on top looks unfinished.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "note",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r8-03-poster-editorial",
+      "winner": "tie",
+      "bothWeak": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 4,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "b opening animation is really cool. i also like a but the animations sometimes look a little sketchy/hectic. in b the screen shouldnt twitch . b looks way more sloppy but has a really nice idea behind it. both need tuning but all in all fine.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a has a real idea, the signal flags spelling the name and one colour per night, and the tab bar on the phone works. but only the flags move, the rest just sits there, film info is tiny and the pass part looks empty. b looks like typical ai, cream paper, red italic words, little icons, too long and the opening lags.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-a",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r8-04-phone-app",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a is more visual and easier to understand straight ahead. really dont like the colors.",
+      "judge": {
+        "winner": "B",
+        "bothWeak": false,
+        "note": "b has more character, the navy and yellow and the big 13:15 with 3 spaces left read fast and buying the return works. desktop gets a bit marketing with blob islands and extra text. a works and is quick but looks like every other transport app, grey cards and a magenta button, list cut off under the button.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r8-05-dense-ui",
+      "winner": "B",
+      "bothWeak": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Overloaded",
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b focuses on the important stuff, one row per kiln and you see locked and when it opens at a glance. but it looks plain, like any admin table, and the first move you try has no kiln to pick. a has a really good move dialog but is way too much, long and cluttered with typical ai cream and orange.",
+      "judge": {
+        "winner": "B",
+        "bothWeak": false,
+        "note": "b focuses on the important stuff, one row per kiln and you see locked and when it opens at a glance. but it looks plain, like any admin table, and the first move you try has no kiln to pick. a has a really good move dialog but is way too much, long and cluttered with typical ai cream and orange.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Overloaded",
+            "Typical AI look / generic"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "score-a"
+      ]
+    },
+    {
+      "id": "r8-06-painted",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "a gets it in one screen, the map paints itself on and the five things, hours and tickets sit right next to it. below that it gets plain, with faded map crops and a generic purple form. b has more charm with the chalkboard, but it's cream ai colours, too long and the ticket box overflows on the phone.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a gets it in one screen, the map paints itself on and the five things, hours and tickets sit right next to it. below that it gets plain, with faded map crops and a generic purple form. b has more charm with the chalkboard, but it's cream ai colours, too long and the ticket box overflows on the phone.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "score-a"
+      ]
+    },
+    {
+      "id": "r8-07-refine-sloppy",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic",
+          "Reskin, not a redesign"
+        ]
+      },
+      "note": "a is cleaner and actually rebuilt, the class finder is easy and the photos help. but its plain, not very lively, and some photos are cropped badly (headless adult, white strip through the teens photo). b looks warm but typical ai patterns everywhere, pills, badges, stats row, same sections as before, way too long.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a is cleaner and actually rebuilt, the class finder is easy and the photos help. but its plain, not very lively, and some photos are cropped badly (headless adult, white strip through the teens photo). b looks warm but typical ai patterns everywhere, pills, badges, stats row, same sections as before, way too long.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic",
+            "Reskin, not a redesign"
+          ]
+        }
+      },
+      "edited": []
+    }
+  ]
+}

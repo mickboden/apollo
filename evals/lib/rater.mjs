@@ -48,12 +48,13 @@ export function parseLabels(s) {
   return Object.fromEntries(String(s).split(',').map((p) => p.split('=').map((x) => x.trim())).filter(([k, v]) => k && v));
 }
 
-// Markers only one arm's method writes (the build contract's data-signature) would tell a rater or a judge the arms
+// Markers only one arm's method writes (the build contract's data-signature and the motion gate's data-motion, also
+// inside scripts that write markup) would tell a rater or a judge the arms
 // apart; every judged copy is stripped of them. They carry no styling: no page may select on them.
-export const MARKER_ATTRS = ['data-signature'];
+export const MARKER_ATTRS = ['data-signature', 'data-motion'];
 export function stripMarkers(html) {
   let out = String(html);
-  for (const a of MARKER_ATTRS) out = out.replace(new RegExp(`\\s${a}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+))?(?=[\\s/>])`, 'gi'), '');
+  for (const a of MARKER_ATTRS) out = out.replace(new RegExp(`\\s${a}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+))?(?=[\\s/>'"\`]|$)`, 'gi'), '');
   return out;
 }
 

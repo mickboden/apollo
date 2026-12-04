@@ -55,6 +55,8 @@ test('pre-fill build: c.ai on every judged case, blind pages lose data-signature
   const html = raterHtml(data);
   for (const s of ['blue = AI suggestion', 'black = yours', 'Approve case', 'Approve side', 'Keep comment', 'confirmed', 'ai-winner', 'Still blue']) assert.ok(html.includes(s), s);
   assert.equal(stripMarkers('<p data-signature class=a>x</p><i data-signature=\'q\'>'), '<p class=a>x</p><i>');
+  assert.equal(stripMarkers('<div data-motion="signature" id=s>'), '<div id=s>', 'the motion gate marker is Apollo-only too');
+  assert.equal(stripMarkers("s+=`<g${opt.sig?' data-signature':''}>`"), "s+=`<g${opt.sig?'':''}>`", 'a marker written by a script is stripped');
 });
 
 const PREFILLED = `# Blind rating · round9

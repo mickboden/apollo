@@ -13,3 +13,7 @@ Each prompt.md is a casual request in the owner's voice plus the unattended prea
 | r8-05-dense-ui | [New] dense product UI · Kilnwise (kiln scheduling for a shared pottery studio) · six kilns, temperatures, curves, locks, a queue of 14 firings; move a firing to another kiln | light, dense and exact, a working tool |
 | r8-06-painted | [New] hand-made / painted page · Wrenhallow Garden (walled garden with a seasonal watercolour map) · what's in flower this week, hours, tickets | hand-painted watercolour and ink, warm, light |
 | r8-07-refine-sloppy | [Refine] "everything's a different size and nothing lines up, make it less sloppy" · Marrowby School of Dance · start page in `fixtures/site/` (rater has a Before view) | lively local dance school; style open |
+
+## Run
+
+Both arms ran unattended from the plugin snapshot of commit 2abf752 (the round-8 method, before the four 6 anchors were added to the top tier), one Apollo arm and one baseline arm per case, about 75 active minutes each. The blind rater (`--scale 7`, pre-filled by seven blind judges on the strict scale) is in the project files as `evals/rate-round8-selfeval.html`. Results, key and run metadata are committed only after the rater has rated.

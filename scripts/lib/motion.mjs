@@ -2,7 +2,7 @@
 // animation (properties, duration, easing), dial-based violations and a real-speed flipbook.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { launch, toUrl, sleep, TargetError } from './cdp.mjs';
+import { launch, toUrl, sleep, TargetError, timingSlack, medianBy } from './cdp.mjs';
 
 const RECORDER = String.raw`(() => {
   const H = window.__heph = { deltas: [], anims: [], seen: new Set(), running: true };
@@ -214,7 +214,32 @@ async function trigger(page, tr) {
 
 const dbg = (...a) => { if (process.env.APOLLO_DEBUG) console.error(`[motion ${new Date().toISOString().slice(11, 23)}]`, ...a); };
 
-export async function measureMotion(target, { trigger: tr, durationMs = 2000, dial = 'calm', outDir, reducedMotion = false, width = 1280, height = 800, navTimeoutMs = 30000 } = {}) {
+// Frame timing is the one noisy part: when it fails, the run is repeated (up to `runs` in all, fresh
+// browser each) and the median judged, with limits relaxed on a busy machine (cdp.mjs timingSlack).
+// Everything else (easing, distances, layout jumps) comes from the first run.
+export function droppedRule({ dropped, p95ms, animatingS }, slack = 1) {
+  const allow = Math.ceil(Math.ceil(animatingS) * slack), p95 = Math.round(20 * slack);
+  return dropped > allow || p95ms > p95 ? { rule: 'dropped-frames', detail: `${dropped} dropped frames, p95 ${p95ms}ms (allowed ≤${allow} dropped, p95 ≤${p95}ms${slack > 1 ? `; limits ×${slack} for a busy machine` : ''})` } : null;
+}
+
+export async function measureMotion(target, opts = {}) {
+  const { runs = 3, slack: given } = opts;
+  const machine = given ? { load: null, slack: given } : timingSlack();
+  const first = await measureMotionOnce(target, opts);
+  const timing = (r) => ({ dropped: r.frames.dropped, p95ms: r.frames.p95ms, animatingS: r.frames.animatingS });
+  let pick = first; const all = [timing(first)];
+  if (droppedRule(timing(first), machine.slack) && runs > 1) {
+    const more = [first];
+    for (let i = 1; i < runs; i++) more.push(await measureMotionOnce(target, { ...opts, outDir: join(opts.outDir, `run-${i + 1}`) }));
+    all.splice(0, 1, ...more.map(timing));
+    pick = medianBy(more, (r) => r.frames.dropped * 1000 + r.frames.p95ms);
+  }
+  const violations = first.violations.filter((v) => v.rule !== 'dropped-frames');
+  const d = droppedRule(timing(pick), machine.slack); if (d) violations.push(d);
+  return { ...first, frames: pick.frames, violations, timing: { runs: all.length, load: machine.load, slack: machine.slack, all } };
+}
+
+async function measureMotionOnce(target, { trigger: tr, durationMs = 2000, dial = 'calm', outDir, reducedMotion = false, width = 1280, height = 800, navTimeoutMs } = {}) {
   const url = toUrl(target);
   mkdirSync(outDir, { recursive: true });
   dbg('launch');
@@ -266,6 +291,6 @@ export async function measureMotion(target, { trigger: tr, durationMs = 2000, di
     dbg('page.close');
     await page.close();
     dbg('done');
-    return { frames: { count: deltas.length, dropped, p95ms }, layout: { tracked, moved: moves.length, jumps }, animations: anims.map(({ transforms, keyframeEasings, ...a }) => a), violations, flipbook };
+    return { frames: { count: deltas.length, dropped, p95ms, animatingS }, layout: { tracked, moved: moves.length, jumps }, animations: anims.map(({ transforms, keyframeEasings, ...a }) => a), violations, flipbook };
   } finally { dbg('browser.close'); await browser.close(); dbg('closed'); }
 }

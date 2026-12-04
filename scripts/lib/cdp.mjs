@@ -1,7 +1,7 @@
 // Minimal Chrome DevTools Protocol client: launch installed Chrome, open pages, send commands.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, loadavg, cpus } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -31,8 +31,34 @@ export function toUrl(target) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Every CDP command and navigation waits this long by default. A shared or slow machine (several
+// judges at once, software WebGL) can need more: APOLLO_CDP_TIMEOUT_MS=90000.
+export const CDP_TIMEOUT_MS = 30000;
+export function cdpTimeoutMs(env = process.env) {
+  const v = Number(env.APOLLO_CDP_TIMEOUT_MS);
+  return Number.isFinite(v) && v >= 1000 ? Math.round(v) : CDP_TIMEOUT_MS;
+}
+
+// Timing checks (frames, freezes, blocking) measure the machine as much as the page. `load` is the
+// 1-minute load average per CPU; above `busy` the limits get `slack` (up to `max`×) so a busy sandbox
+// does not fail a smooth page. APOLLO_TIMING_SLACK=1 turns it off, any other number forces it.
+export const TIMING = { busy: 0.75, max: 3 };
+export function timingSlack({ env = process.env, avg = loadavg()[0], n = cpus().length || 1, limits = TIMING } = {}) {
+  const load = +(avg / Math.max(1, n)).toFixed(2);
+  const forced = Number(env.APOLLO_TIMING_SLACK);
+  if (Number.isFinite(forced) && forced >= 1) return { load, slack: forced, forced: true };
+  const slack = load > limits.busy ? +Math.min(limits.max, load / limits.busy).toFixed(2) : 1;
+  return { load, slack, forced: false };
+}
+
+// The median of a list of results by a key (lower median for even counts).
+export function medianBy(list, key) {
+  const s = [...list].sort((a, b) => key(a) - key(b));
+  return s[Math.floor((s.length - 1) / 2)];
+}
+
 class Connection {
-  constructor(ws, { commandTimeoutMs = 30000 } = {}) {
+  constructor(ws, { commandTimeoutMs = cdpTimeoutMs() } = {}) {
     this.ws = ws; this.id = 0; this.pending = new Map(); this.listeners = new Set(); this.closed = null;
     this.commandTimeoutMs = commandTimeoutMs;
     ws.addEventListener('message', (ev) => {
@@ -67,7 +93,7 @@ class Connection {
 class Page {
   constructor(conn, sessionId, targetId) { this.conn = conn; this.sessionId = sessionId; this.targetId = targetId; }
   send(method, params, timeoutMs) { return this.conn.send(method, params, this.sessionId, timeoutMs); }
-  waitFor(method, timeout = 30000) {
+  waitFor(method, timeout = this.conn.commandTimeoutMs) {
     let cancel = () => {};
     const p = new Promise((res, rej) => {
       const t = setTimeout(() => { off(); rej(new ChromeError(`timeout waiting for ${method}`)); }, timeout);
@@ -81,7 +107,7 @@ class Page {
   }
   onEvent(method, fn) { return this.conn.on((m) => { if (m.sessionId === this.sessionId && m.method === method) fn(m.params); }); }
   // until: 'load' (default) waits for the load event; 'dom' only for DOMContentLoaded, so slow images can't fail it.
-  async goto(url, { timeoutMs = 30000, until = 'load' } = {}) {
+  async goto(url, { timeoutMs = this.conn.commandTimeoutMs, until = 'load' } = {}) {
     let status = null;
     const offResp = this.onEvent('Network.responseReceived', (p) => { if (p.type === 'Document' && p.frameId === this.mainFrameId) status = p.response.status; });
     const loaded = this.waitFor(until === 'dom' ? 'Page.domContentEventFired' : 'Page.loadEventFired', timeoutMs);
@@ -154,10 +180,51 @@ function fixFor(stderr) {
   return 'run `node scripts/cli.mjs doctor` for details';
 }
 
+// Chrome processes this run started. On exit and on SIGINT / SIGTERM / SIGHUP they are killed, so an
+// interrupted check does not leave Chrome running (a stray Chrome eats the shared CPU and skews every
+// timing check after it). A run killed with SIGKILL cannot clean up: `doctor --cleanup` finds the strays.
+const live = new Set();
+let trapped = false;
+function trapSignals() {
+  if (trapped) return; trapped = true;
+  const killAll = () => { for (const p of live) { try { p.kill('SIGKILL'); } catch { /* gone */ } } live.clear(); };
+  process.once('exit', killAll);
+  for (const [sig, n] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) {
+    const h = () => { killAll(); if (process.listenerCount(sig) <= 1) process.exit(128 + n); };
+    process.once(sig, h);
+  }
+}
+
+// Chrome processes left by earlier runs: a user-data-dir under the temp folder named apollo-chrome-*,
+// whose owning node process is gone (the browser's parent is init, or its profile folder was removed).
+// Pure parser for tests; `ps` output is "pid ppid args".
+export function parseStrays(psText, { tmp = tmpdir(), exists = existsSync, self = process.pid } = {}) {
+  const out = [];
+  for (const line of String(psText).split('\n')) {
+    const m = line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/); if (!m) continue;
+    const [, pid, ppid, args] = m; const dir = args.match(/--user-data-dir=(\S*apollo-chrome-[^\s/]+)/);
+    if (!dir || +pid === self || args.includes('--type=')) continue; // browser processes only; their children die with them
+    if (!dir[1].startsWith(tmp)) continue;
+    if (+ppid === 1 || !exists(dir[1])) out.push({ pid: +pid, ppid: +ppid, dir: dir[1] });
+  }
+  return out;
+}
+export function findStrayChromes() {
+  if (process.platform === 'win32') return [];
+  const r = spawnSync('ps', ['-eo', 'pid=,ppid=,args='], { encoding: 'utf8' });
+  return r.status === 0 ? parseStrays(r.stdout) : [];
+}
+export function killStrayChromes() {
+  const strays = findStrayChromes();
+  for (const s of strays) { try { process.kill(s.pid, 'SIGKILL'); } catch { /* gone */ } try { rmSync(s.dir, { recursive: true, force: true }); } catch { /* temp */ } }
+  return strays;
+}
+
 // One launch attempt: spawn Chrome and wait for DevToolsActivePort. Resolves with the live process.
 async function startOnce({ bin, headless, noSandbox, spawn: spawnFn, startupMs, tmp }) {
   const userDir = mkdtempSync(join(tmp, 'apollo-chrome-'));
   const proc = spawnFn(bin, chromeArgs({ userDir, headless, noSandbox }), { stdio: ['ignore', 'ignore', 'pipe'] });
+  trapSignals(); live.add(proc); proc.on?.('exit', () => live.delete(proc));
   let stderr = '';
   let exited = false; let spawnError = null;
   proc.stderr?.on('data', (d) => { stderr = (stderr + d).slice(-STDERR_KEEP); });
@@ -198,7 +265,7 @@ export async function startChrome({ bin, headless = true, env = process.env, spa
   throw err;
 }
 
-export async function launch({ headless = true, env = process.env, commandTimeoutMs = 30000, spawn: spawnFn = spawn } = {}) {
+export async function launch({ headless = true, env = process.env, commandTimeoutMs = cdpTimeoutMs(env), spawn: spawnFn = spawn } = {}) {
   const bin = findChrome(env);
   if (!bin) throw new ChromeError(env.CHROME_PATH ? `Chrome not found at CHROME_PATH=${env.CHROME_PATH} (fix the path or unset it)` : 'Chrome not found (set CHROME_PATH or install Google Chrome)');
   const started = await startChrome({ bin, headless, env, spawn: spawnFn });

@@ -3,7 +3,7 @@ import { existsSync, accessSync, constants } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { findChrome, launch } from './cdp.mjs';
+import { findChrome, launch, findStrayChromes, killStrayChromes, timingSlack, cdpTimeoutMs } from './cdp.mjs';
 import { profilesRoot } from './profiles.mjs';
 import { nodeProblem } from './node-version.mjs';
 import { locateSkill } from './migrate.mjs';
@@ -30,7 +30,7 @@ export function superpowersCheck({ home = homedir(), locateFn = locateSkill } = 
   }
 }
 
-export async function runChecks({ env = process.env, version = process.version, pluginRoot = PLUGIN_ROOT, chrome = true, findChromeFn = findChrome, launchFn = launch, home = env.HOME || homedir(), locateFn = locateSkill } = {}) {
+export async function runChecks({ env = process.env, version = process.version, pluginRoot = PLUGIN_ROOT, chrome = true, findChromeFn = findChrome, launchFn = launch, home = env.HOME || homedir(), locateFn = locateSkill, strays = findStrayChromes, cleanup = false, killFn = killStrayChromes, slackFn = timingSlack } = {}) {
   const out = [];
   const np = nodeProblem(version);
   out.push(np ? check('node', 'fail', `Node ${version}`, np) : check('node', 'ok', `Node ${version}`));
@@ -72,6 +72,14 @@ export async function runChecks({ env = process.env, version = process.version, 
   else if (resolve(env.CLAUDE_PLUGIN_ROOT) !== pluginRoot) out.push(check('plugin-root', 'warn', `CLAUDE_PLUGIN_ROOT=${env.CLAUDE_PLUGIN_ROOT} but this CLI lives in ${pluginRoot}`, 'Two copies are installed; remove the stale one or run the CLI under CLAUDE_PLUGIN_ROOT.', false));
   else out.push(check('plugin-root', 'ok', pluginRoot));
 
+  // Timing checks share the machine: stray Chrome from killed runs and a high load make them fail smooth pages.
+  const left = cleanup ? killFn() : strays();
+  if (cleanup) out.push(check('stray-chrome', 'ok', left.length ? `killed ${left.length} stray Chrome process${left.length > 1 ? 'es' : ''} left by earlier runs` : 'no stray Chrome processes'));
+  else if (left.length) out.push(check('stray-chrome', 'warn', `${left.length} Chrome process${left.length > 1 ? 'es' : ''} left by earlier runs (pid ${left.slice(0, 5).map((x) => x.pid).join(', ')})`, 'They take CPU from every timing check: run `doctor --cleanup`.', false));
+  const m = slackFn({ env });
+  out.push(m.slack > 1
+    ? check('machine', 'warn', `busy: load ${m.load} per CPU; timing limits (motion, opening) are relaxed ×${m.slack}${m.forced ? ' (APOLLO_TIMING_SLACK)' : ''}`, 'Run timing checks one at a time, or wait for the load to drop, before trusting a frame-timing failure.', false)
+    : check('machine', 'ok', `load ${m.load} per CPU; CDP timeout ${cdpTimeoutMs(env)}ms (APOLLO_CDP_TIMEOUT_MS)`));
   out.push(superpowersCheck({ home, locateFn }));
   return out;
 }

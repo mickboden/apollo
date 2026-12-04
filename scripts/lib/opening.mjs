@@ -7,7 +7,7 @@
 //   task (PerformanceObserver 'longtask', main-thread work over 50ms) in the window after first paint.
 //   Fails `opening-jank` when the window has too much blocking time, one long freeze, or too many
 //   dropped frames.
-import { launch, toUrl, sleep } from './cdp.mjs';
+import { launch, toUrl, sleep, timingSlack } from './cdp.mjs';
 
 // windowMs: the opening window from first paint; blockingMs: total blocking time (each long task's
 // time over 50ms) allowed in it; freezeMs: the longest single frame gap allowed; dropShare: share of
@@ -49,7 +49,16 @@ export function judgeOpening({ frames = [], tasks = [], paint = null }, { limits
 }
 
 // Runs `runs` times (fresh browser each) and keeps the median by blocking time: a sandbox can stall once.
-export async function measureOpening(target, { width = 1440, height = 900, runs = 3, cpu = OPENING.cpu, dpr = OPENING.dpr, waitMs = 3500, navTimeoutMs = 30000, limits = OPENING } = {}) {
+// On a busy machine (load per CPU over 0.75, see cdp.mjs timingSlack) the blocking, freeze and drop limits
+// are relaxed by the load factor, and the result says so: the stall may be the sandbox, not the page.
+export function slackLimits(limits, slack) {
+  if (!(slack > 1)) return limits;
+  return { ...limits, blockingMs: Math.round(limits.blockingMs * slack), freezeMs: Math.round(limits.freezeMs * slack), dropShare: +Math.min(0.6, limits.dropShare * slack).toFixed(2) };
+}
+
+export async function measureOpening(target, { width = 1440, height = 900, runs = 3, cpu = OPENING.cpu, dpr = OPENING.dpr, waitMs = 3500, navTimeoutMs, limits: base = OPENING, slack: given } = {}) {
+  const machine = given ? { load: null, slack: given } : timingSlack();
+  const limits = slackLimits(base, machine.slack);
   const results = [];
   for (let i = 0; i < runs; i++) {
     const b = await launch();
@@ -68,5 +77,5 @@ export async function measureOpening(target, { width = 1440, height = 900, runs 
   }
   results.sort((a, b) => a.blockingMs - b.blockingMs || a.dropShare - b.dropShare);
   const median = results[Math.floor(results.length / 2)];
-  return { width, cpu, dpr, runs: results.length, ...median, all: results.map(({ findings, ...r }) => r) };
+  return { width, cpu, dpr, runs: results.length, load: machine.load, slack: machine.slack, ...median, all: results.map(({ findings, ...r }) => r) };
 }

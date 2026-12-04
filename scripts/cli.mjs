@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { nodeProblem } from './lib/node-version.mjs';
 
 export const COMMANDS = {
-  doctor: 'Check Node, Chrome, profiles and plugin root, with a fix for each problem (and report optional Superpowers): doctor [--json] [--skip-chrome]',
+  doctor: 'Check Node, Chrome, profiles and plugin root, with a fix for each problem (and report optional Superpowers): doctor [--json] [--skip-chrome] [--cleanup] (--cleanup kills Chrome left running by killed runs; also reports machine load, which relaxes timing limits)',
   progress: 'Checkpoint a run so it can resume: progress start | add | override | show | done | clear',
   polish: 'Best-of-3 first screens and the judge-driven polish loop: polish first --candidates a,b,c --scores 3,4,2 | record --file f --score n --flaws "a|b|c" (fails when the score fell) | restore | verify (hand over the best judged snapshot) | show',
   context: 'Print the merged design context (base → personal → brands → project)',
@@ -42,12 +42,15 @@ export const COMMANDS = {
 
 function usage() {
   const w = Math.max(...Object.keys(COMMANDS).map((k) => k.length));
-  return ['Usage: cli.mjs <command> [args]', '', ...Object.entries(COMMANDS).map(([k, v]) => `  ${k.padEnd(w)}  ${v}`)].join('\n');
+  return ['Usage: cli.mjs <command> [args]   (any command: --cdp-timeout <ms>, or APOLLO_CDP_TIMEOUT_MS)', '', ...Object.entries(COMMANDS).map(([k, v]) => `  ${k.padEnd(w)}  ${v}`)].join('\n');
 }
 
 export async function main(argv, { version = process.version } = {}) {
   const tooOld = nodeProblem(version); // before any command loads: older Node fails later with confusing errors
   if (tooOld) { console.error(tooOld); return 2; }
+  // Global: --cdp-timeout <ms> for every Chrome command and navigation (same as APOLLO_CDP_TIMEOUT_MS).
+  const ti = argv.indexOf('--cdp-timeout');
+  if (ti >= 0) { const v = Number(argv[ti + 1]); if (!(v >= 1000)) { console.error('--cdp-timeout needs a number of milliseconds (1000 or more)'); return 2; } process.env.APOLLO_CDP_TIMEOUT_MS = String(Math.round(v)); argv = [...argv.slice(0, ti), ...argv.slice(ti + 2)]; }
   const [cmd, ...args] = argv;
   if (!cmd || cmd === '--help' || cmd === '-h') { console.log(usage()); return cmd ? 0 : 2; }
   if (!Object.hasOwn(COMMANDS, cmd)) { console.error(`Unknown command: ${cmd}\n\n${usage()}`); return 2; }

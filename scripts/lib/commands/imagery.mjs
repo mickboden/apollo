@@ -1,24 +1,36 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readImagery } from '../imagery.mjs';
+import { readCrops } from '../crops.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
 
-const USAGE = 'Usage: imagery <url|file> [--width 1440] [--out dir] [--json]';
+const USAGE = 'Usage: imagery <url|file> [--width 1440] [--out dir] [--no-crops] [--json]';
 
 // For any page with photographs (imagery.md, "Photo quality" and "One grade"): fails `dim-photo`,
-// `low-detail-photo`, `past-native`, `weak-product-photo` and `mixed-grade`.
+// `low-detail-photo`, `past-native`, `weak-product-photo` and `mixed-grade`; and at 1440, 1024 and 390
+// (crops.mjs) `cut-subject`; `focus-unmarked` and `uncredited-photo` are notes, not failures.
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['width', 'out'], boolean: ['json'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['width', 'out'], boolean: ['json', 'no-crops'] });
   if (!positionals[0]) { console.error(USAGE); return 2; }
   try {
     const width = Number(flags.width || 1440);
     const r = await readImagery(positionals[0], { width, height: width < 600 ? 844 : 900 });
-    if (flags.out) { mkdirSync(flags.out, { recursive: true }); writeFileSync(join(flags.out, 'imagery.json'), JSON.stringify({ at: new Date().toISOString(), target: positionals[0], ...r }, null, 2)); }
+    if (flags.out) mkdirSync(flags.out, { recursive: true });
+    if (!flags['no-crops']) {
+      const c = await readCrops(positionals[0], { out: flags.out });
+      r.crops = { photos: c.photos, sheet: c.sheet || null };
+      // Only a cut subject fails; a missing focus mark or credit is a note (it costs the rater nothing to see).
+      r.findings.push(...c.findings.filter((f) => f.rule === 'cut-subject'));
+      r.notes = c.findings.filter((f) => f.rule !== 'cut-subject');
+    }
+    if (flags.out) { writeFileSync(join(flags.out, 'imagery.json'), JSON.stringify({ at: new Date().toISOString(), target: positionals[0], ...r }, null, 2)); }
     if (flags.json) console.log(JSON.stringify(r, null, 2));
     else {
       console.log(`imagery @${r.width}: ${r.photos.length} photo${r.photos.length === 1 ? '' : 's'} measured`);
       for (const p of r.photos) console.log(`  ${p.src.startsWith('data:') ? `${p.sel} (inline)` : p.src.replace(/^https?:\/\/(www\.)?/, '').split('?')[0].slice(-50)}${p.product ? ' (product)' : ''}: ${p.w}×${p.h} from ${p.nw}px (${p.scale}×) · L* ${p.L} ±${p.sdL} · detail ${p.detail} · b* ${p.b} C* ${p.C}`);
+      if (r.crops?.sheet) console.log(`crop sheet: ${r.crops.sheet} — open it: every subject whole at 1440 (red), 1024 (blue) and 390 (green); faces, hands and edges clean at real pixels`);
+      for (const n of r.notes || []) console.log(`NOTE ${n.rule}: ${n.detail}`);
       console.log(r.findings.length ? r.findings.map((f) => `FAIL ${f.rule}: ${f.detail}`).join('\n') : (r.photos.length ? 'imagery: photos are bright, sharp, within their pixels and share one grade' : 'imagery: no photographs to judge'));
     }
     return r.findings.length ? 1 : 0;

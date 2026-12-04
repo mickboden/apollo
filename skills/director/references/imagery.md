@@ -4,14 +4,49 @@ Most of what separates a studio page from a competent one is the pictures. A pag
 
 ## Where images come from, in order
 
+Real materials are the biggest single lever on the score. Across eight blind rounds the rater's worst notes were about pictures ("looks extremely awfully generated", "both need real photos of the bag", "headless adult", "the 3d model looks rather cheap"), and the pages praised for imagery all used real photographs. Get real ones; never stand in a drawing for a photo because finding one was hard.
+
 1. **The person's own assets.** Product shots, screenshots, photography, logos, illustration they own. Look in the project (`public/`, `assets/`, `static/`, the CMS) and ask once if nothing is there and the surface needs pictures. Their assets always beat anything sourced.
-2. **Licensed stock photography** when there are none. Unsplash or Pexels, used under their licences:
-   - Hotlink the direct image URL with a size cap (Unsplash: `https://images.unsplash.com/photo-…?w=1600&q=80&auto=format&fit=crop`; Pexels: `https://images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&w=1600`). Check each URL loads before using it.
-   - Credit every photo: photographer and source, in a visible credit line where the design allows (a caption, the footer) and always in an HTML comment next to the image (`<!-- Photo: Name / Unsplash -->`).
-   - Width at most 1600px (800px for thumbnails), `width`/`height` or `aspect-ratio` set, `loading="lazy"` below the fold, meaningful `alt`.
-   - In production work, tell the person which images are stock placeholders to replace with their own.
-3. **Generated or abstract imagery**, art-directed, when photography would be wrong (an invented world, a texture, an abstract field): a generated photograph only when it is fully convincing; otherwise a deliberate abstract system (type as image, a colour field with grain, a cropped macro texture, a data-driven pattern from the product's own numbers). Label generated people or places as such where a visitor could take them for real.
+2. **Real photographs found for the shot list**, when there are none (no key or account needed for any of these):
+   - **The host's own search tools first**, when the session has them: an image or web search tool (tool names like `image_search`, `web_search`, `WebSearch`/`WebFetch`, an MCP server for a photo library). Use them to find candidates and the licence page; keep only photos whose licence lets anyone ship them, and record the credit.
+   - **`cli.mjs assets search "<shot>"`**: CC0 and public-domain photos from Openverse and Wikimedia Commons, each checked for its real pixel size (not the size the index claims), that it loads, and CORS. `--sheet <png>` renders a numbered contact sheet; `assets add <n> --focus x,y,w,h --alt "…"` records it in `.design/assets.json` with its credit and prints the `<img>` with `data-focus` and `data-credit`. Search for the subject, the material, the activity, not the mood ("hot air balloon envelope burner flame", not "freedom"); the command drops words from the end when a precise shot finds nothing.
+   - **Licensed stock (Unsplash, Pexels)**, used under their licences:
+     - Hotlink the direct image URL with a size cap (Unsplash: `https://images.unsplash.com/photo-…?w=1600&q=80&auto=format&fit=crop`; Pexels: `https://images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&w=1600`). Check each URL loads before using it.
+   - Credit every photo: photographer, licence and source, in a visible credit line where the design allows (a caption, the footer) and always in an HTML comment next to the image (`<!-- Photo: Name / Unsplash -->`) or a `data-credit` attribute. `cli.mjs imagery` notes `uncredited-photo`.
+   - Width: request the rendition that covers the largest size shown (CSS px × 2, at most 2400px; 800px for thumbnails), `width`/`height` or `aspect-ratio` set, `loading="lazy"` below the fold, meaningful `alt`.
+   - In production work, tell the person which images are sourced placeholders to replace with their own.
+3. **Generated or abstract imagery**, art-directed, when photography would be wrong (an invented world, a texture, an abstract field):
+   - **Generated photographs** only from a host image-generation tool (tool names like `generate_image`, `image_gen`, `create_image`, an MCP image server) and only when the result passes the artefact check below at full size. Never generate the product, people's faces and hands, or text in the image: those are where generation shows. A real photo of the right kind of thing beats a generated one of the exact thing. Label generated people or places as such where a visitor could take them for real.
+   - Otherwise a deliberate abstract system: type as image, a colour field with grain, a cropped macro texture (Poly Haven textures via `cli.mjs assets search --kind texture` are real photographed materials), a data-driven pattern from the product's own numbers.
 4. **Interface as image.** For software, the product itself, rebuilt in HTML at full width or as a real screenshot, is usually the best picture there is.
+5. **No tools and no network:** say so, and design for type, colour and the interface rather than drawing stand-ins; leave clearly marked photo slots with the shot list as their captions.
+
+## The shot list
+
+Before searching, write the shots the Direction needs, one line per photographed section, in the contract next to the Direction:
+
+```
+SHOTS
+hero      envelope from below, burner flame lit, dawn sky | wide | warm low sun | 1440 landscape, 390 portrait crop | focus: flame + basket
+detail    hands on the burner valve | tight | same warm grade | 4:5 | focus: hands
+place     balloons over a valley at sunrise | establishing | same | 21:9 | focus: nearest balloon
+```
+
+Subject, framing, light (one grade for all), the ratio at 1440 and 390, and where the subject sits. One subject, specific to this product; a wide establishing image, tight crops of detail, people doing rather than posing. Search each line, and keep the list honest: when no real photo fits a line, change the line (a different angle, a detail instead of a wide), not the standard.
+
+## Pick by eye
+
+Render the candidates (`assets search … --sheet sheet.png`) and look at the sheet, then at each pick at full size. Reject:
+- **AI artefacts:** wrong hands or fingers, gibberish lettering, melted or impossible geometry (wheels, spokes, rails, stitching), waxy skin, doubled limbs, smeared backgrounds, a too-perfect symmetrical render look.
+- **Watermarks, borders, frames, burnt-in captions or logos**, scans of prints with paper edges.
+- **Dim, soft, dated or small** photos (see Photo quality): the command already drops files under 1600px; you still judge softness and light.
+- **A different grade** from the rest of the set, unless one treatment will unify them.
+
+Three good photos beat eight mixed ones.
+
+## Crop by the subject
+
+Mark the subject of every large photo once, as a box in percent of the photo: `data-focus="x,y,w,h"` (from looking at the full image; `assets add --focus` writes it). Then set `object-position` per width so the subject stays in frame, with a portrait source or its own `object-position` on the phone (`<picture>` or a media query). `cli.mjs imagery` maps the box through the real layout at 1440, 1024 and 390 and fails `cut-subject` when less than 90% of it shows, and notes `focus-unmarked` on a photo filling 15% of a screen with no box; it writes `crops.png` with the visible region at each width drawn on the photo and the subject at real pixels, so cut heads and artefacts show at a glance.
 
 Inline SVG and CSS are for diagrams, charts, icons and UI, not for scenes. **No clip-art:** no flat-vector people, isometric offices, blob characters, hand-drawn doodles standing in for a photograph, or emoji scenes. When the dial is `stylised`, the style is commissioned-looking and consistent (one illustrator's hand, one palette, one line weight), never a mixed bag of generic vectors.
 
@@ -74,4 +109,5 @@ Handshakes, people pointing at laptops, diverse teams laughing at a whiteboard, 
 - Every image loads (a dead hotlink is a broken page) and has `alt`, a fixed box and a credit.
 - At most 8 photographs on a page unless it is a gallery or portfolio; each one earns its place.
 - `cli.mjs imagery <url or file>` (a hard gate on any page with photographs): it photographs every large raster as shown, with text and overlays hidden, and fails `dim-photo` (mean L* under 26, or under 38 with an L* spread under 20), `low-detail-photo` (a photo over a fifth of the viewport whose sharp tiles, the 80th percentile of mean |Laplacian| over an 8 × 6 grid, stay under 2.0), `past-native` (drawn more than 1.05× its pixels), `weak-product-photo` (any of those on the photo marked as the product) and `mixed-grade` (three or more photos whose mean b* spreads more than 18 or mean C* more than 22). On round 6 it failed the night-train page (dim, soft, past native, mixed) and the portfolio (past native, mixed), and passed the bike-shop refine whose photos the rater praised.
+- The same command checks crops at 1440, 1024 and 390: it fails `cut-subject` (under 90% of the `data-focus` box shows), notes `focus-unmarked` and `uncredited-photo`, and writes `crops.png`.
 - `critic-slop` checks `half-real-imagery`, `icon-standin` and `clip-art-illustration` ([slop-list.md](slop-list.md)); `critic-bar` compares the imagery with the bar references.

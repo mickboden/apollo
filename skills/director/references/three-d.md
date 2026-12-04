@@ -2,6 +2,15 @@
 
 A 3D object on a page is either the best picture on it or a liability. In blind round 4 a page for a cast-bronze bell put a real-time 3D bell at its centre; neither the Apollo build nor the baseline made the bell look good (one read as plastic, the other as a grey blob), and the photographs on the same page were what the rater liked. A 3D hero that looks worse than a photo of the same object loses to the photo.
 
+## Real materials first
+
+Round 8's 3D shoe scored 2 ("the 3d model looks rather cheap"): a hand-built model in flat materials. Start from real files before modelling anything:
+- **A real model.** `cli.mjs assets search "<object>" --kind model` lists CC0 Poly Haven models (and Khronos sample models whose licence is CC0) with polycount, size and the glTF plus its `urlMap`. Load with `GLTFLoader` through a `LoadingManager` whose `setURLModifier` applies the whole `urlMap`; check the `.gltf` node names for variants you don't want. A real scanned or studio-modelled object of the right kind (a boot, a chair, a camera) beats a hand-built one of the exact product.
+- **A real HDRI.** `--kind hdri` (studio, interior, sky) at 1k for lighting, loaded with `HDRLoader` and `PMREMGenerator` as `scene.environment`. 1k is enough for reflections; a visible backdrop needs 2k or 4k.
+- **Real PBR textures** when you must model the product yourself: `--kind texture` gives photographed diffuse, normal and roughness/ARM maps (leather, rubber, wood, fabric, metal). Model the silhouette from reference, then dress it in those maps; procedural noise alone reads as plastic.
+- **No model of the right kind and no time to model it well:** a real photograph is the hero, and 3D (if any) is a small interaction ("Fallback" below).
+- [libraries.md](libraries.md) has the pinned Three.js version and the wiring; [kit/starter.html](kit/starter.html) loads a real Poly Haven model under a real HDRI, with a poster frame, resize safety and scroll-driven turn. Credit model and HDRI in a comment, like a photo.
+
 ## Build it like a product shot
 
 - **Start from reference photographs** of the real object: three or four angles, close-ups of the material, how it catches light. Keep them open while you build.

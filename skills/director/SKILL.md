@@ -90,7 +90,7 @@ Every brief contains:
 4. The contract path (`.design/contract.md`) and, for builds, the agreed picks.
 3a. The **core task** from the contract (one line plus its flow file, `.design/flow.json`), for specialists and critics alike.
 3b. The **Direction** block from `.design/project.md` ([references/style.md](references/style.md)): the brief read, the style picks and the WHY line. Specialists build it; critics judge the build against it (`house-style`, `style-why`).
-4a. For specialists in New, Refine and Explore: the artifact type (nearest one in [references/bar/README.md](references/bar/README.md)). They aim at the bar before building: 2–3 references from `cli.mjs bar <type>`, the moves to borrow and the one ownable move, written into the contract's **Bar** section. Imagery follows [references/imagery.md](references/imagery.md); real-time 3D and sound follow [references/three-d.md](references/three-d.md); an email follows [references/email.md](references/email.md).
+4a. For specialists in New, Refine and Explore: the artifact type (nearest one in [references/bar/README.md](references/bar/README.md)). They aim at the bar before building: 2–3 references from `cli.mjs bar <type>`, the moves to borrow and the one ownable move, written into the contract's **Bar** section. Imagery follows [references/imagery.md](references/imagery.md): a SHOTS list from the Direction, real photos found with the host's tools or `cli.mjs assets search` (CC0, no key), picked by eye on a contact sheet and cropped by the subject (`data-focus`). Real-time 3D and sound follow [references/three-d.md](references/three-d.md) (real CC0 models, HDRIs and textures via `assets --kind`); scroll and WebGL use the pinned libraries in [references/libraries.md](references/libraries.md); an email follows [references/email.md](references/email.md).
 4b. For critics: the **quality words** from the request ("vibey", "catchy", "less generic", "premium", "calmer"…) for the brief-fit check, and before-screenshots on a refine.
 5. The gates the agent must run before returning ([references/gates.md](references/gates.md)).
 5b. For critics: the gate artifact folders from this round (render folder with `render.json`, each motion folder with `motion.json` and the flipbook), so they judge instead of re-measuring.
@@ -166,6 +166,7 @@ Push, deploy or publish only on an explicit go.
 - [references/slop-list.md](references/slop-list.md): every slop rule, with what to do instead
 - [references/motion-standard.md](references/motion-standard.md): motion dial, numbers, decision order, works everywhere or not at all
 - [references/three-d.md](references/three-d.md): 3D that looks real or isn't the hero; designed sound
+- [references/libraries.md](references/libraries.md): pinned GSAP, ScrollTrigger, Lenis, Three.js; real fonts; real CC0 3D; a working starter in references/kit/
 - [references/copy.md](references/copy.md): words
 - [references/dials.md](references/dials.md): the seven dials
 - [references/contract.md](references/contract.md): the agreed-items list

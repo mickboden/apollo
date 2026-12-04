@@ -337,7 +337,9 @@ function renderSide(){
     h('div', {class:'keys'}, h('kbd', {text:'Space'}), ' flip A/B  ', h('kbd', {text:'S'}), ' side by side  ', c.before ? [h('kbd', {text:'D'}), ' before | A | B  '] : null, h('kbd', {text:'←'}), h('kbd', {text:'→'}), ' case  ', h('kbd', {text:'R'}), ' replay', r.st ? ['  ', h('kbd', {text:'Y'}), ' approve case'] : null, '. Click outside a page first if keys stop working.'));
 }
 
-// panes: built once per case, then only shown/hidden and resized (no reloads on toggles)
+// panes: built once per case, then only shown/hidden and resized (no reloads on toggles). A pane's page loads the first
+// time it is shown, at its real size: a page loaded in a hidden 0x0 frame measures 0x0 (canvas, WebGL, scroll scenes)
+// and may never recover (round 7: two B sides showed a blank stage until Replay), and its opening would play unseen.
 let panes = {}, ro;
 function buildPanes(){
   for (const k in panes) panes[k].iframe.srcdoc = '';
@@ -352,8 +354,7 @@ function buildPanes(){
     const open = () => window.open(URL.createObjectURL(new Blob([html], {type:'text/html'})), '_blank');
     const el = h('div', {class:'pane' + (k === 'before' ? ' before' : '')}, h('div', {class:'pane-h'}, h('span', {class:'letter', text:k === 'before' ? 'Before' : ((c.labels && c.labels[k]) || k)}), dim, k !== 'before' && c.change ? h('span', {class:'chg', text:changeText(c, k)}) : null, h('span', {class:'spacer'}), h('button', {type:'button', class:'btn', on:{click:open}}, 'Open full size ↗')), view);
     wrap.append(el); ro.observe(view);
-    panes[k] = {el, view, dev, dim, iframe, html};
-    iframe.srcdoc = html;
+    panes[k] = {el, view, dev, dim, iframe, html, loaded:false};
   }
 }
 function fit(p){
@@ -366,7 +367,7 @@ function fit(p){
   p.dev.style.transform = 'translate3d(' + Math.max(0, Math.round((W - d.w * sc) / 2)) + 'px,0,0) scale(' + sc + ')';
   p.dim.textContent = d.w + ' px · ' + Math.round(sc * 100) + '%';
 }
-function fitAll(){ for (const k in panes) if (!panes[k].el.hidden) fit(panes[k]); }
+function fitAll(){ for (const k in panes) { const p = panes[k]; if (p.el.hidden) continue; fit(p); if (!p.loaded && p.view.clientWidth) { p.loaded = true; p.iframe.srcdoc = p.html; } } }
 function layout(){
   const vis = ui.view === 'both' ? ['A','B'] : ui.view === 'trio' ? ['before','A','B'] : [ui.view];
   for (const k in panes) { panes[k].el.hidden = !vis.includes(k); panes[k].el.style.order = String(vis.indexOf(k)); }
@@ -388,7 +389,7 @@ function go(i){
   try { history.replaceState(null, '', '#' + (i+1)); } catch (e) {}
   renderTabs(); renderSide(); renderBar(); buildPanes(); layout();
 }
-function replay(){ for (const k in panes) if (!panes[k].el.hidden) { panes[k].iframe.srcdoc = ''; panes[k].iframe.srcdoc = panes[k].html; } toast('Replaying'); }
+function replay(){ for (const k in panes) if (!panes[k].el.hidden) { panes[k].loaded = true; panes[k].iframe.srcdoc = ''; panes[k].iframe.srcdoc = panes[k].html; } toast('Replaying'); }
 
 // Pre-filled export: the owner lines carry only what the rater confirmed (an untouched AI value is not an owner rating and
 // stays blank there); `status:` gives every field's status and the ai-* lines the judge's values.

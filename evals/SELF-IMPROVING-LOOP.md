@@ -41,3 +41,5 @@ Even then:
 ## Where the judge stands
 
 **Round-6 validation** (judge calibrated on rounds 3–5 only, against the rater's round-6 ratings; `evals/ledger/judge.jsonl`, label `validation`): winner 3 of 7 (43%), both weak 5 of 7, score MAE 0.77 (A 0.57, B 1.0), bias +0.31, chip overlap 0.06 (the judge picked 25 chips, the rater 3). Not too kind, but far from the winner threshold: the judge under-calls both weak, rewards a charming concept over a finished page, and over-uses chips. Those misses are now named in `agents/judge.md` and the round-6 ratings are a calibration file. Judge-only rounds are not allowed until two rated rounds in a row clear the threshold.
+
+**Round 7** (first pre-filled round, judge calibrated on rounds 3–6; label `round7`): winner 4 of 7 (57%), both weak 6 of 7, score MAE 0.86 (A 0.71, B 1.0), bias +0.71, chip overlap 1.0 (the rater kept all seven judge chips and added none). Too kind on 11 of 14 sides. The rater confirmed every field and edited every note. Neither round clears the threshold. Next: re-anchor the judge on the rater's rounds 6–7 before round 8.

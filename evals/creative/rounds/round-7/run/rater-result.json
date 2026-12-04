@@ -1,0 +1,235 @@
+{
+  "run": "run@2026-12-02T21:12:55Z",
+  "date": "2026-12-04T11:53:19.750Z",
+  "track": "creative",
+  "source": "rater",
+  "label": "round7",
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "8b400cf",
+    "branch": "langdock/apollo-blind-round-7",
+    "dirty": false
+  },
+  "armLabels": {
+    "new": "apollo (langdock/apollo-blind-round-7 @ 8b400cf: round-7 method + required data-signature)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "focus": "new",
+  "arms": [
+    "new",
+    "old"
+  ],
+  "cases": [
+    {
+      "case": "r7-01-scroll-story",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a feels more like being out there, the real photos carry it and the glow works. but the first screen just sits there and it's mostly crossfades. b has the nicer film idea with the kayak and the countdown, but the drawn scene looks generic and it's sloppy, text runs into the header. a isnt thorough enough and the animation isnt entire. looks cheap and only like a good idea with awful conduction.",
+      "scores": {
+        "new": 3,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": [
+          "Sloppy details",
+          "Typical AI look / generic"
+        ]
+      }
+    },
+    {
+      "case": "r7-02-phone-app",
+      "A": "old",
+      "B": "new",
+      "pick": "tie",
+      "winner": "tie",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a home is a bit busy though. b is clean and i like the pegboard and the locker door, but the rest looks plain, same icon on every tool and half the home screen empty. also not intuitive to use. a looks quite sloppy but content wise solid. too much non sense text",
+      "scores": {
+        "old": 3,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r7-03-product-page",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": true,
+      "ship": false,
+      "note": "b shows the bag better, the gallery, zoom and rain test are a nice idea. both need real photos of the bag. picture and text Waterproof in a downpour. in a look great. rest of both apps looks sloppy and not creative or cool",
+      "scores": {
+        "new": 2,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [
+          "Imagery weak or missing"
+        ],
+        "old": [
+          "Sloppy details"
+        ]
+      }
+    },
+    {
+      "case": "r7-04-expressive-motion",
+      "A": "old",
+      "B": "new",
+      "pick": "A",
+      "winner": "old",
+      "bothWeak": false,
+      "ship": false,
+      "note": "cant see any animation on b or similar, b is broken. a is sloppy. a is a nice idea but could be better.",
+      "scores": {
+        "old": 3,
+        "new": 1
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r7-05-handmade-brand",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a is closer: the painted blue board that paints itself on is a real idea, works on the phone and ordering is easy. below the board it gets plain and small. blooks like cartoon clipart, not painted, and way too long. the picturesin a look cheap and sloppy. all in all not good either with too few distinction.",
+      "scores": {
+        "new": 3,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": [
+          "Typical AI look / generic"
+        ]
+      }
+    },
+    {
+      "case": "r7-06-refine-cheap",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": true,
+      "ship": false,
+      "note": "both sloppy with only few character. typical ai patterns can be detected.",
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [
+          "Typical AI look / generic"
+        ],
+        "new": []
+      }
+    },
+    {
+      "case": "r7-07-product-ui",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a could be too much whilst b focuses on important info. all in all good result.",
+      "scores": {
+        "old": 3,
+        "new": 4
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": [
+          "Sloppy details"
+        ]
+      }
+    }
+  ],
+  "unscored": [],
+  "totals": {
+    "scored": 7,
+    "wins": {
+      "new": 5,
+      "old": 1
+    },
+    "ties": 1,
+    "bothWeak": 2,
+    "ship": {
+      "yes": 0,
+      "no": 7,
+      "unanswered": 0
+    },
+    "shipWhenWon": {
+      "new": 0,
+      "old": 0
+    },
+    "focusShippable": 0,
+    "meanScore": {
+      "new": 2.43,
+      "old": 2.43
+    },
+    "meanNorm": {
+      "new": 0.24,
+      "old": 0.24
+    },
+    "wouldShip": {
+      "new": 0,
+      "old": 0
+    },
+    "issues": {
+      "new": {
+        "Imagery weak or missing": 1,
+        "Sloppy details": 1
+      },
+      "old": {
+        "Sloppy details": 2,
+        "Typical AI look / generic": 3
+      }
+    }
+  },
+  "scale": 7,
+  "conflicts": []
+}

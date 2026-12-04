@@ -208,3 +208,28 @@ test('pre-filled rater in Chrome: blue until kept or changed, Approve side and c
     }
   } finally { await browser.close(); }
 });
+
+test('rater loads a side the first time it is shown, at its real size (a page loaded in a hidden 0x0 frame measured 0x0)', { skip: findChrome(process.env) ? false : 'Chrome not installed', timeout: 60000 }, async () => {
+  const root = runRoot();
+  const probe = '<!doctype html><body><script>window.loadedAt = innerWidth + "x" + innerHeight;</script></body>';
+  for (const id of ['alpha', 'beta']) for (const arm of ['new', 'old']) writeFileSync(join(root, 'arms', arm, id, 'index.html'), probe);
+  const { data } = raterData(root, { seed: 3 });
+  const file = join(root, 'rate.html'); writeFileSync(file, raterHtml(data));
+  const browser = await launch();
+  try {
+    const page = await browser.newPage();
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await page.goto(`${pathToFileURL(file).href}#1`);
+    const ev = (js) => page.eval(`(() => { ${js} })()`);
+    const sizes = () => ev("return JSON.stringify([...document.querySelectorAll('iframe')].map((f) => (f.contentWindow && f.contentWindow.loadedAt) || ''))");
+    await new Promise((r) => setTimeout(r, 400));
+    let s = JSON.parse(await sizes());
+    assert.match(s[0], /^1440x\d+$/, 'A loads at the desktop size');
+    assert.equal(s[1], '', 'B is not loaded while hidden');
+    await ev("setView('B'); return true;"); await new Promise((r) => setTimeout(r, 400));
+    s = JSON.parse(await sizes());
+    assert.match(s[1], /^1440x\d+$/, 'B loads at the desktop size when first shown');
+    await ev("setView('A'); return true;"); await new Promise((r) => setTimeout(r, 200));
+    assert.match(JSON.parse(await sizes())[0], /^1440x/, 'flipping back does not reload A');
+  } finally { await browser.close(); }
+});

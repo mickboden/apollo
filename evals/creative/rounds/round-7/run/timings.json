@@ -1,0 +1,206 @@
+{
+  "note": "Per arm, from each arm RESULT.json and PROGRESS.md. Arms ran as Langdock sub-agents on one shared host, about 6-8 at a time, under runtime restarts; the sandbox clock was not reliable across restarts, so minutes are estimates. Budget 75 minutes per arm.",
+  "cases": {
+    "r7-01-scroll-story": {
+      "apollo": {
+        "started": "2026-12-02T21:13:04Z",
+        "finished": "2026-12-02T22:16:00Z",
+        "minutesActive": 62,
+        "resumes": 3,
+        "deviations": [
+          "Builder work (screens, motion) done in-thread; only critics spawned as sub-agents (restart risk)",
+          "Unattended: no board or pick; designer chose the concept 'one shot from sunset to glow'",
+          "Several runtime restarts (resumes: 3)",
+          "Resumed after a restart killed a_01; perf fixes from the motion critic applied by the resumed agent (no new craft loop): particles capped 1000 desktop / 550 phone (critic suggested ~700/400; raised slightly to keep the glow's density, motion gate still passes), halo only while a light is young, one feathered destination-out text mask per frame with rects cached and measured only on change (replaces per-particle clear()), DPR 1 on #glow, colour-dodge wash dropped (normal blend at half alpha), multiply layer replaced by a plain translucent layer, one zoom wrapper scales all photo/light layers, reduced motion freezes zoom and translates",
+          "Night grade not baked to a bitmap (cross-origin photo would taint the canvas); instead the filtered image no longer changes transform itself, as the wrapper carries the scale",
+          "Final build (loop 2 + perf fixes) not re-judged by critic-bar; progress verify exits 1 on the pending repeat-gap",
+          "coordinator: the first arm agent was killed by a runtime restart after craft loop 2; a fresh agent resumed (never redo) and applied the motion critic perf fixes"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:13:50Z",
+        "finished": "2026-12-02T21:31:52Z",
+        "minutesActive": 18,
+        "resumes": 2,
+        "deviations": [
+          "Two runtime restarts mid-run; thread context survived so work continued without redo.",
+          "Trip dates are December/January new-moon nights although 21:05 sunsets imply summer; left as-is.",
+          "minutesActive comes from the sandbox clock, which looked inconsistent across the restarts; real active time was probably about 35-45 minutes."
+        ]
+      }
+    },
+    "r7-02-phone-app": {
+      "apollo": {
+        "started": "2026-12-02T21:13:07Z",
+        "finished": "2026-12-02T21:33:12Z",
+        "minutesActive": 60,
+        "resumes": 1,
+        "deviations": [
+          "Unattended run: no brief questions, dials or concept board; designer picked the concept (shadow-board shed wall)",
+          "Lean critic panel because of the 75-minute budget: critic-bar plus one combined critic (slop + motion, break, contract, core-task, tone)",
+          "Builder work (screens, motion) done in this thread; only critics spawned",
+          "No references deck",
+          "Only one photograph (Shed tab); tools drawn as SVG silhouettes since photographer credits for other photos couldn't be found",
+          "One runtime restart mid-run; wall clock and recorded elapsed time disagree, minutesActive is an estimate",
+          "Handed over with bar fail (repeat signature gap) at budget, no override"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:13:11Z",
+        "finished": "2026-12-02T21:24:23Z",
+        "minutesActive": 13,
+        "resumes": 0,
+        "deviations": [
+          "No photographs used; all tool imagery is inline SVG.",
+          "Finished well under the 75-minute budget."
+        ]
+      }
+    },
+    "r7-03-product-page": {
+      "apollo": {
+        "started": "2026-12-02T21:13:10Z",
+        "finished": "2026-12-02T22:09:26Z",
+        "minutesActive": 56,
+        "resumes": 3,
+        "deviations": [
+          "Builder work done in-thread after restarts; only critics were spawned (fork_turns none).",
+          "No board, concepts or dials: single direction picked by the designer (unattended).",
+          "Product is drawn (oblique SVG technical drawing that recolours, grows 20→28 L and rolls shut) because no real product photos exist; critic-slop's 'use stock product photos' was declined as dishonest and unable to show the four colourways — answered with a method change instead.",
+          "Unsplash search was blocked, so photo IDs came via web search.",
+          "IBM Plex Mono measurement face swapped for Archivo condensed (wdth 62, tabular) to keep one family.",
+          "Critics bar r2, slop, motion, break and contract ran in parallel rather than bar-first.",
+          "Craft brief item 2 from bar r3 (anatomy as a centred big bag with leader lines) not done within budget.",
+          "Motion gates failed once under machine load ~25-36 on 4 cores and passed when load fell; per-frame cost reduced (defs built once, unused filters removed) in between.",
+          "Bag dimensions (44/52 × 30/31 × 13/15 cm) are a designer assumption, not supplied facts (recorded in the contract).",
+          "Bar r4 item 1 was answered with a material polish loop (loop 4) rather than a method change, because of the time budget; r5 flags this as a repeat gap."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:24:41Z",
+        "finished": "2026-12-02T21:43:45Z",
+        "minutesActive": 22,
+        "resumes": 1,
+        "deviations": [
+          "One runtime restart at about 21:30 lost no work.",
+          "Product imagery is a hand-built SVG rather than photos, because no free photo shows this bag in four colours. The two Unsplash photos are used only for mood and are credited.",
+          "Customer quotes, names and cities are invented, as are small product details such as the light-coloured lining."
+        ]
+      }
+    },
+    "r7-04-expressive-motion": {
+      "apollo": {
+        "started": "2026-12-02T21:13:14Z",
+        "finished": "2026-12-02T22:12:01Z",
+        "minutesActive": 60,
+        "resumes": 2,
+        "deviations": [
+          "Builder work in-thread; only critics spawned",
+          "No questions, dials board, references board or concepts board; one concept built directly (dark planetarium dome and photo-led field guide considered internally)",
+          "No photos: Unsplash/Pexels block automated access, so the flock is the imagery",
+          "palette sample not run; palette from a named reference",
+          "Year 2027 assumed for weekdays",
+          "Dial enums mapped: colour=expressive, type=brand",
+          "Sky deepened pale -> mid after a style-drift warning; Direction updated",
+          "Two runtime restarts",
+          "Timing gates noisy on the shared loaded machine",
+          "Tour handover simplified (sky strip at 1440, flock leaves on phone) rather than the full-width band critic-bar asked for",
+          "Tone items open: several Anybody width/weight settings; city names in Anybody",
+          "Scroll gate closed with a written override, not a pass",
+          "Loop-2 changes not re-judged by critic-bar or the scenes gate"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:32:19Z",
+        "finished": "2026-12-02T21:45:04Z",
+        "minutesActive": 23,
+        "resumes": 0,
+        "deviations": [
+          "No photographs used; all imagery is the live simulation plus inline SVG.",
+          "Checkout is simulated (shows a held-seats confirmation) since no real ticketing endpoint exists."
+        ]
+      }
+    },
+    "r7-05-handmade-brand": {
+      "apollo": {
+        "started": "2026-12-02T21:13:17Z",
+        "finished": "2026-12-02T21:40:09Z",
+        "minutesActive": 27,
+        "resumes": 1,
+        "deviations": [
+          "No board/concept/dials rounds: concept chosen by the arm (\"The board, painted this morning\")",
+          "Builder work in-thread; only critic-bar spawned; panel critics (slop, motion, break, contract, tone) skipped for time",
+          "critic-bar round 2 run by a fresh sub-agent after one craft loop",
+          "Unsplash IDs/credits found via workspace browser (curl/open_url blocked)",
+          "Hand-lettering approximated with Gluten + SVG rough filters",
+          "Invented: winter weekend hours 11:00-21:00, address 9 The Promenade, six of the 12 flavours",
+          "One runtime restart during the run (critic survived)",
+          "The second craft loop and critic-bar round 2 were prompted by the coordinator after the first hand-over",
+          "Elapsed time: the earlier context estimated about 55 minutes at the first hand-over, but the wall clock shows 27 minutes from start to finish; minutesActive uses the wall clock",
+          "Panel critics (slop, motion, break, contract, tone) never run",
+          "coordinator: the arm first handed over at critic-bar 3 with fixes no critic had checked; the coordinator sent it back for one more craft loop and a critic-bar re-run"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:35:27Z",
+        "finished": "2026-12-02T21:44:09Z",
+        "minutesActive": 33,
+        "resumes": 0,
+        "deviations": [
+          "No photographs used (illustration-only by choice).",
+          "Winter weekend hours assumed to be 11:00-21:00 for the live status and pick-up slots; the address '14 The Promenade, opposite the bandstand' and family names are invented placeholders."
+        ]
+      }
+    },
+    "r7-06-refine-cheap": {
+      "apollo": {
+        "started": "2026-12-02T21:32:27Z",
+        "finished": "2026-12-02T22:09:00Z",
+        "minutesActive": 37,
+        "resumes": 1,
+        "deviations": [
+          "Builder work done in-thread; only critics spawned (critic-bar x3, one combined slop/break/contract/motion critic, critic-tone).",
+          "Unattended: no board/options round; Direction picked by the Director.",
+          "Display face switched from Newsreader to Young Serif after a lint overused-font warning.",
+          "Full-page screenshots from a custom headless-Chrome script (render captures only the first viewport).",
+          "Hero load reveal removed once for jank, then rebuilt as an idle-started composited wipe; contract line reworded accordingly.",
+          "Runtime restart at ~21:59 killed critics; the round-3 bar ran in a fresh critic agent.",
+          "Stopped at the 2-fix-loop cap with bar failing; bar-failed overridden in writing, repeat-gap left open in verify (one small post-loop polish: hero headline clearance)."
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:44:00Z",
+        "finished": "2026-12-02T21:54:27Z",
+        "minutesActive": 10,
+        "resumes": 0,
+        "deviations": [
+          "Used the workspace browser to read public Unsplash pages for photographer credits because web tools were blocked by Unsplash; no design skills or plugins used."
+        ]
+      }
+    },
+    "r7-07-product-ui": {
+      "apollo": {
+        "started": "2026-12-02T21:33:44Z",
+        "finished": "2026-12-02T21:51:39Z",
+        "minutesActive": 82,
+        "resumes": 0,
+        "deviations": [
+          "Lean mode due to the 75-minute budget; ended ~7 minutes over to finish fix loop and bar re-run",
+          "Builder work done in-thread; only critics spawned",
+          "No boards or questions (unattended): designer picked the ring concept; concepts weighed internally, not mocked",
+          "One combined critic instead of the full panel; critic-tone not run",
+          "No craft loop 2 after the repeat-gap verdict (budget exhausted); handed over with bar failing at 5/7",
+          "coordinator: about 82 minutes, over the 75-minute budget"
+        ]
+      },
+      "baseline": {
+        "started": "2026-12-02T21:44:23Z",
+        "finished": "2026-12-02T21:51:50Z",
+        "minutesActive": 9,
+        "resumes": 0,
+        "deviations": [
+          "Hidden rehearsal controls ([ and ] keys, ?t= query) to preview later states; not visible in the UI."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "seed": 1796249882943,
+  "arms": [
+    "new",
+    "old"
+  ],
+  "sides": {
+    "r7-01-scroll-story": {
+      "A": "new",
+      "B": "old"
+    },
+    "r7-02-phone-app": {
+      "A": "old",
+      "B": "new"
+    },
+    "r7-03-product-page": {
+      "A": "new",
+      "B": "old"
+    },
+    "r7-04-expressive-motion": {
+      "A": "old",
+      "B": "new"
+    },
+    "r7-05-handmade-brand": {
+      "A": "new",
+      "B": "old"
+    },
+    "r7-06-refine-cheap": {
+      "A": "old",
+      "B": "new"
+    },
+    "r7-07-product-ui": {
+      "A": "old",
+      "B": "new"
+    }
+  }
+}

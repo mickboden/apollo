@@ -1,0 +1,287 @@
+{
+  "round": 7,
+  "scale": 7,
+  "source": "the rater's confirmations and corrections of the blind judge's pre-filled values; null = the rater left the judge's value unconfirmed",
+  "cases": [
+    {
+      "id": "r7-01-scroll-story",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details",
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "a feels more like being out there, the real photos carry it and the glow works. but the first screen just sits there and it's mostly crossfades. b has the nicer film idea with the kayak and the countdown, but the drawn scene looks generic and it's sloppy, text runs into the header. a isnt thorough enough and the animation isnt entire. looks cheap and only like a good idea with awful conduction.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a feels more like being out there, the real photos carry it and the glow works. but the first screen just sits there and it's mostly crossfades. b has the nicer film idea with the kayak and the countdown, but the drawn scene looks generic and it's sloppy, text runs into the header.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Sloppy details",
+            "Typical AI look / generic"
+          ]
+        }
+      },
+      "edited": [
+        "note",
+        "score-a"
+      ]
+    },
+    {
+      "id": "r7-02-phone-app",
+      "winner": "tie",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "a home is a bit busy though. b is clean and i like the pegboard and the locker door, but the rest looks plain, same icon on every tool and half the home screen empty. also not intuitive to use. a looks quite sloppy but content wise solid. too much non sense text",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a has way more character and the borrow flow feels like the shed, the stamp and the locker card are fun. home is a bit busy though. b is clean and i like the pegboard and the locker door, but the rest looks plain, same icon on every tool and half the home screen empty.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-a",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r7-03-product-page",
+      "winner": "A",
+      "bothWeak": true,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Imagery weak or missing"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "b shows the bag better, the gallery, zoom and rain test are a nice idea. both need real photos of the bag. picture and text Waterproof in a downpour. in a look great. rest of both apps looks sloppy and not creative or cool",
+      "judge": {
+        "winner": "B",
+        "bothWeak": true,
+        "note": "b shows the bag better, the gallery, zoom and rain test are a nice idea, but on laptop and phone the lower sections lose their margins and text runs into the edge, looks sloppy. a is clean but plain, the flat drawn bag doesnt sell anything. both need real photos of the bag.",
+        "A": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Imagery weak or missing"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r7-04-expressive-motion",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 1,
+        "ship": false,
+        "issues": []
+      },
+      "note": "cant see any animation on b or similar, b is broken. a is sloppy. a is a nice idea but could be better.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a feels more finished, the dusk sky with the grass sets a real mood and booking is nice. birds run over the text though and the opening lags. i like the flock spelling skein in b, but after that it's big type plus a grey blob on repeat and the ticket box looks plain.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "note",
+        "score-a",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r7-05-handmade-brand",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "a is closer: the painted blue board that paints itself on is a real idea, works on the phone and ordering is easy. below the board it gets plain and small. blooks like cartoon clipart, not painted, and way too long. the picturesin a look cheap and sloppy. all in all not good either with too few distinction.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a is closer: the painted blue board that paints itself on is a real idea, works on the phone and ordering is easy. below the board it gets plain and small. b is cute but looks like cartoon clipart, not painted, and way too long.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        }
+      },
+      "edited": [
+        "both-weak",
+        "note"
+      ]
+    },
+    {
+      "id": "r7-06-refine-cheap",
+      "winner": "B",
+      "bothWeak": true,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "note": "both sloppy with only few character. typical ai patterns can be detected.",
+      "judge": {
+        "winner": "B",
+        "bothWeak": false,
+        "note": "both are a big step up from before and the booking works in both. b feels calmer and more like a real practice, the photos and the blue quiet door part work. a is clean but looks like every template vet site, typical colours and too long on the phone. b still needs finetuning on small type.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        },
+        "B": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "winner",
+        "both-weak",
+        "note",
+        "score-a",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r7-07-product-ui",
+      "winner": "B",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 4,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "a could be too much whilst b focuses on important info. all in all good result.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a feels like real studio software, calm and exact, and the countdown going amber then red is clear from across the room. still a lot of small grey text to read. b's big ring reads fast but looks generic and breaks on laptop, text runs over the ring.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-a",
+        "score-b"
+      ]
+    }
+  ]
+}

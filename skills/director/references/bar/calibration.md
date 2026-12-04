@@ -33,7 +33,7 @@ From round 6 the rater scores each side 1–7, and so do you:
 | Score | Means |
 |---|---|
 | **7** | top tier itself |
-| **6** | would ship next to the top tier (fine-tuning at most) |
+| **6** | would ship next to the top tier (fine-tuning at most); concretely, sits next to the matching 6 anchor on its own task: Nika Stern (scroll craft on a portfolio), Mondragon (3D opening a studio site), Foldfolio (one object carrying the scroll), Motion Sites "shadow 3D" (type around a cutout photograph) |
 | **5** | strong, clearly good, but would not ship yet |
 | **4** | decent but clearly not there |
 | **3** | weak: a good idea, not finished, or half-working |

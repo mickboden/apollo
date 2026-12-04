@@ -1,8 +1,8 @@
 # Top tier · the bar
 
-The top of the bar, above every type file: the work the person this taste comes from holds up as best in class. The type files say what good looks like for one kind of artifact; this tier says how far "good" goes. Each entry names the types it raises. `cli.mjs bar <type>` lists it after the person's own references and before the type's library, and the bar critic compares against it as well as the type's references. Atlas Motion is the bar for site craft (landing, product, portfolio); Oryzo for motion craft; Lusion and Igloo for 3D, WebGL and interactive heroes; Rauno Freiberg for minimal personal sites, blogs and writing; DGVS "Gegen das Vergessen" for the pen line over a photograph; Shopify Editions for one section pattern (products on a shelf as objects), never a whole page; the posters for naive design and hyperbloom; the painted finance screen for a painted world carrying a product UI. The posters and the painted screen have no stable public page, so they are described in words only; no screenshots are stored.
+The top of the bar, above every type file: the work the person this taste comes from holds up as best in class. The type files say what good looks like for one kind of artifact; this tier says how far "good" goes. Each entry names the types it raises. `cli.mjs bar <type>` lists it after the person's own references and before the type's library, and the bar critic compares against it as well as the type's references. Atlas Motion is the bar for site craft (landing, product, portfolio); Oryzo for motion craft; Lusion and Igloo for 3D, WebGL and interactive heroes; Rauno Freiberg for minimal personal sites, blogs and writing; DGVS "Gegen das Vergessen" for the pen line over a photograph; Shopify Editions for one section pattern (products on a shelf as objects), never a whole page; the posters for naive design and hyperbloom; the painted finance screen for a painted world carrying a product UI. Four later additions sit at the 6 to 7 line for the tasks they fit: Nika Stern for scroll craft on portfolios (panel handovers on a hairline grid), Mondragon for a few real 3D objects opening a studio site, Foldfolio for one object that holds the whole site and changes shape with the scroll, and Motion Sites "shadow 3D" for type woven around a cutout photograph and a 3D product. Borrow elements from these four, never the whole page; parts of them are a lot. The posters and the painted screen have no stable public page, so they are described in words only; no screenshots are stored.
 
-**The tier spans grounds on purpose.** Most of it is light or bright: Lusion (pale lavender-white and one cobalt), Rauno Freiberg (white and light grey), DGVS (off-white paper and one red line), Shopify Editions (a pale grey room), the naive posters (white paper and primaries); hyperbloom and the painted screen are saturated mid tones; Igloo is cold blue-grey; only Atlas Motion and Oryzo are dark. Every entry has a **Ground** line. Being on this tier says how good, never which ground: pick references whose ground matches the direction ([../style.md](../style.md)), and `cli.mjs bar <type> --ground <light|mid|dark>` lists those first.
+**The tier spans grounds on purpose.** Most of it is light or bright: Lusion (pale lavender-white and one cobalt), Rauno Freiberg (white and light grey), DGVS (off-white paper and one red line), Shopify Editions (a pale grey room), the naive posters (white paper and primaries); hyperbloom and the painted screen are saturated mid tones; Igloo is cold blue-grey; Mondragon and Foldfolio are light, Nika Stern and Motion Sites "shadow 3D" saturated mid (red, orange-red); only Atlas Motion and Oryzo are dark. Every entry has a **Ground** line. Being on this tier says how good, never which ground: pick references whose ground matches the direction ([../style.md](../style.md)), and `cli.mjs bar <type> --ground <light|mid|dark>` lists those first.
 
 **Weak versions do:** a competent page where every part is fine on its own and nothing works together: type, motion and imagery each added in their own pass; motion that decorates (fade-up on every block) instead of carrying the story; a 3D object that sits in a box and ignores the pointer and the page around it; "playful" made from stock blob characters and a rounded font, with no strict system for the play to push against; gradient washes behind the type instead of a picture with real grain and depth; a writing site dressed up with cards and gradients instead of set like a good page.
 
@@ -114,6 +114,66 @@ The top of the bar, above every type file: the work the person this taste comes 
 - **Motion:** The shelf is a 3D scene: covers respond on hover and can be picked up; the room stays still.
 - **Signature move:** An archive or catalogue shown as objects on a shelf, so browsing feels like picking something up.
 - **Borrow:** Use it for one section only (an archive, a collection, a set of releases): real covers or products standing on a simple shelf with soft shadows, picked up on hover; the rest of the page follows its own idea.
+
+## Nika Stern
+<https://nikastern.framer.media/?active-discipline=image-making>
+
+- **Types:** portfolio, landing
+- **Bar for:** scroll craft on a portfolio: sections handed over as stacked panels, a strict hairline system, real photographs doing the work.
+- **Type:** One grotesk (Geist) at two extremes: the name huge and tight, split across the hero ("NIKA" black top left, "STERN" in a darker red stepped down on the right), section titles large in mixed case ("Case studies", "Concept worlds", "Studio notes"), everything else in a tiny mono (Geist Mono) for labels, counts and nav.
+- **Grid:** Fine vertical hairlines divide the page into columns with small mono labels at the top of each; the hero portrait card, the index panel and every later block snap to those columns, so the grid is felt on every screen.
+- **Density:** Low on the big moments (one name, one portrait, one sentence), dense only in small framed panels: a discipline index, numbered studies, a row of white label cards, calendar cards for open weeks.
+- **Imagery:** Real fashion and beauty portraits and full-bleed car footage, one warm red-and-black grade throughout; three portraits in a row, a single large portrait beside a list, never a stock or generated picture.
+- **Colour:** Saturated red and near-black, white only for the small label cards; the red is the ground of the whole brand, the black the second ground the panels slide in on.
+- **Ground:** mid (saturated red, with black panels)
+- **Motion:** Scroll hands each section over as a panel sliding up over the last (red to black to red), footage plays inside its frame, the discipline index switches the work shown in place; small, quick and always tied to scroll or a click.
+- **Signature move:** A brand-coloured ground with the name split across a drawn column grid, and the story told as stacked panels that scroll over one another, so the whole portfolio feels like one designed object rather than a list of sections.
+- **Borrow:** Panel handovers on scroll (each section a sheet that slides over the last), a hairline column grid with tiny mono labels, the name split across two columns in two tones of the ground colour; not the template badge or the exact red.
+
+## Mondragon
+<https://mondragon4.framer.website/>
+
+- **Types:** portfolio, landing, opening
+- **Bar for:** a studio or personal site where a few real 3D objects open the page around a huge name, then calm editorial sections carry the rest.
+- **Type:** One grotesk (Zalando Sans) set huge, black and tight for the name and statements; small sans for body and labels; text set on a circle that turns slowly around a portrait.
+- **Grid:** A wide name across the first screen with a small portrait tucked into it; later a horizontal marquee band, then two- and three-column rows of insight cards and a plain reviews list.
+- **Density:** One statement per screen at the top, then medium: a disciplines marquee with small inline images, a reviews list, a few cards; never crowded.
+- **Imagery:** Iridescent 3D glass shards and ribbons in pink, blue and violet that fly in and settle around the name, rendered with real refraction; a footer made of the same iridescent wave with the name in white.
+- **Colour:** Light grey ground, black type, and all colour from the iridescent renders.
+- **Ground:** light
+- **Motion:** The shards fly in and settle within the first two seconds and drift with the pointer; the disciplines run as a marquee; the circular text turns; sections arrive on scroll without decoration.
+- **Signature move:** A neutral light page that lets two or three convincing iridescent 3D objects carry all the colour and the "woah", opening around the name and closing as the footer.
+- **Borrow:** Open on the name with a few real 3D objects arriving around it in the first two seconds, and bring the same material back once at the end; keep everything between them calm and typographic. Not the template-store badges, the reviews block or the generic insight cards.
+
+## Foldfolio
+<https://foldfolio.framer.website/>
+
+- **Types:** portfolio, opening, product
+- **Bar for:** one scroll idea carried end to end: a single device object that holds the whole portfolio and changes shape as you scroll.
+- **Type:** An extra-condensed heavy grotesk (Sofia Sans Extra Condensed) for the giant name split either side of the device ("LIO" and "MAREN") and for the huge project numerals; Geist and Geist Mono small for everything else.
+- **Grid:** Everything centres on the device: the name flanks it on the first screen, then the device fills the stage and its screen becomes the layout (split screens of photo and flat colour), with a small dot pager underneath.
+- **Density:** Very low: one project per screen inside the device, a numeral, a photo and a colour field; services and clients come later as short lists.
+- **Imagery:** A phone mockup with a real portrait that unfolds into a landscape foldable; projects as colour-blocked split screens pairing a real photograph with one flat colour (blue, orange, pink, purple, yellow, red).
+- **Colour:** Off-white ground and black type; each project brings one saturated flat colour of its own; the closing phone turns dark.
+- **Ground:** light
+- **Motion:** Scroll-scrubbed: the phone unfolds into the tablet, project screens slide through inside it, and at the end it folds back into a dark phone between the giant name. (It opens blank for about a second before the first screen appears: the one part not to borrow.)
+- **Signature move:** The whole site lives inside one object that transforms with the scroll (fold, unfold, fold back), so the story is told by the object, not by sections.
+- **Borrow:** Pick one object that can hold the content (a device, a book, a box) and let scroll change its shape from scene to scene, with the content inside it; pair each project's photo with one flat colour and a huge numeral. Show the first screen immediately: not the blank opening.
+
+## Motion Sites · "shadow 3D"
+<https://motionsites.ai/?prompt=shadow-3d>
+
+- **Types:** landing, product, opening
+- **Bar for:** a bold product hero where a cutout photograph, heavy type and a turning 3D product overlap in one composition, then the page moves on into shop and checkout scenes.
+- **Type:** Heavy, tight grotesk for the headline ("never stop exploring") set over and behind the figure, two words in cyan; tiny sans for chips, prices and UI.
+- **Grid:** One overlapping stack: a black-and-white cutout figure centre, the headline crossing it in front and behind, the product turning beside it, small UI chips pinned to the corners.
+- **Density:** One figure, one line, one product per scene; the product page and the cart each get a scene of their own.
+- **Imagery:** A black-and-white cutout of a hooded figure in technical outerwear against flat orange-red, plus a rotating 3D product; figure tiles on the product page.
+- **Colour:** Orange-red ground, black and white photograph, one cyan accent in the type.
+- **Ground:** mid (orange-red)
+- **Motion:** Scenes cycle: hero, product page ("shadow falcon 750" with price and tiles), then a cart sheet sliding in; the product turns continuously; type and figure layer in depth.
+- **Signature move:** Type woven in front of and behind a cutout photograph on a flat saturated ground, with a real 3D product turning beside it, so photograph, type and 3D read as one poster.
+- **Borrow:** Single elements only (it sits in a gallery of prompt-made sites): the cutout figure with the headline passing in front of and behind it on one flat saturated colour, and a cart or checkout sheet that slides in as the next scene. Not the gallery chrome or the auto-cycling as a whole page.
 
 ## Naive design · "What children draw about 06–09.Aug.1945" poster
 

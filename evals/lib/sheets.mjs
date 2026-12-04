@@ -106,7 +106,8 @@ Open each sheet in sheets/ and fill in its block. Do not open ../sheets-key.json
 - both-weak: yes when neither output is good (optional; blank means no)
 - ship: yes or no. Is the winner good enough to ship as it is? On a tie, answer for the pair.
   Judge against the top of the bar (skills/director/references/bar/top.md): would it sit next to Atlas Motion,
-  Oryzo, Lusion, Igloo, Rauno Freiberg or the top-tier posters without embarrassment? Rules passed is not enough.
+  Oryzo, Lusion, Igloo, Rauno Freiberg, the top-tier posters, or the 6 anchors (Nika Stern, Mondragon, Foldfolio,
+  Motion Sites "shadow 3D") without embarrassment? Rules passed is not enough.
 - note: optional, one line
 
 Then reveal and record: node evals/sheets.mjs --score ${runRoot}

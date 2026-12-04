@@ -305,6 +305,23 @@ test('top tier: site entries have a URL, types, what they are the bar for and al
   assert.match(t.reserved, /blog and website/, 'a reserved slot for the reference person\'s own blog and site');
 });
 
+test('top tier: the four 6 anchors are entries with live URLs and are named in the judge, critic-bar and calibration', () => {
+  const by = Object.fromEntries(TOP().refs.map((r) => [r.name, r]));
+  const anchors = { 'Nika Stern': 'https://nikastern.framer.media/?active-discipline=image-making', Mondragon: 'https://mondragon4.framer.website/', Foldfolio: 'https://foldfolio.framer.website/', 'Motion Sites · "shadow 3D"': 'https://motionsites.ai/?prompt=shadow-3d' };
+  for (const [name, url] of Object.entries(anchors)) {
+    assert.ok(by[name], name);
+    assert.equal(by[name].url, url, `${name}: URL`);
+    assert.match(by[name].fields.Borrow, /\bnot\b|\bonly\b/i, `${name}: says what not to borrow`);
+  }
+  assert.ok(by['Nika Stern'].types.includes('portfolio') && /scroll craft/.test(by['Nika Stern'].barFor), 'Nika Stern is the scroll bar for portfolios');
+  const read = (f) => readFileSync(join(ROOT, f), 'utf8');
+  for (const f of ['agents/judge.md', 'agents/critic-bar.md', 'skills/director/references/bar/calibration.md', 'skills/director/references/base-taste.md']) {
+    for (const n of ['Nika Stern', 'Mondragon', 'Foldfolio', 'Motion Sites']) assert.ok(read(f).includes(n), `${f}: ${n}`);
+  }
+  assert.match(read('agents/judge.md'), /6 anchors/);
+  assert.match(read('agents/critic-bar.md'), /6 anchors/);
+});
+
 test('top tier: Messenger is listed only as not a target; no images; top.md is not a type file', () => {
   const md = readFileSync(join(REF, 'bar/top.md'), 'utf8');
   assert.match(md, /^\*\*Not a target:\*\* Messenger/m);
@@ -321,7 +338,7 @@ test('cli: bar lists the top tier first and refuses to compare a word-only entry
   const root = mkdtempSync(join(tmpdir(), 'apollo-empty-'));
   const list = cli(['bar', '--list'], { APOLLO_PROFILES_DIR: root });
   assert.match(list.stdout, /^landing\s+top: Atlas Motion/m);
-  assert.match(list.stdout, /^portfolio\s+top: [^;]*Rauno Freiberg;(?![^\n]*Rauno)/m, 'a base entry the top tier lists is not repeated');
+  assert.match(list.stdout, /^portfolio\s+top: [^;]*Rauno Freiberg[^;]*;(?![^\n]*Rauno)/m, 'a base entry the top tier lists is not repeated');
   const p = cli(['bar', 'poster', '--project', root], { APOLLO_PROFILES_DIR: root });
   assert.equal(p.status, 0, p.stderr);
   assert.ok(p.stdout.indexOf('[top tier]') < p.stdout.indexOf('Müller-Brockmann'), 'top tier before the library');

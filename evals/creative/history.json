@@ -599,6 +599,66 @@
       "brand": "Marrowby School of Dance",
       "generator": 2,
       "handWritten": true
+    },
+    {
+      "seed": "round-9-hand",
+      "id": "r9-01-glass-furnace",
+      "lane": "new",
+      "artifact": "scroll-story",
+      "domain": "glassblowing-studio",
+      "tone": "hot, hands-on and a little dangerous, but welcoming",
+      "constraint": null,
+      "brand": "Molten Row",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-9-hand",
+      "id": "r9-02-watch-3d",
+      "lane": "new",
+      "artifact": "product-scroll-3d",
+      "domain": "mechanical-watch",
+      "tone": "precise, quiet and a bit obsessive",
+      "constraint": null,
+      "brand": "Coriol",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-9-hand",
+      "id": "r9-03-flour-mill",
+      "lane": "new",
+      "artifact": "brand-story",
+      "domain": "stone-flour-mill",
+      "tone": "warm, earthy and unhurried",
+      "constraint": null,
+      "brand": "Hollin Mill",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-9-hand",
+      "id": "r9-04-record-reissue",
+      "lane": "new",
+      "artifact": "campaign-site",
+      "domain": "record-label-reissue",
+      "tone": "loud, swinging and graphic",
+      "constraint": null,
+      "brand": "Brassmoor Records",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-9-hand",
+      "id": "r9-05-migration-exhibit",
+      "lane": "new",
+      "artifact": "exhibition-microsite",
+      "domain": "museum-bird-migration",
+      "tone": "airy, wondering and precise",
+      "constraint": null,
+      "brand": "Corvane Museum",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

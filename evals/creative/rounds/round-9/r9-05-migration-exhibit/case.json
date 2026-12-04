@@ -1,0 +1,30 @@
+{
+  "id": "r9-05-migration-exhibit",
+  "seed": "round-9-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "exhibition-microsite",
+    "domain": "museum-bird-migration",
+    "brand": {
+      "name": "Corvane Museum",
+      "premise": "The Corvane Museum of natural history is opening an exhibition, 'The Long Way South', about birds that migrate between the Arctic and Africa."
+    },
+    "quirk": "The centrepiece is a single bar-tailed godwit that flew 13,560 km without stopping, tracked by a tag the size of a fingernail.",
+    "audience": "families, school groups and curious adults; phone and laptop",
+    "tone": "airy, wondering and precise",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, airy, gallery white, delicate, photography and maps",
+  "rater": {
+    "brand": "Corvane Museum",
+    "kind": "Exhibition microsite"
+  },
+  "summary": "[New] exhibition microsite \u00b7 Corvane Museum (museum bird migration) \u00b7 for families, school groups and curious adults; phone and laptop \u00b7 airy, wondering and precise"
+}

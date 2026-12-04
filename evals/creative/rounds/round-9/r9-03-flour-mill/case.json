@@ -1,0 +1,30 @@
+{
+  "id": "r9-03-flour-mill",
+  "seed": "round-9-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "brand-story",
+    "domain": "stone-flour-mill",
+    "brand": {
+      "name": "Hollin Mill",
+      "premise": "Hollin Mill grinds heritage wheat and rye between two French millstones in a 200-year-old water mill, and sells flour to home bakers by post."
+    },
+    "quirk": "The wheel only turns when the river is high enough, so they mill in batches and stamp every bag with the day it was milled.",
+    "audience": "home bakers, sourdough people, a few small bakeries; mostly on a phone in the kitchen",
+    "tone": "warm, earthy and unhurried",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, warm, natural photography, editorial",
+  "rater": {
+    "brand": "Hollin Mill",
+    "kind": "Brand story site"
+  },
+  "summary": "[New] brand story site \u00b7 Hollin Mill (stone flour mill) \u00b7 for home bakers, sourdough people, a few small bakeries; mostly on a phone in the kitchen \u00b7 warm, earthy and unhurried"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "r9-01-glass-furnace",
+  "seed": "round-9-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "scroll-story",
+    "domain": "glassblowing-studio",
+    "brand": {
+      "name": "Molten Row",
+      "premise": "Molten Row is a small glassblowing studio in an old railway arch that runs evening taster sessions where you blow your own glass."
+    },
+    "quirk": "The furnace never goes out (it runs at 1,100 \u00b0C day and night), and the piece you make has to cool overnight in the annealer, so you collect it the next day.",
+    "audience": "couples on a date, friends' groups and gift-buyers; mostly on a phone",
+    "tone": "hot, hands-on and a little dangerous, but welcoming",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "dark: furnace glow, molten orange on black, cinematic photography",
+  "rater": {
+    "brand": "Molten Row",
+    "kind": "Cinematic scroll story"
+  },
+  "summary": "[New] cinematic scroll story \u00b7 Molten Row (glassblowing studio) \u00b7 for couples on a date, friends' groups and gift-buyers; mostly on a phone \u00b7 hot, hands-on and a little dangerous, but welcoming"
+}

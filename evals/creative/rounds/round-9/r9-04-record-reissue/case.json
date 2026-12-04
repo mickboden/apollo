@@ -1,0 +1,30 @@
+{
+  "id": "r9-04-record-reissue",
+  "seed": "round-9-hand",
+  "index": 4,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "campaign-site",
+    "domain": "record-label-reissue",
+    "brand": {
+      "name": "Brassmoor Records",
+      "premise": "Brassmoor Records reissues lost jazz records from the 1960s on heavy vinyl, from the original tapes, with new liner notes."
+    },
+    "quirk": "Their first reissue, 'Night Ferry' by the Alma Reyes Quintet, sold 400 copies in 1964 and was found as a box of tapes in a ferry company's basement.",
+    "audience": "record collectors and jazz fans, 25 to 70; phone first, from social posts",
+    "tone": "loud, swinging and graphic",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "poster-led, bold colour and type, mid or bright ground, graphic motion",
+  "rater": {
+    "brand": "Brassmoor Records",
+    "kind": "Campaign site, poster-led"
+  },
+  "summary": "[New] campaign site, poster-led \u00b7 Brassmoor Records (record label reissue) \u00b7 for record collectors and jazz fans, 25 to 70; phone first, from social posts \u00b7 loud, swinging and graphic"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "r9-02-watch-3d",
+  "seed": "round-9-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "product-scroll-3d",
+    "domain": "mechanical-watch",
+    "brand": {
+      "name": "Coriol",
+      "premise": "Coriol makes one automatic wristwatch, the Coriol 38, with a see-through back and a movement assembled by hand from 168 parts."
+    },
+    "quirk": "The rotor that winds it is cut from a single piece of meteorite-iron-coloured steel, and the watch keeps running for 72 hours off your wrist.",
+    "audience": "people who like mechanical things, gift-buyers, first watch over \u20ac1,000; laptop and phone",
+    "tone": "precise, quiet and a bit obsessive",
+    "constraint": null
+  },
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "dark or mid stage, 3D/WebGL product, exploded view, technical",
+  "rater": {
+    "brand": "Coriol",
+    "kind": "3D product scroll"
+  },
+  "summary": "[New] 3d product scroll \u00b7 Coriol (mechanical watch) \u00b7 for people who like mechanical things, gift-buyers, first watch over \u20ac1,000; laptop and phone \u00b7 precise, quiet and a bit obsessive"
+}

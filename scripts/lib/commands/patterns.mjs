@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from '../args.mjs';
 import { existsSync as exists, statSync } from 'node:fs';
-import { addPattern, budgetProblems, checkPage, offerPattern, COMPOSE, composePage, composeProblems, describe, indexTable, loadPatterns, measurePage, pickPatterns, PATTERNS_DIR, validatePattern } from '../patterns.mjs';
+import { addPattern, pickSource, budgetProblems, checkPage, offerPattern, COMPOSE, composePage, composeProblems, describe, indexTable, loadPatterns, measurePage, pickPatterns, PATTERNS_DIR, validatePattern } from '../patterns.mjs';
 import { findChrome } from '../cdp.mjs';
 
 const USAGE = `Usage:
@@ -12,6 +12,10 @@ const USAGE = `Usage:
                                                  up to 4 patterns that fit the brief and fit on one page together (one
                                                  first-screen owner, ≤ 2 signature motions, held pin scroll ≤ ${COMPOSE.heldBudgetVh}vh beyond a screen per beat; product UI
                                                  and phone apps: quiet patterns only; never a noAutoPick pattern unless --all)
+  patterns pick --move "<the core move>" [--type t] [--json]
+  patterns pick --section "<what the stretch does>" [--type t] [--json]
+                                                 library-first: the patterns a core move (or a weak stretch, rebuilt) starts
+                                                 from: rated 5 or kept at 4, best fit first, every one of that role listed
   patterns check <file|dir> [--json]             fails pattern-unadapted when a page ships a pattern with its demo look
                                                  (demo copy, assets, or demo type plus palette)
   patterns compose <a,b,...> | --all [--json]    what breaks when these patterns share one page: shared class names, roots,
@@ -27,14 +31,14 @@ const USAGE = `Usage:
   patterns validate [--json]                     every pattern has a demo, README sections, knobs, fingerprint, pinned CDNs
   patterns offer <move-demo.html> --name <slug> --score <5-7> --out <dir> [--title "..."]
                                                  scaffold a judged signature move (5+ alone) as a library-format folder,
-                                                 rating offered (kept out of pick until the rater scores it); prints what
+                                                 rating offered (admitted at 5+: pick uses it once added; the rater spot-checks); prints what
                                                  validate still needs
   patterns add <folder>                          validate an offered folder (no TODO left) and copy it into the library
   patterns index [--write]                       the library's index table (--write puts it into its README.md)
   (--dir <library> on any of them points at another library folder)`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'type', 'limit', 'dir', 'name', 'score', 'out', 'title'], boolean: ['json', 'write', 'all', 'static'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'move', 'section', 'type', 'limit', 'dir', 'name', 'score', 'out', 'title'], boolean: ['json', 'write', 'all', 'static'] });
   const [sub, arg] = positionals;
   const dir = flags.dir || PATTERNS_DIR;
   const out = (o, text) => console.log(flags.json ? JSON.stringify(o, null, 2) : text);
@@ -49,6 +53,18 @@ export async function run(argv) {
     const c = p.meta.contract;
     const contract = c ? `\nContract: root ${c.root}; slots ${(c.slots || []).map((x) => x.name).join(', ')}; tokens ${(c.tokens || []).map((x) => x.name).join(', ')}\n  scroll ${c.globals?.scroll || '?'}; global CSS ${(c.globals?.css || []).join(', ') || 'none'}; window/document ${(c.globals?.js || []).join(', ') || 'none'}\n  budget ${c.budget?.assetsKB} KB assets, long tasks ≤ ${c.budget?.longTaskMs} ms, ≤ ${c.budget?.droppedPct}% dropped at 4× CPU${c.budget?.webgl ? ', WebGL' : ''}\n  (the full contract is in pattern.json; patterns compose a,b checks two patterns on one page)` : '\nContract: none yet';
     out({ ...p.meta, dir: p.dir, readme: p.readme }, `${p.readme}\n---\nFolder: ${p.dir}\nDemo: ${p.demo}\nCore: ${join(p.dir, 'pattern.css')}, ${join(p.dir, 'pattern.js')}${contract}`);
+    return 0;
+  }
+  if (sub === 'pick' && (flags.move || flags.section)) {
+    const role = flags.move ? 'move' : 'section';
+    const list = pickSource(flags.move || flags.section, { role, type: flags.type, dir });
+    const left = list.skipped.map((x) => `  not ${x.name}: ${x.why}`);
+    const line = (p) => `${p.name.padEnd(22)} ${String(p.status ? `${p.status} ${p.rating}` : p.rating).padEnd(10)} ${p.title}${p.score ? ` — fits: ${p.why.join(', ')}` : ''}`;
+    out(list, list.length
+      ? `${list.map(line).join('\n')}${left.length ? `\n\nLeft out:\n${left.join('\n')}` : ''}\n\n${role === 'move'
+        ? 'Start the core move from the best of these (patterns show <name>): `move start --from <name>`, then adapt it to the brand and the brief\'s move (its knobs, the brand\'s pictures, type and timing) and judge it alone. Build from scratch (`move start --scratch "<why none fits>"`, principles.md, the 12-minute box) only when none can carry the move.'
+        : 'Rebuild the stretch from the best of these (patterns show <name>), adapted to the brand, or cut it. A stretch under 3 is never overridden.'}`
+      : `No ${role} pattern rated 5 or kept at 4 in the library${left.length ? `\n\nLeft out:\n${left.join('\n')}` : ''}. ${role === 'move' ? 'Build the move from scratch: `move start --scratch "<why>"`, principles.md, the 12-minute box.' : 'Cut the stretch, or build it to the bar of the patterns around it.'}`);
     return 0;
   }
   if (sub === 'pick') {
@@ -114,7 +130,7 @@ export async function run(argv) {
   if (sub === 'offer') {
     if (!arg) { console.error(USAGE); return 2; }
     let r; try { r = offerPattern(arg, { name: flags.name, score: flags.score, out: flags.out, title: flags.title }); } catch (e) { console.error(`patterns offer: ${e.message}`); return 2; }
-    out(r, [`patterns offer: scaffolded ${r.dir} (rating: judge ${flags.score}, offered; out of auto-pick until the rater scores it)`, ...(r.problems.length ? ['Before `patterns add`, fill in:', ...r.problems.map((x) => `  - ${x}`)] : ['validate passes'])].join('\n'));
+    out(r, [`patterns offer: scaffolded ${r.dir} (rating: judge ${flags.score}, offered; admitted at 5+, picked once \`patterns add\` copies it into the library)`, ...(r.problems.length ? ['Before `patterns add`, fill in:', ...r.problems.map((x) => `  - ${x}`)] : ['validate passes'])].join('\n'));
     return 0;
   }
   if (sub === 'add') {

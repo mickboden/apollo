@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync,
 import { join } from 'node:path';
 import { budgetFor } from './timebudget.mjs';
 
+const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
 export const LANES = ['Tweak', 'Refine', 'New', 'Explore', 'Fix', 'Review', 'Replicate'];
 export class ProgressError extends Error {}
 
@@ -107,26 +109,35 @@ export function addBar(projectDir, { score, gap, kind, method, now = new Date().
 // change) was built in passing and stayed weak. So the move the brief names is built first as a standalone
 // demo, judged with the pattern anchors ("fine tuning needed" is 5), and goes onto the page only at 5,
 // inside a time box. At 5 it is offered to the library (`patterns offer`).
+// Proof v2 (same day): the move built from nothing reached 4 and 2→3; the library's patterns are at 5 because
+// each had focused work. So the move starts from a library pattern rated 5 (or kept at 4), adapted (`--from`);
+// from scratch (`--scratch "<why none fits>"`) only when none can carry it.
 export const MOVE = { pass: 5, boxMin: 12 };
-export function startMove(projectDir, { name, what, now = new Date().toISOString() }) {
+export function startMove(projectDir, { name, what, from, scratch, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
   if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new ProgressError('--name <slug> is required (lowercase, digits, hyphens): the move, e.g. route-light');
   if (!what) throw new ProgressError('--what "<the core move in one line, as the brief names it>" is required');
-  s.move = { name, what, startedAt: now, tries: [] };
+  if (!from && !scratch) throw new ProgressError('the move starts from a library pattern: --from <pattern> (`patterns pick --move "<the move>"` lists them), or --scratch "<why none fits>" when none can carry it');
+  if (from && scratch) throw new ProgressError('--from or --scratch, not both');
+  if (scratch && String(scratch).trim().split(/\s+/).length < 4) throw new ProgressError('--scratch must say in a sentence why no library pattern can carry the move');
+  const src = from ? (typeof from === 'string' ? { name: from } : from) : null;
+  s.move = { name, what, ...(src ? { from: src } : { scratch: String(scratch).trim() }), startedAt: now, tries: [] };
   s.phase = 'move'; s.updatedAt = now;
-  s.log.push({ at: now, phase: 'move', elapsedMin: minutes(s.startedAt, now), note: `signature move: ${what}` });
+  s.log.push({ at: now, phase: 'move', elapsedMin: minutes(s.startedAt, now), note: `signature move: ${what}${src ? ` (from ${src.name})` : ' (from scratch)'}` });
   return save(projectDir, s);
 }
 export function moveVerdict(m, { now = new Date().toISOString(), limits = MOVE } = {}) {
   if (!m || !m.tries.length) return { status: 'open', advice: 'build the move as a standalone demo, then judge it alone (agents/judge.md, Move mode) and `move record`' };
   const best = m.tries.reduce((a, t) => (t.score >= a.score ? t : a));
   const used = minutes(m.startedAt, now);
-  if (best.score >= limits.pass) return { status: 'ready', best, used, advice: `the move is at ${best.score}: put ${best.file} onto the page as it is (adapt nothing that made it work), and offer it to the library (\`patterns offer ${best.file} --name ${m.name} --score ${best.score}\`)` };
-  if (used >= limits.boxMin) return { status: 'time-box', best, used, advice: `${used} of ${limits.boxMin} min on the move and the best try is ${best.score}: change method once more only if the fix is concrete; otherwise put the best try on the page, record \`progress override --gate move\` with why, and hand over its score and flaws first` };
+  const src = m.from && m.from.name;
+  if (best.score >= limits.pass) return { status: 'ready', best, used, advice: `the move is at ${best.score}: put ${best.file} onto the page as it is (adapt nothing that made it work)${src ? `; it is ${src} adapted, so offer it to the library only if it became a new move, not a re-skin (\`patterns offer ${best.file} --name ${m.name} --score ${best.score}\`)` : `, and offer it to the library (\`patterns offer ${best.file} --name ${m.name} --score ${best.score}\`)`}` };
+  if (used >= limits.boxMin) return { status: 'time-box', best, used, advice: `${used} of ${limits.boxMin} min on the move and the best try is ${best.score}: ${src ? `fall back to ${src} adapted plainly (its own demo method, the brand's pictures, type and copy; drop what you added), judge that once, ` : 'change method once more only if the fix is concrete, or start again from a library pattern (`patterns pick --move`); '}otherwise put the best try on the page, record \`progress override --gate move\` with why, and hand over its score and flaws first` };
   const last = m.tries[m.tries.length - 1];
   const prev = m.tries[m.tries.length - 2];
   const same = prev && prev.flaws[0] && last.flaws[0] && gapOverlap(prev.flaws[0], last.flaws[0]) >= REPEAT.gapOverlap;
-  return { status: 'iterate', best, used, advice: `${best.score} of ${limits.pass}: iterate on the move only (not the page), fixing "${last.flaws[0] || 'its top flaw'}"${same ? '; the same top flaw twice, so change method (another medium, a real photo or model, a simpler move), not another tweak' : ''}; ${limits.boxMin - used} min left in the box` };
+  const change = src ? `go back to how ${src} does it (its demo is at 5; your adaptation lost something) and adapt less` : 'change method (start from a library pattern: `patterns pick --move`, a real photo or model, a simpler move), not another tweak';
+  return { status: 'iterate', best, used, advice: `${best.score} of ${limits.pass}: iterate on the move only (not the page)${src ? `, adapting ${src} (its README knobs) rather than rebuilding it` : ''}, fixing "${last.flaws[0] || 'its top flaw'}"${same ? `; the same top flaw twice, so ${change}` : ''}; ${limits.boxMin - used} min left in the box` };
 }
 export function recordMove(projectDir, { file, score, flaws, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
@@ -150,6 +161,8 @@ export function recordMove(projectDir, { file, score, flaws, now = new Date().to
 // pass on the page anchors; the page scores at most one above its weakest stretch (judge.md, hard rule 3),
 // so a stock-template stretch fails the hand-over until it is rebuilt or cut.
 export const JOIN_PASS = 4;
+// Under JOIN_FLOOR a stretch is never overridden: rebuilt from a library section pattern, or cut.
+export const JOIN_FLOOR = 3;
 export function recordJoins(projectDir, { file, stretches = [], now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
   const list = stretches.map((x) => {
@@ -175,6 +188,9 @@ export function addOverride(projectDir, { gate, finding, reason, now = new Date(
   if (!gate || !finding || !reason) throw new ProgressError('override needs --gate <gate> --finding "<the exact finding>" --reason "<why it is not a real problem>"');
   if (reason.trim().split(/\s+/).length < 4) throw new ProgressError('--reason must say why in a sentence, not a word');
   if (/^(patterns|compose)$/.test(gate) && /duplicate-id|library-twice|two-lenis/.test(finding)) throw new ProgressError(`${finding.split(':')[0]} breaks the page and is never overridden (compose.md, "Gate"): fix it`);
+  const sunk = ((s.joins && s.joins.stretches) || []).filter((x) => x.score < JOIN_FLOOR);
+  if (sunk.length && (gate === 'joins' || /join-weak|\bjoins?\b/i.test(finding) || (gate === 'self-judge' && sunk.some((x) => norm(finding).includes(norm(x.name))))))
+    throw new ProgressError(`${sunk.map((x) => `${x.name} ${x.score}`).join(', ')}: a stretch under ${JOIN_FLOOR} is never overridden. Rebuild it from a library section pattern (\`patterns pick --section "<what the stretch does>"\`), adapted to the brand, or cut it; then \`joins record\` again`);
   if (/^(patterns|compose)$/.test(gate) && /pin-budget|pin-slow|motion-budget|first-screen-owners|too-many-patterns/.test(finding) && reason.trim().split(/\s+/).length < 8) throw new ProgressError('a page budget is overridden only with a full reason (8+ words: what the brief needs that the budget blocks); it goes in the hand-over');
   s.overrides.push({ gate, finding, reason, at: now });
   s.findings = s.findings.filter((f) => f !== finding);

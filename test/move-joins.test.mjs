@@ -50,7 +50,7 @@ test('signature move: open, iterate (change method on a repeated flaw), ready at
   startProgress(d, { lane: 'new', request: 'island mail boat story', now: at(0) });
   assert.throws(() => recordMove(d, { file: 'm.html', score: 4, flaws: 'x', now: at(1) }), ProgressError, 'start first');
   assert.throws(() => startMove(d, { name: 'Route Light', what: 'x', now: at(1) }), /slug/);
-  startMove(d, { name: 'route-light', what: 'the route and the light through the day', now: at(7) });
+  startMove(d, { name: 'route-light', what: 'the route and the light through the day', scratch: 'no library pattern runs a day of light', now: at(7) });
   assert.equal(moveVerdict({ tries: [] }).status, 'open');
   assert.throws(() => recordMove(d, { file: 'm1.html', score: 3, now: at(10) }), /--flaws/);
   let v = recordMove(d, { file: 'm1.html', score: 3, flaws: 'the sky light is one crossfade|boat too small', now: at(10) });
@@ -86,7 +86,7 @@ test('move CLI: exit 1 under 5, 0 at 5; verify needs move and joins on New', () 
   assert.equal(cli(d, 'progress', 'start', '--lane', 'new', '--request', 'a dripper page').status, 0);
   const v0 = cli(d, 'progress', 'verify');
   assert.match(v0.stdout, /move has no recorded result; record it with `move start`/); assert.match(v0.stdout, /joins has no recorded result/);
-  assert.equal(cli(d, 'move', 'start', '--name', 'glaze-change', '--what', 'the glaze changes on the cup').status, 0);
+  assert.equal(cli(d, 'move', 'start', '--name', 'glaze-change', '--what', 'the glaze changes on the cup', '--from', 'object-morph').status, 0);
   const a = cli(d, 'move', 'record', '--file', 'm1.html', '--score', '4', '--flaws', 'glaze swap is a fade|lag');
   assert.equal(a.status, 1); assert.match(a.stdout, /^ITERATE/);
   const b = cli(d, 'move', 'record', '--file', 'm2.html', '--score', '5');
@@ -106,7 +106,7 @@ test('overrides are never silent: breakers refused, page budgets need a full rea
   assert.equal(r.status, 0, r.stdout); assert.match(r.stdout, /List each override in the hand-over/); assert.match(r.stdout, /pin-slow: atlas-pacing 277vh per beat" because the dawn beat/);
 });
 
-test('patterns offer: a judged move becomes a library-format folder, offered, kept out of pick until the rater scores it', () => {
+test('patterns offer: a judged move becomes a library-format folder, offered (admitted at 5+)', () => {
   const d = tmp();
   writeFileSync(join(d, 'move.html'), '<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>body{background:#1a2b3c;color:#f0e0c0;font-family:"Fraunces",serif}</style></head><body><h1>The boat leaves Hallo at six</h1><p>Light moves across the sound as the day turns.</p><p>The mail comes ashore at Rønne by noon.</p></body></html>');
   assert.throws(() => offerPattern(join(d, 'move.html'), { name: 'route-light', score: 4, out: join(d, 'off') }), /only at 5/);
@@ -120,7 +120,7 @@ test('patterns offer: a judged move becomes a library-format folder, offered, ke
   assert.ok(!r.problems.some((p) => /rating/.test(p)), 'offered at 5 is a valid rating');
   const add = addPattern(r.dir, { dir: join(d, 'lib') });
   assert.equal(add.added, false); assert.ok(add.problems.some((p) => /TODO/.test(p)));
-  // offered patterns are never auto-picked and rank last; a judge "offered" under 5 is invalid
+  // a judge "offered" under 5 is invalid
   const lib = loadPatterns();
   const p = lib.find((x) => x.name === 'micro-motion');
   const bad = { ...p, meta: { ...p.meta, rating: { by: 'judge', score: 4, status: 'offered' } } };
@@ -129,19 +129,17 @@ test('patterns offer: a judged move becomes a library-format folder, offered, ke
   assert.ok(before.some((x) => x.name === 'micro-motion'));
 });
 
-test('patterns offer CLI and pick skip offered patterns (a library copy with micro-motion offered)', () => {
+test('patterns offer CLI; pick uses a pattern a judge admitted at 5 at once (a library copy with micro-motion offered)', () => {
   const d = tmp();
   const lib = join(d, 'lib');
   spawnSync('cp', ['-r', join(root, 'skills/screens/patterns'), lib]);
   const f = join(lib, 'micro-motion', 'pattern.json');
   const m = JSON.parse(readFileSync(f, 'utf8')); m.rating = { by: 'judge', score: 5, status: 'offered' }; writeFileSync(f, JSON.stringify(m));
   const picks = pickPatterns('a shop product page with add to bag', { type: 'product', dir: lib });
-  assert.ok(!picks.some((x) => x.name === 'micro-motion'));
-  assert.match(picks.skipped.map((x) => `${x.name}: ${x.why}`).join('\n'), /micro-motion: offered by a judge, awaiting the rater/);
-  assert.ok(pickPatterns('a shop product page with add to bag', { type: 'product', dir: lib, all: true }).some((x) => x.name === 'micro-motion'));
+  assert.ok(picks.some((x) => x.name === 'micro-motion'), 'a judge 5 is admitted (Dec 5: auto-admit at 5, the rater spot-checks)');
   writeFileSync(join(d, 'm.html'), '<html><body><p>one two three four five six</p></body></html>');
   const r = cli(d, 'patterns', 'offer', 'm.html', '--name', 'glaze-change', '--score', '5', '--out', 'offered');
-  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /offered; out of auto-pick/); assert.match(r.stdout, /Before `patterns add`/);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /offered; admitted at 5\+/); assert.match(r.stdout, /Before `patterns add`/);
   assert.equal(cli(d, 'patterns', 'add', 'offered/glaze-change', '--dir', lib).status, 1);
 });
 

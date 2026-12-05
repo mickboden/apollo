@@ -100,11 +100,11 @@ export function validatePattern(p) {
     const r = m.rating || {};
     need(Number.isInteger(r.score) && r.score >= 1 && r.score <= 7, 'rating.score is 1–7');
     need(['rater', 'judge'].includes(r.by), 'rating.by is "rater" (the owner\'s gallery score, which wins) or "judge" (blind judge)');
-    need(['kept', 'candidate', 'offered'].includes(r.status), 'rating.status is "kept", "candidate" or "offered"');
+    need(['kept', 'candidate', 'offered', 'admitted'].includes(r.status), 'rating.status is "kept", "candidate", "offered" or "admitted"');
     if (r.by === 'judge') {
       need(r.status !== 'kept' || r.score >= 5, 'a judge-rated pattern is "kept" only at 5 or more');
       need(r.status !== 'candidate' || r.score === 4, 'a judge-rated "candidate" is a 4');
-      need(r.status !== 'offered' || r.score >= 5, 'an "offered" move scored 5 or more alone (judge, pattern anchors)');
+      need(!/^(offered|admitted)$/.test(r.status) || r.score >= 5, 'an "offered" or "admitted" pattern scored 5 or more alone (judge, pattern anchors)');
     }
   }
   if (m.contract !== undefined) for (const pr of contractProblems(m.contract, p)) probs.push(pr);
@@ -144,27 +144,77 @@ export function validatePattern(p) {
   return probs;
 }
 
+const briefWords = (brief) => ({ words: new Set(norm(brief).split(/[^a-z0-9-]+/).filter((w) => w.length > 2)), text: norm(brief) });
+// How well one pattern's tags, covers and types fit the words of a brief.
+function fitOf(p, words, text, type) {
+  const m = p.meta;
+  let score = 0;
+  const why = [];
+  for (const t of [...(m.tags || []), ...(m.covers || [])]) {
+    const tt = norm(t).replace(/-/g, ' ');
+    if (tt.includes(' ') ? text.replace(/-/g, ' ').includes(tt) : words.has(tt)) { score += tt.includes(' ') ? 3 : 2; why.push(t); }
+  }
+  if (type && (m.types || []).includes(type)) { score += 2; why.push(`type ${type}`); }
+  return { p, name: p.name, title: m.title, summary: m.summary, status: statusOf(m), rating: m.rating ? Number(m.rating.score) || 0 : 0, role: roleOf(p), score, why: [...new Set(why)] };
+}
+// The quiet patterns fit for product UI, named from the library as it is (new folders count at once).
+export const quietNames = (lib) => lib.filter((p) => layoutOf(p).productUi).map((p) => p.name).join(', ') || 'none in the library yet';
+
+// Admitted to the library: the rater kept it, or a judge scored it 5+ with the gates passing (status offered or
+// admitted; the rater spot-checks a sample and their score wins). A judge 4 is a candidate.
+export function admitted(m = {}) {
+  const r = m.rating || {};
+  const n = Number(r.score) || 0;
+  if (/^(rejected|dropped|retired)$/.test(r.status || '')) return false;
+  return r.status === 'kept' || n >= 5;
+}
+// What a page's core move or a rebuilt section may start from: a pattern rated 5 (by the rater or a judge) or one the
+// rater kept at 4; never a noAutoPick pattern.
+export function adaptable(m = {}) {
+  if (m.noAutoPick) return false;
+  const n = Number(m.rating && m.rating.score) || 0;
+  return (admitted(m) && n >= 5) || (statusOf(m) === 'kept' && n >= 4);
+}
+// A pattern's role on a page: contract.layout.role when the pattern names it ("move", "section", "first-screen"),
+// otherwise from its footprint: a signature motion is a move, a quiet pattern is a section.
+export function roleOf(p) {
+  const l = (p.meta && p.meta.contract && p.meta.contract.layout) || {};
+  if (typeof l.role === 'string' && l.role) return l.role;
+  return l.signature === false ? 'section' : 'move';
+}
+// Library-first: the patterns a page's core move (role move or first-screen) or a weak stretch (role section) can
+// start from, best fit first; every adaptable pattern of that role is listed (the fit only orders them), so a new
+// pattern in the library is offered at once. .skipped names matching patterns that are not adaptable and why.
+export function pickSource(brief, { role = 'move', type, dir } = {}) {
+  const { words, text } = briefWords(brief);
+  const lib = loadPatterns(dir);
+  const productUi = PRODUCT_UI_TYPES.has(String(type || '').toLowerCase());
+  const want = role === 'section' ? (r) => r === 'section' : (r) => r === 'move' || r === 'first-screen';
+  const skipped = [];
+  const out = [];
+  for (const p of lib) {
+    const f = fitOf(p, words, text, type);
+    if (!want(f.role)) continue;
+    if (!adaptable(p.meta)) { if (f.score) skipped.push({ name: p.name, why: `${statusLabel(p.meta) || 'unrated'}: a source is rated 5 or kept at 4` }); continue; }
+    if (productUi && !layoutOf(p).productUi) { if (f.score) skipped.push({ name: p.name, why: `${type} is product UI: quiet patterns only` }); continue; }
+    const { p: _p, ...rest } = f;
+    out.push(rest);
+  }
+  out.sort((a, b) => b.score - a.score || b.rating - a.rating || rank(a.status) - rank(b.status) || a.name.localeCompare(b.name));
+  Object.defineProperty(out, 'skipped', { value: skipped, enumerable: false });
+  return out;
+}
+
 // Patterns that fit a brief: words of the brief against each pattern's tags, covers, types and title.
 // Composition-aware: never a pattern marked noAutoPick (unless all), only productUi patterns for product UI and phone
 // apps, and the picks together stay inside the page budgets (one first-screen owner, at most two signature motions,
 // held pin scroll within COMPOSE.heldBudgetVh (per beat), no library-level conflict). The result carries .skipped [{name, why}].
 export function pickPatterns(brief, { type, limit = COMPOSE.maxPatterns, dir, all = false } = {}) {
-  const words = new Set(norm(brief).split(/[^a-z0-9-]+/).filter((w) => w.length > 2));
-  const text = norm(brief);
+  const { words, text } = briefWords(brief);
   const lib = loadPatterns(dir);
   const productUi = PRODUCT_UI_TYPES.has(String(type || '').toLowerCase());
   const skipped = [];
-  const ranked = lib.map((p) => {
-    const m = p.meta;
-    let score = 0;
-    const why = [];
-    for (const t of [...(m.tags || []), ...(m.covers || [])]) {
-      const tt = norm(t).replace(/-/g, ' ');
-      if (tt.includes(' ') ? text.replace(/-/g, ' ').includes(tt) : words.has(tt)) { score += tt.includes(' ') ? 3 : 2; why.push(t); }
-    }
-    if (type && (m.types || []).includes(type)) { score += 2; why.push(`type ${type}`); }
-    return { p, name: p.name, title: m.title, summary: m.summary, status: statusOf(m), score, why: [...new Set(why)] };
-  }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || rank(a.status) - rank(b.status) || a.name.localeCompare(b.name));
+  const ranked = lib.map((p) => fitOf(p, words, text, type)).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || rank(a.status) - rank(b.status) || a.name.localeCompare(b.name));
   const chosen = [];
   // a weak fit (under half the best fit's score, e.g. one generic tag) is not a reason to put a pattern on the page
   const floor = ranked.length ? Math.max(2, ranked[0].score / 2) : 0;
@@ -172,9 +222,9 @@ export function pickPatterns(brief, { type, limit = COMPOSE.maxPatterns, dir, al
     if (chosen.length >= limit) break;
     if (r.score < floor) { skipped.push({ name: r.name, why: `weak fit (${r.why.join(', ')})` }); continue; }
     const m = r.p.meta;
-    if (statusOf(m) === 'offered' && !all) { skipped.push({ name: r.name, why: 'offered by a judge, awaiting the rater\'s gallery score' }); continue; }
+    if (!admitted(m) && /^(offered|admitted)$/.test(statusOf(m)) && !all) { skipped.push({ name: r.name, why: `offered at ${m.rating.score}: a judge admits a pattern only at 5+` }); continue; }
     if (m.noAutoPick && !all) { skipped.push({ name: r.name, why: `never auto-picked: ${typeof m.noAutoPick === 'string' ? m.noAutoPick : 'noAutoPick'}` }); continue; }
-    if (productUi && !layoutOf(r.p).productUi) { skipped.push({ name: r.name, why: `${type} is product UI: only quiet patterns (micro-motion, panel-stack) or none` }); continue; }
+    if (productUi && !layoutOf(r.p).productUi) { skipped.push({ name: r.name, why: `${type} is product UI: only quiet patterns (${quietNames(lib)}) or none` }); continue; }
     const over = budgetProblems([...chosen.map((c) => c.p), r.p]);
     if (over.length) { skipped.push({ name: r.name, why: `with ${chosen.map((c) => c.name).join(', ')}: ${over[0]}` }); continue; }
     const clash = chosen.length ? composeProblems([...chosen.map((c) => c.p), r.p]).conflicts : [];
@@ -276,7 +326,7 @@ export function checkPage(target, { dir } = {}) {
 // The library's index: one row per pattern, for skills/screens/patterns/README.md.
 // A pattern's standing: "kept" or "candidate", from the rater's gallery score (which wins) or, before the rater has looked, the blind judge (kept 5+, candidate 4).
 export function statusOf(m = {}) { return m.rating && m.rating.status ? m.rating.status : ''; }
-const rank = (s) => ({ kept: 0, '': 1, candidate: 2, offered: 3 }[s] ?? 1);
+const rank = (s) => ({ kept: 0, admitted: 1, offered: 1, '': 2, candidate: 3 }[s] ?? 2);
 export function statusLabel(m = {}) { return m.rating && m.rating.status ? `${m.rating.status} (${m.rating.by} ${m.rating.score})` : ''; }
 
 // The composition contract: what a composer needs to drop the pattern into another brand's page.
@@ -418,7 +468,7 @@ export function composePage(target, { dir, type, measured } = {}) {
   if (used.length > COMPOSE.maxPatterns) conflicts.push(`too-many-patterns: ${used.length} patterns (${used.map((p) => p.name).join(', ')}); pick 2-${COMPOSE.maxPatterns} that serve the concept`);
   if (type && PRODUCT_UI_TYPES.has(String(type).toLowerCase())) {
     const loud = used.filter((p) => !layoutOf(p).productUi);
-    if (loud.length) conflicts.push(`product-ui-pattern: ${loud.map((p) => p.name).join(', ')} on a ${type}; product UI and phone apps use only quiet patterns (micro-motion, panel-stack) or none`);
+    if (loud.length) conflicts.push(`product-ui-pattern: ${loud.map((p) => p.name).join(', ')} on a ${type}; product UI and phone apps use only quiet patterns (${quietNames(lib)}) or none`);
   }
   const beats = beatsOnPage(page.html, used);
   for (const b of budgetProblems(used, { pins: measured && measured.pins ? measured.pins.map((x) => ({ ...x, beats: beats[x.name] ?? undefined })) : undefined, beats })) conflicts.push(b);
@@ -515,8 +565,8 @@ export const extOf = (f) => extname(f).slice(1).toLowerCase();
 
 // --- Offering a judged signature move to the library (lanes/new.md §4b) --------------------------------
 // A move that reached 5 on its own (judge, pattern anchors) is scaffolded into a library-format folder with
-// rating { by: 'judge', status: 'offered' }. It stays out of auto-pick until the rater scores it in a gallery;
-// `patterns add <dir>` copies it into the library once validate passes.
+// rating { by: 'judge', status: 'offered' }. At 5+ it is admitted: `patterns add <dir>` copies it into the library once
+// validate passes, pick uses it at once, and the rater spot-checks a sample (their score wins).
 export function offerPattern(demoFile, { name, score, out, title, now = new Date().toISOString() } = {}) {
   const n = Number(score);
   if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error('--name <slug> is required (lowercase, digits, hyphens)');
@@ -545,7 +595,7 @@ export function offerPattern(demoFile, { name, score, out, title, now = new Date
     name, title: title || 'TODO: the move in a few words', summary: 'TODO: what the move does, in one or two sentences',
     covers: ['TODO'], tags: ['TODO'], types: ['TODO'], inspiredBy: ['TODO: what it draws on (or "own move")'], libraries: [], motion: 'expressive', phone: 'full',
     fingerprint: { copy: [...new Set(visible)].slice(0, 6), colors: [...colorsIn(html)].filter((c) => !TRIVIAL.has(c)).slice(0, 12), fonts: [...fontsIn(html)], assets },
-    rating: { by: 'judge', score: n, status: 'offered', at: now.slice(0, 10), note: 'awaiting the rater\'s gallery score' },
+    rating: { by: 'judge', score: n, status: 'offered', at: now.slice(0, 10), note: 'admitted at judge 5+; the rater spot-checks a sample' },
   };
   writeFileSync(join(dest, 'pattern.json'), `${JSON.stringify(meta, null, 2)}\n`);
   writeFileSync(join(dest, 'README.md'), `# TODO: ${name}

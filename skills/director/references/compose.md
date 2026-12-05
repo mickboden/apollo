@@ -40,6 +40,10 @@ Per pattern, everything but the mechanics changes: **type** (the page's one type
 - **Markers**: each pattern's root carries `data-pattern="<name>"` (a marker only; judged copies strip it).
 - **Mount order**: init every pattern, wait for fonts and images, then call `ScrollTrigger.refresh()` **once**.
 
+## 4b. 3D in a composed page
+
+A pattern that shows a product in 3D (a 3D hero, an exploded view, a scroll turn) takes **Blender media** when Blender is installed ([blender.md](blender.md)): the hero slot gets a Blender still in a `<picture>`, a scroll-turn or unfold slot gets a scrubbed Blender sequence on a canvas (webp frames, poster first, still under reduced motion), and a real-time slot keeps its three.js stage but loads the baked GLB from the same scene. The pattern's mechanics (pin, scrub timing, mount safety) stay; only the picture source changes. Assets come from `.design/assets.json` (`kind: render | sequence | model`, `provider: blender`).
+
 ## 5. The sections between
 
 The joining sections are built to the same bar as the patterns: the same type system, palette and spacing scale; each with its own picture, idea or detail, down to the footer. A page that reads as a gallery of demos, or that goes plain below the patterns, fails the brief. Fill-in card grids are not joining sections. **The joins are judged**: a fresh judge in Joins mode scores every stretch below the first screen on its own (`cli.mjs joins record`, [lanes/new.md](lanes/new.md) §7c); a stretch under 4 fails, because the page scores at most one above its weakest stretch.

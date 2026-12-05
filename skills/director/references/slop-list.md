@@ -448,7 +448,7 @@ Instead: `cli.mjs scroll` scrubs the whole range at 1440, 1024 and 390 and write
 
 Why: Flat or plastic material, no environment light, a lumpy silhouette or wrong proportions look cheap next to a photograph of the real thing, and at hero size every flaw is the first thing seen.
 
-Instead: Meet the 3D bar (three-d.md): physically based material with real maps, an HDR environment, a clean silhouette, judged side by side with a photo at hero size. If it can't reach that, a photograph or a still render is the hero and the 3D shrinks to a small interaction.
+Instead: Meet the 3D bar (three-d.md): physically based material with real maps, an HDR environment, a clean silhouette, judged side by side with a photo at hero size. With Blender installed, render the hero as a Blender still instead ([blender.md](blender.md)). If it can't reach that, a photograph or a still render is the hero and the 3D shrinks to a small interaction.
 
 ### reskin-refine
 

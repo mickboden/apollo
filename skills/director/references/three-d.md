@@ -2,6 +2,10 @@
 
 A 3D object on a page is either the best picture on it or a liability. In blind round 4 a page for a cast-bronze bell put a real-time 3D bell at its centre; neither the Apollo build nor the baseline made the bell look good (one read as plastic, the other as a grey blob), and the photographs on the same page were what the rater liked. A 3D hero that looks worse than a photo of the same object loses to the photo.
 
+## Blender first for product heroes
+
+Round 10's two folding-kayak pages showed the kayak as real-time three.js at hero size; the rater called both "unrealistic and cheap". When Blender is installed (`cli.mjs blender doctor`), **a hero product shot is a Blender still, a scroll story about the product is a scrubbed Blender sequence, and a GLB is used only when the visitor must handle the object** (turn it, configure it, take it apart); the GLB is exported from the same Blender scene with its look baked in. [blender.md](blender.md) has the runtime, the scene files, the presets, the web budgets and the 3D gate (`cli.mjs blender check` plus the `critic-3d` vision critic). Without Blender, the rest of this file applies: a real photograph is the hero, or real CC0 models in the three.js stage.
+
 ## Real materials first
 
 Round 8's 3D shoe scored 2 ("the 3d model looks rather cheap"): a hand-built model in flat materials. Start from real files before modelling anything:

@@ -20,6 +20,8 @@ const MUST_RUN = {
   'critic-core-task': ['first-screen', 'flow'],
   'critic-tone': ['style', 'direction', 'render'],
   judge: ['motion', 'scroll'],
+  blender: ['blender'],
+  'critic-3d': ['blender'],
 };
 const toolsOf = (data) => (Array.isArray(data.tools) ? data.tools : String(data.tools || '').split(',')).map((t) => t.trim()).filter(Boolean);
 

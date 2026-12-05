@@ -42,6 +42,7 @@ export const COMMANDS = {
   patterns: 'The pattern library, proven building blocks to adapt (not copy): patterns list | show <name> | pick --brief "..." | check <file> (fails pattern-unadapted: a pattern shipped with its demo look) | compose a,b (what breaks when patterns share a page) | validate',
   handmade: 'Hand-made toolkit pieces: handmade filters [--ink #hex] (paint, crayon, rough, stamp) | handmade stroke "x,y x,y ..." [--width 3] (a pressure stroke)',
   variety: 'Does a round of outputs share one look (ground, two-tone headlines, display face)? variety <file|dir|url...> [--json]',
+  blender: 'Professional 3D from Blender when it is installed (falls back cleanly when not): blender doctor | presets | render <scene.py> (hero stills at web sizes) | sequence <scene.py> (scroll-scrub webp frames + all-intra mp4) | export <scene.py> (baked GLB, Draco + WebP, budget check) | check --still a.png --glb m.glb --sequence dir (noise, fireflies, clipping, budgets) | install | mcp',
   'eval-deck': 'Build or score a blind A/B deck: eval-deck <dirA> <dirB> --out <dir> [--cases-dir <dir>] | --score <dir>',
 };
 

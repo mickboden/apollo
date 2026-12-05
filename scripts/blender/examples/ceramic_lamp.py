@@ -76,7 +76,7 @@ def build(ctx):
     shade = geo.lathe('Shade', pts, 192, wobble=0.0004, seed=3)
     # a single surface, not a solidified shell: Translucent BSDF only takes light through ONE surface, so a
     # two-skinned shade blocks the bulb from the outer skin (it renders dull with faceted bands)
-    ctx.linen = M.linen('Linen shade', '#e6dccb', translucency=0.7, weave=520, slub=1.0, transmit=0.4)
+    ctx.linen = M.linen('Linen shade', '#e6dccb', translucency=0.45, weave=520, slub=1.0, transmit=0.3)
     M.assign(shade, ctx.linen); shade.parent = root
     tape = M.linen('Rim tape', '#ddd2bf', translucency=0.2, weave=1400)
     for z, rr in ((sh_lo, r_lo), (sh_hi, r_hi)):
@@ -139,7 +139,7 @@ def _set_time(ctx, t):
     try:
         vs.use_white_balance = True
         vs.white_balance_temperature = anim.lerp(5600, 4500, dusk)
-        vs.white_balance_tint = anim.lerp(10.0, -14.0, dusk)  # 10 = daylight; lower pulls the magenta out of a cool fill on a warm wall
+        vs.white_balance_tint = anim.lerp(10.0, -26.0, dusk)  # 10 = daylight; lower pulls the magenta out of a cool fill on a warm wall
     except Exception:
         pass
     sc.view_settings.exposure = -0.6 + 0.1 * dusk

@@ -151,8 +151,8 @@ def build(ctx):
     b = geo.bevel(hull, 0.0035, 2, angle=18)
     geo.smooth_by_angle(hull, 22)
     ctx.hull = hull
-    ctx.sheet = M.polypropylene('Twin-wall polypropylene', '#dcdcd6', rough=0.4, corrugation=0.35, flute=0.005, scuffs=0.5, sss=0.15,
-                                 crease_attr='crease', flute_lines=0.09, abrasion=0.8, abrasion_height=0.07, handling=0.25)
+    ctx.sheet = M.polypropylene('Twin-wall polypropylene', '#dcdcd6', rough=0.3, corrugation=0.5, flute=0.005, scuffs=0.5, sss=0.15,
+                                 crease_attr='crease', flute_lines=0.14, abrasion=0.8, abrasion_height=0.07, handling=0.12)
     M.assign(hull, ctx.sheet)
     black = M.rubber('Trim rubber', '#1b1c1d', 0.55)
     web = M.webbing('Strap webbing', '#202224')
@@ -323,7 +323,7 @@ def shot(ctx, size, mode, t=1.0):
         animate(ctx, still_t)
         if size == 'phone':
             # portrait: look down the length from off the bow so the whole hull recedes diagonally into depth
-            return {'focal': 50, 'fstop': 5.6, 'azimuth': 62, 'elevation': 34, 'fill': 0.86, 'target': c + Vector((0.25, 0, 0))}
+            return {'focal': 50, 'fstop': 5.6, 'azimuth': 62, 'elevation': 40, 'fill': 0.76, 'target': c + Vector((0.25, 0, 0))}
         return {'focal': 85, 'fstop': 8.0, 'azimuth': -33, 'elevation': 24, 'fill': 0.84, 'target': c}
     e = anim.ease_in_out_sine(t)
     el = anim.lerp(58, 16, anim.segment(t, 0.0, 0.85, anim.ease_in_out_sine))

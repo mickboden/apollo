@@ -256,10 +256,10 @@ def ash_glaze(name='Ash glaze', height=0.27, shoulder=0.62, glaze_line=0.035, cl
     end = n.maprange(en.outputs['Fac'], 0.3, 0.7, glaze_line + 0.004, zs - 0.02)
     above = n.math('SUBTRACT', z, end.outputs[0])
     alive = n.maprange(above, -0.001, 0.004, 0.0, 1.0)
-    bead = n.maprange(above, 0.0, 0.012, 1.0, 0.0)
+    bead = n.maprange(above, 0.0, 0.008, 1.0, 0.0)
     below_sh = n.maprange(zr, zs + 0.03, zs - 0.01, 0.0, 1.0)
     t_run = n.math('MULTIPLY', n.math('MULTIPLY', mask.outputs[0], alive.outputs[0]),
-                   n.math('MULTIPLY', below_sh.outputs[0], n.math('ADD', n.math('MULTIPLY', bead.outputs[0], 0.4), 0.6)))
+                   n.math('MULTIPLY', below_sh.outputs[0], n.math('ADD', n.math('MULTIPLY', bead.outputs[0], 0.9), 0.6)))
     # throwing rings: pool in the grooves, break on the ridges (Pointiness; Cycles)
     ridge = n.maprange(geo.outputs['Pointiness'], 0.495, 0.53, -1.0, 1.0)
     pool = n.math('MULTIPLY', ridge.outputs[0], -0.07)
@@ -273,7 +273,7 @@ def ash_glaze(name='Ash glaze', height=0.27, shoulder=0.62, glaze_line=0.035, cl
     roll = n.maprange(edge, 0.0, 0.006, 0.35, 0.0)
     # everywhere the glaze moved a little: fine vertical streaking over a broad thick/thin drift
     mp3 = n.new('ShaderNodeMapping'); n.set(mp3, 'Scale', (150.0, 150.0, 2.5)); n.set(mp3, 'Location', (7.3 + seed, 2.2, 0)); n.link(obj, mp3.inputs['Vector'])
-    fine = n.maprange(n.noise(scale=1.0, detail=3, rough=0.55, coord=mp3.outputs[0]).outputs['Fac'], 0.35, 0.68, 0.0, 0.2)
+    fine = n.maprange(n.noise(scale=1.0, detail=3, rough=0.55, coord=mp3.outputs[0]).outputs['Fac'], 0.35, 0.68, 0.0, 0.03)
     broad = n.maprange(n.noise(scale=3.0, detail=3, rough=0.6).outputs['Fac'], 0.3, 0.7, 0.24, 0.4)
     base_t = n.math('ADD', broad.outputs[0], n.math('MULTIPLY', fine.outputs[0], below_sh.outputs[0]))
     t = n.math('MAXIMUM', base_t.outputs[0], n.math('MULTIPLY', t_up, 1.0))
@@ -284,14 +284,27 @@ def ash_glaze(name='Ash glaze', height=0.27, shoulder=0.62, glaze_line=0.035, cl
     gcol = ramp.outputs['Color']
     # iron speckle in the body: shows through thin glaze, drowns under thick
     v1 = n.voronoi(scale=170, coord='Object'); v2 = n.voronoi(scale=52, coord='Object')
-    spk = n.math('MAXIMUM', n.math('LESS_THAN', v1.outputs['Distance'], 0.13 * speckle_amount),
-                 n.math('LESS_THAN', v2.outputs['Distance'], 0.065 * speckle_amount))
+    # sizes vary per spot (the cell's random colour), and spots cluster where the clay was less well wedged
+    clus = n.maprange(n.noise(scale=6.0, detail=2).outputs['Fac'], 0.35, 0.65, 0.6, 1.5)
+    def thr(v, base):
+        sep_c = n.new('ShaderNodeSeparateColor'); n.link(v.outputs['Color'], sep_c.inputs[0])
+        k = n.math('MULTIPLY', n.math('ADD', n.math('MULTIPLY', sep_c.outputs[0], 1.3), 0.25), clus.outputs[0])
+        return n.math('MULTIPLY', k, base * speckle_amount)
+    t1, t2 = thr(v1, 0.11), thr(v2, 0.055)
+    spk = n.math('MAXIMUM', n.math('LESS_THAN', v1.outputs['Distance'], t1), n.math('LESS_THAN', v2.outputs['Distance'], t2))
+    halo = n.math('MAXIMUM', n.math('LESS_THAN', v1.outputs['Distance'], n.math('MULTIPLY', t1, 2.4)),
+                  n.math('LESS_THAN', v2.outputs['Distance'], n.math('MULTIPLY', t2, 2.2)))
     show = n.math('MULTIPLY', spk, n.maprange(t, 0.2, 0.8, 0.95, 0.2).outputs[0])
+    # under thicker glaze the iron bleeds into a soft brown halo
+    gcol = n.mix(n.math('MULTIPLY', halo, n.maprange(t, 0.3, 0.8, 0.0, 0.35).outputs[0]), gcol, hexrgb('#5a4a2c'))
     gcol = n.mix(show, gcol, hexrgb(speckle))
     # raw foot: buff stoneware, flashed toasty where the kiln flame licked it, same speckle, sandy grit
     cc = _drift(n, hexrgb(clay), 0.12, 7.0)
     flash = n.maprange(n.noise(scale=4.0, detail=3).outputs['Fac'], 0.45, 0.7, 0.0, 0.4)
     cc = n.mix(flash.outputs[0], cc, hexrgb('#9c7a5a'))
+    # a warm iron flash just under the glaze edge, where the ash vapour touched the bare clay
+    near = n.maprange(n.math('SUBTRACT', z, glaze_line), -0.014, 0.0, 0.0, 0.55)
+    cc = n.mix(near.outputs[0], cc, hexrgb('#a0683e'))
     cc = n.mix(n.math('MULTIPLY', spk, 0.9), cc, hexrgb(speckle))
     col = n.mix(glazed.outputs[0], cc, gcol)
     rg = n.maprange(t, 0.18, 0.85, 0.46, 0.05)
@@ -300,10 +313,12 @@ def ash_glaze(name='Ash glaze', height=0.27, shoulder=0.62, glaze_line=0.035, cl
     r = n.mix(glazed.outputs[0], 0.86, rg2, dtype='FLOAT')
     peel = n.noise(scale=380, detail=2, rough=0.5)
     grit = n.noise(scale=1100, detail=1, rough=0.5)
+    grog = n.voronoi(scale=420, coord='Object')
+    grit_h = n.math('ADD', n.math('MULTIPLY', grit.outputs['Fac'], 0.6), n.math('MULTIPLY', n.math('LESS_THAN', grog.outputs['Distance'], 0.18), 0.5))
     hz = n.math('ADD', t, n.math('MULTIPLY', peel.outputs['Fac'], 0.06))
-    h = n.mix(glazed.outputs[0], grit.outputs['Fac'], hz, dtype='FLOAT')
-    bmp = n.bump(h, strength=0.35, distance=0.0009)
-    coat = n.math('MULTIPLY', glazed.outputs[0], n.maprange(t, 0.3, 0.9, 0.05, 0.6).outputs[0])
+    h = n.mix(glazed.outputs[0], grit_h, hz, dtype='FLOAT')
+    bmp = n.bump(h, strength=0.55, distance=0.0018)
+    coat = n.math('MULTIPLY', glazed.outputs[0], n.maprange(t, 0.3, 0.9, 0.05, 0.85).outputs[0])
     p = principled(n, base=col, rough=r, normal=bmp, sss=0.03, sss_radius=(0.4, 0.25, 0.15), sss_scale=0.02,
                    coat=coat, coat_rough=0.05, ior=1.52)
     n.out(p)

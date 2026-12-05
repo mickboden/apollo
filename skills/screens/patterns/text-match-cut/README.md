@@ -8,6 +8,11 @@ A giant word turns into another letter by letter; scroll then flies the camera t
 - **Libraries:** none (plain JS, rAF, sticky pin, clip-path `path()`)
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** Match cuts work on type too: find a shape that two scenes share and travel through it.
+- **Surprise:** The camera flies through the counter of a letter into a photograph and lands back inside the counters of a closing time.
+- **Generic version it avoids:** A typewriter headline effect and a scroll-down arrow.
+
 ## How it works
 One sticky stage (`.tmc-stage`, 100svh) inside a tall section (`--p-length`).
 - **The turn (Reshaper):** letters of the two texts are paired in reading order (shared letters anchor the pairing, the gaps pair up in order). A changing letter turns edge-on where it stands (`scaleX(cos)`) and the new letter turns in where it lands. The schedule is sampled in 16 ms steps: each shared letter starts its glide at the earliest moment its box never meets an old glyph or an earlier glide, and each new letter turns in as soon as its spot stays clear of both (checked on cap-height boxes), so new letters arrive early instead of after a gap. Near edge-on a letter fades (below 42% width), so a paused frame never shows thin slivers. No masks and no travelling glyphs, so no two glyphs ever cross, even when the word changes line count. The from-text is fitted on its own (never larger than the to-text), so a phone can go from AISLE on one line to WIN / DOW on two. Stagger 70 ms, 350 ms per half-turn (cubic), quint for the glide.

@@ -8,6 +8,11 @@ One statement per screen on full-bleed pictures under a paired hairline grid, wh
 - **Libraries:** GSAP 3.15.1 + ScrollTrigger, Lenis 1.3.30
 - **Ground:** light and dark (both designed; pictures carry the colour, the ground screen and chrome follow the theme)
 
+## Why it works
+- **Principle:** The layout system itself is the transition: a grid that is visible on every screen becomes the thing that carries the reader from one scene to the next.
+- **Surprise:** Scenes hand over through a single grid cell opening to full bleed, never through a fade.
+- **Generic version it avoids:** Stacked full-width sections with a fade-up on each block.
+
 ## How it works
 - `.ap` is a tall track; `.ap-stage` sticks for 100vh and layers the `.ap-scene`s. One scrubbed GSAP timeline (in screens of scroll, ≈6.5 screens for 4 scenes) drives the pictures, the grid handovers and the headline's travel; Lenis smooths the wheel.
 - Text is never scrubbed: each statement plays in (tracking closes 1.1 s expo.out, lines rise 0.8 s, staggered) or out (letters scatter, lines lift, 0.3–0.4 s) in time when the scroll crosses its window, so a stop mid-scene never leaves half-tracked letters or half-masked lines. No dead beats and no picture over text: the old statement leaves exactly as the handover starts, so the opening picture never runs over it, and the next one arrives while the handover is still moving, but only once the opening picture has uncovered that statement's text box (measured per text item from the grid geometry; ≈ 72–76% in at 1440), and on the ground only once the closing picture has left every text item (≈ 76% in), so text never arrives under a crop edge and every stretch of scroll changes something.

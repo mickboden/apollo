@@ -8,6 +8,11 @@ A studio opening: a few real 3D objects fly in, settle over a huge two-line name
 - **Libraries:** Three.js 0.187.0
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** Give the visitor something to push: objects that answer the pointer turn a hero into a place.
+- **Surprise:** The product's real objects float over the name and get nudged by the pointer, then come back at the close.
+- **Generic version it avoids:** A hero with a centred headline, two buttons and a gradient blob.
+
 ## How it works
 - `pattern.js` (a classic script; three is loaded lazily through the page's import map by `loadThree()`) exposes `window.Hero3DObjects` (`createObjectStage`, `vessel`, `profileFrom`, `makeMaterial`, `loadThree`) and fires `hero3d:ready`. `createObjectStage(canvas, opts)` draws a transparent canvas over the hero; the page type stays real HTML under it.
 - Objects are lathe vessels: `vessel(profileFrom(points), {thickness, depth, foot, ribs})` from a traced silhouette, with procedural `makeMaterial` glazes (`glaze`), metals (`metal`) and matte clays (`matte`). Optional finish knobs (defaults keep the old look): glaze `gloss`, `bloom`/`bloomColor` (paler veining), `crackleColor`/`crackleWidth`, `coat`, `iriMin`/`iriMax`; metal `clusters`, `flecks` (pits), `patchK`/`patchEdge`/`patchSize` (corrosion islands), `foot`, `size`; matte `clouds` (firing clouds), `burnish`, `roughVar` (a roughness map), `rings`, `grain`, `sheenRoughness`. Match each object to its photograph and keep two similar glazes apart in hue and surface (the demo: a deep oxblood globe with lustre vs a rosier raspberry gourd with pale bloom).

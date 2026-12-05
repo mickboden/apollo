@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · demo</title>
+<!-- Presets: html[data-preset] picks a style preset (tokens only); each preset names its default theme. ?preset= and ?theme= override. -->
+<script>(()=>{const d=document.documentElement,q=new URLSearchParams(location.search),P={{presetThemes}};if(!d.dataset.preset)d.dataset.preset=P[q.get('preset')]?q.get('preset'):Object.keys(P)[0];if(d.dataset.theme)return;const t=q.get('theme');d.dataset.theme=t==='dark'||t==='light'?t:(P[d.dataset.preset]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+<section class="{{prefix}}" data-pattern="{{name}}">
+  <!-- slots go here -->
+</section>
+<script src="./pattern.js"></script>
+<script>
+  const api = window.{{initName}}({ root: document.querySelector('.{{prefix}}') });
+  // api.destroy() removes every listener, observer, timer and frame loop.
+</script>
+</body>
+</html>

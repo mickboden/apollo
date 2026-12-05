@@ -8,6 +8,11 @@ A small, real piece of shop UI where every interaction is designed: press, hover
 - **Libraries:** none (plain CSS + Web Animations API)
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** Every interaction says something true about the product (size, material, quantity), so the motion is information, not decoration.
+- **Surprise:** The product hangs at true relative size with a dimension line; the add-to-bag flight lands in a bag that reacts.
+- **Generic version it avoids:** A product card grid with hover lift and a toast on add-to-cart.
+
 ## How it works
 - Markers and followers never replay keyframes: `track`, `follow`, `loupe` and `glow` chase a target with a frame-rate independent lerp (`1-exp(-k·dt)`), so every move is retargetable mid-flight. The nav marker damps its two edges separately and stretches as it travels.
 - Hover is pointer-event driven (`pointerType === 'mouse'`), never `:hover` media, so a tap never leaves a list stuck dimmed. `dim` keeps the row under the pointer and steps the others back to `--p-dim`; `follow` shows that row's picture near the pointer, lagging and tilting with speed; `init(root, { follow: { lane } })` keeps it inside a lane (the list's empty middle) so it never covers titles or prices.

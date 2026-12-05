@@ -8,6 +8,11 @@ Three page and section transitions that aren't crossfades, in one small multi-vi
 - **Libraries:** none (View Transitions API with a FLIP fallback, WAAPI, plain scroll + rAF)
 - **Ground:** light and dark (both designed; each detail page has its own ground per theme)
 
+## Why it works
+- **Principle:** A transition should reuse something the viewer was already looking at, so the eye is carried, not cut.
+- **Surprise:** The scroll handover uses a shape cut from the photo itself as the wipe.
+- **Generic version it avoids:** A cross-fade or slide between sections and pages.
+
 ## How it works
 - `SectionTransitions.transition(update, {origin, dir, shared, color})` wraps a DOM swap. `dir:'in'`: the new view's root snapshot grows as a `circle()` clip from the click (600 ms, `cubic-bezier(.6,0,.2,1)`). `dir:'out'` with `into: () => el`: a veil in the old ground settles over the old page (the first 140 ms, `--st-veil-dur`, inside the 600 ms `--st-flood-dur`), then closes into that element's box as an arch (`clip-path: inset(… round r r 0 0)`, top corners rounded to half its width). What shrinks is colour, never a crop of the old page's text, and the hall colour retreats into its own coloured bay. `shared` pairs get `view-transition-name` only when both ends are on screen and travel above everything (600 ms, `cubic-bezier(.76,0,.24,1)`, transform only, only the new snapshot drawn, one aspect ratio on both ends). Here only the arch travels; the hall title rises in place.
 - Back to the index: if the hero arch or the notes plate is on screen, it travels home and the veil closes into the thumbnail; if no arch is on screen (mid-walk), the index ground floods back from the click (or the centre for Escape / back).

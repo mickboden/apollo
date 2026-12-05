@@ -1,0 +1,21 @@
+/* {{title}}: every rule hangs from .{{prefix}}; tokens are declared on the root, per preset and theme. */
+.{{prefix}} {
+  --p-ground: #f4f1ea;
+  --p-ink: #1d1c1a;
+  --p-muted: #6b675f;
+  --p-accent: #b4532a;
+  --p-font-display: ui-serif, Georgia, serif;
+  --p-font-text: ui-sans-serif, system-ui, sans-serif;
+  --p-ease: cubic-bezier(.22, 1, .36, 1);
+  --p-dur: 420ms;
+  background: var(--p-ground);
+  color: var(--p-ink);
+  font-family: var(--p-font-text);
+}
+html[data-theme="dark"] .{{prefix}} { --p-ground: #141412; --p-ink: #ecebe6; --p-muted: #9b978d; }
+/* second preset: change type, palette, radius, density and timing, not just colour */
+html[data-preset="{{preset2}}"] .{{prefix}} { }
+html[data-preset="{{preset2}}"][data-theme="light"] .{{prefix}} { }
+@media (prefers-reduced-motion: reduce) {
+  .{{prefix}} * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

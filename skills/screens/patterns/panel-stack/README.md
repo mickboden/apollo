@@ -8,6 +8,11 @@ Full-viewport panels that slide up over the previous one on a shared hairline gr
 - **Libraries:** Lenis 1.3.30 (optional smoothing; the stack runs on native scroll without it)
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** Depth through order: each new panel physically covers the last, so the sequence reads as a pile you are working through.
+- **Surprise:** The covered panel recedes while photos keep drifting inside their frames under the hairline grid.
+- **Generic version it avoids:** Sections separated by alternating background colours.
+
 ## How it works
 `.ps` holds `.ps-panel` sections (sticky) each with one `.ps-sheet`. Panels taller than the viewport scroll to their end, then hold (`top = viewport − height`, set by pattern.js).
 Every sheet starts with an empty band, `--p-tab-h` tall, that holds only its chapter label (`.ps-tabs > .ps-tab`, in grid column `(n mod cols) + 1`, which pattern.js writes as `--p-tab-col`). As panel *n* travels from the viewport bottom to the top (one viewport of scroll), only that column of its band, the chapter tab, reaches the band's top edge, with rounded corners (`--p-radius`). The rest of the edge sits one band lower and closes flat as the sheet lands (`(1 − p)^0.7`). The cut stays inside the empty band, so it never crosses the slate, a label or a button. Meanwhile panel *n−1* scales to `--p-recede-scale`, lifts by `--p-recede-lift` and darkens to `--p-recede-shade`.

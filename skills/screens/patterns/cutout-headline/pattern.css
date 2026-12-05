@@ -1,0 +1,135 @@
+/* Cutout headline: a cut-out subject woven between the two lines of a huge headline.
+   Back line behind the subject, front line in front of it (and recoloured where it crosses the subject),
+   a pointer-driven light that throws the subject's shadow onto the wall and the type.
+   Knobs: the --p-* properties on .ch. Theme only through html[data-theme]. */
+
+.ch {
+  --p-ground: #901838;          /* the wall, centre */
+  --p-ground-edge: #77102e;     /* the wall, corners */
+  --p-light: #a52544;           /* the light pool that follows the pointer */
+  --p-ink: #f3eeec;             /* type on the wall */
+  --p-ink-back: #f3eeec;        /* the line behind the subject */
+  --p-ink-on-subject: #901838;  /* front line over the subject, only with the recolour option */
+  --p-shadow: #3d0614;          /* type shadow colour */
+  --p-cast: .5;                 /* strength of the subject's shadow */
+  --p-pool: 160vmax;            /* diameter of the light pool */
+  --p-closing-shade: .5;        /* how much the closing material is darkened under its text */
+  --p-font-display: "Archivo", "Arial Narrow", sans-serif;
+  --p-display-weight: 800;
+  --p-display-stretch: 125%;
+  --p-span: .9;                 /* back line width as a share of the stage */
+  --p-back-y: .13;              /* line tops as a share of the stage height */
+  --p-front-y: .5;
+  --p-subject-h: 104svh;        /* subject height; it bleeds off the bottom */
+  --p-subject-top: 9svh;
+  --p-subject-x: 50%;
+  --p-subject-ratio: .6427;     /* cut-out width / height (its image aspect) */
+  --p-front-scale: 1;           /* front line size relative to the back line, e.g. to justify a short word */
+  /* --p-head-clear: px kept free above the back line for a header; read by JS (default 64 phone, 84 desktop) */
+  --p-scroll: 330svh;           /* pinned scroll length of the story */
+  position: relative;
+  height: calc(100svh + var(--p-scroll));
+}
+html[data-theme="dark"] .ch {
+  --p-ground: #1d0a10;
+  --p-ground-edge: #12070a;
+  --p-light: #6f0a2a;
+  --p-ink: #efe6e3;
+  --p-ink-back: #efe6e3;
+  --p-ink-on-subject: #821131;
+  --p-shadow: #000000;
+  --p-cast: .8;
+  --p-pool: 115vmax;
+  --p-closing-shade: .72;
+}
+
+.ch-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--p-ground-edge); isolation: isolate; }
+.ch-hero { position: absolute; inset: 0; }
+.ch-ground { position: absolute; inset: 0; z-index: 0; }
+/* the lit wall: one opaque layer twice the stage, its gradient centred on the light, moved with the light.
+   Opaque, so the light costs no blending per frame; it fades up from --p-ground-edge (the stage) as the lamp comes on. */
+.ch-pool { --ch-r: calc(var(--p-pool, 160vmax) / 2); position: absolute; left: -100%; top: -100%; width: 200%; height: 200%; background: radial-gradient(circle var(--ch-r) at 50% 50%, var(--p-light) 0%, color-mix(in srgb, var(--p-light) 55%, var(--p-ground)) 30%, var(--p-ground) 62%, var(--p-ground-edge) 100%) var(--p-ground-edge); will-change: transform, opacity; }
+
+/* the headline: h1 is not a stacking context, so its lines can sit on either side of the subject */
+.ch-head { margin: 0; font-family: var(--p-font-display); font-weight: var(--p-display-weight); font-stretch: var(--p-display-stretch); font-size: var(--ch-fs, 18vw); line-height: .8; letter-spacing: -.035em; text-transform: lowercase; }
+.ch-line, .ch-clone { position: absolute; left: 0; top: 0; white-space: nowrap; font: inherit; transform-origin: 0 0; will-change: transform, opacity; }
+.ch-clone { font-family: var(--p-font-display); font-weight: var(--p-display-weight); font-stretch: var(--p-display-stretch); font-size: var(--ch-fs, 18vw); line-height: .8; letter-spacing: -.035em; text-transform: lowercase; pointer-events: none; }
+.ch-l { display: inline-block; transform-origin: 0 50%; }
+.ch-ps::before { content: attr(data-l); }
+.ch-armed .ch-head .ch-l, .ch-armed .ch-hero .ch-clone .ch-l { visibility: hidden; }
+.ch-armed.ch-live .ch-head .ch-l, .ch-armed.ch-live .ch-hero .ch-clone .ch-l { visibility: visible; }
+
+.ch-line--back { z-index: 2; color: var(--p-ink-back); }
+.ch-ghost { z-index: 2; color: var(--p-ink-back); opacity: 0; display: none; }
+.ch-line--front { z-index: 6; color: var(--p-ink); }
+.ch-tshadow { color: transparent; display: none; }
+.ch-tshadow--back { z-index: 1; text-shadow: 0 0 .03em color-mix(in srgb, var(--p-shadow) 55%, transparent); }
+.ch-tshadow--front { z-index: 5; text-shadow: 0 0 .07em color-mix(in srgb, var(--p-shadow) 62%, transparent); }
+
+/* the subject and everything that must follow it exactly */
+.ch-box { position: absolute; top: var(--p-subject-top); left: var(--p-subject-x); height: var(--p-subject-h); width: calc(var(--p-subject-h) * var(--p-subject-ratio, .6427)); margin-left: calc(var(--p-subject-h) * var(--p-subject-ratio, .6427) / -2); transform-origin: 0 0; will-change: transform; }
+.ch-cast { position: absolute; z-index: 3; display: none; opacity: 0; transform-origin: 0 0; will-change: transform, opacity; }
+.ch-subject { z-index: 4; display: block; object-fit: contain; }
+/* --p-outline: the subject's silhouette as a CSS polygon() in % of its box (CSS masks need CORS, so a
+   traced outline is used: it works from file:// and inside srcdoc frames). Without it the copy stays hidden. */
+.ch-mask { z-index: 7; pointer-events: none; clip-path: var(--p-outline, inset(50%)); }
+.ch-mask .ch-clone { color: var(--p-ink-on-subject); }
+
+/* annotations on hairline leaders */
+.ch-notes { position: absolute; inset: 0; z-index: 8; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.ch-note { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; }
+.ch-dot, .ch-leader, .ch-label { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+.ch-dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 1px solid var(--p-ink); border-radius: 50%; }
+.ch-dot::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--p-ink); }
+.ch-leader { width: 1px; height: 1px; background: var(--p-ink); }
+.ch-label { width: var(--ch-label-w, 18.5rem); color: var(--p-ink); }
+
+/* the material window that opens into the closing */
+.ch-velvet { position: absolute; inset: 0; z-index: 10; display: none; overflow: hidden; opacity: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.ch-velvet-img { position: absolute; inset: 0; background-size: cover; background-position: center; transform-origin: 50% 50%; will-change: transform; }
+/* the closing keeps the lamp: a shade twice the stage with a lit hole, moved with the light (no blend mode) */
+.ch-velvet-shade { position: absolute; left: -100%; top: -100%; width: 200%; height: 200%; background: radial-gradient(circle calc(var(--p-pool, 160vmax) / 2) at 50% 50%, color-mix(in srgb, var(--p-ground-edge) 20%, transparent) 0%, color-mix(in srgb, var(--p-ground-edge) 70%, transparent) 45%, var(--p-ground-edge) 100%); opacity: 0; will-change: transform, opacity; }
+.ch-bar { visibility: visible; transition: opacity 320ms cubic-bezier(.2,.7,.2,1), visibility 0s; }
+.ch-bar.ch-away { opacity: 0; visibility: hidden; transition: opacity 240ms cubic-bezier(.4,0,1,1), visibility 0s linear 240ms; }
+.ch-closing-word { position: relative; display: inline-block; white-space: nowrap; }
+.ch-closing { position: absolute; inset: 0; z-index: 11; opacity: 0; visibility: hidden; }
+
+/* reduced motion and no-JS: the final states, laid out as a plain page */
+.ch--still { height: auto; }
+.ch--still .ch-stage { position: relative; height: auto; overflow: visible; }
+.ch--still .ch-hero { position: relative; height: 100svh; overflow: hidden; }
+.ch--still .ch-notes { position: relative; inset: auto; display: grid; gap: 1.5rem; padding: 3rem var(--ch-pad, 5vw) 4rem; background: var(--p-ground-edge); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.ch--still .ch-note, .ch--still .ch-label { position: static; opacity: 1; visibility: visible; width: auto; transform: none; }
+.ch--still .ch-dot, .ch--still .ch-leader, .ch--still .ch-velvet { display: none; }
+.ch--still .ch-thumb { background: var(--p-ground-edge) url("assets/velvet-1500s.webp") center / cover; }
+.ch--still .ch-closing { position: relative; inset: auto; opacity: 1; visibility: visible; min-height: 100svh; background: var(--p-ground-edge) url("assets/velvet-1500s.webp") center / cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ch * { transition: none !important; }
+}
+/* the cast is tinted with the light theme's shadow colour (assets/…-shadow.webp); in the dark it goes black */
+html[data-theme="dark"] .ch-cast { filter: brightness(0); }
+/* still mode never moves: no compositor layers to build at first paint */
+.ch--still .ch-pool, .ch--still .ch-line, .ch--still .ch-clone, .ch--still .ch-box, .ch--still .ch-cast, .ch--still .ch-dot, .ch--still .ch-leader, .ch--still .ch-label { will-change: auto; }
+
+/* the cloth rises with a gathered top edge and pleat shading that relaxes flat as it settles */
+.ch-velvet { top: -24px; }
+/* the gathered edge: only this 20px strip is clipped to the scallops (a mask on the whole layer costs an offscreen pass per frame) */
+.ch-velvet-body { position: absolute; left: 0; right: 0; top: 20px; bottom: 0; overflow: hidden; }
+.ch-velvet-edge { position: absolute; left: 0; right: 0; top: 0; height: 20px; overflow: hidden; clip-path: polygon(0% 100%, 0.00% 20.0px, 0.89% 17.7px, 1.79% 12.0px, 2.68% 6.3px, 3.57% 4.0px, 4.46% 6.3px, 5.36% 12.0px, 6.25% 17.7px, 7.14% 20.0px, 8.04% 17.7px, 8.93% 12.0px, 9.82% 6.3px, 10.71% 4.0px, 11.61% 6.3px, 12.50% 12.0px, 13.39% 17.7px, 14.29% 20.0px, 15.18% 17.7px, 16.07% 12.0px, 16.96% 6.3px, 17.86% 4.0px, 18.75% 6.3px, 19.64% 12.0px, 20.54% 17.7px, 21.43% 20.0px, 22.32% 17.7px, 23.21% 12.0px, 24.11% 6.3px, 25.00% 4.0px, 25.89% 6.3px, 26.79% 12.0px, 27.68% 17.7px, 28.57% 20.0px, 29.46% 17.7px, 30.36% 12.0px, 31.25% 6.3px, 32.14% 4.0px, 33.04% 6.3px, 33.93% 12.0px, 34.82% 17.7px, 35.71% 20.0px, 36.61% 17.7px, 37.50% 12.0px, 38.39% 6.3px, 39.29% 4.0px, 40.18% 6.3px, 41.07% 12.0px, 41.96% 17.7px, 42.86% 20.0px, 43.75% 17.7px, 44.64% 12.0px, 45.54% 6.3px, 46.43% 4.0px, 47.32% 6.3px, 48.21% 12.0px, 49.11% 17.7px, 50.00% 20.0px, 50.89% 17.7px, 51.79% 12.0px, 52.68% 6.3px, 53.57% 4.0px, 54.46% 6.3px, 55.36% 12.0px, 56.25% 17.7px, 57.14% 20.0px, 58.04% 17.7px, 58.93% 12.0px, 59.82% 6.3px, 60.71% 4.0px, 61.61% 6.3px, 62.50% 12.0px, 63.39% 17.7px, 64.29% 20.0px, 65.18% 17.7px, 66.07% 12.0px, 66.96% 6.3px, 67.86% 4.0px, 68.75% 6.3px, 69.64% 12.0px, 70.54% 17.7px, 71.43% 20.0px, 72.32% 17.7px, 73.21% 12.0px, 74.11% 6.3px, 75.00% 4.0px, 75.89% 6.3px, 76.79% 12.0px, 77.68% 17.7px, 78.57% 20.0px, 79.46% 17.7px, 80.36% 12.0px, 81.25% 6.3px, 82.14% 4.0px, 83.04% 6.3px, 83.93% 12.0px, 84.82% 17.7px, 85.71% 20.0px, 86.61% 17.7px, 87.50% 12.0px, 88.39% 6.3px, 89.29% 4.0px, 90.18% 6.3px, 91.07% 12.0px, 91.96% 17.7px, 92.86% 20.0px, 93.75% 17.7px, 94.64% 12.0px, 95.54% 6.3px, 96.43% 4.0px, 97.32% 6.3px, 98.21% 12.0px, 99.11% 17.7px, 100.00% 20.0px, 100% 100%); }
+/* both copies of the cloth start at the top of .ch-velvet, so the strip and the body show one continuous image */
+.ch-velvet-body > .ch-velvet-img, .ch-velvet-body > .ch-velvet-pleats { top: -20px; }
+.ch-velvet-edge > .ch-velvet-img, .ch-velvet-edge > .ch-velvet-pleats { top: 0; bottom: auto; }
+.ch-velvet-pleats { position: absolute; inset: 0; display: none; pointer-events: none; transform-origin: 50% 0; will-change: transform, opacity;
+  background: linear-gradient(to bottom, rgb(0 0 0 / .42) 0, rgb(0 0 0 / .16) 9%, transparent 22%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .34) 0, rgb(0 0 0 / .08) 2.2%, rgb(255 255 255 / .07) 3.4%, rgb(0 0 0 / .05) 5%, rgb(0 0 0 / .3) 7.143%); }
+.ch-dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--p-ink); background: var(--p-light); box-shadow: 0 0 0 3px rgb(0 0 0 / .28), 0 2px 8px rgb(0 0 0 / .45); }
+.ch-dot::after { inset: 3px; background: var(--p-ink); }
+
+/* lamps drawn into small canvases (see pattern.js): the host box keeps its CSS gradient only as the no-JS fallback */
+.ch-lamp-host { background: none; }
+.ch-lamp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.ch-probe { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }
+/* before the script has split the headline, never flash the raw lines; the subject fades up with the lamp */
+@media (scripting: enabled) { .ch:not(.ch-armed):not(.ch--still) .ch-head { visibility: hidden; } }
+.ch-armed .ch-subject { opacity: 0; }

@@ -1,0 +1,290 @@
+{
+  "name": "pinned-scrub",
+  "title": "Pinned Scrub",
+  "summary": "One stage pinned for four beats and scrubbed by scroll: straight rods on a cut list steam, bend onto their forms, are clamped while a drying front turns them into the real product photo, then the camera pushes in on a joint and the last pinned frame is the closing.",
+  "covers": [
+    "pinned-scrub",
+    "scroll-story",
+    "pen-line"
+  ],
+  "tags": [
+    "scroll story",
+    "scrollytelling",
+    "how it is made",
+    "process",
+    "craft",
+    "product",
+    "furniture",
+    "manufacturing",
+    "steps",
+    "line drawing",
+    "cinematic"
+  ],
+  "types": [
+    "landing",
+    "product",
+    "editorial"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Atlas Motion",
+      "url": "https://atlasmotion.com/"
+    },
+    {
+      "name": "Oryzo",
+      "url": "https://oryzo.ai/"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "gsap",
+      "version": "3.15.1"
+    }
+  ],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Every curve here began as a straight rod.",
+      "Hader Bentwood",
+      "Armchair No. 7",
+      "spends an hour in the steam chest",
+      "A steel strap rides the outside of the curve",
+      "Arm to seat: two screws",
+      "Back and rear legs",
+      "Reserve a chair, or come and see one bent"
+    ],
+    "colors": [
+      "#e3e1df",
+      "#2a1708",
+      "#5c4636",
+      "#8a5424",
+      "#c07d41",
+      "#3d3935",
+      "#b8aa9c",
+      "#e3ab73"
+    ],
+    "fonts": [
+      "Familjen Grotesk",
+      "Literata"
+    ],
+    "assets": [
+      "bentwood-armchair.webp",
+      "bentwood-shadow.webp"
+    ]
+  },
+  "contract": {
+    "root": ".psc",
+    "slots": [
+      {
+        "name": "headline",
+        "what": "masked headline lines (.psc-line > .psc-li) over the cut list",
+        "required": true,
+        "limits": "short lines; each line rises through its mask as one block during the opening"
+      },
+      {
+        "name": "object",
+        "what": "one cut-out product photo plus its floor shadow at the same pixel size",
+        "required": true,
+        "limits": "transparent webp ≈ 1600 px; the shadow is a separate image of the same size"
+      },
+      {
+        "name": "centrelines",
+        "what": "traced centrelines of the parts in image pixels (the rods that bend into the object)",
+        "required": true,
+        "limits": "points 6–12 px apart; one polyline per part"
+      },
+      {
+        "name": "steps",
+        "what": "3–5 steps: one word plus 1–2 sentences each",
+        "required": true,
+        "limits": "word ≤ 6 letters (--p-word); sentences ≤ 34ch"
+      },
+      {
+        "name": "closing",
+        "what": "last pinned frame: name, one line, spec list, price, button",
+        "required": true,
+        "limits": "fits beside the object at 1024"
+      },
+      {
+        "name": "rack labels",
+        "what": "labels on the cut list (label column + ruler, kept at 390)",
+        "required": false,
+        "limits": "one short word or size each"
+      },
+      {
+        "name": "choreography",
+        "what": "layout() and render(p, state) are the page's own (≈ 200 lines in demo.html); pattern.js only gives the pin, progress, steps, rail and geometry helpers",
+        "required": true,
+        "limits": "rewrite per object; never reuse the chair choreography for another product"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "stage ground",
+        "default": "#e3e1df / dark #3d3935"
+      },
+      {
+        "name": "--p-steam",
+        "role": "steam wisps",
+        "default": "rgba(120, 100, 84, .5)"
+      },
+      {
+        "name": "--p-steel",
+        "role": "steel strap and clamps",
+        "default": "#3a3f45"
+      },
+      {
+        "name": "--p-steel-hi",
+        "role": "steel highlight",
+        "default": "#a7aeb5"
+      },
+      {
+        "name": "--p-ink",
+        "role": "text",
+        "default": "#2a1708 / dark #e0e0e0"
+      },
+      {
+        "name": "--p-muted",
+        "role": "secondary text",
+        "default": "#5c4636"
+      },
+      {
+        "name": "--p-accent",
+        "role": "rail, active step, button",
+        "default": "#c07d41"
+      },
+      {
+        "name": "--p-accent-ink",
+        "role": "accent text on the ground",
+        "default": "#8a5424"
+      },
+      {
+        "name": "--p-hair",
+        "role": "hairlines",
+        "default": "rgba(42, 23, 8, .22)"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "headline, step words",
+        "default": "\"Familjen Grotesk\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "sentences",
+        "default": "\"Literata\", Georgia, serif"
+      },
+      {
+        "name": "--p-wood",
+        "role": "drawn rod fill (the material)",
+        "default": "#d9a066"
+      },
+      {
+        "name": "--p-wood-edge",
+        "role": "rod edge",
+        "default": "#9c5f2b"
+      },
+      {
+        "name": "--p-wood-hi",
+        "role": "rod highlight",
+        "default": "#f4d2a0"
+      },
+      {
+        "name": "--p-wood-wet",
+        "role": "drying front",
+        "default": "#8e5426"
+      },
+      {
+        "name": "--p-pad",
+        "role": "stage padding",
+        "default": "clamp(20px, 3.4vw, 56px)"
+      },
+      {
+        "name": "--p-col",
+        "role": "text column width",
+        "default": "min(40vw, 600px)"
+      },
+      {
+        "name": "--p-ease",
+        "role": "step text easing",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      },
+      {
+        "name": "--p-in",
+        "role": "step text in",
+        "default": "520ms"
+      },
+      {
+        "name": "--p-out",
+        "role": "step text out",
+        "default": "260ms"
+      },
+      {
+        "name": "--p-word",
+        "role": "step word size",
+        "default": "clamp(64px, 9vw, 148px)"
+      },
+      {
+        "name": "--p-cap",
+        "role": "step sentence size",
+        "default": "18px"
+      }
+    ],
+    "perBrand": [
+      "the type pair (Familjen Grotesk + Literata in the demo)",
+      "the palette, including the material colours (wood → the brand's material)",
+      "the product photo, shadow and traced parts",
+      "the cut list and the process steps",
+      "all copy and the closing",
+      "the render() choreography for the new object"
+    ],
+    "motion": {
+      "allowed": [
+        "opening: time-based, ≈ 1.5 s, then an idle sag until the first scroll",
+        "pinned scrub for `length` viewports (5 in the demo): bend, clamp, dry, push-in, closing"
+      ],
+      "reduced": ".psc-static: a static list of the steps beside the finished photo; no pin",
+      "owns": [
+        "page scroll while pinned (ScrollTrigger pin with pinSpacing)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 120,
+      "longTaskMs": 66,
+      "droppedPct": 18.5,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle: 1440×900 (2 runs) opening 60 fps, ≤ 0.6% dropped; pinned scrub 60 fps median, 15–18.5% dropped (worst frame 67 ms), no long tasks. 390×844: opening 5.6% dropped (long task 66 ms), scrub 18.5% dropped (one 56 ms task). Most of the cost is likely the per-frame rod drawing in render() (not profiled); keep it the only scrubbed scene on screen. Shared machine at load ≈ 5."
+    },
+    "globals": {
+      "css": [
+        "html[data-theme=\"dark\"] .psc theme overrides (scoped)",
+        "mask-image: url(#psc-reveal) and filters #psc-wet / #psc-wet-g reference document-level SVG ids: keep them unique on the page"
+      ],
+      "scroll": "scrolltrigger (pin, pinSpacing)",
+      "js": [
+        "window.PinnedScrub(root, opts) → api with destroy()",
+        "gsap.registerPlugin(ScrollTrigger)",
+        "ScrollTrigger.config({autoRefreshEvents: \"visibilitychange,resize\"}) is GLOBAL: other triggers lose their load-time refresh, so call ScrollTrigger.refresh() after images and fonts",
+        "ResizeObserver on the root → global ScrollTrigger.refresh()",
+        "turning reduced motion off calls location.reload()"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 600,
+      "signature": true,
+      "z": [
+        0,
+        0
+      ],
+      "productUi": false
+    }
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  }
+}

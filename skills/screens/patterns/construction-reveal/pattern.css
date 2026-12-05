@@ -1,0 +1,145 @@
+/* construction-reveal: sticky full-viewport stage, canvas, corner readouts, stepped captions.
+   Knobs: --p-* on .cr. Themes only through html[data-theme] .cr (never on :root/html: two patterns on one page would overwrite each other). */
+html[data-theme="light"] .cr {
+  /* sampled from the Malham Beck photograph (PALETTE-SOURCE): pale gritstone sheet, peat ink, low-sun amber */
+  --p-ground: #e6e3dc;      /* the sheet: the photo's pale gritstone in overcast light */
+  --p-ink: #24251a;         /* peat dark */
+  --p-ink-soft: #34362b;
+  --p-line: #2a2b21;        /* the drawing: ink on the sheet */
+  --p-accent: #b8741f;      /* low sun on gritstone: one accent line */
+  --p-glow: #fff1d6;
+  --p-hud-bg: #24251a;
+  --p-hud-ink: #ecebef;
+}
+html[data-theme="dark"] .cr {
+  /* the same drawing on a dark sheet, the valley at dusk */
+  --p-ground: #1c1e25;
+  --p-ink: #e9e8e4;
+  --p-ink-soft: #b9bbc0;
+  --p-line: #dcdae2;
+  --p-accent: #e9b866;
+  --p-glow: #ffe9c4;
+  --p-hud-bg: #e9e8e4;
+  --p-hud-ink: #1c1e25;
+}
+.cr {
+  --p-font-display: "Chivo", system-ui, sans-serif;
+  --p-font-mono: "Chivo Mono", ui-monospace, monospace;
+  --p-pin-length: 620vh;    /* scroll length of the whole build; 100vh ≈ one beat */
+  --p-material: var(--p-ink-soft); /* static tier (no GPU): the fill of a part once set */
+  --p-inset: clamp(20px, 3.2vw, 44px);
+  --p-caption-width: 30rem;
+  --p-ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative;
+  height: var(--p-pin-length);
+  color: var(--p-ink);
+  font-family: var(--p-font-display);
+}
+.cr__stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+  /* the sheet the drawing is made on: the page ground, so the opening SVG, the 3D scene and the
+     sections around the pin are one surface (a brand that wants a place behind it sets --p-stage) */
+  background: var(--p-stage, var(--p-ground));
+}
+.cr__canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity .5s ease;
+  /* the place fades into the ground at the foot of the stage (the pin never leaves on a cut edge) and
+     clears under the caption and the readouts, so the words always sit on plain ground */
+  --cr-foot: linear-gradient(#000 74%, transparent 97%);
+  -webkit-mask-image: var(--cr-foot), radial-gradient(ellipse 46% 44% at 8% 96%, transparent 52%, #000 100%), radial-gradient(ellipse 24% 22% at 95% 96%, transparent 48%, #000 100%);
+  mask-image: var(--cr-foot), radial-gradient(ellipse 46% 44% at 8% 96%, transparent 52%, #000 100%), radial-gradient(ellipse 24% 22% at 95% 96%, transparent 48%, #000 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+@media (max-aspect-ratio: 9/10) {
+  .cr__canvas { -webkit-mask-image: linear-gradient(#000 63%, transparent 72%); mask-image: linear-gradient(#000 63%, transparent 72%); }
+}
+.cr.is-live .cr__canvas { opacity: 1; transition: none; } /* the GL drawing is the same drawing: it comes in under the SVG at once */
+
+/* the opening drawing: SVG in the same projection as the 3D scene, drawn with CSS while Three loads */
+.cr__sketch {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  fill: none; stroke: var(--p-line);
+  stroke-linecap: butt; stroke-linejoin: round;
+  overflow: visible; pointer-events: none;
+  will-change: transform; contain: strict;
+  transition: opacity .5s ease;
+}
+.cr__sketch path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.cr__sketch .cr__wash { fill: var(--p-line); fill-opacity: var(--p-wash, .1); }
+.cr.is-live .cr__sketch { opacity: 0; transition: opacity .3s ease 1s; } /* leaves only once the canvas is surely on screen beneath it */
+/* static tier (no GPU): the drawing stays the scene; scroll fills each part's face with the material colour */
+.cr.is-static .cr__canvas { display: none; }
+.cr.is-static .cr__sketch .cr__face:not(.cr__wash) { fill: var(--p-material); fill-opacity: .12; transition: fill-opacity .35s var(--p-ease, ease-out), transform .45s var(--p-ease, ease-out); }
+@keyframes cr-draw { to { stroke-dashoffset: 0; } }
+@keyframes cr-wash { 0% { fill-opacity: 0; } 30% { fill-opacity: .3; } }
+
+/* corner readouts: small, few, real values only */
+.cr__hud {
+  position: absolute;
+  font: 500 12px/1.35 var(--p-font-mono);
+  letter-spacing: .02em;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+  z-index: 2;
+}
+.cr__hud--br { right: var(--p-inset); bottom: var(--p-inset); text-align: right; display: grid; gap: 10px; justify-items: end; }
+.cr__hud span { white-space: nowrap; }
+.cr__tag { font: 600 14px/1 var(--p-font-display); letter-spacing: 0; }
+.cr__rail { display: flex; gap: 4px; }
+.cr__rail i { display: block; width: 18px; height: 2px; background: currentColor; opacity: .28; transform-origin: left; transition: opacity .3s ease; }
+.cr__rail i.is-on { opacity: 1; }
+
+/* captions: one at a time, bottom-left; lines rise out of a mask */
+.cr__beats {
+  position: absolute; left: var(--p-inset); bottom: var(--p-inset);
+  width: min(var(--p-caption-width), calc(100% - 2 * var(--p-inset) - 150px));
+  margin: 0; padding: 0; list-style: none;
+  z-index: 2;
+}
+.cr__beat { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; visibility: hidden; transition: visibility 0s linear .36s; }
+.cr__beat.is-active { pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.cr__mask { display: block; overflow: hidden; padding-bottom: .08em; }
+.cr__in {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform .34s cubic-bezier(.55, 0, .7, .2);
+}
+.cr__beat.is-past .cr__in { transform: translate3d(0, -108%, 0); }
+.cr__beat.is-active .cr__in { transform: none; transition: transform .7s var(--p-ease) .22s; } /* the outgoing lines clear first: no two beats stacked in one mask */
+.cr__beat.is-active .cr__mask + .cr__mask .cr__in { transition-delay: .3s; }
+.cr__beat.is-active .cr__mask + .cr__mask + .cr__mask .cr__in { transition-delay: .37s; }
+.cr__title {
+  margin: 0 0 14px;
+  font: 600 clamp(1.75rem, 1rem + 2.3vw, 3rem)/1.04 var(--p-font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  max-width: 13ch; /* two short lines: the caption stays a block in its corner, clear of the scene */
+}
+.cr__text {
+  margin: 0;
+  max-width: 36ch;
+  font: 400 1rem/1.5 var(--p-font-display);
+  color: var(--p-ink-soft);
+  text-wrap: pretty;
+}
+
+@media (max-width: 700px) {
+  .cr__beats { width: calc(100% - 2 * var(--p-inset)); bottom: calc(var(--p-inset) + 44px); }
+  .cr__hud--br { left: var(--p-inset); right: var(--p-inset); bottom: var(--p-inset); grid-auto-flow: column; justify-content: space-between; align-items: center; }
+  .cr__title { font-size: clamp(1.6rem, 6.6vw, 2rem); margin-bottom: 10px; }
+  .cr__text { font-size: .95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr__in, .cr__beat.is-past .cr__in, .cr__beat.is-active .cr__in { transform: none; transition: none; }
+  .cr__beat { opacity: 0; transition: opacity .2s linear, visibility 0s linear .2s; }
+  .cr__beat.is-active { opacity: 1; }
+  .cr__canvas, .cr__sketch { transition: none; }
+}

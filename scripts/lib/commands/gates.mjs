@@ -25,12 +25,13 @@ const GATES = {
   imagery: [(f, o) => ['imagery', f, '--out', join(o.out, 'imagery')]],
   style: [(f, o) => ['style', f, ...(o.project ? ['--project', o.project] : [])], 'direction'],
   palette: [(f, o) => ['palette', f, ...(o.type ? ['--type', o.type] : []), ...(o.project ? ['--project', o.project] : [])]],
+  patterns: [(f, o) => ['patterns', 'gate', f, ...(o.type ? ['--type', o.type] : [])]],
   mount: [(f, o) => ['mount', f, '--motion', '--out', join(o.out, 'mount')], null, 'serial'],
   opening: [(f) => ['motion', f, '--opening'], null, 'serial'],
 };
 export const LANE_GATES = {
-  new: ['flow', 'mount', 'scroll', 'imagery', 'render', 'lint', 'first-screen', 'density', 'finish', 'style', 'palette'],
-  refine: ['flow', 'mount', 'scroll', 'imagery', 'render', 'lint', 'first-screen', 'density', 'finish', 'style', 'palette'],
+  new: ['flow', 'mount', 'scroll', 'imagery', 'patterns', 'render', 'lint', 'first-screen', 'density', 'finish', 'style', 'palette'],
+  refine: ['flow', 'mount', 'scroll', 'imagery', 'patterns', 'render', 'lint', 'first-screen', 'density', 'finish', 'style', 'palette'],
   explore: ['lint', 'render', 'first-screen'],
   fix: ['mount', 'render', 'lint'],
   replicate: ['render', 'lint'],

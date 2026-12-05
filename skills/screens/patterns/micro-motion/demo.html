@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ōban — Hiroshige's Edo, printed to order</title>
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script>(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mm-pre');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&text=%E9%80%86%E4%BA%95%E3%81%AE%E3%82%8F%E3%81%9F%E3%81%97&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  /* the page around the pattern (demo only): its ground and scrollbar match the pattern root */
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  html[data-theme="light"] { background: #f5f5f4; color-scheme: light; }
+  html[data-theme="dark"] { background: #121110; color-scheme: dark; }
+  .shop { background: var(--p-ground); color: var(--p-ink); font-family: var(--p-font-text); }
+  body { font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; border-radius: 2px; }
+  [lang="ja"] { font-family: "Noto Serif JP", serif; font-weight: 500; }
+  .wrap { width: calc(100% - 2 * clamp(16px, 3vw, 40px)); max-width: 1320px; margin-inline: auto; }
+
+  /* frame + wood colours, light */
+  html[data-theme="light"] .shop { --wood-ash: #c9b28a; --wood-black: #1c1d1f; --mat: #f6f4ee; --print-dim: 0; --bevel: rgba(255, 255, 255, .18); }
+  html[data-theme="dark"] .shop { --wood-ash: #b89f76; --wood-black: #26272b; --mat: #e4e1d8; --print-dim: .08; --bevel: rgba(255, 255, 255, .16); }
+
+  /* ---------- header */
+  .top { position: sticky; top: 0; z-index: 40; background: var(--p-ground); border-bottom: 1px solid var(--p-line); }
+  .top-in { display: flex; align-items: center; height: 68px; gap: 40px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand-name { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .brand-sub { font-size: 13px; color: var(--p-ink-2); }
+  .nav { display: flex; gap: 28px; height: 100%; align-items: center; }
+  .nav a { font-size: 16px; font-weight: 500; padding: 6px 0; }
+  .nav .mm-marker { bottom: 15px; }
+  .top-act { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .pill { appearance: none; border: 1px solid transparent; border-radius: var(--p-radius); height: 40px; padding: 0 18px; font-size: 16px; font-weight: 500; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; background: none; position: relative; }
+  .pill-line { border-color: var(--p-line); }
+  .pill-line:hover { border-color: var(--p-ink); }
+  .pill-ink { background: var(--p-fill); color: var(--p-on-fill); overflow: hidden; }
+  @media (hover: hover) { html[data-theme="light"] .pill-ink:hover { background: #b6442f; } html[data-theme="dark"] .pill-ink:hover { background: #c95236; } }
+  .bag-btn { padding: 0 6px 0 16px; }
+  .bag-count { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: var(--p-radius); background: var(--p-fill); color: var(--p-on-fill); font-size: 13px; font-weight: 600; }
+  .menu-btn { display: none; }
+
+  /* ---------- hero: the wall, then the river band. Each size hangs on one centre at its true size against the others */
+  html[data-theme="light"] .shop { --pool: #f1f2f2; }
+  html[data-theme="dark"] .shop { --pool: #25231f; }
+  .hero { --cap: 48px; --fr: 0px; display: flex; flex-direction: column; height: clamp(620px, calc(100svh - 68px), 960px); overflow: clip; background: radial-gradient(ellipse 40% 60% at 50% 40%, var(--pool), var(--p-wall) 76%); }
+  .hero-in { position: relative; flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .stage { grid-area: 1 / 1; position: relative; min-height: 0; }
+  .stage.is-framed { --fr: 34px; }
+  .label { grid-area: 1 / 1; z-index: 1; align-self: center; width: 360px; padding-block: 24px 40px; }
+
+  .piece { position: absolute; left: var(--cx, 50%); top: calc(50% - var(--cap) / 2); width: var(--W, 300px); height: var(--H, 455px); margin: calc(var(--H, 455px) * -.5) 0 0 calc(var(--W, 300px) * -.5); transform: scale(var(--s, 1)); transition: transform 640ms var(--p-ease-enter); will-change: transform; }
+  /* the frame is built outward from the sheet's edge: wood first, then the mat inside it, then its shadow settles */
+  .frame > span { position: absolute; border-radius: 1px; }
+  .frame-cast { inset: -34px; opacity: 0; box-shadow: 0 30px 50px -24px rgba(10, 16, 24, .55), 0 3px 6px rgba(10, 16, 24, .18); transition: opacity 180ms ease; }
+  .frame-wood { inset: -34px; background: var(--wood-ash); box-shadow: 0 1px 0 var(--bevel) inset, 0 0 0 1px rgba(0, 0, 0, .06) inset; transform: scale(var(--wsx, .9), var(--wsy, .9)); visibility: hidden; will-change: transform; transition: transform 300ms var(--p-ease-exit) 60ms, visibility 0s linear 360ms; }
+  .frame-wood::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--wood-black); box-shadow: inherit; opacity: 0; transition: opacity 260ms ease; }
+  .frame-mat { inset: -22px; background: var(--mat); box-shadow: 0 0 0 1px rgba(0,0,0,.08) inset, 2px 3px 6px rgba(0,0,0,.12) inset; transform: scale(var(--msx, .9), var(--msy, .9)); visibility: hidden; will-change: transform; transition: transform 240ms var(--p-ease-exit), visibility 0s linear 240ms; }
+  .is-framed .frame-cast { opacity: 1; transition: opacity 420ms ease 200ms; }
+  .is-framed .frame-wood { transform: none; visibility: visible; transition: transform 560ms var(--p-ease-enter), visibility 0s; }
+  .is-framed .frame-mat { transform: none; visibility: visible; transition: transform 520ms var(--p-ease-enter) 110ms, visibility 0s; }
+  .is-black .frame-wood::after { opacity: 1; }
+  .print { position: absolute; inset: 0; }
+  .print-shadow { position: absolute; inset: 0; box-shadow: 0 1px 2px rgba(10,16,24,.12), 0 16px 34px -18px rgba(10,16,24,.45); }
+  .print-clip { position: absolute; inset: 0; overflow: hidden; }
+  .print-clip::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--print-dim, 0); pointer-events: none; } /* dims the print at night without a filter */
+  #print-img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+  .print .mm-loupe { --p-loupe: 200px; }
+  .edge-run { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  .edge-run::before { content: ""; position: absolute; left: -14px; right: -14px; top: 0; height: 1px; background: var(--p-accent); }
+
+  /* the sheet's height, drawn beside it: the line scales with the sheet, the ticks ride its ends, it steps out past a frame */
+  .dim { position: absolute; left: var(--cx, 50%); top: calc(50% - var(--cap) / 2); width: 0; height: 0; pointer-events: none; color: var(--p-ink-2); transform: translateX(calc(var(--W, 300px) * var(--s, 1) / 2 + var(--fr) * var(--s, 1) + 22px)); transition: transform 640ms var(--p-ease-enter); }
+  .dim-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .dim-bar, .dim-t { position: absolute; left: 0; background: currentColor; transition: transform 640ms var(--p-ease-enter); }
+  .dim-bar { top: calc(var(--H, 455px) * -.5); width: 1px; height: var(--H, 455px); transform: scaleY(var(--s, 1)); }
+  .dim-t { top: 0; left: -4px; width: 9px; height: 1px; }
+  .dim-top { transform: translateY(calc(var(--H, 455px) * var(--s, 1) * -.5)); }
+  .dim-bot { transform: translateY(calc(var(--H, 455px) * var(--s, 1) * .5)); }
+  .dim-l { position: absolute; left: 12px; top: -.6em; font-size: 13px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: .25em; }
+  /* the print's own title, hung beside it the way the cartouche sits in the woodblock: it rides the sheet's edge */
+  .jp-v { position: absolute; left: var(--cx, 50%); top: calc(50% - var(--cap) / 2); pointer-events: none; transform: translate(calc(var(--W, 300px) * var(--s, 1) / 2 + var(--fr) * var(--s, 1) + 92px), calc(var(--H, 455px) * var(--s, 1) * -.5)); transition: transform 640ms var(--p-ease-enter); }
+  .jp-clip { display: block; overflow: hidden; }
+  .jp-t { display: block; writing-mode: vertical-rl; font-family: "Noto Serif JP", serif; font-weight: 500; font-size: 34px; line-height: 1.3; width: 1.6em; letter-spacing: .14em; color: var(--p-accent); }
+  .dim, .dim-bar, .dim-t, .jp-v { will-change: transform; }
+  .no-tr .piece, .no-tr .dim, .no-tr .dim-bar, .no-tr .dim-t, .no-tr .jp-v, .no-tr .frame > span { transition: none; }
+
+  .wall-cap { position: absolute; left: calc(var(--cx, 50%) - 320px); width: 640px; bottom: 0; height: var(--cap); justify-content: center; display: flex; align-items: center; gap: 22px; white-space: nowrap; font-size: 13px; color: var(--p-ink-2); }
+  .cap-touch { display: none; }
+  .swap { display: inline-grid; overflow: hidden; vertical-align: top; }
+  .swap > span { grid-area: 1 / 1; white-space: nowrap; }
+
+  .series { padding-top: 12px; border-top: 1px solid var(--p-line); font-size: 13px; color: var(--p-ink-2); display: flex; justify-content: space-between; gap: 12px; }
+  .label h1 { font-family: var(--p-font-display); font-size: 76px; font-weight: 600; letter-spacing: -.04em; line-height: .94; margin-top: 26px; }
+  .ln { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+  .ln > span { display: block; }
+  .by { margin-top: 20px; font-size: 16px; color: var(--p-ink-2); display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+  .by [lang="ja"] { color: var(--p-accent); display: none; }
+  .lede { margin-top: 22px; font-size: 16px; line-height: 1.55; max-width: 38ch; }
+  .ship { margin-top: 18px; font-size: 13px; color: var(--p-ink-2); }
+
+  /* the river band: Prussian, a clean edge against the wall, wiped on by hand inside (a touch lighter at its top, denser below) */
+  .rail { position: relative; z-index: 1; flex: none; padding-top: 22px;
+    --p-ink: var(--p-on-band); --p-ink-2: color-mix(in srgb, var(--p-on-band) 64%, transparent); --p-line: color-mix(in srgb, var(--p-on-band) 18%, transparent); --p-accent: var(--p-on-band);
+    color: var(--p-ink);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--p-band) 88%, var(--p-on-band)) 0, var(--p-band) 26px, var(--p-band-2)); }
+  .rail-in { display: flex; align-items: center; justify-content: space-between; gap: clamp(20px, 3vw, 48px); padding: 4px 0 22px; }
+  .opts { display: flex; gap: clamp(20px, 3vw, 48px); }
+  .buy { display: flex; align-items: center; gap: 22px; }
+
+  .opt-g { display: grid; gap: 6px; align-content: start; }
+  .opt-k { display: block; font-size: 13px; color: var(--p-ink-2); }
+  .mm-seg { font-size: 16px; }
+  /* every card: a 48 px swatch box, the label sitting on its bottom line, so both groups read on one line */
+  .opt-c { display: flex; align-items: flex-end; gap: 12px; padding: 7px 16px 7px 10px; line-height: 1.2; text-align: left; }
+  .opt-t { display: grid; gap: 1px; }
+  .sw { --sw: 48px; height: var(--sw); width: calc(var(--sw) * 2 / 3); flex: none; display: flex; align-items: flex-end; justify-content: center; }
+  /* each size stands inside the outline of the largest sheet, so the small one reads as to scale, not as a speck */
+  .size-seg .sw { outline: 1px solid color-mix(in srgb, var(--p-on-band) 26%, transparent); outline-offset: -1px; }
+  .sheet-r { display: block; aspect-ratio: 2 / 3; background: url("assets/sakasai-ferry.webp") center / cover; box-shadow: 0 1px 2px rgba(10, 16, 24, .25); }
+  .sheet-r { height: calc(var(--sw) * var(--k)); } .sheet-r.h1 { --k: .5; } .sheet-r.h2 { --k: .744; } .sheet-r.h3 { --k: 1; }
+  .frame-seg .sw { align-items: center; width: calc(var(--sw) * .86); }
+  .fr-sw { display: block; height: calc(var(--sw) - 18px); aspect-ratio: 2 / 3; background: url("assets/sakasai-ferry.webp") center / cover; box-shadow: 0 0 0 1px rgba(242, 241, 236, .3); }
+  .fr-sw.ash { box-shadow: 0 0 0 3px var(--mat), 0 0 0 7px var(--wood-ash); }
+  .fr-sw.blk { box-shadow: 0 0 0 3px var(--mat), 0 0 0 7px var(--wood-black), 0 0 0 8px rgba(242, 241, 236, .28); }
+  .opt-n { font-weight: 500; }
+  .sz-d { font-size: 13px; color: var(--p-ink-2); }
+  .price { font-size: 34px; font-weight: 500; letter-spacing: -.02em; display: inline-flex; align-items: baseline; }
+  .add { height: 56px; padding: 0 30px; font-size: 16px; font-weight: 600; min-width: 190px; justify-content: center; }
+  .add .swap { position: relative; z-index: 1; }
+
+  /* ---------- the list */
+  .views { padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(56px, 8vw, 112px); border-top: 1px solid var(--p-line); }
+  .views-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 72px); align-items: end; }
+  .views h2, .close h2 { font-size: clamp(32px, 3.4vw, 50px); font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
+  .views-head p { font-size: 16px; color: var(--p-ink-2); max-width: 44ch; }
+  .views-bar { margin-top: 40px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 1px solid var(--p-line); }
+  .tabs { display: flex; gap: 26px; }
+  .tabs button { appearance: none; border: 0; background: none; padding: 14px 0 16px; font-size: 16px; font-weight: 500; cursor: pointer; display: inline-flex; gap: 7px; align-items: baseline; }
+  .tabs button span { color: var(--p-ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tabs .mm-marker { bottom: -1px; }
+  .sort { position: relative; }
+  .sort-btn { appearance: none; border: 0; background: none; height: 40px; display: inline-flex; gap: 8px; align-items: center; font-size: 16px; cursor: pointer; color: var(--p-ink-2); }
+  .sort-btn .swap { color: var(--p-ink); font-weight: 500; }
+  .sort-btn svg { transition: transform 220ms var(--p-ease-move); }
+  .sort-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .sort-menu { position: absolute; top: calc(100% + 6px); right: -10px; width: 248px; padding: 8px; background: var(--p-band); color: var(--p-on-band); box-shadow: var(--p-shadow); }
+  .sort-menu button { appearance: none; border: 0; background: none; width: 100%; text-align: left; padding: 11px 12px; border-radius: var(--p-radius); font-size: 16px; cursor: pointer; display: flex; justify-content: space-between; }
+  .sort-menu button:hover, .sort-menu button:focus-visible { background: rgba(127, 150, 155, .22); }
+  .sort-menu button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .sort-menu button[aria-checked="true"]::after { content: ""; width: 7px; height: 7px; border-radius: 1px; background: currentColor; align-self: center; }
+
+  .rows { position: relative; isolation: isolate; }
+  .row-ghost { z-index: -1; pointer-events: none; }
+  .row { position: relative; background: var(--p-ground); display: grid; grid-template-columns: 44px 48px minmax(0, 1fr) 110px 70px 64px 44px; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--p-line); }
+  .row-thumb { width: 44px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; }
+  .row-no { font-size: 24px; font-weight: 500; letter-spacing: -.02em; color: var(--p-ink-2); font-variant-numeric: tabular-nums; }
+  .row-t { font-size: 20px; font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
+  .row-d { display: block; font-size: 16px; color: var(--p-ink-2); font-weight: 400; letter-spacing: 0; margin-top: 3px; }
+  .row-s, .row-y { font-size: 16px; color: var(--p-ink-2); }
+  .row-p { font-size: 16px; font-variant-numeric: tabular-nums; text-align: right; }
+  .row-add { appearance: none; width: 44px; height: 44px; border-radius: var(--p-radius); border: 1px solid var(--p-line); background: none; display: grid; place-items: center; cursor: pointer; }
+  .row-add:hover { background: var(--p-band); color: var(--p-on-band); border-color: var(--p-band); }
+  .row-add svg { display: block; }
+  .row[hidden] { display: none; }
+
+  /* ---------- closing */
+  .close { padding-top: clamp(48px, 7vw, 96px); border-top: 1px solid var(--p-line); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 72px); }
+  .paper-t { display: flex; flex-direction: column; }
+  .close p { font-size: 16px; line-height: 1.55; max-width: 48ch; margin-top: 18px; }
+  .paper-fig { padding-top: 6px; }
+  .paper-crop { aspect-ratio: 4 / 5; max-height: 640px; border-radius: 2px; background: url("assets/sakasai-ferry.webp") 46% 60% / 776px auto; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, var(--print-dim, 0)) inset; }
+  .paper-cap { font-size: 13px; color: var(--p-ink-2); margin-top: 10px; }
+  .facts { margin-top: 48px; border-top: 1px solid var(--p-line); max-width: 640px; }
+  .paper-t > p { margin-bottom: 32px; }
+  .facts div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--p-line); font-size: 16px; }
+  .facts dt { color: var(--p-ink-2); }
+  .visit { margin-top: clamp(64px, 8vw, 112px); padding-block: 22px 40px; border-top: 1px solid var(--p-line); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 72px); align-items: end; }
+  .visit .addr { font-size: 50px; font-weight: 600; letter-spacing: -.03em; line-height: 1.04; margin-top: 12px; }
+  .visit-r p { font-size: 16px; line-height: 1.55; max-width: 44ch; }
+  .visit-r .hours { font-size: 20px; font-weight: 500; margin-bottom: 10px; }
+  .visit-links { margin-top: 10px; display: flex; flex-wrap: wrap; column-gap: 24px; font-size: 16px; font-weight: 500; }
+  .visit-links a { padding: 10px 0; --p-uline-y: calc(100% - 8px); }
+  .foot { padding-block: 28px 40px; font-size: 13px; color: var(--p-ink-2); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  /* ---------- bag sheet */
+  .bag { background: var(--p-ground); display: flex; flex-direction: column; box-shadow: -30px 0 60px -30px rgba(10, 16, 24, .45); outline: none; }
+  .bag-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--p-line); }
+  .bag-head h2 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+  .bag-list { flex: 1; overflow-y: auto; padding: 4px 24px; }
+  .bag-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--p-line); align-items: start; }
+  .bag-item img { width: 76px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; }
+  .bi-t { font-size: 20px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+  .bi-o { font-size: 16px; color: var(--p-ink-2); margin-top: 2px; }
+  .qty { margin-top: 12px; display: inline-flex; align-items: center; border: 1px solid var(--p-line); border-radius: var(--p-radius); height: 36px; }
+  .qty button { appearance: none; border: 0; background: none; width: 36px; height: 34px; border-radius: var(--p-radius); cursor: pointer; display: grid; place-items: center; }
+  .qty button:hover { color: var(--p-accent); }
+  .qty .mm-roll { min-width: 16px; justify-content: center; font-size: 16px; }
+  .bi-r { text-align: right; display: grid; justify-items: end; gap: 8px; font-size: 16px; }
+  .bi-rm { appearance: none; border: 0; background: none; padding: 0 0 2px; font-size: 13px; color: var(--p-ink-2); cursor: pointer; }
+  .bag-empty { padding: 40px 24px; font-size: 20px; line-height: 1.4; max-width: 24ch; color: var(--p-ink-2); }
+  .bag-empty a { color: var(--p-ink); }
+  .bag-foot { padding: 18px 24px 24px; border-top: 1px solid var(--p-line); }
+  .ship-bar { height: 2px; background: var(--p-line); border-radius: 2px; overflow: hidden; }
+  .ship-fill { display: block; height: 100%; background: var(--p-accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 480ms var(--p-ease-enter); }
+  .ship-note { margin-top: 10px; font-size: 13px; color: var(--p-ink-2); }
+  .sub { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; font-size: 16px; }
+  .sub strong { font-size: 24px; font-weight: 600; display: inline-flex; align-items: baseline; }
+  .checkout { width: 100%; height: 54px; margin-top: 16px; justify-content: center; font-size: 16px; font-weight: 600; }
+  .checkout[disabled] { opacity: .4; cursor: default; }
+  .close-x { height: 36px; padding: 0 14px; }
+
+  /* ---------- phone menu */
+  .phone-menu { top: 8px; left: 8px; right: 8px; padding: 10px 10px 22px; background: var(--p-band); color: var(--p-on-band); }
+  .pm-top { display: flex; justify-content: space-between; align-items: center; height: 40px; padding-left: 12px; font-size: 16px; opacity: .7; }
+  .pm-close { border-color: rgba(127, 150, 155, .4); }
+  .phone-menu nav { margin-top: 18px; display: grid; }
+  .phone-menu nav a { font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; padding: 6px 12px; }
+  .pm-foot { padding: 18px 12px 0; font-size: 13px; opacity: .72; }
+
+  /* ---------- opening: hidden until the first time the page is seen (never without JS or with reduced motion) */
+  .mm-pre .op-drop, .mm-pre .op-up, .mm-pre .ln > span, .mm-pre .print-clip, .mm-pre .print-shadow, .mm-pre .dim-in, .mm-pre .rail, .mm-pre .jp-clip { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .piece, .dim, .dim-bar, .dim-t, .jp-v, .frame > span, .frame-wood::after, .ship-fill { transition: none; }
+  }
+
+  /* ---------- sizes */
+  @media (max-width: 1180px) {
+    .label { width: 320px; }
+    .label h1 { font-size: 50px; letter-spacing: -.035em; }
+    .size-seg .cm { display: none; }
+    .sw { --sw: 42px; }
+    .opts { gap: 20px; }
+    .opt-c { gap: 8px; padding: 6px 10px 6px 6px; }
+    .frame-seg .opt-c { padding-left: 4px; }
+    .buy { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; }
+    .buy .price { font-size: 24px; align-self: flex-end; }
+    .add { height: 48px; min-width: 168px; padding: 0 24px; }
+  }
+  /* tablet and phone: the wall on top (full bleed), the band with every choice under it, the label last */
+  @media (max-width: 1000px) {
+    .hero, html[data-theme] .hero { height: auto; background: none; }
+    .hero-in { display: contents; }
+    .stage { order: 1; height: clamp(440px, 58svh, 600px); background: radial-gradient(ellipse 58% 54% at 50% 44%, var(--pool), var(--p-wall) 76%); }
+    .rail { order: 2; }
+    .label { order: 3; width: auto; max-width: 640px; padding: 28px clamp(16px, 3vw, 40px) 0; }
+    .rail-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .opts { flex-direction: column; gap: 14px; }
+    .size-seg .cm { display: inline; }
+  }
+  @media (max-width: 1100px) {
+    .row { grid-template-columns: 40px 40px minmax(0, 1fr) 90px 56px 60px 44px; gap: 14px; }
+    .top-in { gap: 28px; }
+  }
+  @media (max-width: 760px) {
+    .top-in { height: 58px; gap: 12px; }
+    .brand-sub { display: none; }
+    .nav { display: none; }
+    .menu-btn { display: inline-flex; }
+    .hero { --cap: 40px; }
+    .stage { height: clamp(340px, calc(100svh - 424px), 500px); }
+    .jp-v { display: none; }
+    .by [lang="ja"] { display: inline; }
+    .print .mm-loupe { --p-loupe: 150px; }
+    .wall-cap { left: 16px; right: 16px; width: auto; justify-content: space-between; gap: 12px; }
+    .cap-mouse { display: none; } .cap-touch { display: inline; }
+    .label { padding: 26px 16px 0; }
+    .label h1 { font-size: 50px; margin-top: 20px; }
+    .lede { max-width: none; }
+    .dim-l { left: 26px; top: 0; transform-origin: 0 0; transform: rotate(90deg) translateX(-50%); }
+    .rail { padding-top: 18px; }
+    .rail-in { grid-template-columns: 1fr; gap: 14px; padding: 2px 0 18px; }
+    .opts { display: grid; gap: 12px; }
+    .opt-c { flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; text-align: center; }
+    .size-seg .opt-c { align-items: center; }
+    .opt-t { justify-items: center; }
+    .sw { --sw: 38px; }
+    .buy { flex-direction: row; align-items: center; gap: 14px; }
+    .buy .price { margin-right: auto; align-self: center; font-size: 24px; }
+    .add { height: 50px; min-width: 0; flex: 1; max-width: 220px; }
+    .views { padding-top: 48px; }
+    .views-head { grid-template-columns: 1fr; gap: 12px; }
+    .views-bar { flex-wrap: wrap; margin-top: 26px; gap: 0; }
+    .tabs { gap: 14px; overflow-x: auto; scrollbar-width: none; width: calc(100% + 32px); margin-inline: -16px; padding-inline: 16px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { padding: 12px 0 14px; white-space: nowrap; gap: 4px; flex: none; }
+    .sort { margin-left: auto; }
+    .sort-menu { right: 0; }
+    .row { grid-template-columns: 52px minmax(0, 1fr) auto 44px; gap: 14px; padding: 14px 0; }
+    .row-thumb { display: block; width: 52px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; }
+    .row-no, .row-y, .row-s { display: none; }
+    .row-t { font-size: 16px; }
+    .row-d { font-size: 13px; }
+    .close { grid-template-columns: 1fr; gap: 36px; }
+    .paper-crop { aspect-ratio: 1 / 1; }
+    .facts div { grid-template-columns: 110px 1fr; }
+    .visit { grid-template-columns: 1fr; gap: 20px; margin-top: 56px; }
+    .visit .addr { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="shop mm-root" data-pattern="micro-motion" id="top">
+  <header class="top">
+    <div class="top-in wrap">
+      <a class="brand op-drop" href="#top" data-motion="opening"><span class="brand-name">Ōban</span><span class="brand-sub">Print room, Kiyosumi</span></a>
+      <nav class="nav mm-track" aria-label="Sections">
+        <a class="mm-track-item op-drop" href="#prints" data-motion="opening">Prints</a>
+        <a class="mm-track-item op-drop" href="#paper" data-motion="opening">Paper</a>
+        <a class="mm-track-item op-drop" href="#visit" data-motion="opening">Visit</a>
+        <span class="mm-marker" aria-hidden="true"></span>
+      </nav>
+      <div class="top-act">
+        <button class="pill pill-line mm-press menu-btn op-drop" id="menu-btn" aria-expanded="false" aria-controls="phone-menu" data-motion="opening">Menu</button>
+        <button class="pill pill-line mm-press bag-btn op-drop" id="bag-btn" aria-controls="bag" data-motion="opening">Bag <span class="bag-count" id="bag-count"><span class="mm-roll" id="count" data-start="0" data-prefix="Prints in bag: "></span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="print-title">
+      <div class="hero-in wrap" id="hero-in">
+        <div class="stage" id="wall" style="--s: 1">
+          <figure class="piece" id="piece">
+            <div class="frame" aria-hidden="true"><span class="frame-cast"></span><span class="frame-wood"></span><span class="frame-mat"></span></div>
+            <div class="print mm-loupe-zone" data-signature>
+              <span class="print-shadow" aria-hidden="true"></span>
+              <div class="print-clip" id="print-clip" data-motion="opening"><img id="print-img" src="assets/sakasai-ferry.webp" width="776" height="1176" draggable="false" data-motion="opening" alt="Sakasai Ferry by Utagawa Hiroshige: five white egrets come down over a deep blue bend of the river, reeds in front, a ferry boat and thatched houses on the far bank under a red dawn."></div>
+              <span class="edge-run" id="edge" aria-hidden="true" data-motion="opening"></span>
+              <div class="mm-loupe-pos"><div class="mm-loupe"><img src="assets/sakasai-ferry.webp" alt="" draggable="false"></div></div>
+            </div>
+          </figure>
+          <div class="dim" aria-hidden="true"><div class="dim-in" id="dim-in" data-motion="opening"><i class="dim-bar"></i><i class="dim-t dim-top"></i><i class="dim-t dim-bot"></i><span class="dim-l"><span class="mm-roll" id="dim-n" data-start="78"></span><span>cm</span></span></div></div>
+          <div class="jp-v" aria-hidden="true"><span class="jp-clip" data-motion="opening"><span class="jp-t" lang="ja">逆井のわたし</span></span></div>
+          <p class="wall-cap op-up"><span><span class="cap-mouse">Move over the print to see it at full size</span><span class="cap-touch">Hold the print to look closer</span></span><span>All three sizes hang to scale</span></p>
+        </div>
+
+        <div class="label">
+          <p class="series op-up"><span>One Hundred Famous Views of Edo</span><span>No. 67, summer</span></p>
+          <h1 id="print-title"><span class="ln"><span data-motion="opening">Sakasai Ferry</span></span></h1>
+          <p class="by op-up"><span lang="ja">逆井のわたし</span><span>Utagawa Hiroshige, 1857</span></p>
+          <p class="lede op-up">Five egrets come down to the reeds where the Naka River turns at Sakasai. The blue band was wiped onto the block by hand. We print it from the museum's scan of a first edition, at the sheet's own size or larger.</p>
+          <p class="ship op-up">Pigment on kozo paper. Ships flat in 3 working days.</p>
+        </div>
+      </div>
+
+      <div class="rail" id="rail" data-motion="opening">
+        <div class="rail-in wrap">
+          <div class="opts">
+            <div class="opt-g">
+              <span class="opt-k" id="size-k">Size</span>
+              <div class="mm-seg mm-seg-ring size-seg" id="size-seg" role="radiogroup" aria-labelledby="size-k">
+                <button role="radio" aria-checked="false"><span class="opt-c"><span class="sw" aria-hidden="true"><i class="sheet-r h1"></i></span><span class="opt-t"><span class="opt-n">Ōban</span><span class="sz-d">26 × 39<span class="cm"> cm</span></span></span></span></button>
+                <button role="radio" aria-checked="false"><span class="opt-c"><span class="sw" aria-hidden="true"><i class="sheet-r h2"></i></span><span class="opt-t"><span class="opt-n">Double</span><span class="sz-d">39 × 58<span class="cm"> cm</span></span></span></span></button>
+                <button role="radio" aria-checked="true"><span class="opt-c"><span class="sw" aria-hidden="true"><i class="sheet-r h3"></i></span><span class="opt-t"><span class="opt-n">Wall</span><span class="sz-d">52 × 78<span class="cm"> cm</span></span></span></span></button>
+              </div>
+            </div>
+            <div class="opt-g">
+              <span class="opt-k" id="frame-k">Frame</span>
+              <div class="mm-seg mm-seg-ring frame-seg" id="frame-seg" role="radiogroup" aria-labelledby="frame-k">
+                <button role="radio" aria-checked="true"><span class="opt-c"><span class="sw" aria-hidden="true"><i class="fr-sw"></i></span><span class="opt-t"><span class="opt-n">Unframed</span><span class="sz-d">+ €0</span></span></span></button>
+                <button role="radio" aria-checked="false"><span class="opt-c"><span class="sw" aria-hidden="true"><i class="fr-sw ash"></i></span><span class="opt-t"><span class="opt-n">Ash</span><span class="sz-d swap" id="fr-ash"><span class="mm-swap-cur">+ €128</span></span></span></span></button>
+                <button role="radio" aria-checked="false"><span class="opt-c"><span class="sw" aria-hidden="true"><i class="fr-sw blk"></i></span><span class="opt-t"><span class="opt-n">Black ash</span><span class="sz-d swap" id="fr-blk"><span class="mm-swap-cur">+ €128</span></span></span></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="buy" id="buy">
+            <span class="price">€<span class="mm-roll" id="price" data-start="140" data-prefix="Price: €"></span></span>
+            <button class="pill pill-ink mm-press add" id="add"><span class="mm-glow" aria-hidden="true"></span><span class="swap" id="add-label"><span class="mm-swap-cur">Add to bag</span></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="views wrap" id="prints" aria-labelledby="views-h">
+      <div class="views-head">
+        <h2 id="views-h">Ten views in stock</h2>
+        <p>Each print is made when you order it, at the size of the original woodblock sheet. €48 unframed; other sizes on each print's page.</p>
+      </div>
+      <div class="views-bar">
+        <div class="tabs mm-track" id="tabs" role="tablist" aria-label="Season">
+          <button class="mm-track-item is-active" role="tab" aria-selected="true" data-season="all">All <span>10</span></button>
+          <button class="mm-track-item" role="tab" aria-selected="false" data-season="spring">Spring <span>2</span></button>
+          <button class="mm-track-item" role="tab" aria-selected="false" data-season="summer">Summer <span>2</span></button>
+          <button class="mm-track-item" role="tab" aria-selected="false" data-season="autumn">Autumn <span>3</span></button>
+          <button class="mm-track-item" role="tab" aria-selected="false" data-season="winter">Winter <span>3</span></button>
+          <span class="mm-marker" aria-hidden="true"></span>
+        </div>
+        <div class="sort">
+          <button class="sort-btn mm-press" id="sort-btn" aria-expanded="false" aria-controls="sort-menu" aria-haspopup="true">Order <span class="swap" id="sort-label"><span class="mm-swap-cur">Series</span></span>
+            <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <div class="mm-menu sort-menu" id="sort-menu" role="menu" aria-label="Order prints by">
+            <button class="mm-menu-item" role="menuitemradio" aria-checked="true" data-sort="no" data-label="Series">Series, as Hiroshige numbered them</button>
+            <button class="mm-menu-item" role="menuitemradio" aria-checked="false" data-sort="year" data-label="Year">Year cut, oldest first</button>
+            <button class="mm-menu-item" role="menuitemradio" aria-checked="false" data-sort="title" data-label="Title">Title, A to Z</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mm-follow-zone">
+        <ol class="rows mm-dim" id="rows">
+          <li class="row mm-dim-item" data-season="spring" data-no="1" data-year="1856" data-mm-img="assets/nihonbashi-snow.webp"><img class="row-thumb" src="assets/nihonbashi-snow.webp" alt="" loading="lazy"><span class="row-no">1</span><span class="row-t">Nihonbashi, Clearing After Snow<span class="row-d">Fuji over the fish market, the morning after snow</span></span><span class="row-s">Spring</span><span class="row-y">1856</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Nihonbashi, Clearing After Snow to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="spring" data-no="29" data-year="1857" data-mm-img="assets/moto-hachiman.webp"><img class="row-thumb" src="assets/moto-hachiman.webp" alt="" loading="lazy"><span class="row-no">29</span><span class="row-t">Moto-Hachiman Shrine, Sunamura<span class="row-d">A shrine gate among the pines at the edge of the bay</span></span><span class="row-s">Spring</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Moto-Hachiman Shrine, Sunamura to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="summer" data-no="52" data-year="1856" data-mm-img="assets/akasaka-kiribatake.webp"><img class="row-thumb" src="assets/akasaka-kiribatake.webp" alt="" loading="lazy"><span class="row-no">52</span><span class="row-t">Akasaka Kiribatake<span class="row-d">Paulownia trees along the Tameike reservoir</span></span><span class="row-s">Summer</span><span class="row-y">1856</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Akasaka Kiribatake to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="summer" data-no="67" data-year="1857" data-mm-img="assets/sakasai-ferry.webp"><img class="row-thumb" src="assets/sakasai-ferry.webp" alt="" loading="lazy"><span class="row-no">67</span><span class="row-t">Sakasai Ferry<span class="row-d">Five egrets come down to the reeds at the river bend</span></span><span class="row-s">Summer</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Sakasai Ferry to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="autumn" data-no="75" data-year="1857" data-mm-img="assets/kanda-dyers.webp"><img class="row-thumb" src="assets/kanda-dyers.webp" alt="" loading="lazy"><span class="row-no">75</span><span class="row-t">Dyers' Quarter, Kanda<span class="row-d">Dyed cloth hung to dry above the roofs, Fuji far off</span></span><span class="row-s">Autumn</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Dyers' Quarter, Kanda to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="autumn" data-no="91" data-year="1857" data-mm-img="assets/akiba-shrine.webp"><img class="row-thumb" src="assets/akiba-shrine.webp" alt="" loading="lazy"><span class="row-no">91</span><span class="row-t">Inside Akiba Shrine, Ukeji<span class="row-d">Red maples over the garden pond at the shrine</span></span><span class="row-s">Autumn</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Inside Akiba Shrine, Ukeji to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="autumn" data-no="98" data-year="1858" data-mm-img="assets/ryogoku-fireworks.webp"><img class="row-thumb" src="assets/ryogoku-fireworks.webp" alt="" loading="lazy"><span class="row-no">98</span><span class="row-t">Fireworks at Ryōgoku<span class="row-d">One rocket bursting over the bridge and the boats</span></span><span class="row-s">Autumn</span><span class="row-y">1858</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Fireworks at Ryōgoku to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="winter" data-no="101" data-year="1857" data-mm-img="assets/asakusa-ricefields.webp"><img class="row-thumb" src="assets/asakusa-ricefields.webp" alt="" loading="lazy"><span class="row-no">101</span><span class="row-t">Asakusa Ricefields and Torinomachi Festival<span class="row-d">A white cat at the window, the festival crowd beyond</span></span><span class="row-s">Winter</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Asakusa Ricefields and Torinomachi Festival to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="winter" data-no="107" data-year="1857" data-mm-img="assets/fukagawa-susaki.webp"><img class="row-thumb" src="assets/fukagawa-susaki.webp" alt="" loading="lazy"><span class="row-no">107</span><span class="row-t">Fukagawa Susaki and Jūmantsubo<span class="row-d">An eagle dives over the snowbound marsh</span></span><span class="row-s">Winter</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Fukagawa Susaki and Jūmantsubo to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+          <li class="row mm-dim-item" data-season="winter" data-no="111" data-year="1857" data-mm-img="assets/meguro-drum-bridge.webp"><img class="row-thumb" src="assets/meguro-drum-bridge.webp" alt="" loading="lazy"><span class="row-no">111</span><span class="row-t">Meguro Drum Bridge and Sunset Hill<span class="row-d">Snow on the stone arch and the slope above it</span></span><span class="row-s">Winter</span><span class="row-y">1857</span><span class="row-p">€48</span><button class="row-add mm-press" aria-label="Add Meguro Drum Bridge and Sunset Hill to bag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg></button></li>
+        </ol>
+        <div class="mm-follow" aria-hidden="true"><div class="mm-follow-card"></div></div>
+      </div>
+    </section>
+
+    <section class="close wrap" id="paper" aria-labelledby="paper-h">
+      <div class="paper-t">
+        <h2 id="paper-h">Paper</h2>
+        <p>Kozo is made from mulberry bark in Echizen, the same fibre the original sheets were pressed on. It takes pigment softly at the edges and never shines, so the wiped blues keep their grain.</p>
+        <dl class="facts">
+          <div><dt>Sheet</dt><dd>Kozo, 110 g, deckle left on two sides</dd></div>
+          <div><dt>Inks</dt><dd>Eleven pigments, rated for a century behind glass</dd></div>
+          <div><dt>Frames</dt><dd>Solid ash or black-stained ash, museum glass, made in Tokyo</dd></div>
+          <div><dt>Returns</dt><dd>If the colour is wrong to your eye, we print it again</dd></div>
+        </dl>
+      </div>
+      <figure class="paper-fig">
+        <div class="paper-crop" role="img" aria-label="Detail of the print: the hand-wiped blue band of the river and the egrets, at the scan's own resolution"></div>
+        <figcaption class="paper-cap">The wiped band, one pixel of the scan to one of yours.</figcaption>
+      </figure>
+    </section>
+    <section class="visit wrap" id="visit" aria-labelledby="visit-h">
+      <div>
+        <h2 class="addr" id="visit-h">Kiyosumi 2-7-4,<br>Kōtō, Tokyo</h2>
+      </div>
+      <div class="visit-r">
+        <p class="hours">Thursday to Sunday, 11:00 to 18:00</p>
+        <p>Every print in the list hangs at the counter in all three sizes. Bring the one you have at home and we will match the frame to it.</p>
+        <div class="visit-links"><a class="mm-uline" href="https://www.openstreetmap.org/search?query=Kiyosumi%20Koto%20Tokyo">Directions from Kiyosumi-shirakawa Station</a></div>
+      </div>
+    </section>
+    <footer class="foot wrap"><span>Ōban Print room</span><span>Images: Brooklyn Museum, public domain, via Wikimedia Commons</span></footer>
+  </main>
+
+  <div class="mm-blocker" id="blocker"></div>
+  <aside class="mm-sheet bag" id="bag" role="dialog" aria-modal="true" aria-labelledby="bag-h" aria-hidden="true" tabindex="-1">
+    <div class="bag-head"><h2 id="bag-h">Bag</h2><button class="pill pill-line mm-press close-x" id="bag-close">Close</button></div>
+    <ol class="bag-list" id="bag-list"></ol>
+    <p class="bag-empty" id="bag-empty">Nothing in the bag yet. Every view in the list is €48 unframed.</p>
+    <div class="bag-foot">
+      <div class="ship-bar"><span class="ship-fill" id="ship-fill"></span></div>
+      <p class="ship-note"><span class="swap" id="ship-note"><span class="mm-swap-cur">Free shipping from €150</span></span></p>
+      <div class="sub"><span>Subtotal</span><strong>€<span class="mm-roll" id="subtotal" data-start="0" data-prefix="Subtotal: €"></span></strong></div>
+      <button class="pill pill-ink mm-press checkout" id="checkout" disabled><span class="mm-glow" aria-hidden="true"></span><span class="swap" id="checkout-label" style="position:relative;z-index:1"><span class="mm-swap-cur">Check out</span></span></button>
+    </div>
+  </aside>
+
+  <div class="mm-menu phone-menu" id="phone-menu" role="dialog" aria-label="Menu">
+    <div class="pm-top mm-menu-item"><span>Ōban Print room</span><button class="pill pill-line mm-press pm-close" id="pm-close">Close</button></div>
+    <nav aria-label="Sections">
+      <a class="mm-menu-item" href="#prints">Prints</a>
+      <a class="mm-menu-item" href="#paper">Paper</a>
+      <a class="mm-menu-item" href="#visit">Visit</a>
+    </nav>
+    <p class="pm-foot mm-menu-item">Kiyosumi 2-7-4, Tokyo. Thursday to Sunday, 11:00 to 18:00</p>
+  </div>
+</div>
+
+<script src="./pattern.js"></script>
+<script>
+(() => {
+  const MM = window.MicroMotion, R = MM.reduced;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // the list preview keeps to the list's empty middle (between the titles and the season column), off the text
+  const lane = (w) => {
+    if (innerWidth < 900) return null;
+    const list = document.getElementById('rows'), r = list.getBoundingClientRect();
+    const s = [...list.querySelectorAll('.row:not([hidden]) .row-s')][0]; if (!s) return null;
+    return [r.left + r.width * .44, s.getBoundingClientRect().left - w - 28];
+  };
+  const api = MM.init(document, { follow: { lane } });
+  const [nav, tabs] = api.tracks, lens = api.loupes[0];
+  const html = document.documentElement;
+  const ENTER = 'cubic-bezier(.22,1,.36,1)', MOVE = 'cubic-bezier(.65,0,.35,1)';
+
+  // ---------- featured print: the wall. Sizes hang at their true scale against each other (78 cm = 1),
+  // all on one centre; the piece is fitted to the stage so the largest, framed, never reaches the caption,
+  // the label (left) or the hung title (right). Wall is the default: the sheet fills the wall.
+  const SIZES = [{ n: 'Ōban', d: '26 × 39 cm', h: 39, p: 48, f: 64 }, { n: 'Double', d: '39 × 58 cm', h: 58, p: 86, f: 96 }, { n: 'Wall', d: '52 × 78 cm', h: 78, p: 140, f: 128 }];
+  SIZES.forEach((z) => { z.s = +(z.h / 78).toFixed(3); });
+  const FRAMES = ['unframed', 'ash frame', 'black ash frame'];
+  let size = 2, frame = 0;
+  const stage = $('#wall'), priceEl = $('#price'), label = $('.label');
+  const price = () => SIZES[size].p + (frame ? SIZES[size].f : 0);
+  const FR = 34, RATIO = 776 / 1176;
+  let fitT = 0;
+  const fit = () => {
+    const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const phone = innerWidth <= 760, overlay = innerWidth > 1000, cap = phone ? 40 : 48;
+    // room kept from each stage edge to the sheet: label + gap on the left, dimension line + hung title on the right
+    const left = overlay ? label.offsetWidth + 40 + FR : phone ? 50 + FR : 150 + FR;
+    const right = phone ? 50 + FR : 150 + FR;
+    const byH = r.height - cap - 2 * FR - (phone ? 20 : 44), byW = (r.width - left - right) / RATIO;
+    const H = Math.round(Math.max(160, Math.min(byH, byW, 780))), W = Math.round(H * RATIO);
+    // centred on the page when it fits, otherwise in the room between label and title
+    const lo = left + W / 2, hi = r.width - right - W / 2, cx = Math.round(lo > hi ? lo : Math.min(hi, Math.max(lo, r.width / 2)));
+    stage.classList.add('no-tr');
+    stage.style.setProperty('--H', H + 'px'); stage.style.setProperty('--W', W + 'px'); stage.style.setProperty('--cx', cx + 'px');
+    // the frame grows outward from the sheet's edge: wood and mat start at the sheet's own size (transform only)
+    stage.style.setProperty('--wsx', (W / (W + 2 * FR)).toFixed(4)); stage.style.setProperty('--wsy', (H / (H + 2 * FR)).toFixed(4));
+    stage.style.setProperty('--msx', (W / (W + 44)).toFixed(4)); stage.style.setProperty('--msy', (H / (H + 44)).toFixed(4));
+    clearTimeout(fitT); fitT = setTimeout(() => stage.classList.remove('no-tr'), 60);
+  };
+  fit(); new ResizeObserver(fit).observe(stage);
+  MM.seg($('#size-seg'), (i) => {
+    size = i; stage.style.setProperty('--s', SIZES[i].s);
+    MM.roll($('#dim-n'), SIZES[i].h);
+    MM.swap($('#fr-ash'), `+ €${SIZES[i].f}`); MM.swap($('#fr-blk'), `+ €${SIZES[i].f}`);
+    MM.roll(priceEl, price());
+  });
+  MM.seg($('#frame-seg'), (i) => {
+    frame = i; stage.classList.toggle('is-framed', i > 0); stage.classList.toggle('is-black', i === 2);
+    MM.roll(priceEl, price());
+  });
+
+  // ---------- bag state
+  const bag = new Map(); // key -> {title, opt, img, price, qty, el}
+  const list = $('#bag-list'), countEl = $('#count'), subEl = $('#subtotal');
+  const sheet = MM.sheet($('#bag'), { blocker: $('#blocker'), closeBtn: $('#bag-close') });
+  $('#bag-btn').addEventListener('click', (e) => sheet.set(true, e.currentTarget));
+  const totals = () => {
+    let n = 0, sum = 0; bag.forEach((it) => { n += it.qty; sum += it.qty * it.price; });
+    MM.roll(countEl, n); MM.roll(subEl, sum);
+    $('#bag-empty').hidden = n > 0; $('#checkout').disabled = n === 0;
+    $('#ship-fill').style.transform = `scaleX(${Math.min(1, sum / 150)})`;
+    MM.swap($('#ship-note'), sum === 0 ? 'Free shipping from €150' : sum >= 150 ? 'Shipping is on us' : `€${150 - sum} more for free shipping`);
+  };
+  const ICON_MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const ICON_PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const setQty = (key, q) => {
+    const it = bag.get(key); if (!it) return;
+    if (q <= 0) return remove(key);
+    it.qty = q; MM.roll(it.el.querySelector('.qty .mm-roll'), q); MM.roll(it.el.querySelector('.bi-line'), q * it.price); totals();
+  };
+  const remove = (key) => {
+    const it = bag.get(key); if (!it) return; bag.delete(key);
+    const el = it.el, rest = $$('.bag-item', list).filter((x) => x !== el);
+    const done = () => { MM.flip(rest, () => el.remove()); totals(); };
+    if (R()) return done();
+    el.style.pointerEvents = 'none';
+    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(24px)' }], { duration: 200, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' }).onfinish = done;
+  };
+  const add = (key, data) => {
+    if (bag.has(key)) return setQty(key, bag.get(key).qty + 1);
+    const li = document.createElement('li'); li.className = 'bag-item';
+    li.innerHTML = `<img src="${data.img}" alt=""><div><p class="bi-t"></p><p class="bi-o"></p><div class="qty"><button aria-label="One fewer">${ICON_MINUS}</button><span class="mm-roll" data-prefix="Quantity: "></span><button aria-label="One more">${ICON_PLUS}</button></div></div><div class="bi-r"><span>€<span class="mm-roll bi-line" data-prefix="€"></span></span><button class="bi-rm mm-uline">Remove</button></div>`;
+    li.querySelector('.bi-t').textContent = data.title; li.querySelector('.bi-o').textContent = data.opt;
+    const [minus, plus] = li.querySelectorAll('.qty button');
+    minus.addEventListener('click', () => setQty(key, bag.get(key).qty - 1));
+    plus.addEventListener('click', () => setQty(key, bag.get(key).qty + 1));
+    li.querySelector('.bi-rm').addEventListener('click', () => remove(key));
+    list.prepend(li);
+    MM.roll(li.querySelector('.qty .mm-roll'), 1, { instant: true }); MM.roll(li.querySelector('.bi-line'), data.price, { instant: true });
+    bag.set(key, { ...data, qty: 1, el: li }); totals();
+  };
+  const bagTarget = () => $('#bag-count');
+
+  // add the featured print: label rolls, the print flies into the bag, the count rolls when it lands
+  let addT = 0;
+  $('#add').addEventListener('click', () => {
+    const key = `67-${size}-${frame}`, data = { title: 'Sakasai Ferry', opt: `${SIZES[size].n}, ${SIZES[size].d}, ${FRAMES[frame]}`, img: 'assets/sakasai-ferry.webp', price: price() };
+    MM.swap($('#add-label'), 'Added'); clearTimeout(addT); addT = setTimeout(() => MM.swap($('#add-label'), 'Add to bag'), 1500);
+    MM.fly($('#print-img'), bagTarget(), { duration: 580, image: 'assets/sakasai-ferry.webp' }).then(() => add(key, data));
+  });
+
+  // list rows: + flies the preview (or the thumbnail) into the bag
+  const follow = $('.mm-follow');
+  $$('.row').forEach((row) => row.querySelector('.row-add').addEventListener('click', (e) => {
+    const thumb = row.querySelector('.row-thumb'), img = row.getAttribute('data-mm-img');
+    const from = follow.classList.contains('is-on') ? follow.querySelector('.mm-follow-card') : thumb.offsetWidth ? thumb : e.currentTarget;
+    const title = row.querySelector('.row-t').firstChild.textContent;
+    MM.fly(from, bagTarget(), { duration: 540, image: img }).then(() => add(`${row.dataset.no}-0-0`, { title, opt: 'Ōban, 26 × 39 cm, unframed', img, price: 48 }));
+  }));
+
+  // checkout: label swap, then back
+  let coT = 0;
+  $('#checkout').addEventListener('click', () => { MM.swap($('#checkout-label'), 'Reserved for 30 minutes'); clearTimeout(coT); coT = setTimeout(() => MM.swap($('#checkout-label'), 'Check out'), 2600); });
+
+  // keep Tab inside the open bag
+  $('#bag').addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]), a[href]', $('#bag')); if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { f[f.length - 1].focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); }
+  });
+
+  // ---------- season tabs: the list changes at once. Leaving rows stay behind as ghosts that fade in 120ms
+  // under the rows travelling to their new places; arriving rows fade in. The list is never blank.
+  const rows = $$('.row'), ol = $('#rows');
+  tabs.items.forEach((b) => b.addEventListener('click', () => {
+    tabs.setActive(b); tabs.items.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    const season = b.dataset.season, show = (r) => season === 'all' || r.dataset.season === season;
+    const leaving = rows.filter((r) => !r.hidden && !show(r)), entering = rows.filter((r) => r.hidden && show(r));
+    const ghosts = R() ? [] : leaving.map((r) => {
+      const g = r.cloneNode(true); g.className = 'row row-ghost'; g.setAttribute('aria-hidden', 'true'); g.inert = true;
+      Object.assign(g.style, { position: 'absolute', left: 0, right: 0, top: r.offsetTop + 'px' });
+      return g;
+    });
+    MM.flip([...rows, $('.close'), $('.visit'), $('.foot')], () => { rows.forEach((r) => { r.hidden = !show(r); }); ghosts.forEach((g) => ol.appendChild(g)); });
+    ghosts.forEach((g) => { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove(); });
+    if (!R()) entering.forEach((r, i) => r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60 + i * 30, easing: 'ease-out', fill: 'backwards' }));
+  }));
+
+  // ---------- order menu (shaped reveal from its button) and reorder with FLIP
+  const sortBtn = $('#sort-btn'), sortMenu = $('#sort-menu');
+  const sm = MM.menu(sortBtn, sortMenu);
+  const CMP = { no: (a, b) => a.dataset.no - b.dataset.no, year: (a, b) => a.dataset.year - b.dataset.year || a.dataset.no - b.dataset.no, title: (a, b) => a.querySelector('.row-t').firstChild.textContent.localeCompare(b.querySelector('.row-t').firstChild.textContent) };
+  $$('button', sortMenu).forEach((o) => o.addEventListener('click', () => {
+    $$('button', sortMenu).forEach((x) => x.setAttribute('aria-checked', String(x === o)));
+    MM.swap($('#sort-label'), o.dataset.label); sm.set(false, { instant: true }); // gone at once: nothing pale hangs over the reorder
+    const sorted = [...rows].sort(CMP[o.dataset.sort]);
+    api.dims[0].set(null); // no row stays faded while the list reorders: translucent rows crossing read as ghosts
+    MM.flip(rows, () => sorted.forEach((r) => ol.appendChild(r)), { duration: 460, lift: true });
+  }));
+
+  // ---------- phone menu
+  const pm = MM.menu($('#menu-btn'), $('#phone-menu'), { onToggle: (v) => $('#blocker').classList.toggle('is-on', v) });
+  $('#pm-close').addEventListener('click', () => pm.set(false));
+  document.addEventListener('pointerdown', (e) => {
+    if (sm.open && !sortMenu.contains(e.target) && !sortBtn.contains(e.target)) sm.set(false);
+    if (pm.open && !$('#phone-menu').contains(e.target) && !$('#menu-btn').contains(e.target)) pm.set(false);
+  });
+  $('#blocker').addEventListener('click', () => pm.open && pm.set(false));
+
+  // ---------- section links: smooth scroll, marker follows the section in view
+  const navItems = nav.items, secs = ['#prints', '#paper', '#visit'];
+  const goTo = (hash) => {
+    const t = hash === '#top' ? document.body : $(hash); if (!t) return;
+    const y = hash === '#top' ? 0 : t.getBoundingClientRect().top + scrollY - (hash === '#prints' ? 70 : 90);
+    scrollTo({ top: y, behavior: R() ? 'auto' : 'smooth' });
+  };
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const h = a.getAttribute('href'); if (h.length < 2) return;
+    e.preventDefault(); if (pm.open) pm.set(false);
+    const i = secs.indexOf(h); if (i >= 0) { lockUntil = performance.now() + 900; nav.setActive(navItems[i]); }
+    goTo(h);
+  }));
+  let lockUntil = 0, opened = false, raf = 0;
+  const spy = () => {
+    raf = 0; if (!opened || performance.now() < lockUntil) return;
+    let i = 0; const line = innerHeight * .45;
+    secs.forEach((s, k) => { if ($(s).getBoundingClientRect().top < line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    if (nav.active !== navItems[i]) nav.setActive(navItems[i]);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
+
+  // ---------- opening: runs the first time the page is actually seen (hidden frames wait)
+  const printImg = $('#print-img');
+  const opening = () => {
+    if (!html.classList.contains('mm-pre')) { opened = true; nav.setActive(navItems[0], true); return; }
+    const run = (el, kf, o) => el.animate(kf, { fill: 'backwards', easing: ENTER, ...o });
+    $$('.op-drop').filter((el) => el.offsetWidth).forEach((el, i) => run(el, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 45 }));
+    // 1. the river band rises into the hero, carrying the choices
+    // (the band is wiped up from its bottom edge while its contents rise a little: nothing leaves the hero's box)
+    const rail = $('#rail'), r0 = innerWidth > 1000 ? 0 : 200;
+    run(rail, [{ opacity: 1, clipPath: 'inset(100% 0 0 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }], { duration: 900, delay: r0, easing: MOVE });
+    run($('.rail-in'), [{ transform: 'translateY(48px)' }, { transform: 'none' }], { duration: 1000, delay: r0 });
+    // 2. the dimension line measures out the sheet's height before the sheet is there
+    run($('#dim-in'), [{ opacity: 1, transform: 'scaleY(0)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 100 });
+    // 3. the sheet comes down from the top: a window slides down while the image inside counter-slides and stays put
+    // (transform only, so it stays on the compositor even on a slow laptop)
+    const PD = 1000, P0 = 300;
+    run($('#print-clip'), [{ opacity: 1, transform: 'translateY(-100%)' }, { opacity: 1, transform: 'none' }], { duration: PD, delay: P0, easing: MOVE });
+    run(printImg, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: PD, delay: P0, easing: MOVE });
+    run($('.print-shadow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: P0 + PD - 300, easing: 'ease-out' });
+    run($('#edge'), [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 1, transform: 'translateY(100%)', offset: .97 }, { opacity: 0, transform: 'translateY(100%)' }], { duration: PD, delay: P0, easing: MOVE });
+    // 4. the hung title is written top to bottom, the same window-and-counter-slide
+    const jc = $('.jp-clip');
+    if (jc.offsetWidth) {
+      run(jc, [{ opacity: 1, transform: 'translateY(-100%)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 900, easing: MOVE });
+      run($('.jp-t'), [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 900, delay: 900, easing: MOVE });
+    }
+    $$('.ln > span').forEach((el, i) => run(el, [{ opacity: 0, transform: 'translateY(.5em)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 160 + i * 90 }));
+    $$('.op-up').forEach((el, i) => run(el, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 260 + i * 50 }));
+    html.classList.remove('mm-pre');
+    setTimeout(() => { opened = true; nav.setActive(navItems[0]); }, 760);
+    // the loupe travels once over the egrets: shows what the print does before anyone asks
+    setTimeout(() => lens && lens.glide([[.17, .42], [.31, .6], [.55, .79], [.77, .71]], 2000), 1100);
+  };
+  let started = false;
+  const start = () => {
+    if (started || !innerWidth || !$('#wall').getBoundingClientRect().width) return;
+    started = true; io.disconnect();
+    const wait = (p) => Promise.race([p.catch(() => {}), new Promise((r) => setTimeout(r, 450))]);
+    Promise.all([wait(printImg.decode()), wait(document.fonts ? document.fonts.ready : Promise.resolve())]).then(opening);
+  };
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) start(); });
+  io.observe($('#wall'));
+})();
+</script>
+</body>
+</html>

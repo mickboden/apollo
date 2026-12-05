@@ -1,0 +1,312 @@
+{
+  "name": "cutout-headline",
+  "title": "Cutout headline",
+  "summary": "A huge two-line headline woven through a cut-out photograph, one line behind and one in front, with a pointer light casting real soft shadows, a pleat-fold opening and a pinned one-move scroll story where the material rises over the subject into the closing.",
+  "covers": [
+    "cutout-headline",
+    "opening"
+  ],
+  "tags": [
+    "cutout",
+    "cut-out photo",
+    "headline",
+    "big type",
+    "weave",
+    "behind and in front",
+    "shadow",
+    "depth",
+    "parallax",
+    "pointer light",
+    "exhibition",
+    "museum",
+    "product launch",
+    "portrait",
+    "event",
+    "scroll story",
+    "annotations",
+    "poster"
+  ],
+  "types": [
+    "landing",
+    "editorial",
+    "opening",
+    "poster"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Motion Sites \"shadow 3D\"",
+      "url": "https://motionsites.ai/?prompt=shadow-3d"
+    }
+  ],
+  "libraries": [],
+  "motion": "showcase",
+  "phone": "simplified",
+  "fingerprint": {
+    "copy": [
+      "In the 1520s Nuremberg's armourers copied the tailors",
+      "Fluting stiffens the plate",
+      "The visor lifts on one rivet each side",
+      "3.3 kilos of helmet",
+      "Open from 14 March",
+      "Armour from Nuremberg's workshops"
+    ],
+    "colors": [
+      "#901838",
+      "#77102e",
+      "#a52544",
+      "#f3eeec",
+      "#3d0614",
+      "#1d0a10",
+      "#12070a",
+      "#6f0a2a",
+      "#efe6e3",
+      "#821131",
+      "#000000"
+    ],
+    "fonts": [
+      "Archivo"
+    ],
+    "assets": [
+      "field-armor-cutout.webp",
+      "armor-shadow.webp",
+      "velvet-1500s.webp"
+    ]
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".ch",
+    "slots": [
+      {
+        "name": "back line",
+        "what": ".ch-line--back inside h1.ch-head: the word that passes behind the subject",
+        "required": true,
+        "limits": "one word, 5–7 letters, lowercase (or all caps), never mixed case"
+      },
+      {
+        "name": "front line",
+        "what": ".ch-line--front: the word in front of the subject (scale it with --p-front-scale when it is shorter)",
+        "required": true,
+        "limits": "one word, 4–6 letters"
+      },
+      {
+        "name": "subject cut-out",
+        "what": "img.ch-subject.ch-box: a WebP cut-out with feathered, decontaminated alpha that bleeds off the bottom of the stage",
+        "required": true,
+        "limits": "≈ 1200 px wide; its width/height goes in --p-subject-ratio; it should cover only part of one or two back-line letters"
+      },
+      {
+        "name": "cast shadow",
+        "what": "img.ch-cast: the subject's pre-blurred silhouette in the light theme's --p-shadow colour (JS bakes it black for dark)",
+        "required": true,
+        "limits": "12 % margin left/right/top, blur ≈ 2 % of its width, ≤ 60 KB"
+      },
+      {
+        "name": "material image",
+        "what": "the image behind .ch-velvet-img (and the .ch--still closing): the brand's material that rises over the subject and becomes the closing ground",
+        "required": true,
+        "limits": "≥ 2400 px wide, flat lighting (no blotches), ≤ 220 KB WebP"
+      },
+      {
+        "name": "notes",
+        "what": "2–3 li.ch-note in ul.ch-notes, each with data-x/data-y on the subject box, data-side, data-in/data-out (and -phone values) and a .ch-label (<b>title</b> + one sentence)",
+        "required": true,
+        "limits": "label ≤ 90 characters; windows inside .15–.66 of the pin, not overlapping"
+      },
+      {
+        "name": "lede",
+        "what": "p.ch-fade on the hero: one sentence + a strong dates line",
+        "required": false,
+        "limits": "≤ 140 characters; on phone it becomes a bottom caption panel"
+      },
+      {
+        "name": "closing",
+        "what": ".ch-closing: h2.ch-closing-title (2 lines split by <br>), an info block and a CTA",
+        "required": true,
+        "limits": "title ≤ 10 letters per line"
+      },
+      {
+        "name": "header",
+        "what": "header.ch-bar inside .ch-hero: steps aside for the story and returns with the closing",
+        "required": false,
+        "limits": "one row; on phone reduce to one action"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "wall colour at the centre of the light",
+        "default": "#901838 light / #1d0a10 dark"
+      },
+      {
+        "name": "--p-ground-edge",
+        "role": "wall colour in the corners; stage and closing ground",
+        "default": "#77102e light / #12070a dark"
+      },
+      {
+        "name": "--p-light",
+        "role": "the light pool that follows the pointer",
+        "default": "#a52544 light / #6f0a2a dark"
+      },
+      {
+        "name": "--p-ink",
+        "role": "front line, notes, closing type",
+        "default": "#f3eeec light / #efe6e3 dark"
+      },
+      {
+        "name": "--p-ink-back",
+        "role": "back line (match --p-ink)",
+        "default": "#f3eeec light / #efe6e3 dark"
+      },
+      {
+        "name": "--p-ink-on-subject",
+        "role": "front line inside the subject, only with opts.recolour",
+        "default": "#901838 light / #821131 dark"
+      },
+      {
+        "name": "--p-shadow",
+        "role": "type shadow colour (and the light-theme cast silhouette colour)",
+        "default": "#3d0614 light / #000000 dark"
+      },
+      {
+        "name": "--p-cast",
+        "role": "strength of the subject's cast shadow",
+        "default": ".5 light / .8 dark"
+      },
+      {
+        "name": "--p-pool",
+        "role": "diameter of the light pool",
+        "default": "160vmax light / 115vmax dark"
+      },
+      {
+        "name": "--p-closing-shade",
+        "role": "how much the closing material darkens under its text",
+        "default": ".5 light / .72 dark"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "headline face (wide heavy grotesk with a width axis)",
+        "default": "\"Archivo\", \"Arial Narrow\", sans-serif"
+      },
+      {
+        "name": "--p-display-weight",
+        "role": "headline weight",
+        "default": "800"
+      },
+      {
+        "name": "--p-display-stretch",
+        "role": "headline width axis",
+        "default": "125%"
+      },
+      {
+        "name": "--p-span",
+        "role": "back line width as a share of the stage",
+        "default": ".9"
+      },
+      {
+        "name": "--p-back-y",
+        "role": "back line top as a share of the stage height",
+        "default": ".13"
+      },
+      {
+        "name": "--p-front-y",
+        "role": "front line top as a share of the stage height",
+        "default": ".5"
+      },
+      {
+        "name": "--p-front-scale",
+        "role": "front line size against the back line (1–1.4)",
+        "default": "1 (phone 1.36)"
+      },
+      {
+        "name": "--p-subject-h",
+        "role": "subject height (bleeds off the bottom)",
+        "default": "104svh"
+      },
+      {
+        "name": "--p-subject-top",
+        "role": "subject top",
+        "default": "9svh"
+      },
+      {
+        "name": "--p-subject-x",
+        "role": "subject centre",
+        "default": "50%"
+      },
+      {
+        "name": "--p-subject-ratio",
+        "role": "cut-out width / height",
+        "default": ".6427"
+      },
+      {
+        "name": "--p-scroll",
+        "role": "pinned scroll length of the story",
+        "default": "330svh"
+      },
+      {
+        "name": "--p-outline",
+        "role": "subject silhouette as polygon() in % of its box, only with opts.recolour",
+        "default": "inset(50%)"
+      },
+      {
+        "name": "--p-head-clear",
+        "role": "px kept free above the back line for the header (read by JS)",
+        "default": "64 phone / 84 desktop"
+      }
+    ],
+    "perBrand": [
+      "display face (not Archivo) and the two headline words",
+      "palette taken from the brand's material (not the crimson velvet set #901838 / #77102e / #f3eeec)",
+      "every line of copy: lede, notes, closing, header",
+      "the subject cut-out and its cast shadow (never the armour)",
+      "the material image (never the velvet)",
+      "note positions and windows, subject placement and camera stops (opts.camera / cameraPhone) for the new subject"
+    ],
+    "motion": {
+      "allowed": [
+        "opening on first visibility after fonts + subject decode, < 2.2 s: letters unfold from pleats, the light swings in, shadows land last",
+        "pointer over the stage moves the light; shadows and layers follow (no parallax on phone); without a pointer the lamp drifts",
+        "pinned scroll scrub inside the root: front line drops behind, lines fold shut, camera push-in, notes, the material rises into the closing"
+      ],
+      "reduced": ".ch--still: no opening, pointer or pin; hero in its final state, notes as a grid below it, closing as a plain section on the material",
+      "owns": [
+        "page scroll while pinned (100svh + --p-scroll of sticky stage)",
+        "pointermove over the stage",
+        "a continuous rAF loop while the stage is visible (the lamp drift)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 476,
+      "longTaskMs": 170,
+      "droppedPct": 4,
+      "webgl": false,
+      "notes": "4× CPU throttle, dpr 2, 1440×900, machine load 7–9: main thread 59.9 fps median; opening and pointer 0–1.5 % dropped, scroll story 0–4 %; long tasks 85–170 ms only during page load, before the opening starts. Compositor draw per frame (light) mean 4.2 → 2.2 ms, p95 11.1 → 4.5 ms; dark mean 7.1 → 2.9 ms. Raster area during the rise ≈ 46 Mpx (was ≈ 99). Lamps are gradients drawn once per resize into small canvases; the dark cast is baked once; the material's gathered edge is clipped in a 20 px strip."
+    },
+    "globals": {
+      "css": [],
+      "scroll": "native (CSS sticky; progress read from scrollY in rAF)",
+      "js": [
+        "window.initCutoutHeadline (initCutoutHeadline(root, opts) returns { destroy })",
+        "window scroll listener (passive)",
+        "MutationObserver on <html> data-theme / class (repaints lamps and the dark cast)",
+        "document.fonts 'loadingdone' listener",
+        "continuous requestAnimationFrame loop while the stage is visible",
+        "ResizeObserver, IntersectionObserver and pointermove on the stage (all removed by destroy())"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 330,
+      "signature": true,
+      "z": [
+        0,
+        11
+      ],
+      "productUi": false
+    }
+  }
+}

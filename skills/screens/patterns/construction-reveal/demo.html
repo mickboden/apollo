@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arch three · Arden Stoneworks</title>
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;700&family=Chivo+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./pattern.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  /* the page around the pattern: the same sheet and ink as the pattern's own tokens (set on .cr in pattern.css) */
+  html[data-theme="light"] { --page-ground: #e6e3dc; --page-ink: #24251a; --page-ink-soft: #34362b; --page-hud-bg: #24251a; --page-hud-ink: #ecebef; }
+  html[data-theme="dark"] { --page-ground: #1c1e25; --page-ink: #e9e8e4; --page-ink-soft: #b9bbc0; --page-hud-bg: #e9e8e4; --page-hud-ink: #1c1e25; }
+  html { -webkit-text-size-adjust: 100%; background: var(--page-ground); --page-inset: clamp(20px, 3.2vw, 44px); }
+  body { margin: 0; background: var(--page-ground); color: var(--page-ink); font-family: "Chivo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .skip { position: absolute; left: -9999px; padding: 14px 16px; line-height: 1; }
+  .skip:focus { left: 16px; top: 16px; z-index: 10; background: var(--page-hud-bg); color: var(--page-hud-ink); padding: 8px 12px; }
+
+  /* header lives in the pinned stage so it stays with the object */
+  .top { position: absolute; left: var(--p-inset); right: var(--p-inset); top: var(--p-inset); display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; z-index: 3; }
+  .mark { text-decoration: none; display: block; padding: 12px 0; margin-top: -12px; }
+  .mark b { font: 700 19px/1 "Chivo", sans-serif; letter-spacing: -.01em; }
+  .ask { font: 600 15px/1 "Chivo", sans-serif; text-decoration: none; padding: 12px 0; border-bottom: 1.5px solid currentColor; margin-top: -12px; transition: opacity .15s ease; }
+  .ask:hover { opacity: .7; }
+  .ask:focus-visible, .close a:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 4px; }
+
+  /* closing: same ground, so the pinned stage hands over without a seam */
+  .close { padding: clamp(56px, 7vw, 104px) var(--page-inset) clamp(40px, 6vw, 72px); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 40px; }
+  .close h2 { grid-column: 1 / span 7; margin: 0; font: 600 clamp(1.9rem, 1rem + 2.8vw, 3.5rem)/1.06 "Chivo", sans-serif; letter-spacing: -.028em; text-wrap: balance; }
+  .close .act { grid-column: 1 / span 6; display: grid; gap: 18px; align-content: start; }
+  .close .act p { margin: 0; max-width: 40ch; font: 400 1rem/1.55 "Chivo", sans-serif; color: var(--page-ink-soft); }
+  .cta { justify-self: start; display: inline-flex; align-items: center; gap: 12px; padding: 16px 22px; background: var(--page-hud-bg); color: var(--page-hud-ink); font: 600 16px/1 "Chivo", sans-serif; text-decoration: none; transition: transform .16s var(--p-ease, ease), opacity .16s ease; }
+  .cta:hover { opacity: .88; }
+  .cta:active { transform: scale(.97); }
+  .cta svg { width: 16px; height: 16px; transition: transform .2s var(--p-ease, ease); }
+  .cta:hover svg { transform: translateX(3px); }
+  .place { grid-column: 8 / -1; grid-row: 1 / span 2; margin: 0; display: grid; gap: 12px; align-content: start; }
+  /* the one photograph: a bridge of the same build, in its own colour, only quietened to sit on the sheet */
+  .place img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: color-mix(in srgb, var(--page-ink) 12%, var(--page-ground)); filter: saturate(.7) contrast(1.03); }
+  html[data-theme="dark"] .place img { filter: saturate(.62) brightness(.9); }
+  .place figcaption { font: 400 14px/1.45 "Chivo", sans-serif; color: var(--page-ink-soft); max-width: 44ch; }
+  /* the photo opens downward as it scrolls in, like the drawing did: tied to scroll, so it is never caught half-open */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .place img { animation: place-open linear both; animation-timeline: view(); animation-range: entry 10% cover 42%; }
+    }
+  }
+  @keyframes place-open { from { clip-path: inset(0 0 100% 0); transform: scale(1.05); } to { clip-path: inset(0); transform: none; } }
+  .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--page-ink) 22%, transparent); font: 400 14px/1.4 "Chivo", sans-serif; color: var(--page-ink-soft); }
+  @media (max-width: 700px) {
+    .close { grid-template-columns: 1fr; }
+    .close h2, .close .act, .place { grid-column: 1; grid-row: auto; }
+    .mark b { font-size: 17px; }
+    .ask { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#after">Skip the build</a>
+<main>
+  <section class="cr" data-pattern="construction-reveal" aria-label="How arch three was rebuilt">
+    <div class="cr__stage">
+      <canvas class="cr__canvas" data-signature data-motion="signature" aria-hidden="true"></canvas>
+      <header class="top">
+        <a class="mark" href="#after"><b>Arden Stoneworks</b></a>
+        <a class="ask" href="#after">Ask about a bridge</a>
+      </header>
+      <ol class="cr__beats" data-motion="opening">
+        <li class="cr__beat is-active">
+          <h1 class="cr__title"><span class="cr__mask"><span class="cr__in">Arch three, put back stone by stone.</span></span></h1>
+          <p class="cr__text"><span class="cr__mask"><span class="cr__in">The January flood took the middle arch of the Holm Beck packhorse bridge into the water. This is how we rebuilt it. Keep scrolling.</span></span></p>
+        </li>
+        <li class="cr__beat" aria-hidden="true">
+          <h2 class="cr__title"><span class="cr__mask"><span class="cr__in">Nineteen stones came back out of the beck.</span></span></h2>
+          <p class="cr__text"><span class="cr__mask"><span class="cr__in">We chalked a number on each one and matched it to its place in the 1742 drawing. Four were never found, the keystone among them; we cut those new from the same gritstone.</span></span></p>
+        </li>
+        <li class="cr__beat" aria-hidden="true">
+          <h2 class="cr__title"><span class="cr__mask"><span class="cr__in">Set from both sides at once.</span></span></h2>
+          <p class="cr__text"><span class="cr__mask"><span class="cr__in">A timber centre carries the stones while they go up, left and right in turn, so it never takes the load on one side.</span></span></p>
+        </li>
+        <li class="cr__beat" aria-hidden="true">
+          <h2 class="cr__title"><span class="cr__mask"><span class="cr__in">The keystone goes in last.</span></span></h2>
+          <p class="cr__text"><span class="cr__mask"><span class="cr__in">Until it's in, the stones are only resting on the timber. Once it is, each one presses on its neighbours and the ring holds itself.</span></span></p>
+        </li>
+        <li class="cr__beat" aria-hidden="true">
+          <h2 class="cr__title"><span class="cr__mask"><span class="cr__in">Then the timber comes out.</span></span></h2>
+          <p class="cr__text"><span class="cr__mask"><span class="cr__in">We lowered the centre twenty millimetres and watched. The line of thrust stays inside the stone, so nothing moved. The walling and parapet go back on it next.</span></span></p>
+        </li>
+      </ol>
+      <div class="cr__hud cr__hud--br" aria-live="polite">
+        <span class="cr__tag" id="crStage">01 Drawing</span>
+        <span class="cr__rail" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+        <span id="crCount">Stones set 00 / 23</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="after">
+    <h2>Arden Stoneworks repairs dry-stone walls, packhorse bridges and field barns across the northern Dales.</h2>
+    <div class="act">
+      <p>Send us a photograph and the grid reference. We come out, measure it, and tell you plainly whether it wants rebuilding or only repointing.</p>
+      <a class="cta" href="https://arden-stoneworks.example/survey">Ask about a structure
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    </div>
+    <figure class="place">
+      <img src="./assets/malham-beck-bridge.webp" width="1200" height="800" decoding="async"
+        alt="A single-arch stone packhorse bridge over a shallow, stony beck, with cottages and trees behind.">
+      <figcaption>Malham Beck bridge, two dales over: the same build as Holm Beck, one arch, a packhorse wide. We look after a dozen like it.</figcaption>
+    </figure>
+    <p class="foot"><span>Arch three was rebuilt under listed building consent, with the original stones returned to their own places.</span><span>Arden Stoneworks · Hawes</span></p>
+  </section>
+</main>
+
+<script src="./pattern.js"></script>
+<script>
+
+// ---- the object: arch three of the Holm Beck bridge ------------------------------------
+const R = 2.0;          // intrados radius
+const D = 0.46;         // ring depth
+const W = 1.6;          // barrel width (z)
+const N = 23;           // voussoirs
+const GROUND = -1.9;
+const PIER_IN = 2.0, PIER_OUT = 3.3, COURSES = 4;
+const LOST = new Set([3, 11, 16, 19]); // never found: cut new
+const BT = 0.02;        // bevel on the faces
+const CH = 0.02;        // chamfer on the long arrises
+const Z = W / 2;
+
+// the two arches the flood left standing, either side of arch three: smaller rings, the spandrel walls
+// broken back in steps where arch three's walling came away, the deck humped to the middle
+const NR = 1.5, ND = 0.4, NC = PIER_OUT + NR, END = 11.5;
+const DECK = [2.85, 0.16], deckY = (x) => DECK[0] - DECK[1] * Math.abs(x); // a packhorse hump
+function oldWall(side) {
+  const o = [], s = side, x0 = NC - NR - ND;
+  o.push([x0, 0]);
+  [[x0 + 0.05, 0.5], [x0 + 0.2, 1.0], [x0 + 0.34, 1.5], [x0 + 0.5, 2.0]].forEach(([x, y], k, a) => { o.push([x, (k ? a[k - 1][1] : 0)], [x, y]); });
+  const xs = x0 + 0.5;
+  for (let x = xs; x <= END + 1e-6; x += 0.5) o.push([x, deckY(x)]);
+  o.push([END, GROUND], [NC + NR + 1.0, GROUND], [NC + NR, GROUND], [NC + NR, 0]);
+  for (let k = 1; k < 24; k++) { const a = Math.PI * k / 24; o.push([NC + Math.cos(a) * NR, Math.sin(a) * NR]); }
+  o.push([NC - NR, 0]);
+  return o.map(([x, y]) => [x * s, y]);
+}
+function oldParapet(side) {
+  const o = [], xs = NC - NR - ND + 0.5;
+  for (let x = xs; x <= END + 1e-6; x += 0.5) o.push([x * side, deckY(x)]);
+  for (let x = END; x >= xs - 1e-6; x -= 0.5) o.push([x * side, deckY(x) + 0.42]);
+  return o;
+}
+
+// the rest of the bridge and the beck, as a measured survey drawing in ink: outlines, the coursing, the
+// joints of the two old rings, the copes, the water and the bank hachures. Invisible walls (build) hide
+// the lines behind them, so it reads as a hidden-line drawing from any angle. `keep` is the ink strength.
+function insidePoly(o, x, y) {
+  let inside = false;
+  for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+    const [xi, yi] = o[i], [xj, yj] = o[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const beckX = (z) => Math.sin(z * 0.33 + 0.6) * 0.75 * Math.min(1, Math.max(0, (Math.abs(z) - 1.2) / 3.8));
+function survey() {
+  const rnd = mulberry(23), out = [], zf = Z + 0.004, zb = -Z - 0.004;
+  const at = (z) => ([x, y]) => [x, y, z];
+  const G = (keep, from, to, subs, grow) => out.push({ keep, from, to, subs, grow });
+  const byGap = (a, b) => Math.min(...a.map((q) => Math.abs(q[0]))) - Math.min(...b.map((q) => Math.abs(q[0])));
+  for (const side of [-1, 1]) {
+    const w = oldWall(side), q = oldParapet(side), n = q.length / 2;
+    const inRing = (x, y) => { const r = Math.hypot(x - side * NC, y); return y > -0.01 && r < NR + ND + 0.03; };
+    // outlines: wall front and back, the edges through its thickness, the parapets
+    const edges = [];
+    w.forEach(([x, y], k) => {
+      const deck = Math.abs(y - deckY(Math.abs(x))) < 1e-3 && k > 9 && Math.abs(x) < END - 1e-3;
+      const soffit = Math.abs(Math.hypot(x - side * NC, y) - NR) < 1e-3 && y > 0.01;
+      if (deck || (soffit && k % 3)) return;
+      edges.push([[x, y, zf], [x, y, zb]]);
+    });
+    G(1, 0.08, 0.5, [[...w, w[0]].map(at(zf)), [...w, w[0]].map(at(zb)), ...edges]);
+    const top = q.slice(n), bot = q.slice(0, n);
+    const par = [];
+    for (const [z0, z1] of [[zf, Z - 0.25], [-Z + 0.25, zb]]) par.push([...q, q[0]].map(at(z0)), top.map(at(z1)), [top[0], top[0]].map(([x, y], i) => [x, y, i ? z1 : z0]));
+    par.push([top.at(-1), top.at(-1)].map(([x, y], i) => [x, y, i ? zb : zf]), bot.map(at(Z - 0.25)));
+    G(1, 0.3, 0.6, par);
+    // the old rings: a joint every voussoir and the extrados
+    const ring = [Array.from({ length: 31 }, (_, k) => { const a = Math.PI * k / 30; return [side * NC + Math.cos(a) * (NR + ND), Math.sin(a) * (NR + ND), zf]; })];
+    for (let k = 1; k < 15; k++) { const a = Math.PI * k / 15; ring.push([[side * NC + Math.cos(a) * NR, Math.sin(a) * NR, zf], [side * NC + Math.cos(a) * (NR + ND), Math.sin(a) * (NR + ND), zf]]); }
+    G(0.62, 0.32, 0.62, ring);
+    // coursing: beds of uneven height, long and short stones, perpends broken joint over joint
+    const subs = [], x0 = NC - NR - ND - 0.05;
+    let y = GROUND;
+    while (y < DECK[0] + 0.05) {
+      const h = 0.2 + rnd() * 0.14, y1 = y + h;
+      // the bed joint at y1, clipped to the wall and kept off the ring
+      let run = null;
+      for (let x = x0; x <= END + 1e-6; x += 0.04) {
+        const ok = insidePoly(w, side * x, y1) && !inRing(side * x, y1) && y1 < deckY(x) - 0.06;
+        if (ok && !run) run = [[side * x, y1, zf]];
+        if (ok && run) run[1] = [side * x, y1, zf];
+        if (!ok && run) { if (run[1]) subs.push(run); run = null; }
+      }
+      if (run && run[1]) subs.push(run);
+      // perpends
+      let x = x0 + rnd() * 0.4;
+      while (x < END - 0.1) {
+        const ok = [y + 0.02, (y + y1) / 2, y1 - 0.02].every((yy) => insidePoly(w, side * x, yy) && !inRing(side * x, yy) && yy < deckY(x) - 0.06);
+        if (ok) subs.push([[side * x, y, zf], [side * x, Math.min(y1, deckY(x) - 0.06), zf]]);
+        x += 0.32 + rnd() * 0.5;
+      }
+      y = y1;
+    }
+    subs.sort(byGap);
+    G(0.34, 0.36, 0.86, subs);
+    // copes on the parapet
+    const copes = [];
+    for (let x = NC - NR - ND + 0.5 + 0.21; x < END; x += 0.21) copes.push([[side * x, deckY(x) + 0.42, zf], [side * x, deckY(x) + 0.3, zf]]);
+    G(0.34, 0.5, 0.9, copes);
+  }
+  // the ground line under the whole bridge, from the gap out
+  G(1, 0.04, 0.34, [[[0, GROUND, zf], [-END, GROUND, zf]], [[0, GROUND, zf], [END, GROUND, zf]]]);
+  // the beck: its two banks, water in broken strokes across the current, hachures down each bank
+  const banks = [], water = [], hach = [];
+  for (const s of [-1, 1]) {
+    const pts = []; for (let z = -9; z <= 4.21; z += 0.3) pts.push([beckX(z) + s * 1.82, GROUND, z]);
+    banks.push(pts);
+    for (let z = Z + 0.12, k = 0; z < 4.2; z += 0.17, k++) {
+      const bx = beckX(z) + s * 1.82, L = (k % 2 ? 0.2 : 0.4) * (1 - z / 7);
+      hach.push([[bx, GROUND, z], [bx + s * L, GROUND, z + 0.03]]);
+    }
+  }
+  for (let z = -8.5; z < 4.1; z += 0.26) {
+    let x = beckX(z) - 1.6 + rnd() * 0.5;
+    while (x < beckX(z) + 1.5) {
+      const L = 0.25 + rnd() * 0.7, x1 = Math.min(x + L, beckX(z) + 1.6);
+      if (rnd() > 0.35) water.push([[x, GROUND - 0.01, z], [x1, GROUND - 0.01, z]]);
+      x = x1 + 0.12 + rnd() * 0.5;
+    }
+  }
+  const byZ = (a, b) => Math.abs(a[0][2]) - Math.abs(b[0][2]);
+  // the beck is drawn in as the view turns to show it (in the elevation it would only be a scribble)
+  G(0.7, 0, 0.6, banks, [0.3, 0.5]);
+  G(0.34, 0, 1, water.sort(byZ), [0.32, 0.6]);
+  G(0.34, 0, 1, hach.sort(byZ), [0.34, 0.6]);
+  return out;
+}
+
+// plan(): plain numbers, no Three, so the opening drawing can appear before Three has loaded
+function planArch() {
+  const parts = [];
+  const centre = (o) => { let cx = 0, cy = 0; o.forEach(([x, y]) => { cx += x; cy += y; }); return [cx / o.length, cy / o.length]; };
+  const part = (outline, extra) => { const [cx, cy] = centre(outline); return { face: outline.map(([x, y]) => [x - cx, y - cy]), position: [cx, cy, 0], depth: W, ...extra }; };
+
+  // piers: coursed blocks in alternating bond, set first (bottom course first)
+  const ch = -GROUND / COURSES;
+  for (const side of [-1, 1]) {
+    for (let c = 0; c < COURSES; c++) {
+      const split = c % 2 ? 0.58 : 0.72;
+      const xs = [PIER_IN, PIER_IN + split, PIER_OUT];
+      for (let b = 0; b < 2; b++) {
+        const x0 = side * xs[b], x1 = side * xs[b + 1];
+        const y0 = GROUND + c * ch, y1 = y0 + ch;
+        const o = [[Math.min(x0, x1), y0], [Math.max(x0, x1), y0], [Math.max(x0, x1), y1], [Math.min(x0, x1), y1]];
+        parts.push(part(o, { type: 'pier', exists: true, corners: [0, 1, 2, 3], order: c * 0.03 + b * 0.008, drawAt: 0.28 + c * 0.05, drawSpan: 0.16 }));
+      }
+    }
+  }
+  // voussoirs, numbered from the left springing; pair j = distance from the springing
+  const da = Math.PI / N, S = 4;
+  for (let i = 0; i < N; i++) {
+    const a0 = Math.PI - i * da, a1 = Math.PI - (i + 1) * da;
+    const o = [];
+    for (let k = 0; k <= S; k++) { const a = a0 + (a1 - a0) * k / S; o.push([Math.cos(a) * R, Math.sin(a) * R]); }
+    for (let k = S; k >= 0; k--) { const a = a0 + (a1 - a0) * k / S; o.push([Math.cos(a) * (R + D), Math.sin(a) * (R + D)]); }
+    const j = Math.min(i, N - 1 - i), key = i === 11;
+    parts.push(part(o, {
+      type: 'voussoir', exists: !LOST.has(i), lost: LOST.has(i), corners: [0, S, S + 1, 2 * S + 1], index: i,
+      order: key ? 0.95 : 0.14 + (j / 10) * 0.68 + (i > 11 ? 0.025 : 0),
+      drawAt: 0.46 + (j / 11) * 0.34, drawSpan: 0.2,
+      drop: key ? [0, 0.95, 0] : undefined,
+    }));
+  }
+  // the stones that came back out of the beck stand in a row in front of the bridge, in ring order, each on
+  // its back (extrados down), the face with its chalk number to us; gaps where the four lost ones belong.
+  // On a phone they are stacked two high, the way a yard stacks them: the first ones needed on top.
+  const found = parts.filter((q) => q.type === 'voussoir' && q.exists);
+  let yx = 0;
+  const yardX = found.map((q, k) => { if (k) yx += 0.355 + (LOST.has(q.index - 1) ? 0.12 : 0); return yx; });
+  const stand = (q) => {
+    const a = Math.PI - (q.index + 0.5) * da;
+    let rz = 1.5 * Math.PI - a; if (rz > Math.PI) rz -= 2 * Math.PI;
+    const c = Math.cos(rz), s = Math.sin(rz), ys = q.face.map(([x, y]) => x * s + y * c);
+    return { rz, low: Math.min(...ys), high: Math.max(...ys) };
+  };
+  const setRank = (q) => Math.min(q.index, N - 1 - q.index);
+  const byNeed = [...found].sort((p, q) => setRank(p) - setRank(q) || p.index - q.index);
+  const topTier = new Set(byNeed.slice(0, Math.floor(found.length / 2)));
+  const lower = found.filter((q) => !topTier.has(q)), upper = found.filter((q) => topTier.has(q));
+  const PITCH = 0.345;
+  lower.forEach((q, k) => { const { rz, low } = stand(q); q.yardNarrow = [(k - (lower.length - 1) / 2) * PITCH, GROUND - low + 0.004, Z + 1.15, rz]; });
+  const lowerTop = Math.max(...lower.map((q) => q.yardNarrow[1] + stand(q).high));
+  upper.forEach((q, k) => { const { rz, low } = stand(q); q.yardNarrow = [(k - (upper.length - 1) / 2) * PITCH, lowerTop - low + 0.006, Z + 1.15, rz]; });
+  found.forEach((q, k) => {
+    const { rz, low } = stand(q);
+    q.yard = [yardX[k] - yx / 2, GROUND - low + 0.004, Z + 1.15, rz];
+    q.yardAt = (q.index / (N - 1)) * 0.6;
+  });
+
+  // setting-out drawing on the front face: centre, springing and ground lines, radial joints, arcs
+  const zf = Z + 0.006, guides = [];
+  const line = (pts, from, to, z = zf) => guides.push({ pts: pts.map(([x, y]) => [x, y, z]), from, to });
+  const arcPts = (r, a0, a1, m) => Array.from({ length: m + 1 }, (_, k) => { const a = a0 + (a1 - a0) * k / m; return [Math.cos(a) * r, Math.sin(a) * r]; });
+  line([[-0.25, 0], [0.25, 0]], 0, 0.05); line([[0, -0.25], [0, 0.25]], 0, 0.05);
+  line([[0, 0], [-PIER_OUT, 0]], 0.03, 0.2); line([[0, 0], [PIER_OUT, 0]], 0.03, 0.2);
+  guides.push(...survey());
+  line([[0, GROUND], [0, R + D + 0.55]], 0.02, 0.26);
+  for (let k = 0; k <= N; k++) { const a = Math.PI - k * da; const t = 0.06 + (Math.abs(k - N / 2) / (N / 2)) * 0.12; line([[0, 0], [Math.cos(a) * (R + D + 0.32), Math.sin(a) * (R + D + 0.32)]], t, t + 0.2); }
+  line(arcPts(R, 0, Math.PI, 48), 0.22, 0.48); line(arcPts(R + D, 0, Math.PI, 48), 0.26, 0.52);
+
+  // the timber centre: two ribs (posts, tie, braces, curved top) and the laggings between them
+  const sup = [], rr = R - 0.03;
+  const sl = (pts, from, to) => sup.push({ pts, from, to });
+  for (const z of [Z - 0.12, -Z + 0.12]) {
+    [-1.5, -0.75, 0, 0.75, 1.5].forEach((x, k) => sl([[x, GROUND, z], [x, Math.sqrt(rr * rr - x * x), z]], k * 0.03, 0.3 + k * 0.03));
+    sl([[-rr, 0, z], [rr, 0, z]], 0.25, 0.45);
+    sl(arcPts(rr, 0, Math.PI / 2, 12).map(([x, y]) => [x, y, z]), 0.45, 1);
+    sl(arcPts(rr, Math.PI, Math.PI / 2, 12).map(([x, y]) => [x, y, z]), 0.45, 1);
+    sl([[-0.75, 0, z], [0, rr * 0.7, z]], 0.45, 0.6); sl([[0.75, 0, z], [0, rr * 0.7, z]], 0.45, 0.6);
+  }
+  for (let k = 1; k < 12; k++) { const a = Math.PI * k / 12, x = Math.cos(a) * rr, y = Math.sin(a) * rr; sl([[x, y, Z - 0.12], [x, y, -Z + 0.12]], 0.75 + Math.abs(k - 6) * 0.01, 0.95); }
+
+  // line of thrust: from the crown outward, inside the ring, down into the piers
+  const acc = [], zr = Z + 0.012, M = 40;
+  const rt = (a) => R + D * (0.5 + 0.22 * Math.cos(4 * a));
+  for (const side of [-1, 1]) {
+    const pts = [];
+    for (let k = 0; k <= M; k++) { const a = Math.PI / 2 + side * (Math.PI / 2) * (k / M); pts.push([Math.cos(a) * rt(a), Math.sin(a) * rt(a), zr]); }
+    acc.push({ pts, from: 0, to: 0.72 });
+    acc.push({ pts: [[side * rt(0), 0, zr], [side * (rt(0) + 0.32), GROUND, zr]], from: 0.72, to: 1 });
+  }
+
+  return {
+    parts, guides, support: { lines: sup, lower: 0.32, fade: 0.18 }, accent: { lines: acc }, groundY: GROUND, shadowRadius: 12,
+    frame: {
+      target: [0, -0.15, 0], radius: 3.5,
+      elevation: { yaw: 0, pitch: 1.5, fov: 16 },
+      threeQuarter: { yaw: 30, pitch: 7, fov: 30 },
+      finalYaw: -7, fit: 1.12, fitTurned: 1.36, phoneFit: 0.96, phoneFitTurned: 1.3, shiftX: 0.13, shiftY: 0.0, closer: 0.94,
+    },
+  };
+}
+
+// build(): the solids. Each stone is its outline drawn in by a hair (a dry joint), chamfered on the long
+// arrises and extruded with a small bevel; behind it sits a dark core that fills the joint, so the joints
+// are real gaps in shadow, not lines painted on.
+const GAP = 0.011;
+// the core fills only the joints between stones: on an exposed edge (nothing beyond it) it is drawn in
+// behind the stone's own face, so the outer faces, soffit and back of the ring stay stone
+function insidePart(q, x, y) {
+  const o = q.face; let inside = false;
+  for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+    const [xi, yi] = [o[i][0] + q.position[0], o[i][1] + q.position[1]], [xj, yj] = [o[j][0] + q.position[0], o[j][1] + q.position[1]];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function coreOutline(p, parts) {
+  const f = p.face, n = f.length, [cx, cy] = p.position, IN = GAP + CH + 0.012;
+  let area = 0; for (let i = 0; i < n; i++) { const a = f[i], b = f[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+  const sgn = area > 0 ? 1 : -1;
+  const edges = f.map((a, i) => {
+    const b = f[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+    const nx = sgn * dy / l, ny = -sgn * dx / l; // outward normal
+    let exposed = false;
+    for (const t of [0.15, 0.5, 0.85]) {
+      const x = cx + a[0] + dx * t + nx * 0.03, y = cy + a[1] + dy * t + ny * 0.03;
+      if (!parts.some((q) => q !== p && !q.drop && insidePart(q, x, y))) { exposed = true; break; } // the dropped stone's slot stays open stone until it lands
+    }
+    return { a, nx, ny, d: exposed ? IN : 0 };
+  });
+  return f.map((_, i) => {
+    const e1 = edges[(i - 1 + n) % n], e2 = edges[i];
+    // offset lines: n·x = n·a - d; intersect the two around vertex i
+    const c1 = e1.nx * e1.a[0] + e1.ny * e1.a[1] - e1.d, c2 = e2.nx * e2.a[0] + e2.ny * e2.a[1] - e2.d;
+    const det = e1.nx * e2.ny - e1.ny * e2.nx;
+    if (Math.abs(det) < 1e-3) { const d = Math.max(e1.d, e2.d), mx = (e1.nx + e2.nx) / 2, my = (e1.ny + e2.ny) / 2; return [f[i][0] - mx * d, f[i][1] - my * d]; }
+    return [(c1 * e2.ny - c2 * e1.ny) / det, (e1.nx * c2 - e2.nx * c1) / det];
+  });
+}
+async function buildArch(THREE, kit, plan) {
+  const rnd = mulberry(7);
+  const extrude = (pts, depth, bevel) => {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
+      bevel ? { depth, bevelEnabled: true, bevelThickness: BT, bevelSize: BT, bevelOffset: -BT, bevelSegments: 2, curveSegments: 1 } : { depth, bevelEnabled: false, curveSegments: 1 });
+    g.translate(0, 0, -depth / 2);
+    return g.index ? g.toNonIndexed() : g;
+  };
+  const merge = (gs) => {
+    const g = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal', 'uv']) {
+      const arr = new Float32Array(gs.reduce((t, q) => t + q.attributes[name].array.length, 0)); let o = 0;
+      for (const q of gs) { arr.set(q.attributes[name].array, o); o += q.attributes[name].array.length; }
+      g.setAttribute(name, new THREE.BufferAttribute(arr, gs[0].attributes[name].itemSize));
+    }
+    return g;
+  };
+  for (const [n, p] of plan.parts.entries()) {
+    const f = p.face.map(([x, y]) => { const l = Math.hypot(x, y) || 1; return [x - (x / l) * GAP, y - (y / l) * GAP]; });
+    const cs = new Set(p.corners), prof = [];
+    f.forEach(([x, y], k) => {
+      if (!cs.has(k)) { prof.push([x, y]); return; }
+      const [px, py] = f[(k - 1 + f.length) % f.length], [nx, ny] = f[(k + 1) % f.length];
+      const lp = Math.hypot(px - x, py - y), ln = Math.hypot(nx - x, ny - y);
+      prof.push([x + (px - x) / lp * CH, y + (py - y) / lp * CH], [x + (nx - x) / ln * CH, y + (ny - y) / ln * CH]);
+    });
+    // through the barrel the ring is two stones deep, the joint between them staggered stone to stone
+    const k = p.type === 'voussoir' ? p.index : n;
+    const cut = (k % 2 ? 0.2 : -0.24) + (rnd() - 0.5) * 0.08;
+    const pieces = [[-Z, cut], [cut, Z]].map(([z0, z1], i) => {
+      const g = extrude(prof, z1 - z0 - 2 * BT - GAP, true); g.translate(0, 0, (z0 + z1) / 2 + (i ? GAP / 2 : -GAP / 2));
+      return { g, tone: i ? 0.9 + rnd() * 0.18 : 1 };
+    });
+    const stone = merge(pieces.map((q) => q.g));
+    const core = extrude(coreOutline(p, plan.parts), W - 0.16, false);
+    const all = [...pieces, { g: core, tone: 1, joint: 1 }];
+    const g = merge(all.map((q) => q.g));
+    const J = [], T = [];
+    for (const q of all) { const c = q.g.attributes.position.count; for (let v = 0; v < c; v++) { J.push(q.joint || 0); T.push(q.tone); } }
+    g.setAttribute('aJoint', new THREE.Float32BufferAttribute(J, 1));
+    g.setAttribute('aTone', new THREE.Float32BufferAttribute(T, 1));
+    p.geometry = g; p.sampleGeometry = stone;
+    if (n % 10 === 9) await kit.yieldTask();
+  }
+
+  // ---- the timber centre: two curved ribs on posts and a tie, braced, boarded across with laggings ---
+  const centre = new THREE.Group();
+  const woodTones = ['#b48e5c', '#a7814f', '#bf9a69'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, metalness: 0 }));
+  const members = [];
+  const add = (geo, at, x, y, z, rz = 0, grow = false) => {
+    const m = new THREE.Mesh(geo, woodTones[members.length % 3]);
+    m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; m.receiveShadow = true; m.visible = false;
+    centre.add(m); members.push({ m, at, grow });
+    return m;
+  };
+  const rOut = R - 0.045, rIn = rOut - 0.17, ribZ = Z - 0.16, WD = 0.1;
+  const base = GROUND - 0.05;
+  for (const z of [ribZ, -ribZ]) {
+    [-1.5, -0.75, 0, 0.75, 1.5].forEach((x, k) => {
+      const h = (x === 0 ? 0 : Math.sqrt(rIn * rIn - x * x)) - base; // the middle one is the king post, up to the tie
+      if (h <= 0.05) return;
+      const g = new THREE.BoxGeometry(WD, h, WD); g.translate(0, h / 2, 0);
+      add(g, k * 0.04, x, base, z, 0, true);
+    });
+    add(new THREE.BoxGeometry(2 * rIn + 0.1, 0.12, WD), 0.28, 0, -0.06, z);
+    for (const s of [-1, 1]) { // braces from the tie to the rib
+      const x0 = s * 0.75, y0 = 0, x1 = 0, y1 = rIn * 0.92, L = Math.hypot(x1 - x0, y1 - y0);
+      add(new THREE.BoxGeometry(L, 0.09, WD * 0.8), 0.4, (x0 + x1) / 2, (y0 + y1) / 2, z, Math.atan2(y1 - y0, x1 - x0));
+    }
+    const shp = new THREE.Shape(); shp.absarc(0, 0, rOut, 0, Math.PI, false); shp.absarc(0, 0, rIn, Math.PI, 0, true);
+    const rib = new THREE.ExtrudeGeometry(shp, { depth: WD, bevelEnabled: false, curveSegments: 36 }); rib.translate(0, 0, -WD / 2);
+    add(rib, 0.52, 0, 0, z);
+  }
+  const NL = 21;
+  for (let k = 0; k < NL; k++) {
+    const a = Math.PI * (k + 0.5) / NL, r = rOut + 0.02;
+    add(new THREE.BoxGeometry(0.15, 0.035, W - 0.08), 0.66 + (1 - Math.abs(k - (NL - 1) / 2) / (NL / 2)) * 0.16, Math.cos(a) * r, Math.sin(a) * r, 0, a - Math.PI / 2);
+  }
+  // ---- the arches the flood left: drawn in ink (survey), and here only as invisible walls that write
+  // depth, so the lines behind them are hidden and the shadow ground stops at them --------------------
+  const oldGeo = [];
+  for (const side of [-1, 1]) {
+    const shape = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+    const wall = new THREE.ExtrudeGeometry(shape(oldWall(side)), { depth: W - 0.01, bevelEnabled: false, curveSegments: 1 }); wall.translate(0, 0, -Z + 0.005);
+    oldGeo.push(wall);
+    for (const z of [Z - 0.13, -Z + 0.13]) {
+      const par = new THREE.ExtrudeGeometry(shape(oldParapet(side)), { depth: 0.23, bevelEnabled: false, curveSegments: 1 }); par.translate(0, 0, z - 0.115);
+      oldGeo.push(par);
+    }
+  }
+  const hideMat = new THREE.MeshBasicMaterial({ colorWrite: false });
+  const old = oldGeo.map((g) => { const m = new THREE.Mesh(g, hideMat); m.renderOrder = -5; return m; });
+
+  // ---- chalk numbers: each stone that came back out of the beck carries its place in the ring ----------
+  await document.fonts.load('600 64px Chivo').catch(() => {});
+  const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 384;
+  const cx2 = atlas.getContext('2d'); cx2.fillStyle = '#fff'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.font = '600 74px Chivo, sans-serif';
+  for (let i = 0; i < N; i++) cx2.fillText(String(i + 1), (i % 8) * 128 + 64, Math.floor(i / 8) * 128 + 66);
+  const atlasTex = new THREE.CanvasTexture(atlas); atlasTex.anisotropy = 4;
+  const labels = [];
+  const ink = new THREE.Color(), chalk = new THREE.Color('#f1eee6');
+  plan.parts.forEach((p) => {
+    if (p.type !== 'voussoir' || !p.exists) return;
+    const m = new THREE.MeshBasicMaterial({ map: atlasTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 });
+    const g = new THREE.PlaneGeometry(0.25, 0.25), uv = g.attributes.uv;
+    for (let v = 0; v < uv.count; v++) uv.setXY(v, (uv.getX(v) + (p.index % 8)) / 8, (uv.getY(v) + 2 - Math.floor(p.index / 8)) / 3);
+    const mesh = new THREE.Mesh(g, m);
+    const a = Math.PI - (p.index + 0.5) * Math.PI / N;
+    mesh.rotation.z = a - Math.PI / 2; mesh.position.set(0, 0, Z + 0.012); mesh.renderOrder = 4; mesh.visible = false;
+    labels.push({ p, mesh, m, a: a - Math.PI / 2 });
+  });
+
+  // what goes back on next: the walling and parapet over the new ring, set out in dashes across the gap
+  const nextPts = [];
+  const seg = (z, dy) => { for (let x = -3.4; x < 3.4 - 1e-6; x += 0.2) nextPts.push(x, deckY(x) + dy, z, x + 0.2, deckY(x + 0.2) + dy, z); };
+  seg(Z + 0.02, 0); seg(Z + 0.02, 0.42); seg(-Z + 0.26, 0.42);
+  const nextGeo = new THREE.BufferGeometry(); nextGeo.setAttribute('position', new THREE.Float32BufferAttribute(nextPts, 3));
+  const nextMat = new THREE.LineDashedMaterial({ dashSize: 0.09, gapSize: 0.07, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const nextLines = new THREE.LineSegments(nextGeo, nextMat); nextLines.computeLineDistances(); nextLines.renderOrder = 4;
+
+  const extras = [...old, centre, nextLines];
+
+  return {
+    materials(THREE, kit) {
+      kit.scene.environment = overcastSky(THREE, kit.renderer);
+      kit.scene.environmentIntensity = 0.5;
+      // every stone is its own stone: a tone from the quarry's range, bedding, weathering; the four new ones are clean
+      const RANGE = ['#a08a69', '#8f8675', '#a5865f', '#7c7365', '#b19e80', '#977f63', '#8a7a62'];
+      plan.parts.forEach((p) => {
+        const c = new THREE.Color(p.lost ? '#c3aa80' : RANGE[Math.floor(rnd() * RANGE.length)]).multiplyScalar(p.lost ? 1 : 0.9 + rnd() * 0.16);
+        const u = {
+          uSeed: { value: new THREE.Vector3(rnd() * 40, rnd() * 40, rnd() * 40) },
+          uBed: { value: new THREE.Vector3(rnd() - 0.5, 1.6, rnd() - 0.5).normalize() },
+          uNew: { value: p.lost ? 1 : 0 },
+          uWear: { value: p.lost ? 0 : p.type === 'pier' ? 0.7 + rnd() * 0.3 : 0.3 + rnd() * 0.6 },
+          uBase: { value: c },
+          uCore: { value: 1 }, // the dropped stone's joint core only once it has landed: in the air its sides are stone
+        };
+        p.stoneU = u;
+        const m = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0 });
+        m.onBeforeCompile = (sh) => stonePatch(sh, u);
+        m.customProgramCacheKey = () => 'gritstone';
+        p.material = m;
+      });
+      return {};
+    },
+    extras: () => extras,
+    onTheme(colors) {
+      const dark = colors.theme === 'dark';
+      ink.copy(colors.line); nextMat.color.copy(colors.line);
+      if (kit.api?.ground) kit.api.ground.material.opacity = dark ? 0.42 : 0.24;
+    },
+    update(p, k) {
+      // a stone's joint core only once it sits in the ring: standing in the row or in the air its sides are stone
+      for (const q of plan.parts) if ((q.drop || q.yard) && q.holder && q.stoneU) q.stoneU.uCore.value = q.holder.position.distanceToSquared(q.pos) < 1e-6 ? 1 : 0;
+      nextMat.opacity = 0.75 * k.smooth(k.ramp(p, [0.86, 0.95])); nextLines.visible = nextMat.opacity > 0.01;
+      // chalk numbers ride on their stones: upright while they stand in the row, along the joint once set
+      const narrow = innerWidth < innerHeight * 0.9;
+      for (const L of labels) {
+        if (!L.mesh.parent && L.p.holder) L.p.holder.add(L.mesh);
+        const q = L.p, rz = (narrow ? q.yardNarrow : q.yard)[3], t = q.travel || 0;
+        const a = k.smooth(k.ramp(q.appear || 0, [0.55, 1]));
+        L.mesh.rotation.z = -rz * (1 - t) + L.a * t;
+        L.m.opacity = a * (1 - (q.rv || 0) * 0.3);
+        L.m.color.copy(chalk);
+        L.mesh.visible = a > 0.001;
+      }
+      // the centre goes up member by member, carries the ring, then is eased down and drawn out upstream
+      const s = k.support, st = k.strike;
+      for (const { m, at, grow } of members) {
+        const t = Math.min(1, Math.max(0, (s - at) / 0.18));
+        m.visible = t > 0 && st < 1;
+        if (grow) m.scale.y = Math.max(0.001, k.easeOut(t));
+      }
+      const out = Math.max(0, (st - 0.45) / 0.55);
+      centre.position.set(0, -Math.min(1, st / 0.45) * 0.32, -out * out * 4.2);
+    },
+  };
+}
+
+// ---- gritstone, drawn in the shader (works from file://, no texture to load) --------------------
+// Each stone carries its own tone; the shader adds only what a stone face has at this distance:
+// a broad drift in colour, faint bedding, weathering on the old stones, a fine grain that fades out
+// before it can alias. The joint core (aJoint = 1) is near black: the gaps read as shadow.
+const STONE_GLSL = /* glsl */`
+varying vec3 vStoneP; varying float vJoint; varying float vTone;
+uniform vec3 uSeed; uniform vec3 uBed; uniform float uNew; uniform float uWear; uniform vec3 uBase; uniform float uCore;
+float gsHash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float gsNoise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(gsHash(i), gsHash(i + vec3(1,0,0)), f.x), mix(gsHash(i + vec3(0,1,0)), gsHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(gsHash(i + vec3(0,0,1)), gsHash(i + vec3(1,0,1)), f.x), mix(gsHash(i + vec3(0,1,1)), gsHash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float gsFbm(vec3 p){ return gsNoise(p) * 0.56 + gsNoise(p * 2.03 + 3.1) * 0.29 + gsNoise(p * 4.07 + 7.3) * 0.15; }
+vec3 gsCol; float gsRough;
+void gritstone(vec3 q){
+  vec3 p = q + uSeed;
+  float aa = clamp(1.0 - length(fwidth(q)) * 30.0, 0.0, 1.0);
+  float drift = gsFbm(p * 0.9);
+  float bands = gsNoise(vec3(dot(q, uBed) * 8.0, p.x * 0.4, p.z * 0.4));
+  float grain = (gsNoise(p * 34.0) - 0.5) * aa;
+  vec3 c = uBase * vTone * (0.88 + 0.22 * drift) * (0.95 + 0.08 * bands);
+  // two centuries outdoors: the old stones darken in broad soft patches, more toward their lower edge
+  float wear = smoothstep(0.5, 0.85, gsFbm(p * 0.7 + 5.0)) * uWear;
+  c = mix(c, c * vec3(0.6, 0.6, 0.62), wear * 0.55);
+  c *= 1.0 + grain * 0.07;
+  c = mix(c, vec3(0.03, 0.027, 0.024), vJoint);
+  gsCol = c;
+  gsRough = mix(clamp(0.84 + grain * 0.1 - uNew * 0.06, 0.5, 1.0), 1.0, vJoint);
+}
+// surface relief: a pitched face, gentle; object-space finite differences (smooth at any size)
+float gsRelief(vec3 p){ return gsNoise(p * 3.2) * 0.65 + gsNoise(p * 9.0 + 4.0) * 0.35; }
+vec3 gsBump(vec3 q, vec3 n, float k){
+  vec3 p = q + uSeed; const float e = 0.015;
+  float h0 = gsRelief(p);
+  vec3 g = vec3(gsRelief(p + vec3(e, 0.0, 0.0)), gsRelief(p + vec3(0.0, e, 0.0)), gsRelief(p + vec3(0.0, 0.0, e))) - h0;
+  g = (mat3(viewMatrix) * (g / e)) * k * (1.0 - vJoint);
+  return normalize(n - (g - dot(g, n) * n));
+}
+`;
+function stonePatch(sh, u) {
+  Object.assign(sh.uniforms, u);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStoneP;')
+    .replace('#include <common>', '#include <common>\nattribute float aJoint; varying float vJoint; attribute float aTone; varying float vTone;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoneP = transformed; vJoint = aJoint; vTone = aTone;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + STONE_GLSL)
+    // the joint core is only there once its stone is whole: while a stone dissolves in you see stone, not a black block
+    .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vJoint > 0.5 && (uReveal < 0.999 || uCore < 0.5)) discard;')
+    .replace('#include <map_fragment>', '#include <map_fragment>\ngritstone(vStoneP);\ndiffuseColor.rgb = gsCol;')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = gsRough;')
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = gsBump(vStoneP, normal, 0.06 * (1.0 - 0.5 * uNew));');
+}
+
+// a soft overcast sky for reflections: cold zenith, bright hazy horizon, one warm low sun
+function overcastSky(THREE, renderer) {
+  const sky = new THREE.Scene();
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: { uSun: { value: new THREE.Vector3(-0.55, 0.5, 0.67).normalize() } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vD; uniform vec3 uSun;
+      void main(){ float y = vD.y;
+        vec3 c = y > 0.0 ? mix(vec3(0.86, 0.87, 0.86), vec3(0.42, 0.5, 0.62), pow(y, 0.55)) : mix(vec3(0.5, 0.48, 0.45), vec3(0.12, 0.115, 0.1), pow(-y, 0.4));
+        c += vec3(2.2, 1.85, 1.4) * pow(max(dot(vD, uSun), 0.0), 10.0);
+        gl_FragColor = vec4(c, 1.0); }`,
+  });
+  sky.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), m));
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromScene(sky, 0.03);
+  pm.dispose(); m.dispose();
+  return rt.texture;
+}
+
+function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---- readouts: stage, rail, stones set ---------------------------------------------------------
+const STAGES = ['01 Drawing', '02 Found', '03 Set', '04 Keystone', '05 Struck'];
+const stageEl = document.getElementById('crStage');
+const countEl = document.getElementById('crCount');
+const ticks = [...document.querySelectorAll('.cr__rail i')];
+let lastStage = -1, lastCount = -1;
+function onUpdate(state, { parts }) {
+  const b = Math.max(0, state.beat);
+  if (b !== lastStage) { stageEl.textContent = STAGES[b]; ticks.forEach((t, k) => t.classList.toggle('is-on', k <= b)); lastStage = b; }
+  let n = 0; for (const p of parts) if (p.type === 'voussoir' && p.rv >= 0.999) n++;
+  if (n !== lastCount) { countEl.textContent = `Stones set ${String(n).padStart(2, '0')} / 23`; lastCount = n; }
+}
+
+window.api = window.ConstructionReveal.init(document.querySelector('.cr'), {
+  model: { plan: planArch, build: buildArch },
+  glow: 0, heat: 0, pointsPerPart: 0, keyIntensity: 3.3, driftScale: 2.2,
+  beats: [{ at: 0 }, { at: 0.07 }, { at: 0.29 }, { at: 0.6 }, { at: 0.76 }],
+  timeline: { guidesOut: [0.27, 0.36] }, // the setting-out lines are gone before the timber goes up
+  onUpdate,
+});
+
+</script>
+</body>
+</html>

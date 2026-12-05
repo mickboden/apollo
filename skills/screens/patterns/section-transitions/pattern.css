@@ -1,0 +1,109 @@
+/* section-transitions — reusable core.
+   Three non-crossfade transitions: a shared-element morph (View Transitions API, FLIP clone fallback),
+   a colour flood from the clicked element, and a scroll handover that uses the arch as the wipe.
+   Knobs are the --p-* properties on .st-root and the --st-* timing on :root; the demo sets colour per view on <html>. */
+/* The pattern's own tokens live on its root. The page sets the per-view colours --p-ground, --p-ink and --p-accent on
+   <html> (the flood colour IS the next view's ground, and the view transition snapshots the whole document). */
+.st-root {
+  --p-font-display: 'Young Serif', Georgia, serif;
+  --p-font-body: 'Albert Sans', system-ui, sans-serif;
+  --p-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --p-arch-ratio: 5 / 7;             /* every arch in the piece shares this, so morphs never distort */
+  font-family: var(--p-font-body);
+}
+/* Transition timing stays on <html>: the ::view-transition-* pseudo-elements and the fallback overlays hang off the
+   document, not the root, and pattern.js reads these from the document element. They are named --st-* (this pattern's
+   own prefix), so they never collide with another pattern's --p-* tokens on a shared page. */
+:root {
+  --st-morph-dur: 600ms;              /* shared-element flight */
+  --st-flood-dur: 600ms;              /* colour flood */
+  --st-veil-dur: 140ms;               /* closing back: the old ground settles over the old page first (inside --st-flood-dur) */
+  --st-ease-morph: cubic-bezier(.76, 0, .24, 1);
+  --st-ease-flood: cubic-bezier(.6, 0, .2, 1);
+  --st-fx: 50vw; --st-fy: 50vh; --st-fr: 150vmax;  /* flood origin + radius, set by pattern.js */
+}
+
+/* The arch: one shape for thumbnails, hero, window and the plate the walk closes into. */
+.p-arch {
+  display: block; position: relative; overflow: hidden;
+  aspect-ratio: var(--p-arch-ratio);
+  border-radius: 999px 999px 0 0;
+}
+.p-arch > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Masked line rise: <span class="p-line"><span class="p-line-in">text</span></span> */
+.p-line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.p-line-in { display: block; will-change: transform; }
+
+/* ---------- View Transitions: colour flood + shared morph ---------- */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-p-dir="in"]::view-transition-new(root) {
+  animation: p-flood-in var(--st-flood-dur) var(--st-ease-flood) both;
+}
+html[data-p-dir="out"]::view-transition-old(root) {
+  z-index: 1;
+  animation: p-flood-out var(--st-flood-dur) var(--st-ease-flood) both;
+}
+/* 'close': the old view closes into the target's arch (clip-path driven by pattern.js) */
+html[data-p-dir="close"]::view-transition-old(root) { z-index: 1; }
+.p-veil { position: fixed; inset: 0; pointer-events: none; z-index: 9000; }   /* lives only while a transition runs (hidden under its overlay) */
+::view-transition-group(p-veil) { animation: none; z-index: 1; }
+::view-transition-new(p-veil) { animation: none; }
+@keyframes p-flood-in {
+  from { clip-path: circle(0 at var(--st-fx) var(--st-fy)); }
+  to   { clip-path: circle(var(--st-fr) at var(--st-fx) var(--st-fy)); }
+}
+@keyframes p-flood-out {
+  from { clip-path: circle(var(--st-fr) at var(--st-fx) var(--st-fy)); }
+  to   { clip-path: circle(0 at var(--st-fx) var(--st-fy)); }
+}
+::view-transition-group(*) {
+  animation-duration: var(--st-morph-dur);
+  animation-timing-function: var(--st-ease-morph);
+}
+/* the shared pairs are driven by pattern.js with a transform-only animation (no width/height tween) */
+::view-transition-group(p-arch), ::view-transition-group(p-title) { animation: none; transform-origin: 0 0; z-index: 2; }
+/* Shared pairs: show only the new snapshot (no crossfade); same aspect on both ends, so it just travels. */
+::view-transition-old(p-arch), ::view-transition-old(p-title) { animation: none; opacity: 0; }
+::view-transition-new(p-arch), ::view-transition-new(p-title) { animation: none; }
+::view-transition-old(p-arch), ::view-transition-new(p-arch) { height: 100%; object-fit: cover; }
+::view-transition-old(*):only-child { opacity: 0; animation: none; }
+
+/* ---------- Fallback (no View Transitions API) ---------- */
+.p-flood {
+  position: fixed; z-index: 9000; pointer-events: none;
+  border-radius: 50%;
+  transform: scale(0); will-change: transform;
+}
+.p-cover { position: fixed; inset: 0; z-index: 9000; pointer-events: none; will-change: clip-path; }
+.p-clone {
+  position: fixed; z-index: 9001; margin: 0; pointer-events: none;
+  transform-origin: 0 0; will-change: transform;
+}
+
+/* ---------- Arch walk (scroll handover) ---------- */
+.p-walk { position: relative; height: 350vh; }           /* 100 stage + 120 walk-in + 30 hold + 100 sheet (match archWalk walk/hold) */
+/* the stage stays above the sheet, so the photo can close into the plate while the sheet rises around it;
+   it lets clicks through (opt children back in with pointer-events: auto) */
+.p-walk-stage { position: sticky; top: 0; z-index: 4; height: 100vh; overflow: hidden; pointer-events: none; }
+.p-window {
+  position: absolute; inset: 0; pointer-events: none;
+  visibility: hidden; will-change: clip-path;
+}
+.p-window.is-open { visibility: visible; }
+.p-window > img.p-window-img {
+  position: absolute; left: 0; top: 0; max-width: none;
+  transform-origin: 0 0; will-change: transform;
+}
+.p-sheet { position: relative; z-index: 3; margin-top: -100vh; min-height: 100vh; }
+
+/* Reduced motion / still: every transition is an instant swap; the walk is laid out flat. */
+html.p-still .p-walk { height: auto; }
+html.p-still .p-walk-stage { position: relative; height: auto; overflow: visible; }
+html.p-still .p-window { position: relative; inset: auto; height: 100vh; visibility: visible; clip-path: none !important; }
+html.p-still .p-window > img.p-window-img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; transform: none !important; }
+html.p-still .p-sheet { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

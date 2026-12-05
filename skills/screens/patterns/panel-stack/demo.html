@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry Lake Locations · desert location scouting</title>
+<meta name="description" content="Location scouting for film and photo crews in the desert Southwest, from West Texas to Death Valley.">
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script>document.documentElement.classList.add('ps-js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  /* page around the pattern; prefers-color-scheme is read once by the head script into html[data-theme] */
+  :root { --page: #141210; }
+  html[data-theme="dark"] { --page: #0d0c0b; }
+  .ps { --p-ground: var(--page); }
+  html[data-theme="dark"] .ps {
+    --p-a-bg: #5e3a0e; --p-a-ink: #f3e8c8; --p-a-display: #f3e8c8; --p-a-tone: #f0c24a; --p-a-line: rgba(243, 232, 200, .18);
+    --p-b-bg: #0d0c0b; --p-b-ink: #ede4d6; --p-b-display: #ede4d6; --p-b-tone: #e9bd45; --p-b-line: rgba(237, 228, 214, .14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); }
+  body { font-family: "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  figure { margin: 0; }
+
+  /* the slate each sheet carries: a wordmark, one place, one action */
+  .mark { display: inline-flex; align-items: center; min-height: 34px; gap: 9px; font-size: 14px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+  .mark i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
+  .mark:hover i { transform: scale(1.5); }
+  .act { display: inline-flex; align-items: center; height: 34px; padding: 0 13px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 3px; white-space: nowrap; background: var(--ink); color: var(--bg); transition: background-color 160ms ease-out, transform 120ms ease-out; }
+  .act:hover { background: color-mix(in srgb, var(--ink) 80%, var(--bg)); }
+  .act:active, .btn:active { transform: scale(.97); }
+
+  /* shared bits */
+  .copy { font-size: 17px; line-height: 1.45; font-weight: 400; max-width: 34em; margin: 0; text-wrap: pretty; }
+  .small { font-size: 12px; line-height: 1.4; }
+  .link { display: inline-flex; gap: .45em; align-items: baseline; font-weight: 600; font-size: 17px; text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+  .link span { display: inline-block; transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
+  .link:hover span { transform: translateY(3px); }
+  .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 3px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none; transition: background-color 160ms ease-out, transform 120ms ease-out; }
+  .btn:hover { background: var(--tone); }
+  .ps-panel--b .ps-cap span { opacity: .66; }
+
+  .ps-sheet { display: flex; flex-direction: column; }
+  .shot { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  .shot > .ps-frame { min-height: 0; }
+
+  /* 1 · the name over the road */
+  .p1-name { --p-display-size: clamp(56px, 10vw, 184px); margin-top: clamp(4px, 1.2vh, 16px); }
+  .p1-name .n1 { color: var(--display); grid-column: 1 / -1; }
+  .p1-name .n2 { color: var(--tone); grid-column: 2 / -1; }
+  .p1-body { flex: 1; grid-template-rows: 1fr; padding: 24px 0 var(--p-margin); min-height: 320px; }
+  .p1-side { grid-column: 1; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .p1-side .link { margin-top: auto; }
+  .p1-hero { grid-column: 2 / -1; }
+  .p1-hero img { object-position: 50% 82%; }
+  .p1-index { display: grid; width: 100%; border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+  .p1-index a { display: grid; grid-template-columns: 2.4em 1fr auto; align-items: baseline; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); font-size: 14px; font-weight: 600; text-decoration: none; transition: opacity 160ms ease-out; }
+  .p1-index a span { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .p1-index a i { font-style: normal; transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+  .p1-index:hover a:not(:hover) { opacity: .55; }
+  .p1-index a:hover i { transform: translateY(3px); }
+
+  /* 2 · the salt flat is the sheet */
+  .ps-panel.p2 { --ink: #fbf6ee; --display: #fbf6ee; --tone: #f2d77e; --line: rgba(255, 255, 255, .2); }
+  .p2 .ps-sheet { height: 100vh; height: 100svh; min-height: 560px; }
+  .p2 .ps-bleed { --p-drift: .09; --p-settle: .14; }
+  .p2 .ps-bleed img { object-position: 50% 40%; }
+  .p2 .ps-bleed::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 12, 10, .62), rgba(14, 12, 10, .14) 44%, rgba(14, 12, 10, 0) 60%, rgba(14, 12, 10, .42)); pointer-events: none; }
+  .p2 .ps-tab, .p2 .ps-slate, .p2-where { text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+  .p2 .act { background: #fbf6ee; color: #141210; }
+  .p2-title { padding-top: clamp(6px, 2vh, 28px); }
+  .p2-title .ps-title { grid-column: 1 / -1; }
+  .p2-low { margin-top: auto; padding-bottom: var(--p-margin); align-items: end; }
+  .p2-where { grid-column: 1 / 3; margin: 0; padding-bottom: 4px; display: grid; gap: 2px; font-size: 14px; line-height: 1.35; }
+  .p2-where b { font-weight: 600; }
+  .p2-card { grid-column: 4; background: #141210; color: #efe6d8; padding: 16px var(--p-pad) 20px; border-radius: 3px; display: grid; gap: 16px; }
+  .facts { margin: 0; display: grid; }
+  .facts div { display: grid; grid-template-columns: 4.6em 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid rgba(239, 230, 216, .18); font-size: 14px; line-height: 1.35; }
+  .facts div:first-child { border-top: 0; padding-top: 0; }
+  .facts dt { opacity: .62; }
+  .facts dd { margin: 0; }
+  .p2-card .copy { font-size: 14px; line-height: 1.45; }
+
+  /* 3 · off the highway: one big place, two small, on the grid */
+  .p3-grid { flex: 1; grid-template-rows: auto minmax(0, 1fr); padding: 10px 0 var(--p-margin); row-gap: 28px; min-height: 0; }
+  .p3-title { grid-column: 1 / 3; grid-row: 1; padding-inline: 0; container-type: inline-size; --p-title-size: clamp(48px, 7vw, 128px); }
+  .p3-title .ps-title { --p-indent: 25cqw; }
+  .p3-title .copy { margin: 20px var(--p-pad) 0; max-width: 30em; }
+  .p3-big { grid-column: 3 / -1; grid-row: 1 / 3; min-height: 420px; margin-bottom: clamp(36px, 8vh, 80px); }
+  .p3-cafe { grid-column: 1; grid-row: 2; min-height: 240px; }
+  .p3-tower { grid-column: 2; grid-row: 2; min-height: 240px; }
+  .p3-big img { object-position: 45% 45%; }
+  .p3-tower img { object-position: 50% 30%; }
+
+  /* 4 · send us the scene, ending at dusk */
+  .p4-top { padding-top: clamp(4px, 1.6vh, 20px); align-items: start; }
+  .p4-title { grid-column: 1 / 3; --p-title-size: clamp(48px, 7vw, 128px); --p-indent: calc(100cqw / 2 / var(--p-cols)); }
+  .p4-col { border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+  .p4-col h3 { margin: 10px 0 14px; font-size: 12px; font-weight: 600; opacity: .62; }
+  .p4-col ul { margin: 0; padding: 0; list-style: none; }
+  .p4-col li { padding: 0 0 10px; font-size: 17px; line-height: 1.35; }
+  .p4-send { grid-column: 3; }
+  .p4-back { grid-column: 4; }
+  .p4-low { flex: 1; display: grid; position: relative; margin-top: clamp(20px, 4vh, 40px); min-height: 340px; }
+  /* the dusk photo runs the full width; the booking card in column 4 crosses its top edge */
+  .p4-strip { position: absolute; inset: 40px 0 0; border-radius: 0;
+    /* night comes down from the top: the photo's sky fades into the sheet, so its top is a feather, not an edge */
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%); mask-image: linear-gradient(180deg, transparent, #000 34%); }
+  .p4-strip { --p-drift: .1; --p-settle: .12; }
+  .p4-strip img { object-position: 50% 55%; }
+  .p4-strip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 12, 10, 0) 45%, rgba(14, 12, 10, .55)); pointer-events: none; z-index: 1; }
+  .p4-over { position: relative; z-index: 2; grid-template-rows: auto 1fr; padding-bottom: var(--p-margin); }
+  .p4-book { grid-column: 4; grid-row: 1; padding-top: 4px; display: grid; gap: 14px; justify-items: start; text-shadow: 0 1px 14px rgba(0, 0, 0, .5); }
+  .p4-book .btn { text-shadow: none; margin-top: 4px; }
+  .p4-book .copy { font-size: 14px; }
+  .p4-price { font-size: 14px; font-weight: 600; color: var(--tone); }
+  .p4-tel { grid-column: 1 / 4; grid-row: 2; align-self: end; justify-self: start; color: #fbf3e6; font-size: clamp(40px, 6vw, 108px); line-height: .9; font-weight: 800; letter-spacing: -.045em; text-decoration: none; transition: color 160ms ease-out; }
+  .p4-tel:hover { color: var(--tone); }
+  .p4-credit { grid-column: 4; grid-row: 2; align-self: end; margin: 0; color: #fbf3e6; opacity: .82; }
+
+  @media (max-width: 1100px) {
+    .hide-md { display: none; }
+    .p2-card { grid-column: 3 / -1; }
+    .p4-title { grid-column: 1 / -1; }
+    .p4-send { grid-column: 1 / 3; }
+    .p4-back { grid-column: 3 / -1; }
+    .p4-top { row-gap: 22px; }
+    .p4-book { grid-column: 3 / -1; }
+    .p4-tel { grid-column: 1 / -1; }
+    .p4-credit { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; }
+  }
+  @media (max-width: 700px) {
+    .hide-sm { display: none; }
+    .p1-name { --p-display-size: 15.2vw; margin-top: 2px; }
+    .p1-name .n2 { grid-column: 1 / -1; justify-self: end; }
+    .p1-body { grid-template-rows: minmax(200px, 1fr) auto; row-gap: 20px; padding-top: 16px; }
+    .p1-hero { grid-column: 1 / -1; grid-row: 1; }
+    .p1-hero img { object-position: 50% 88%; }
+    .p1-side { grid-column: 1 / -1; grid-row: 2; gap: 16px; }
+    .p1-index a { padding: 8px 0; }
+    .p2-where { grid-column: 1 / -1; grid-row: 1; }
+    .p2-card { grid-column: 1 / -1; grid-row: 2; }
+    .p2-low { row-gap: 12px; }
+    .p2 .ps-bleed::after { background: linear-gradient(180deg, rgba(14, 12, 10, .62), rgba(14, 12, 10, .12) 36%, rgba(14, 12, 10, .2) 50%, rgba(14, 12, 10, .72) 72%); }
+    .p3-grid { grid-template-rows: auto auto auto; row-gap: 16px; padding-bottom: calc(var(--p-margin) + 40px); }
+    .p3-title { grid-column: 1 / -1; }
+    .p3-title .copy { font-size: 14px; margin-top: 14px; }
+    .p3-big { grid-column: 1 / -1; grid-row: 2; min-height: 0; margin-bottom: 0; }
+    .p3-big .ps-frame { aspect-ratio: 16 / 9; }
+    .p3-cafe, .p3-tower { grid-row: 3; min-height: 0; }
+    .p3-cafe .ps-frame, .p3-tower .ps-frame { aspect-ratio: 3 / 4; }
+    .p3-cafe .ps-cap span, .p3-tower .ps-cap span { display: none; }
+    .p4-send, .p4-back { grid-column: 1 / -1; }
+    .p4-low { min-height: 420px; }
+    .p4-strip { inset: 96px 0 0; }
+    .p4-book { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<main id="top" class="ps ps-opening" data-pattern="panel-stack" data-signature>
+  <!-- 1 · the name -->
+  <section class="ps-panel ps-panel--a p1" data-motion="opening">
+    <div class="ps-sheet">
+      <div class="ps-lines" aria-hidden="true"></div>
+      <div class="ps-row ps-tabs"><span class="ps-cell ps-tab"><b>01</b>Location scouting</span></div>
+      <header class="ps-row ps-slate">
+        <a class="ps-cell mark" href="#top"><i aria-hidden="true"></i>Dry Lake Locations</a>
+        <span class="ps-cell hide-md"><span class="ps-tag ps-later" style="--i:1">Based in Alpine, Texas</span></span>
+        <span class="ps-cell hide-md"><span class="ps-tag ps-later" style="--i:2">West Texas to Death Valley</span></span>
+        <a class="ps-cell act ps-slate-end" href="#book">Book a scout</a>
+      </header>
+      <h1 class="ps-row ps-display p1-name" aria-label="Dry Lake Locations">
+        <span class="ps-line ps-cell n1" aria-hidden="true"><span style="--i:0">Dry Lake</span></span>
+        <span class="ps-line ps-cell n2" aria-hidden="true"><span style="--i:1">Locations</span></span>
+      </h1>
+      <div class="ps-row p1-body">
+        <div class="ps-cell p1-side">
+          <nav class="p1-index ps-mask" aria-label="On this page">
+            <a class="ps-later" style="--i:3" href="#salt"><span>02</span>Salt at sunrise<i aria-hidden="true">↓</i></a>
+            <a class="ps-later" style="--i:4" href="#places"><span>03</span>Off the highway<i aria-hidden="true">↓</i></a>
+            <a class="ps-later" style="--i:5" href="#book"><span>04</span>Send us the scene<i aria-hidden="true">↓</i></a>
+          </nav>
+          <p class="copy ps-mask ps-later" style="--i:5">We find, photograph and clear desert locations for film and photo crews: salt flats, ghost towns, empty roads and roadside motels.</p>
+          <a class="link ps-mask ps-later" style="--i:6" href="#places">See the three places <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="ps-cell shot p1-hero">
+          <div class="ps-frame ps-open">
+            <div class="ps-drift"><img class="ps-push" src="assets/loc-road.webp" width="1600" height="900" fetchpriority="high" decoding="async" alt="A straight black two-lane road running between pale badlands toward the mountains of Death Valley"></div>
+          </div>
+          <figcaption class="ps-cap ps-later" style="--i:6"><b>Badwater Road, CA</b><span>Closed to traffic for crews 05:00–09:00</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · salt at sunrise: the photograph is the sheet -->
+  <section id="salt" class="ps-panel ps-panel--b p2">
+    <div class="ps-sheet" data-motion="signature">
+      <figure class="ps-frame ps-bleed">
+        <div class="ps-drift"><img src="assets/loc-salt.webp" width="1760" height="1173" decoding="async" alt="Salt crust and shallow pools on the floor of Badwater Basin in low morning light, golden brush in the foreground and mountains beyond"></div>
+      </figure>
+      <div class="ps-lines" aria-hidden="true"></div>
+      <div class="ps-row ps-tabs"><span class="ps-cell ps-tab"><b>02</b>Salt at sunrise</span></div>
+      <div class="ps-row ps-slate">
+        <a class="ps-cell mark" href="#top"><i aria-hidden="true"></i>Dry Lake Locations</a>
+        <span class="ps-cell hide-md"></span>
+        <span class="ps-cell hide-md"><span class="ps-tag">Death Valley, CA</span></span>
+        <a class="ps-cell act ps-slate-end" href="#book">Book a scout</a>
+      </div>
+      <div class="ps-row p2-title">
+        <h2 class="ps-title ps-cell">Salt<br>at sunrise</h2>
+      </div>
+      <div class="ps-row p2-low">
+        <p class="ps-cell p2-where"><b>Badwater Basin, CA</b><span>86 m below sea level, 200 m from the parking lot</span></p>
+        <div class="ps-cell p2-card">
+          <dl class="facts">
+            <div><dt>Permit</dt><dd>Park film permit, 10 working days</dd></div>
+            <div><dt>Light</dt><dd>06:30–07:20 in March, sun behind camera</dd></div>
+            <div><dt>Base</dt><dd>Furnace Creek, 27 km</dd></div>
+          </dl>
+          <p class="copy">The crust only shows its texture in low light. We shoot every flat twice, at sunrise and at noon, so you pick the hour with the frames in hand.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · off the highway -->
+  <section id="places" class="ps-panel ps-panel--a p3">
+    <div class="ps-sheet" data-motion="signature">
+      <div class="ps-lines" aria-hidden="true"></div>
+      <div class="ps-row ps-tabs"><span class="ps-cell ps-tab"><b>03</b>Off the highway</span></div>
+      <div class="ps-row ps-slate">
+        <a class="ps-cell mark" href="#top"><i aria-hidden="true"></i>Dry Lake Locations</a>
+        <span class="ps-cell hide-md"><span class="ps-tag">US-90 and US-62, Texas</span></span>
+        <span class="ps-cell hide-md"></span>
+        <a class="ps-cell act ps-slate-end" href="#book">Book a scout</a>
+      </div>
+      <div class="ps-row p3-grid">
+        <div class="ps-cell p3-title">
+          <h2 class="ps-title">Off the<br>highway</h2>
+          <p class="copy ps-mask">Three places within an hour of each other, each with an owner we have already called. One day of driving covers all of them.</p>
+        </div>
+        <figure class="ps-cell shot p3-big">
+          <div class="ps-frame">
+            <img src="assets/loc-motel.webp" width="1000" height="1000" loading="lazy" decoding="async" alt="The faded Desert Air Motel sign on two posts in front of low motel rooms in Marathon, Texas">
+          </div>
+          <figcaption class="ps-cap"><b>Desert Air Motel, Marathon</b><span>12 rooms, takes a crew of 20 as a base</span></figcaption>
+        </figure>
+        <figure class="ps-cell shot p3-cafe">
+          <div class="ps-frame">
+            <img src="assets/loc-cafe.webp" width="540" height="720" loading="lazy" decoding="async" alt="The closed 1929 Salt Flat Café, a whitewashed block building with a bus stop sign">
+          </div>
+          <figcaption class="ps-cap"><b>Salt Flat Café, 1929</b><span>Interiors by arrangement</span></figcaption>
+        </figure>
+        <figure class="ps-cell shot p3-tower">
+          <div class="ps-frame">
+            <img src="assets/loc-tower.webp" width="540" height="720" loading="lazy" decoding="async" alt="A rusted yellow water tank on a steel tower above desert scrub in the ghost town of Salt Flat">
+          </div>
+          <figcaption class="ps-cap"><b>Water tower, Salt Flat</b><span>From the shoulder, no permit</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · send us the scene -->
+  <section id="book" class="ps-panel ps-panel--b p4">
+    <div class="ps-sheet" data-motion="signature">
+      <div class="ps-lines" aria-hidden="true"></div>
+      <div class="ps-row ps-tabs"><span class="ps-cell ps-tab"><b>04</b>How a scout works</span></div>
+      <div class="ps-row ps-slate">
+        <a class="ps-cell mark" href="#top"><i aria-hidden="true"></i>Dry Lake Locations</a>
+        <span class="ps-cell hide-md"><span class="ps-tag">Booking March–May 2027</span></span>
+        <span class="ps-cell hide-md"></span>
+        <a class="ps-cell act ps-slate-end" href="#top">Back to top</a>
+      </div>
+      <div class="ps-row p4-top">
+        <h2 class="ps-title ps-cell p4-title">Send us<br>the scene</h2>
+        <div class="ps-cell p4-col p4-send">
+          <h3>What to send</h3>
+          <ul><li>Two script pages or a mood board</li><li>Dates and crew size</li><li>Where the crew is based</li></ul>
+        </div>
+        <div class="ps-cell p4-col p4-back">
+          <h3>What comes back</h3>
+          <ul><li>A deck per location, 30–60 frames</li><li>The sun path drawn on each frame</li><li>Drive times and who signs the permit</li></ul>
+        </div>
+      </div>
+      <div class="p4-low">
+        <figure class="ps-frame p4-strip">
+          <div class="ps-drift"><img src="assets/loc-dusk.webp" width="1600" height="762" loading="lazy" decoding="async" alt="Dusk over the Funeral Mountains outside Death Valley, a pink band of cloud above dark desert scrub"></div>
+        </figure>
+        <div class="ps-row p4-over">
+          <div class="ps-cell p4-book">
+            <span class="p4-price">One day rate plus mileage</span>
+            <p class="copy">The deck is yours to keep, whether or not you shoot with us. Most scouts are back within five working days.</p>
+            <a class="btn" href="tel:+17755550142">Book a scout</a>
+          </div>
+          <a class="ps-cell p4-tel" href="tel:+17755550142">(775) 555-0142</a>
+          <p class="ps-cell small p4-credit">Photographs: Carol M. Highsmith Archive, Library of Congress. Public domain.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" defer></script>
+<script src="./pattern.js"></script>
+<script>
+  // init now, inside the first layout (before first paint); Lenis loads deferred and is picked up lazily
+  window.initPanelStack(document.getElementById('top'));
+</script>
+</body>
+</html>

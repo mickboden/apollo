@@ -1,0 +1,150 @@
+/* micro-motion — reusable core. Every interaction is a state change with its own curve:
+   entrances on --p-ease-enter, moves on --p-ease-move, sheets on --p-ease-sheet; exits ~65% of entrances.
+   Knobs are the --p-* custom properties below, declared on the pattern root (.mm-root), never on :root/html,
+   so two patterns on one page never overwrite each other. Theme only through html[data-theme] .mm-root. */
+.mm-root {
+  --p-font-display: "Rethink Sans", system-ui, sans-serif;
+  --p-font-text: "Rethink Sans", system-ui, sans-serif;
+  --p-radius: 2px;            /* controls: cut square, like a seal (the loupe alone stays round) */
+  --p-radius-card: 2px;       /* option cards */
+  --p-radius-panel: 2px;      /* sheets, menu */
+  --p-dim: .34;               /* opacity of the rows you are NOT pointing at */
+  --p-press: .97;             /* button press scale (cards .99) */
+  --p-dur-press: 110ms;
+  --p-dur-hover: 160ms;
+  --p-dur-unhover: 110ms;
+  --p-dur-move: 340ms;        /* segmented pill, roll, row FLIP */
+  --p-dur-enter: 440ms;       /* sheet / menu in */
+  --p-dur-exit: 280ms;        /* sheet / menu out */
+  --p-ease-enter: cubic-bezier(.22, 1, .36, 1);
+  --p-ease-move: cubic-bezier(.65, 0, .35, 1);
+  --p-ease-sheet: cubic-bezier(.32, .72, 0, 1);
+  --p-ease-exit: cubic-bezier(.4, 0, .9, .6);
+}
+html[data-theme="light"] .mm-root {
+  --p-ground: #f5f5f4;     /* gallery white */
+  --p-wall: #e7e9e9;       /* the wall the sheet hangs on, a little cool */
+  --p-ink: #1b2b3f;        /* text: the Prussian of the river */
+  --p-ink-2: #59616a;
+  --p-line: rgba(27, 43, 63, .14);
+  --p-accent: #a43a29;     /* the seal's red: markers, focus */
+  --p-band: #1b2b3f;       /* the wiped river band: rail, menus */
+  --p-band-2: #132032;
+  --p-on-band: #f2f1ec;
+  --p-on-ink: #f5f5f4;
+  --p-fill: #a43a29;       /* the one filled control per view (Add, Check out): the seal */
+  --p-on-fill: #f7f3ec;
+  --p-glow: rgba(255, 244, 236, .22); /* paper-white light inside the red */
+  --p-shadow: 0 1px 2px rgba(27, 43, 63, .10), 0 18px 40px -18px rgba(27, 43, 63, .35);
+  color-scheme: light;
+}
+html[data-theme="dark"] .mm-root {
+  --p-ground: #121110;     /* sumi, the print room after hours */
+  --p-wall: #1a1916;
+  --p-ink: #ece6da;        /* paper, lit */
+  --p-ink-2: #a7a195;
+  --p-line: rgba(236, 230, 218, .14);
+  --p-accent: #e0866a;     /* the dawn band, the only warm light at night */
+  --p-band: #15243a;
+  --p-band-2: #0f1a2b;
+  --p-on-band: #ece6da;
+  --p-on-ink: #121110;
+  --p-fill: #b8462f;
+  --p-on-fill: #fbf6ee;
+  --p-glow: rgba(255, 240, 228, .3);
+  --p-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 22px 44px -18px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+/* ---- press feedback: every button. Transition (not keyframes) so a fast double press retargets. */
+.mm-press { transition: transform var(--p-dur-hover) var(--p-ease-enter), background-color var(--p-dur-hover) ease, color var(--p-dur-hover) ease, border-color var(--p-dur-hover) ease, opacity var(--p-dur-hover) ease; -webkit-tap-highlight-color: transparent; }
+.mm-press:active { transform: scale(var(--p-press)); transition-duration: var(--p-dur-press); }
+
+/* ---- track + chasing marker (nav, tabs). JS drives transform; the line never changes width in layout. */
+.mm-track { position: relative; }
+.mm-marker { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; background: var(--p-accent); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; border-radius: 2px; }
+.mm-track:hover .mm-track-item { opacity: .5; }
+.mm-track .mm-track-item { transition: opacity var(--p-dur-unhover) ease, color var(--p-dur-hover) ease; }
+.mm-track:hover .mm-track-item:hover, .mm-track .mm-track-item:focus-visible { opacity: 1; transition-duration: var(--p-dur-hover); }
+
+/* ---- list dimming: point at one row, the others step back. Dim in 180ms, come back faster. */
+.mm-dim-item { transition: opacity var(--p-dur-unhover) ease; }
+.mm-dim.is-dimming .mm-dim-item:not(.is-hot) { opacity: var(--p-dim); transition-duration: 180ms; }
+
+/* ---- pointer follower (list preview). Position is JS (damped), the reel swaps images vertically. */
+.mm-follow { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; width: var(--p-follow-w, 200px); aspect-ratio: 2 / 3; opacity: 0; visibility: hidden; }
+.mm-follow-card { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; box-shadow: var(--p-shadow); transform: scale(.9); opacity: 0; transition: transform 140ms var(--p-ease-exit), opacity 120ms ease; background: var(--p-wall); }
+.mm-follow.is-on { visibility: visible; opacity: 1; }
+.mm-follow.is-on .mm-follow-card { transform: scale(1); opacity: 1; transition: transform 260ms var(--p-ease-enter), opacity 180ms ease; }
+.mm-follow-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+
+/* ---- rolling number: each changed digit slides out and the new one in, direction = up or down. */
+.mm-roll { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1; vertical-align: baseline; }
+.mm-roll-d { position: relative; display: inline-block; overflow: hidden; height: 1.1em; padding-block: .05em; margin-block: -.05em; }
+.mm-roll-d > span { display: block; height: 1.1em; line-height: 1.1em; }
+.mm-roll-d > span + span { position: absolute; left: 0; top: .05em; }
+
+/* ---- segmented control: an inverted copy of the labels, clipped to the pill. The text colour flips exactly where the pill passes. */
+.mm-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--p-line); border-radius: var(--p-radius); padding: 3px; isolation: isolate; }
+.mm-seg button { position: relative; z-index: 1; appearance: none; border: 0; background: none; font: inherit; color: var(--p-ink); padding: .62em .9em; border-radius: var(--p-radius); cursor: pointer; white-space: nowrap; }
+.mm-seg button:hover { color: var(--p-accent); }
+.mm-seg-ink { position: absolute; inset: 3px; z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--p-fill); color: var(--p-on-fill); border-radius: var(--p-radius); pointer-events: none; clip-path: inset(0 var(--r, 66%) 0 var(--l, 0%) round var(--p-radius)); transition: clip-path var(--p-dur-move) var(--p-ease-move); }
+.mm-seg-ink span { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .62em .9em; white-space: nowrap; }
+.mm-seg-ink span::before { content: attr(data-a); }
+.mm-seg-ink span[data-b]::after { content: attr(data-b); }
+
+/* ---- ring segment: options are cards (a swatch, a to-scale sheet); one ring slides between them on transform only. */
+.mm-seg.mm-seg-ring { border: 0; border-radius: 0; padding: 0; gap: 0; }
+.mm-seg-ring button { border-radius: var(--p-radius-card, 14px); padding: 0; color: var(--p-ink-2); transition: color var(--p-dur-unhover) ease; }
+.mm-seg-ring button[aria-checked="true"], .mm-seg-ring button:hover { color: var(--p-ink); transition-duration: var(--p-dur-hover); }
+.mm-seg-ring button > * { transition: transform var(--p-dur-hover) var(--p-ease-enter); }
+.mm-seg-ring button:active > * { transform: scale(var(--p-press)); transition-duration: var(--p-dur-press); }
+.mm-seg-mark { position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; width: calc(100% / var(--n, 3)); pointer-events: none; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform var(--p-dur-move) var(--p-ease-move); }
+.mm-seg-mark::before { content: ""; position: absolute; inset: 0; border-radius: var(--p-radius-card, 14px); box-shadow: 0 0 0 1.5px var(--p-ink) inset; }
+
+/* ---- shaped menu: the panel grows out of the button that opened it (clip-path from the button's box).
+   It leaves by fading in place, faster than it came: a shrinking shape with no content inside reads as a blob. */
+.mm-menu { position: fixed; z-index: 60; visibility: hidden; opacity: 0; clip-path: var(--mm-from, inset(0 0 100% 100%)); transition: opacity 160ms ease, visibility 0s linear 160ms, clip-path 0s linear 160ms; }
+.mm-menu.is-open { visibility: visible; opacity: 1; clip-path: inset(0 0 0 0 round var(--p-radius-panel)); transition: clip-path var(--p-dur-enter) var(--p-ease-sheet), opacity 0s, visibility 0s; }
+.mm-menu.is-instant, .mm-menu.is-instant .mm-menu-item { transition: none; }
+.mm-menu .mm-menu-item { opacity: 0; transform: translateY(14px); transition: opacity 120ms ease, transform 0s linear 120ms; }
+.mm-menu.is-open .mm-menu-item { opacity: 1; transform: none; transition: opacity 300ms ease calc(80ms + var(--i, 0) * 40ms), transform 420ms var(--p-ease-enter) calc(80ms + var(--i, 0) * 40ms); }
+
+/* ---- sheet + blocker */
+.mm-blocker { position: fixed; inset: 0; z-index: 50; background: rgba(12, 18, 26, .38); opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+.mm-blocker.is-on { opacity: 1; visibility: visible; transition: opacity 240ms ease, visibility 0s; }
+.mm-sheet { position: fixed; z-index: 55; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); transform: translateX(102%); visibility: hidden; transition: transform var(--p-dur-exit) var(--p-ease-exit), visibility 0s linear var(--p-dur-exit); }
+.mm-sheet.is-open { transform: none; visibility: visible; transition: transform var(--p-dur-enter) var(--p-ease-sheet), visibility 0s; }
+@media (max-width: 640px) {
+  .mm-sheet { top: auto; left: 0; width: 100%; max-height: 86vh; transform: translateY(102%); }
+}
+
+/* ---- loupe: a round window onto the full-size print, chasing the pointer. */
+.mm-loupe-zone { position: relative; }
+.mm-loupe { position: absolute; left: 0; top: 0; z-index: 3; width: var(--p-loupe, 168px); height: var(--p-loupe, 168px); border-radius: 50%; overflow: hidden; pointer-events: none; opacity: 0; transform: scale(.6); box-shadow: 0 0 0 1px rgba(255,255,255,.7), 0 0 0 2px var(--p-accent), 0 18px 36px -12px rgba(10, 16, 24, .55); transition: opacity 120ms ease, transform 140ms var(--p-ease-exit); }
+.mm-loupe.is-on { opacity: 1; transform: scale(1); transition: opacity 180ms ease, transform 260ms var(--p-ease-enter); }
+.mm-loupe-pos { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
+.mm-loupe img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; visibility: hidden; transition: visibility 0s linear 140ms; } /* the full-size copy is not painted while the loupe is away */
+.mm-loupe.is-on img { visibility: visible; transition: none; }
+
+/* ---- underline that draws in from the left and leaves to the right */
+.mm-uline { background: linear-gradient(currentColor, currentColor) no-repeat; background-size: 0 1px; background-position: 100% var(--p-uline-y, 100%); transition: background-size 220ms var(--p-ease-move); }
+.mm-uline:hover, .mm-uline:focus-visible { background-size: 100% 1px; background-position: 0 var(--p-uline-y, 100%); }
+
+/* ---- glow: soft light inside a button, follows the pointer (JS sets transform) */
+.mm-glow { position: absolute; left: 0; top: 0; width: 140px; height: 140px; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, var(--p-glow, rgba(147, 180, 185, .55)), transparent); transition: opacity 140ms ease; }
+.is-glow > .mm-glow { opacity: 1; transition-duration: 220ms; }
+
+/* ---- reduced motion: final states, no travel */
+@media (prefers-reduced-motion: reduce) {
+  .mm-press:active { transform: none; }
+  .mm-menu, .mm-menu.is-open { transition: visibility 0s, opacity 160ms ease; clip-path: none; }
+  .mm-menu:not(.is-open) { opacity: 0; }
+  .mm-menu .mm-menu-item, .mm-menu.is-open .mm-menu-item { transform: none; transition: opacity 160ms ease; }
+  .mm-sheet, .mm-sheet.is-open { transition: opacity 160ms ease, visibility 0s; transform: none; }
+  .mm-sheet:not(.is-open) { opacity: 0; }
+  .mm-seg-ink, .mm-seg-mark { transition: none; }
+  .mm-seg-ring button:active > * { transform: none; }
+  .mm-follow-card, .mm-follow.is-on .mm-follow-card, .mm-loupe, .mm-loupe.is-on { transform: none; }
+  .mm-uline, .mm-glow { transition: none; }
+}

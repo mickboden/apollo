@@ -1,0 +1,252 @@
+{
+  "name": "pen-line-photo",
+  "title": "Pen line on a photograph",
+  "summary": "One hand-drawn red line traces each person in an archival group photo on scroll; numbers land on the print and names ink into a register.",
+  "covers": [
+    "pen-line",
+    "pinned-scrub",
+    "scroll-story"
+  ],
+  "tags": [
+    "pen line",
+    "line drawing",
+    "archive",
+    "photograph",
+    "group photo",
+    "memorial",
+    "history",
+    "team",
+    "about page",
+    "anniversary",
+    "scroll story",
+    "editorial",
+    "hand drawn",
+    "names"
+  ],
+  "types": [
+    "editorial",
+    "landing"
+  ],
+  "inspiredBy": [
+    {
+      "name": "DGVS Gegen das Vergessen",
+      "url": "https://dgvs-gegen-das-vergessen.de"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "gsap",
+      "version": "3.15.1"
+    },
+    {
+      "name": "lenis",
+      "version": "1.3.30"
+    }
+  ],
+  "motion": "expressive",
+  "phone": "simplified",
+  "fingerprint": {
+    "copy": [
+      "Every face on these steps had a name",
+      "Thirteen of them were women",
+      "The caption calls her unknown",
+      "write to the register",
+      "Photograph No. 31",
+      "A register of the people in group photographs",
+      "This is a key to the photograph, drawn by hand",
+      "possibly Johanna Mackie"
+    ],
+    "colors": [
+      "#ebebe8",
+      "#2b2616",
+      "#6e6750",
+      "#d4231b",
+      "#191710",
+      "#ebe4cc",
+      "#a89e76",
+      "#ff5b3f"
+    ],
+    "fonts": [
+      "Libre Caslon Text",
+      "Public Sans"
+    ],
+    "assets": [
+      "observatory-steps-1913.webp"
+    ]
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".plp",
+    "slots": [
+      {
+        "name": "photograph",
+        "what": "one sharp group photo with people in it: img.plp-photo inside .plp-plate (width/height attributes = its pixels), the print flush right",
+        "required": true,
+        "limits": "≥ 1400 px wide, landscape or near-square (the demo is 1.254:1, --p-photo-w assumes it); faces must be big enough for a 2× phone zoom; public domain or owned"
+      },
+      {
+        "name": "tracing data",
+        "what": "<script type=application/json id=…> passed as opts.data: ONE path in photo px through every person (contours traced on the real edges, cut to head and shoulders, joined over head tops / shoulder valleys, never across a face), marks per person, focus person with face ring and the coda route",
+        "required": true,
+        "limits": "format in README (cols 4: x*2,y*2,width*100,speed*100; lead, marks[{key,at}], focus{key,ring,from,leader}); ~20 KB for 13 people; never invent outlines"
+      },
+      {
+        "name": "numbers",
+        "what": "one span.plp-num[data-key] per person on the print, --x/--y in % of the print",
+        "required": true,
+        "limits": "place on a calm patch (collar, blouse); the paper halo keeps them legible on dark cloth; 6–16 people (each costs beatVh of scroll)"
+      },
+      {
+        "name": "headline + lede + hint",
+        "what": ".plp-intro: h1.plp-title, p.plp-lede, p.plp-hint (where the pen starts)",
+        "required": true,
+        "limits": "headline ≤ 75 chars at ≤ 52px / 15ch; lede ≤ 2 sentences; hint ≤ 4 words"
+      },
+      {
+        "name": "register",
+        "what": ".plp-key: label, row captions, ol > li[data-key] with .plp-key__n, .plp-key__name[data-name], .plp-key__note; li.plp-key__skip for a person who is not keyed; p.plp-now (the phone panel)",
+        "required": true,
+        "limits": "names ≤ 28 chars (one line in the column at 1024); notes ≤ 90 chars; the column must hold all rows at 1440×900"
+      },
+      {
+        "name": "ending",
+        "what": ".plp-end: h2, a paragraph about the focus person, p.plp-cta-wrap with a.plp-cta (the pen rings it), p.plp-small",
+        "required": true,
+        "limits": "h2 ≤ 40 chars; the CTA ≤ 5 words on its own line"
+      },
+      {
+        "name": "caption",
+        "what": "figcaption.plp-cap: photo number, place, date, photographer, licence",
+        "required": true,
+        "limits": "1 line at 1440, 2 at 390"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-font-display",
+        "role": "headline, register names, ending (a book serif)",
+        "default": "\"Libre Caslon Text\", Georgia, serif"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "lede, notes, labels, numbers' panel (a quiet sans)",
+        "default": "\"Public Sans\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-ground",
+        "role": "paper behind the stage; the numerals' halo",
+        "default": "#ebebe8 light / #191710 dark"
+      },
+      {
+        "name": "--p-ink",
+        "role": "type, sepia dark of the print",
+        "default": "#2b2616 light / #ebe4cc dark"
+      },
+      {
+        "name": "--p-ink-soft",
+        "role": "notes, caption, labels",
+        "default": "#6e6750 light / #a89e76 dark"
+      },
+      {
+        "name": "--p-rule",
+        "role": "hairlines in the register",
+        "default": "rgba(43,38,22,.16) light / rgba(235,228,204,.14) dark"
+      },
+      {
+        "name": "--p-pen",
+        "role": "the one bright colour: the line, numbers, the current name, the rings",
+        "default": "#d4231b light / #ff5b3f dark"
+      },
+      {
+        "name": "--p-pen-width",
+        "role": "pen width at an 860 px print (scales a little with it; thinner on the zoomed phone)",
+        "default": "2.3px"
+      },
+      {
+        "name": "--p-pen-dim",
+        "role": "the finished key once the ending starts (a solid colour)",
+        "default": "pen 52% into ink, 80% over ground"
+      },
+      {
+        "name": "--p-photo-filter",
+        "role": "filter on the print (keep none: a filter re-rasters it every frame of the push-in)",
+        "default": "none"
+      },
+      {
+        "name": "--p-photo-opacity",
+        "role": "dims the print on the dark ground",
+        "default": "1 light / .88 dark"
+      },
+      {
+        "name": "--p-col",
+        "role": "copy column width (grid track)",
+        "default": "minmax(300px, 34%)"
+      },
+      {
+        "name": "--p-photo-w",
+        "role": "print width on desktop",
+        "default": "min(66vw, calc((100svh - 128px) * 1.254))"
+      }
+    ],
+    "perBrand": [
+      "the photograph (never the 1913 observatory steps) and a new traced path, numbers and register for its people",
+      "all copy: headline, lede, notes, the ending and its call to action, caption",
+      "display and text faces (not Libre Caslon Text / Public Sans)",
+      "palette sampled from the brand's own photo (its paper and darks), and one pen colour that is not the red grease pencil",
+      "the focus person the ending is about and her face ring"
+    ],
+    "motion": {
+      "allowed": [
+        "opening: the print settles 1.06 → 1 over 7 s while the pen leaves the hint and traces the first person (~2.6 s)",
+        "pinned scrub inside the root: one continuous line through every person (beatVh of scroll each), numbers pop, names ink in",
+        "coda: the line dries, the pen rings the focus face and runs on as one leader to ring the CTA in the copy column (desktop)"
+      ],
+      "reduced": "everything drawn at once (line, face ring, link ring), every number and name shown, no pin, no push-in, no Lenis",
+      "owns": [
+        "page scroll while pinned: .plp-track is 100svh + 13 × beatVh (+ coda beats) tall with a CSS-sticky stage",
+        "the whole stage box: the coda leader canvas (.plp-trail) spans copy column and print",
+        "smooth scroll for the whole page if it starts its own Lenis"
+      ]
+    },
+    "budget": {
+      "assetsKB": 390,
+      "longTaskMs": 96,
+      "droppedPct": 9.1,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle with the patterns-v2 budget probe, machine load 6–8 (noisy): 1440 light opening 60 fps, 1.1 % dropped, worst 50 ms; scroll 0–1.5 % dropped, worst 17–67 ms, longest task ≤ 80 ms; 1440 dark scroll 0.5–2.8 % (one outlier run 17.8 %, 96 ms tasks); 1024 scroll 7.3 %; 390 opening 0–2.8 %, scroll 0–9.1 %, worst 67–83 ms. Before v5 (same probe): 0.5–6 % scroll dropped, worst 50–83 ms. Assets: photo 243 KB, pattern.js 33 KB, css 10 KB, path data 21 KB, gsap ~72 KB, lenis ~12 KB (fonts not counted). Per frame: only the new piece of line is stroked into a coverage mask and composited through the grain, clipped to its box, in 256 px tiles."
+    },
+    "globals": {
+      "css": [
+        "none outside the root: every rule is under .plp (themes as html[data-theme=\"dark\"] .plp); @keyframes plp-in",
+        "page: lenis.css when Lenis runs (html.lenis rules); the page's own html/body background (demo.html, not pattern.css)",
+        "page: no ancestor of .plp-track may set overflow hidden/auto or transform (it breaks position: sticky)",
+        "page: a fixed site header must fit the stage's 72 px top padding (24 px with none)"
+      ],
+      "scroll": "css-sticky pin read from layout on window scroll; lenis (own instance, driven by gsap.ticker) unless opts.lenis is an injected instance (the page drives its raf) or false",
+      "js": [
+        "window.PenLinePhoto = { init }; init(root, opts) returns { pen, trailPen, destroy }",
+        "opts: data (required), beatVh, openingDelay, openingSpeed, pushIn, phoneZoom, phonePanel, phoneFeet, codaZoom, codaBeats, lenis (true | instance | false)",
+        "window scroll listener (passive, rAF-batched); destroy() removes it",
+        "own Lenis instance on gsap.ticker (smooths the whole page); destroy() removes the tick and destroys it; an injected instance is never destroyed",
+        "ResizeObserver on the print and on document.documentElement; MutationObserver on html[data-theme] (recolours the line in place); both disconnected by destroy()",
+        "reads matchMedia prefers-reduced-motion and (max-width: 899px) at init; needs window.gsap (without it the first person is drawn and nothing moves)",
+        "sets --plp-run and the classes plp--js, plp--live, plp--focus, plp--still on the root"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 486,
+      "signature": true,
+      "z": [
+        1,
+        4
+      ],
+      "productUi": false
+    }
+  }
+}

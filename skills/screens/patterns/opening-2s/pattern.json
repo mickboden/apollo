@@ -1,0 +1,226 @@
+{
+  "name": "opening-2s",
+  "title": "Step-back opening",
+  "summary": "A 2.6-second opening: the screen opens filled with an extreme close-up of the hero picture, steps back in footsteps, and on the hero beat the whole picture settles from full-screen into its frame on the page while the title stays on top, white turning to ink.",
+  "covers": [
+    "opening",
+    "micro-motion"
+  ],
+  "tags": [
+    "opening",
+    "intro",
+    "first screen",
+    "museum",
+    "exhibition",
+    "gallery",
+    "painting",
+    "art",
+    "photography",
+    "zoom",
+    "dolly",
+    "close-up",
+    "hero image",
+    "editorial",
+    "culture",
+    "steps",
+    "full-screen",
+    "flip"
+  ],
+  "types": [
+    "opening",
+    "landing",
+    "editorial"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Mondragon",
+      "url": "https://mondragon4.framer.website/"
+    }
+  ],
+  "libraries": [],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Seurat built this Sunday from small touches of unmixed colour",
+      "The girl in white has no face up here",
+      "The dots start to agree",
+      "The bench at the back of Gallery 3",
+      "Ostrand, Kaistraße 4"
+    ],
+    "colors": [
+      "#e9e9e3",
+      "#1b221f",
+      "#4f5651",
+      "#b04e2b",
+      "#eef0ea",
+      "#c9c7b8",
+      "#161c19",
+      "#e8e8e1",
+      "#a7aca4",
+      "#e2794d",
+      "#2a312c"
+    ],
+    "fonts": [
+      "Funnel Display",
+      "Funnel Sans"
+    ],
+    "assets": [
+      "painting.webp",
+      "far.webp",
+      "mid.webp",
+      "macro.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".op",
+    "slots": [
+      {
+        "name": "picture",
+        "what": "one hero picture (painting, textile, map, large photo) whose close-up looks different from the whole: img.op-final + the same image as the first .op-stage layer",
+        "required": true,
+        "limits": "≥ 1600 px wide; the frame takes its exact aspect (--p-aspect)"
+      },
+      {
+        "name": "crops",
+        "what": "1–3 finer crops of the same scan, coarse → fine, each with its rect in scan px; the last is the close-up, cut 1:1 and containing focus",
+        "required": true,
+        "limits": "close-up ≈ 1.15× the largest screen (1640×1082 for 1440×900); each middle crop ≈ 3× the density of the next coarser; all graded as one set; total assets ≤ 600 KB"
+      },
+      {
+        "name": "labels",
+        "what": "one honest distance/scale label per layer, fine → coarse (the readout shows them as each step lands)",
+        "required": true,
+        "limits": "≤ 6 characters each (tabular display face, 26 px)"
+      },
+      {
+        "name": "title",
+        "what": "the page title, passed in `over`: stays on top of the full-screen picture in white, turns to ink when the frame leaves it",
+        "required": true,
+        "limits": "1–2 short words per line, 2 lines in the side column; it must sit where the settled frame does not cover it"
+      },
+      {
+        "name": "caption row",
+        "what": ".op-caption under the frame: .op-seen readout, a credit line, the Skip/Replay button",
+        "required": true,
+        "limits": "credit ≤ 2 lines at 1024; Skip keeps its space (visibility)"
+      },
+      {
+        "name": "side column",
+        "what": "dates, lede and CTA beside the frame (desktop) / under it (≤ 900 px); page-owned, uncovered as the frame settles",
+        "required": false,
+        "limits": "frame + caption row must fit the first screen"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-aspect",
+        "role": "the picture's width / height: the frame takes exactly this shape",
+        "default": "1.5182"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "title, readout and distances",
+        "default": "\"Funnel Display\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "Skip button and body text",
+        "default": "\"Funnel Sans\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-ground",
+        "role": "page ground around the frame (declared on the root for the page to use)",
+        "default": "#e9e9e3 light / #161c19 dark"
+      },
+      {
+        "name": "--p-ink",
+        "role": "settled type over the ground, Skip outline on hover",
+        "default": "#1b221f light / #e8e8e1 dark"
+      },
+      {
+        "name": "--p-ink-2",
+        "role": "secondary type: 'Seen from'",
+        "default": "#4f5651 light / #a7aca4 dark"
+      },
+      {
+        "name": "--p-line",
+        "role": "Skip button outline",
+        "default": "rgba(27,34,31,.2) light / rgba(232,232,225,.26) dark"
+      },
+      {
+        "name": "--p-accent",
+        "role": "focus ring",
+        "default": "#b04e2b light / #e2794d dark"
+      },
+      {
+        "name": "--p-on-ink",
+        "role": "type on an ink fill (Skip hover)",
+        "default": "#eef0ea light / #161c19 dark"
+      },
+      {
+        "name": "--p-under",
+        "role": "frame colour seen for a blink before the close-up decodes",
+        "default": "#c9c7b8 light / #2a312c dark"
+      }
+    ],
+    "perBrand": [
+      "the picture and its crops (never the Seurat scan)",
+      "labels and every line of copy (title, readout wording, credit)",
+      "display and text faces (not Funnel Display / Funnel Sans)",
+      "palette sampled from the brand's own picture (not the river-haze/shade/parasol set)",
+      "focus point and pacing (durationMs, heroWeight) to suit the picture"
+    ],
+    "motion": {
+      "allowed": [
+        "opening only: first visibility after decode + fonts, 2.6 s (hold, footsteps back full-screen, the frame settles into place), once per session",
+        "Skip/any key/pointer/wheel speeds the rest to ~420 ms",
+        "Replay button (scrolls to top first)"
+      ],
+      "reduced": "the whole picture in its frame at once, readout at the last label, no Skip",
+      "owns": [
+        "the whole screen for 2.6 s: the frame is scaled over the page (z-index 5, header included); .op-over elements sit at z-index 6",
+        "window pointerdown / keydown / wheel (capture) while playing: any input skips"
+      ]
+    },
+    "budget": {
+      "assetsKB": 568,
+      "longTaskMs": 142,
+      "droppedPct": 5.5,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle, 1440×900, 2 cold launches (tools: artifacts budget probe): opening 60 fps median, dropped 0.6–5.5 %, worst frame 33–133 ms, longest task 53–142 ms (the worst run is the first cold launch: font swap + image decode); scroll through the page 60 fps, ≤ 0.1 % dropped, no long tasks. Every layer is a plain <img> moved by Web Animations (transform + opacity) on the compositor."
+    },
+    "globals": {
+      "css": [
+        "page: the page must give the pattern's section overflow-x: clip (the frame starts scaled past the screen's sides)",
+        "page: the frame must be in the first screen and no ancestor may create a stacking context below the header, or the full-screen frame passes under the header"
+      ],
+      "scroll": "native",
+      "js": [
+        "window.StepBackOpening = { init } (init(frame, opts) returns { replay, skip, finish, destroy, phase })",
+        "while playing: window pointerdown / keydown / wheel capture listeners (removed at finish)",
+        "window resize listener and a prefers-reduced-motion change listener (removed by destroy())",
+        "IntersectionObserver + ResizeObserver on the frame",
+        "sessionStorage[key] (plays once per session); reads ?opening=always from location.search",
+        "window.scrollTo(0) on Replay when scrolled",
+        ".op-is-opening class on `scope` (default: the .op root)"
+      ]
+    },
+    "layout": {
+      "firstScreen": true,
+      "pinVh": 0,
+      "signature": true,
+      "z": [
+        5,
+        6
+      ],
+      "productUi": false
+    }
+  }
+}

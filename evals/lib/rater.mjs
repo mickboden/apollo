@@ -49,10 +49,10 @@ export function parseLabels(s) {
 }
 
 // Markers only one arm's method writes (the build contract's data-signature, the motion gate's data-motion and the
-// asset pipeline's data-focus and data-credit, also
+// asset pipeline's data-focus and data-credit, and the pattern library's data-pattern, also
 // inside scripts that write markup) would tell a rater or a judge the arms
 // apart; every judged copy is stripped of them. They carry no styling: no page may select on them.
-export const MARKER_ATTRS = ['data-signature', 'data-motion', 'data-focus', 'data-credit'];
+export const MARKER_ATTRS = ['data-signature', 'data-motion', 'data-focus', 'data-credit', 'data-pattern'];
 export function stripMarkers(html) {
   let out = String(html);
   for (const a of MARKER_ATTRS) out = out.replace(new RegExp(`\\s${a}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+))?(?=[\\s/>'"\`]|$)`, 'gi'), '');

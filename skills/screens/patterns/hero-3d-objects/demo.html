@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vossen &amp; Ade · real-time 3D for museums</title>
+<meta name="description" content="Vossen & Ade scan, model and light museum objects for real-time 3D. Rotterdam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  /* the page around the pattern (demo only): its own copy of the tokens its sections use; the pattern roots set theirs */
+  html { --p-font-text: "Host Grotesk", "Helvetica Neue", Arial, sans-serif; --p-gutter: clamp(1.25rem, 2.6vw, 2.75rem); --p-ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+  html[data-theme="light"] { --p-ground: #ececea; --p-ink: #1b1416; --p-muted: #5f5658; --p-rule: #d0cfcd; --p-accent: #7d3137; --p-band-ink: #f4f1f0; --p-peek-ground: #dcdada; color-scheme: light; }
+  html[data-theme="dark"] { --p-ground: #151112; --p-ink: #efe9e8; --p-muted: #9d8589; --p-rule: #31282a; --p-accent: #d08a8f; --p-band-ink: #efe9e8; --p-peek-ground: #241c1e; color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--p-ground); color: var(--p-ink); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 400 1rem/1.5 var(--p-font-text); background: var(--p-ground); color: var(--p-ink); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a:focus-visible, .work__row:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 4px; }
+  ::selection { background: var(--p-accent); color: var(--p-band-ink); }
+
+  /* header */
+  .top { position: absolute; inset: 0 0 auto 0; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 1rem; padding: 1.25rem var(--p-gutter); font-size: 0.875rem; }
+  .top__mark { font-weight: 600; letter-spacing: -0.02em; text-decoration: none; display: inline-block; padding: 0.5rem 0; margin: -0.5rem 0; justify-self: start; }
+  .top nav { display: flex; gap: 1.75rem; }
+  .top nav a { text-decoration: none; padding: 0.5rem 0; }
+  .top nav a:hover { text-decoration: underline; }
+  .top__note { justify-self: end; color: var(--p-muted); margin: 0; }
+  .top__note a { color: var(--p-accent); }
+
+  .h3d__caption { background: var(--p-ground); padding: 0.35rem 0.55rem; width: auto; max-width: 13rem; }
+  .h3d__intro { position: absolute; z-index: 1; left: var(--p-gutter); top: clamp(6rem, 15vh, 9rem); max-width: min(34rem, 38vw); margin: 0; }
+  .h3d__line { margin: 0; font-size: clamp(1.5rem, 2.75vw, 2.625rem); line-height: 1.06; letter-spacing: -0.025em; font-weight: 500; text-wrap: balance; }
+  .h3d__sub { margin: 1.1rem 0 0; color: var(--p-muted); max-width: 22rem; }
+
+  /* work index */
+  .work { position: relative; padding: clamp(5rem, 12vh, 9rem) var(--p-gutter) clamp(4rem, 10vh, 7rem); }
+  .work__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: end; margin-bottom: clamp(2rem, 5vh, 3.5rem); }
+  .work__head h2 { margin: 0; font-size: clamp(2.5rem, 5.4vw, 5.25rem); line-height: 0.92; letter-spacing: -0.045em; font-weight: 600; }
+  .work__head p { margin: 0; max-width: 31rem; color: var(--p-muted); justify-self: end; }
+  .work__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--p-rule); }
+  .work__row { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr) 4rem; gap: 1.5rem; align-items: baseline; padding: 1.35rem 0 1.25rem; border-bottom: 1px solid var(--p-rule); cursor: default; transition: opacity 0.3s ease; }
+  .work__title { font-size: clamp(1.625rem, 2.9vw, 2.75rem); line-height: 1; letter-spacing: -0.035em; font-weight: 500; }
+  .work__what { color: var(--p-ink); }
+  .work__maker { color: var(--p-muted); }
+  .work__year { justify-self: end; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+  .work__thumb { display: none; }
+  .work__list.is-peeking .work__row { opacity: 0.32; }
+  .work__list.is-peeking .work__row.is-active { opacity: 1; }
+  .work__peek { position: absolute; left: 0; top: 0; z-index: 3; width: clamp(15rem, 21vw, 19rem); aspect-ratio: 4 / 5; margin: 0; pointer-events: none; opacity: 0; transform: translate3d(-999px, 0, 0); transition: opacity 0.22s ease; background: var(--p-peek-ground); overflow: hidden; }
+  .work__peek.is-on { opacity: 1; }
+  .work__peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.18s ease; }
+  .work__peek img.is-on { opacity: 1; }
+  .work__note { margin: 1.25rem 0 0; color: var(--p-muted); font-size: 0.875rem; max-width: 44rem; }
+
+  /* method */
+  .method { padding: clamp(1rem, 3vh, 2.5rem) var(--p-gutter) clamp(4rem, 11vh, 8rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem; }
+  .method h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .method > div > p { margin: 0; font-size: clamp(1.625rem, 2.9vw, 2.75rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 500; max-width: 24em; }
+  .method > div > p + p { margin-top: 1.4em; font-size: 1rem; line-height: 1.5; letter-spacing: 0; font-weight: 400; color: var(--p-muted); max-width: 34rem; }
+
+  /* the drawing: the double-gourd as a potter's section (left half cut, right half outside), measured */
+  .draw { grid-column: 1 / -1; justify-self: center; width: 100%; position: relative; margin: clamp(2.5rem, 7vh, 5rem) 0 0; aspect-ratio: 1000 / 820; max-width: 48rem; }
+  .draw__plate { position: absolute; inset: 0; }
+  .draw svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .draw .ln { fill: none; stroke: var(--p-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .draw .ln--thin { stroke: var(--p-muted); stroke-width: 1.4; }
+  .draw .ln--axis { stroke: var(--p-muted); stroke-width: 1.4; stroke-dasharray: 14 6 3 6; }
+  .draw .dot { fill: var(--p-ink); }
+  .draw .cut { fill: url(#draw-hatch); }
+  .draw .hatch { stroke: var(--p-ink); stroke-width: 1.5; }
+  .draw__note { position: absolute; margin: 0; font-size: 0.875rem; line-height: 1.35; color: var(--p-muted); width: 13.5rem; transform: translateY(-50%); }
+  .draw__note b { display: block; color: var(--p-ink); font-weight: 600; }
+  .draw__note.is-left { transform: translate(-100%, -50%); text-align: right; }
+  .draw__dim { position: absolute; margin: 0; font-size: 0.875rem; line-height: 1.2; color: var(--p-ink); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translate(-50%, -50%); background: var(--p-ground); padding: 0.1rem 0.35rem; }
+  .draw__cap { position: absolute; left: 0; bottom: 0; margin: 0; font-size: 0.875rem; color: var(--p-muted); max-width: 15rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw.is-armed .ln:not(.ln--axis) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+    .draw.is-armed .cut, .draw.is-armed .dot, .draw.is-armed .ln--axis, .draw.is-armed .draw__note, .draw.is-armed .draw__dim, .draw.is-armed .draw__cap { opacity: 0; }
+    .draw.is-armed .draw__note, .draw.is-armed .draw__dim { translate: 0 0.5rem; }
+    .draw.is-drawn .ln:not(.ln--axis) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s var(--p-ease-out) var(--d, 0s); }
+    .draw.is-drawn .cut, .draw.is-drawn .dot, .draw.is-drawn .ln--axis, .draw.is-drawn .draw__cap { opacity: 1; transition: opacity 0.7s ease var(--d, 0s); }
+    .draw.is-drawn .draw__note, .draw.is-drawn .draw__dim { opacity: 1; translate: 0 0; transition: opacity 0.6s ease var(--d, 0s), translate 0.8s var(--p-ease-out) var(--d, 0s); }
+  }
+  /* closing band: the objects come back */
+  .close { position: relative; min-height: max(560px, 88svh); background: radial-gradient(var(--p-band-spot-size) at 64% calc(var(--shelf-y, 54%) - 9%), var(--p-band-spot), transparent 70%), var(--p-band); color: var(--p-band-ink); overflow: clip; display: grid; align-content: end; padding: 0 var(--p-gutter) 1.5rem; isolation: isolate; }
+  .close::before { content: ""; position: absolute; left: 0; right: 0; top: var(--shelf-y, 54%); height: clamp(3rem, 9vh, 5.5rem); border-top: 1px solid var(--p-band-shelf-edge); background: radial-gradient(60% 100% at 64% 0%, var(--p-band-shelf), transparent 80%); z-index: 1; }
+  .close__stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 2; }
+  .close__ask { position: relative; z-index: 1; margin: 0 0 1.5rem; font-size: clamp(1.125rem, 1.6vw, 1.5rem); color: var(--p-band-muted); max-width: 30rem; }
+  .close__mail { position: relative; z-index: 1; display: inline-block; font-size: clamp(2.6rem, 8.6vw, 9.5rem); line-height: 0.95; letter-spacing: -0.055em; font-weight: 600; text-decoration: none; padding-bottom: 0.08em; }
+  .close__mail:hover { text-decoration: underline; text-decoration-thickness: 0.04em; }
+  .close__foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(2rem, 6vh, 4rem); padding-top: 1rem; border-top: 1px solid var(--p-band-rule); font-size: 0.875rem; color: var(--p-band-muted); }
+  .close__foot p { margin: 0; }
+  .close__foot a { color: var(--p-band-ink); display: inline-block; padding: 0.45rem 0; margin: -0.45rem 0; }
+
+  @media (max-width: 1200px) {
+    .draw { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 46rem; }
+  }
+  @media (max-width: 900px) {
+    /* narrow: the plate keeps the drawing with numbered callouts; the notes become its legend underneath */
+    .draw { aspect-ratio: auto; max-width: 34rem; justify-self: start; }
+    .draw__plate { position: relative; aspect-ratio: 1; }
+    .draw .ln { stroke-width: 3.2; }
+    .draw .ln--thin, .draw .ln--axis { stroke-width: 2.4; }
+    .draw__note, .draw__note.is-left { position: static; transform: none; width: auto; text-align: left; margin-top: 0.9rem; padding-left: 2rem; }
+    .draw__note b { margin-left: -2rem; }
+    .draw__note b::before { content: attr(data-n); display: inline-block; width: 2rem; color: var(--p-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+    .draw__cap { position: static; margin-top: 1.5rem; }
+    .top { grid-template-columns: 1fr auto; }
+    .top__note { display: none; }
+    .work__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.5rem; }
+    .work__maker { display: none; }
+  }
+  @media (max-width: 600px) {
+    .top { font-size: 0.875rem; padding-top: 1rem; }
+    .top nav { gap: 1.1rem; }
+    .h3d__intro { top: 4.6rem; max-width: 19rem; }
+    .h3d__line { font-size: 1.3125rem; }
+    .h3d { --p-name-size: 25vw; }
+    .h3d__sub { font-size: 0.875rem; margin-top: 0.6rem; }
+    .work__head { grid-template-columns: 1fr; gap: 1rem; }
+    .work__head p { justify-self: start; }
+    .work__row { grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 0.25rem 1rem; padding: 1rem 0; align-items: center; }
+    .work__thumb { display: block; grid-row: 1 / span 2; width: 4.5rem; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--p-peek-ground); }
+    .work__title { font-size: 1.3125rem; grid-column: 2; }
+    .work__what { grid-column: 2 / span 2; font-size: 0.875rem; color: var(--p-muted); }
+    .work__year { grid-column: 3; grid-row: 1; }
+    .work__peek { display: none; }
+    .method { grid-template-columns: 1fr; }
+    .close { min-height: max(520px, 80svh); }
+    .close__mail { font-size: 7.6vw; letter-spacing: -0.04em; }
+  }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script src="./pattern.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="top__mark" href="#top">Vossen &amp; Ade</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#method">Studio</a><a href="#contact">Contact</a></nav>
+  <p class="top__note">Taking museum projects for <a href="#contact">spring 2027</a></p>
+</header>
+
+<main id="top">
+  <section class="h3d" id="hero" data-pattern="hero-3d-objects" aria-label="Introduction">
+    <canvas class="h3d__stage" id="hero-stage" data-signature data-motion="signature" aria-hidden="true"></canvas>
+    <div class="h3d__intro">
+      <p class="h3d__line">Real-time 3D for objects that can’t leave the vitrine.</p>
+      <p class="h3d__sub">Scanned, modelled and lit for museums and makers. Rotterdam.</p>
+    </div>
+    <h1 class="h3d__name" data-motion="opening"><span><span>Vossen</span></span><span><span>&amp; Ade</span></span></h1>
+    <p class="h3d__caption" id="hero-caption" aria-hidden="true"><b></b><span></span></p>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="work__head">
+      <h2 id="work-title">Recent work</h2>
+      <p>The four objects above, and what we built around them. Each was traced from the museum’s own photograph, then turned, glazed and lit to match it. Point at a row to see that photograph.</p>
+    </div>
+    <ol class="work__list" id="work-list">
+      <li class="work__row" tabindex="0" data-peek="0"><img class="work__thumb" src="assets/vase-copper-red.webp" alt="" width="640" height="800" loading="lazy"><span class="work__title">Copper-red vase</span><span class="work__what">Turntable viewer for an online collection</span><span class="work__maker">Chelsea Keramic Art Works, c. 1885–89</span><span class="work__year">2026</span></li>
+      <li class="work__row" tabindex="0" data-peek="1"><img class="work__thumb" src="assets/vase-double-gourd.webp" alt="" width="640" height="800" loading="lazy"><span class="work__title">Double-gourd vase</span><span class="work__what">Glaze study for a touring exhibition</span><span class="work__maker">Chelsea Keramic Art Works, c. 1885–89</span><span class="work__year">2026</span></li>
+      <li class="work__row" tabindex="0" data-peek="2"><img class="work__thumb" src="assets/jar-black-ribbed.webp" alt="" width="640" height="800" loading="lazy"><span class="work__title">Black ribbed jar</span><span class="work__what">Handling table: lift it, turn it, read the ribs</span><span class="work__maker">Terracotta, Greek, undated</span><span class="work__year">2025</span></li>
+      <li class="work__row" tabindex="0" data-peek="3"><img class="work__thumb" src="assets/beaker-silver.webp" alt="" width="640" height="800" loading="lazy"><span class="work__title">Silver beaker</span><span class="work__what">Tarnish map for a conservation report</span><span class="work__maker">Anatolia, c. 2300–2000 BCE</span><span class="work__year">2025</span></li>
+    </ol>
+    <p class="work__note">Photographs: The Metropolitan Museum of Art, Open Access. The objects in the page are our real-time models of them.</p>
+    <figure class="work__peek" id="work-peek" aria-hidden="true">
+      <img src="assets/vase-copper-red.webp" alt="" width="640" height="800" loading="lazy">
+      <img src="assets/vase-double-gourd.webp" alt="" width="640" height="800" loading="lazy">
+      <img src="assets/jar-black-ribbed.webp" alt="" width="640" height="800" loading="lazy">
+      <img src="assets/beaker-silver.webp" alt="" width="640" height="800" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="method" id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How we work</h2>
+    <div>
+      <p>We start with the curator’s photograph and a pair of callipers, and stop when the model and the object can sit side by side under the same light.</p>
+      <p>Two people, one turntable, a small render farm.</p>
+    </div>
+    <figure class="draw" id="draw" aria-labelledby="draw-cap">
+      <div class="draw__plate"><svg viewBox="0 0 1000 820" aria-hidden="true" focusable="false"></svg></div>
+      <p class="draw__note" data-at="traced"><b>Traced</b>The outline, from the museum’s own photograph.</p>
+      <p class="draw__note" data-at="measured"><b>Measured</b>Wall, foot and lip, with callipers on the real thing.</p>
+      <p class="draw__note" data-at="matched"><b>Matched</b>The glaze, under one light, model beside object.</p>
+      <figcaption class="draw__cap" id="draw-cap">Double-gourd vase, drawn from our model. Left half in section. Sizes in hundredths of its height.</figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer class="close h3d-band" id="contact">
+  <canvas class="close__stage" id="close-stage" aria-hidden="true"></canvas>
+  <p class="close__ask">A collection that can’t travel? Send us one object and a deadline.</p>
+  <a class="close__mail" href="mailto:hello&#64;vossenade.studio">hello&#64;vossenade.studio</a>
+  <div class="close__foot">
+    <p>Vossen &amp; Ade, Keilestraat 9, Rotterdam</p>
+    <p>Objects modelled from The Met Open Access photographs (public domain)</p>
+    <p><a href="#top">Back to top</a></p>
+  </div>
+</footer>
+
+<script type="module">
+// Profiles: radius and height as fractions of the object's height, from the foot (y 0) to the lip (y 1).
+// The first three were traced from the museum photographs; the last two were measured by hand.
+const PROFILE = {
+  globe: [[0.21,0],[0.235,0.012],[0.25,0.04],[0.3,0.12],[0.37,0.23],[0.43,0.35],[0.465,0.46],[0.47,0.54],[0.445,0.65],[0.38,0.735],[0.3,0.79],[0.268,0.83],[0.26,0.9],[0.255,0.97],[0.25,1]],
+  gourd: [[0.1,0],[0.15,0.04],[0.2,0.12],[0.222,0.26],[0.205,0.35],[0.16,0.415],[0.148,0.445],[0.156,0.49],[0.14,0.56],[0.1,0.63],[0.082,0.7],[0.078,0.85],[0.08,1]],
+  jar: [[0.16,0],[0.2,0.08],[0.235,0.22],[0.258,0.4],[0.252,0.55],[0.215,0.7],[0.16,0.84],[0.15,0.92],[0.172,1]],
+  beaker: [[0.22,0],[0.3,0.04],[0.39,0.2],[0.42,0.4],[0.41,0.6],[0.46,0.8],[0.58,0.97],[0.6,1]],
+};
+// Materials, matched to the photographs: two copper reds kept apart (deep oxblood vs a rosier, bloomed raspberry),
+// smoked burnished clay with firing clouds, old silver with corrosion.
+const MAT = {
+  // copper-red vase: deep oxblood body, maroon neck, a faint lustre low on the body; glaze slightly satin under the coat
+  globe: { kind: 'glaze', seed: 3, runs: 26, mottle: 0.35, rings: 3, iridescence: 0.45, iriMin: 240, iriMax: 520, gloss: 0.2, coatRoughness: 0.07,
+    bands: [[0, '#3a2422'], [0.05, '#40201f'], [0.07, '#4e0f18'], [0.25, '#64121e'], [0.42, '#741825'], [0.56, '#6a1622'], [0.61, '#4e111a'], [0.65, '#2e1014'], [0.8, '#271012'], [0.85, '#1c0c0e'], [1, '#140a0b']] },
+  // double gourd: a lighter, rosier raspberry with pale mottled veining (peach-bloom side of copper red)
+  gourd: { kind: 'glaze', seed: 8, runs: 40, mottle: 0.5, rings: 2, bloom: 420, bloomColor: 'rgba(222,118,138,0.26)', crackle: 160, crackleColor: 'rgba(240,170,180,0.07)', speckle: 1600, thin: 'rgba(255,190,200,0.2)', pool: 'rgba(60,0,14,0.2)', gloss: 0.16, coatRoughness: 0.06,
+    bands: [[0, '#2a1012'], [0.05, '#4a0f18'], [0.08, '#841c30'], [0.3, '#9c2539'], [0.6, '#a0293d'], [0.78, '#94273a'], [0.83, '#5a1420'], [1, '#22090c']] },
+  // black ribbed jar: smoked, burnished terracotta: grey-black with firing clouds, sheen only where burnished
+  jar: { kind: 'matte', seed: 21, color: '#32332f', dark: '#121311', light: '#868780', lip: 'rgba(150,146,138,0.6)', roughness: 0.62, roughVar: 0.7, clouds: 46, burnish: 160, rings: 24, grain: 0.7, sheen: 0.35, sheenRoughness: 0.7, sheenColor: '#8c8a84' },
+  // silver beaker: bright satin silver, corrosion islands and pits heavier toward the foot
+  beaker: { kind: 'metal', seed: 12, base: '#ebe8e1', tarnish: '#57504a', patches: 50, clusters: 22, patchK: [0.14, 0.26], patchEdge: 0.4, patchSize: [2, 6], foot: 1.6, flecks: 380, size: 512, metalness: 1, rough: '#4c4c4c', hammer: 0.24 },
+};
+const LABEL = {
+  globe: ['Copper-red vase', 'Stoneware, c. 1885–89'],
+  gourd: ['Double-gourd vase', 'Stoneware, copper-red glaze'],
+  jar: ['Black ribbed jar', 'Terracotta, H. 14 cm'],
+  beaker: ['Silver beaker', 'Anatolia, c. 2300–2000 BCE'],
+};
+
+function start(H) {
+  const { createObjectStage, vessel, profileFrom } = H;
+  const geo = {
+    globe: () => vessel(profileFrom(PROFILE.globe, 64), { thickness: 0.02, depth: 0.32, foot: 0.86 }),
+    gourd: () => vessel(profileFrom(PROFILE.gourd, 72), { thickness: 0.014, depth: 0.25, foot: 0.84 }),
+    jar: () => vessel(profileFrom(PROFILE.jar, 72), { thickness: 0.02, depth: 0.3, foot: 0.9, ribs: { from: 0.1, to: 0.8, count: 7, amp: 0.016 } }),
+    beaker: () => vessel(profileFrom(PROFILE.beaker, 48), { thickness: 0.016, depth: 0.85, foot: 0.8, lipRound: 0.4 }),
+  };
+  const keys = ['globe', 'gourd', 'jar', 'beaker'];
+  const CLOSE_SPAN = { globe: 1.1101, gourd: 1.0618, jar: 1.089, beaker: 1.3152 }; // poster side ÷ object size (upright renders)
+  // posters: the same models pre-rendered at their hero angle, so the opening flies before three.js loads.
+  // Both themes use one dark studio (a pale page panel reflects as a soft white rim; a dark one keeps edges crisp).
+  const darkStudio = { ground: 0.1, walls: 0.14 };
+  // turn: the same render pitched −50…+50° in 10° steps (11 tiles, 4 columns), shown while an object tumbles
+  const TURN = { frames: 11, cols: 4, step: 10 };
+  const POSTER = {
+    globe: { src: 'assets/poster-globe.webp', span: 1.2428, turn: { src: 'assets/turn-globe.webp', ...TURN } },
+    gourd: { src: 'assets/poster-gourd.webp', span: 1.1403, turn: { src: 'assets/turn-gourd.webp', ...TURN } },
+    jar: { src: 'assets/poster-jar.webp', span: 1.1765, turn: { src: 'assets/turn-jar.webp', ...TURN } },
+    beaker: { src: 'assets/poster-beaker.webp', span: 1.6109, turn: { src: 'assets/turn-beaker.webp', ...TURN } },
+  };
+  const objects = keys.map((k) => ({ build: geo[k], material: MAT[k], label: k, poster: POSTER[k] }));
+
+  // Hero: the objects weave around the name — the two reds kept apart on a diagonal (gourd top middle, copper-red
+  // vase bottom right), the black jar top right, the beaker in the pocket left of
+  // line two; nothing sits on a letter. On the phone all four float, small, between copy and name.
+  // The pocket is measured from the name itself (offsets ignore the rise transform), so the beaker fits at any width.
+  const nameEl = document.querySelector('.h3d__name'), line2 = nameEl.children[1];
+  const pocket = () => {
+    const fs = parseFloat(getComputedStyle(nameEl).fontSize), left = nameEl.offsetLeft, step = parseFloat(getComputedStyle(line2).paddingLeft);
+    const top = nameEl.offsetTop + line2.offsetTop + fs * 0.05, bottom = nameEl.offsetTop + nameEl.offsetHeight - fs * 0.04;
+    return { left, right: left + step - fs * 0.06, top, bottom };
+  };
+  const heroLayout = (w, h) => {
+    const phone = w < 600, s = Math.min(w / 1440, h / 860);
+    if (phone) {
+      const u = Math.min(w / 390, h / 760);
+      return [
+        { x: w * 0.67, y: h * 0.6, size: 158 * u, tilt: [0.2, -0.1], spin: 0.22 },
+        { x: w * 0.28, y: h * 0.545, size: 225 * u, tilt: [0.08, 0.22], spin: -0.18 },
+        { x: w * 0.17, y: h * 0.315, size: 108 * u, tilt: [0.14, -0.32], spin: 0.24, from: [1.3, 0.3] },
+        { x: w * 0.76, y: h * 0.37, size: 90 * u, tilt: [0.5, 0.22], spin: 0.3 },
+      ];
+    }
+    const narrow = w < 1100, P = pocket();
+    // the beaker's tilted render is ~1.2 × its height wide and ~1.25 × tall (with perspective): fit it in the pocket
+    // (its tilted render's visual centre sits up-left of its axis, hence the nudge below)
+    const bSize = Math.min(150 * s, ((P.right - P.left) * 0.68) / 1.25, ((P.bottom - P.top) * 0.8) / 1.3);
+    return [
+      { x: w * (narrow ? 0.765 : 0.745), y: h * 0.68, size: 290 * s, tilt: [0.2, -0.08], spin: 0.2 },
+      { x: w * (narrow ? 0.58 : 0.555), y: h * 0.305, size: 300 * s, tilt: [0.08, 0.22], spin: -0.16 },
+      { x: w * 0.865, y: h * 0.3, size: 245 * s, tilt: [0.14, -0.32], spin: 0.24 },
+      { x: (P.left + P.right) / 2 + bSize * 0.08, y: (P.top + P.bottom) / 2 + bSize * 0.06, size: bSize, tilt: [0.5, 0.22], spin: 0.3, from: [-0.2, 1.25] },
+    ];
+  };
+  // desktop: in from off-frame top right (the beaker from below left, so nothing crosses the name); phone: from the right edge, below the headline
+  const heroFrom = (w, h) => (w < 600 ? [1.3, 0.55] : [1.18, -0.28]);
+
+  const cap = document.getElementById('hero-caption');
+  const capB = cap.querySelector('b'), capS = cap.querySelector('span');
+  const HALF = { globe: 0.47, gourd: 0.23, jar: 0.27, beaker: 0.58 }; // widest radius ÷ height
+  const SIDE = { globe: 'left', gourd: 'right', jar: 'left', beaker: 'right' };
+  let capKey = null, heroW = 0; // set by the observer; reading innerWidth here would force a layout mid-opening
+  new ResizeObserver((e) => { heroW = e[0].contentRect.width; }).observe(document.getElementById('hero'));
+  createObjectStage(document.getElementById('hero-stage'), {
+    objects, layout: heroLayout, scroll: true, studio: darkStudio, arriveFrom: heroFrom, posterDelay: 400, posterStagger: 300,
+    onHover(h) {
+      if (!h) { cap.classList.remove('is-on'); capKey = null; return; }
+      if (capKey !== h.label) { capKey = h.label; capB.textContent = LABEL[h.label][0]; capS.textContent = LABEL[h.label][1]; cap.classList.add('is-on'); }
+      // each object names itself on its free side (its own half-width + a gap), flipping only if that side is off screen
+      const half = HALF[h.label] * 2 * h.r + 14, cw = cap.offsetWidth || 200;
+      let right = SIDE[h.label] === 'right';
+      if (right && h.x + half + cw > (heroW || 1e4) - 12) right = false; else if (!right && h.x - half - cw < 12) right = true;
+      cap.style.transform = `translate3d(${Math.round(right ? h.x + half : h.x - half - cw)}px, ${Math.round(h.y - 22)}px, 0)`;
+      cap.style.textAlign = right ? 'left' : 'right';
+    },
+  });
+
+  // Closing band: the same objects drop back in and stand upright on one shelf line, like a vitrine,
+  // spaced so none touches and all inside the frame. They have their own upright posters.
+  const POSTER_CLOSE = {
+    globe: { src: 'assets/poster-globe-close.webp', span: CLOSE_SPAN.globe },
+    gourd: { src: 'assets/poster-gourd-close.webp', span: CLOSE_SPAN.gourd },
+    jar: { src: 'assets/poster-jar-close.webp', span: CLOSE_SPAN.jar },
+    beaker: { src: 'assets/poster-beaker-close.webp', span: CLOSE_SPAN.beaker },
+  };
+  const closeObjects = keys.map((k) => ({ build: geo[k], material: MAT[k], label: k, poster: POSTER_CLOSE[k] }));
+  const UP = { globe: [0.16, 0], gourd: [0.12, 0.04], jar: [0.16, -0.05], beaker: [0.3, 0.04] };
+  const FOOT = { globe: 0.03, gourd: 0.015, jar: 0.01, beaker: 0.04 }; // lifts each render's foot onto the line
+  const FOOTW = { globe: 1.05, gourd: 0.6, jar: 0.8, beaker: 0.95 };   // contact shadow width ÷ half-height
+  // `ground` gives each object a contact shadow on the shelf line; the band draws the shelf at the same height
+  const closeEl = document.getElementById('contact');
+  const closeLayout = (w, h) => {
+    const phone = w < 600;
+    const at = (k, x, shelf, size) => ({ x, y: shelf - size * (0.5 + FOOT[k]), size, tilt: UP[k], spin: 0.12, ground: shelf, footWidth: FOOTW[k] });
+    const shelfAt = (shelf) => { closeEl.style.setProperty('--shelf-y', `${Math.round(shelf)}px`); };
+    if (phone) {
+      // the same four objects as the phone hero, smaller
+      const s = Math.min(w / 390, 1), shelf = h * 0.42;
+      shelfAt(shelf);
+      return [at('globe', w * 0.595, shelf, 106 * s), at('gourd', w * 0.135, shelf, 148 * s), at('jar', w * 0.35, shelf, 100 * s), at('beaker', w * 0.85, shelf, 64 * s)];
+    }
+    const s = Math.min(w / 1440, h / 800), shelf = h * 0.52;
+    shelfAt(shelf);
+    return [at('globe', w * 0.7, shelf, 262 * s), at('gourd', w * 0.535, shelf, 320 * s), at('jar', w * 0.405, shelf, 222 * s), at('beaker', w * 0.875, shelf, 160 * s)];
+  };
+  createObjectStage(document.getElementById('close-stage'), {
+    objects: closeObjects, layout: closeLayout, studio: darkStudio, posterLoading: 'lazy', drift: 0, arriveFrom: [0.5, -0.7], arriveStagger: 140, posterDelay: 150, posterStagger: 160, startAt: 0.45,
+    shadow: { darkness: 0.75, opacity: 1 }, envIntensity: 1.05,
+  });
+}
+// How we work: the double-gourd drawn as a potter's section from the same profile the model is turned from.
+// Left half cut (hatched wall), right half the outside with its turning lines; sizes in hundredths of the height.
+const draw = document.getElementById('draw'), svg = draw.querySelector('svg'), plate = draw.querySelector('.draw__plate');
+const NS = 'http://www.w3.org/2000/svg';
+function smooth(pts) { // Catmull-Rom through the traced points → one cubic path
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function buildDrawing() {
+  const phone = innerWidth < 900, W = 1000, H = phone ? 1000 : 820; // narrow: numbered callouts + legend
+  const vh = phone ? 720 : 640, base = phone ? 850 : 700, cx = phone ? 470 : 500, T = 0.016, B = 0.03; // wall and base, in heights
+  const prof = PROFILE.gourd, rAt = (y) => { for (let i = 1; i < prof.length; i++) if (prof[i][1] >= y) { const [r0, y0] = prof[i - 1], [r1, y1] = prof[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return prof[prof.length - 1][0]; };
+  const X = (r, side) => cx + side * r * vh, Y = (y) => base - y * vh;
+  const out = (side) => prof.map(([r, y]) => [X(r, side), Y(y)]);
+  const inner = prof.filter(([, y]) => y >= B).map(([r, y]) => [X(Math.max(0.004, r - T), -1), Y(y)]);
+  const maxR = Math.max(...prof.map((p) => p[0])), yMax = prof.find((p) => p[0] === maxR)[1], top = prof[prof.length - 1], foot = prof[0];
+  const dimX = X(maxR, 1) + 64;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const cut = `${smooth(out(-1))}L${X(top[0] - T, -1).toFixed(1)} ${Y(1).toFixed(1)}${smooth(inner.reverse()).replace(/^M/, 'L')}L${cx} ${Y(B)}L${cx} ${Y(0)}Z`;
+  const tick = (x, y, dx, dy) => `M${x - dx} ${y - dy}L${x + dx} ${y + dy}`;
+  const yM = Y(yMax), xL = X(maxR, -1), xR = X(maxR, 1), yD = base + 62;
+  svg.innerHTML = `<defs><pattern id="draw-hatch" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="11"/></pattern></defs>
+    <path class="ln ln--axis" d="M${cx} ${Y(1) - 34}L${cx} ${base + 30}"/>
+    <path class="cut" d="${cut}"/>
+    <path class="ln" pathLength="1" style="--d:0s" d="${smooth(out(1))}"/>
+    <path class="ln" pathLength="1" style="--d:0s" d="${smooth(out(-1))}"/>
+    <path class="ln" pathLength="1" style="--d:0.35s" d="M${cx} ${Y(B)}${smooth(prof.filter(([, y]) => y >= B).map(([r, y]) => [X(Math.max(0.004, r - T), -1), Y(y)])).replace(/^M/, 'L')}"/>
+    <path class="ln" pathLength="1" style="--d:0.2s" d="M${X(foot[0], -1)} ${base}L${X(foot[0], 1)} ${base}M${X(top[0], -1)} ${Y(1)}L${X(top[0], 1)} ${Y(1)}"/>
+    <path class="ln ln--thin" pathLength="1" style="--d:0.6s" d="${[yMax, 0.445, 0.63].map((y) => `M${cx} ${Y(y).toFixed(1)}L${X(rAt(y), 1).toFixed(1)} ${Y(y).toFixed(1)}`).join('')}"/>
+    <path class="ln ln--thin" pathLength="1" style="--d:0.8s" d="M${dimX} ${Y(1)}L${dimX} ${base}${tick(dimX, Y(1), 10, 0)}${tick(dimX, base, 10, 0)}M${X(top[0], 1) + 12} ${Y(1)}L${dimX + 14} ${Y(1)}M${X(foot[0], 1) + 12} ${base}L${dimX + 14} ${base}"/>
+    <path class="ln ln--thin" pathLength="1" style="--d:0.9s" d="M${xL} ${yD}L${xR} ${yD}${tick(xL, yD, 0, 10)}${tick(xR, yD, 0, 10)}M${xL} ${yM + 14}L${xL} ${yD + 14}M${xR} ${yM + 14}L${xR} ${yD + 14}"/>`;
+  plate.querySelectorAll('.draw__dim').forEach((n) => n.remove());
+  const pct = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+  const dims = [[dimX, (Y(1) + base) / 2, 'H 100', 1], [cx, yD, `Ø ${Math.round(maxR * 200)}`, 1.1], [cx, Y(1) - 34, `Ø ${Math.round(top[0] * 200)}`, 1.2]];
+  for (const [x, y, t, d] of dims) { const n = document.createElement('p'); n.className = 'draw__dim'; n.setAttribute('aria-hidden', 'true'); n.textContent = t; n.style.cssText = `${pct(x, y)};--d:${d}s`; plate.append(n); }
+  // the three notes, each with a leader to the part of the drawing it names
+  const at = {
+    traced: { px: X(rAt(0.8), 1), py: Y(0.8), side: 1, d: 0.5 },
+    measured: { px: X(rAt(0.2) - T / 2, -1), py: Y(0.2), side: -1, d: 0.7 },
+    matched: { px: X(rAt(0.3), 1), py: Y(0.3), side: 1, d: 0.9 },
+  };
+  let leaders = '';
+  [...draw.querySelectorAll('.draw__note')].forEach((n, i) => {
+    const a = at[n.dataset.at];
+    const lx = phone ? a.px + a.side * (a.side > 0 && a.px + 120 > dimX - 20 && a.px < dimX ? Math.max(120, dimX + 60 - a.px) : 120) : a.side > 0 ? Math.max(dimX + 70, a.px + 90) : X(maxR, -1) - 60;
+    leaders += `<path class="ln ln--thin" pathLength="1" style="--d:${a.d}s" d="M${a.px.toFixed(1)} ${a.py.toFixed(1)}L${lx.toFixed(1)} ${a.py.toFixed(1)}"/><circle class="dot" style="--d:${a.d}s" cx="${a.px.toFixed(1)}" cy="${a.py.toFixed(1)}" r="${phone ? 9 : 5}"/>`;
+    n.classList.toggle('is-left', a.side < 0);
+    n.querySelector('b').dataset.n = String(i + 1);
+    if (phone) { // a numbered callout on the plate, the note itself below as the legend
+      const c = document.createElement('p'); c.className = 'draw__dim'; c.setAttribute('aria-hidden', 'true'); c.textContent = String(i + 1);
+      c.style.cssText = `${pct(lx + a.side * 22, a.py)};--d:${a.d + 0.2}s`; plate.append(c);
+      n.style.cssText = `--d:${a.d + 0.2}s`;
+    } else n.style.cssText = `${pct(lx + a.side * 14, a.py)};--d:${a.d + 0.2}s`;
+  });
+  svg.insertAdjacentHTML('beforeend', leaders);
+}
+buildDrawing();
+matchMedia('(max-width: 899.98px)').addEventListener('change', buildDrawing);
+// reveal: drawn in once it is a third on screen (still under reduced motion)
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  draw.classList.add('is-armed');
+  const dio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { draw.classList.add('is-drawn'); dio.disconnect(); } }, { threshold: 0.3 });
+  dio.observe(draw);
+}
+
+if (window.Hero3DObjects) start(window.Hero3DObjects);
+else addEventListener('hero3d:ready', () => start(window.Hero3DObjects), { once: true });
+
+// Work index: the photograph follows the pointer over the rows (desktop); the other rows step back.
+const list = document.getElementById('work-list'), peek = document.getElementById('work-peek');
+const work = document.getElementById('work');
+const imgs = [...peek.querySelectorAll('img')];
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let px = 0, py = 0, tx = 0, ty = 0, raf = 0, wbox = null;
+function show(row) {
+  const i = +row.dataset.peek;
+  list.classList.add('is-peeking');
+  list.querySelectorAll('.work__row').forEach((r) => r.classList.toggle('is-active', r === row));
+  imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
+  peek.classList.add('is-on');
+}
+function hide() { list.classList.remove('is-peeking'); peek.classList.remove('is-on'); list.querySelectorAll('.is-active').forEach((r) => r.classList.remove('is-active')); }
+function tick() {
+  px += (tx - px) * (still.matches ? 1 : 0.16); py += (ty - py) * (still.matches ? 1 : 0.16);
+  peek.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${still.matches ? 0 : Math.max(-4, Math.min(4, (tx - px) * 0.03)).toFixed(2)}deg)`;
+  raf = Math.abs(tx - px) + Math.abs(ty - py) > 0.3 ? requestAnimationFrame(tick) : 0;
+}
+list.addEventListener('pointerover', (e) => { const row = e.target.closest('.work__row'); if (row && fine.matches) { wbox = work.getBoundingClientRect(); show(row); } });
+list.addEventListener('pointerleave', hide);
+list.addEventListener('pointermove', (e) => {
+  if (!fine.matches) return;
+  wbox ||= work.getBoundingClientRect();
+  const w = peek.offsetWidth, h = peek.offsetHeight;
+  tx = e.clientX - wbox.left + 28; ty = e.clientY - wbox.top - h * 0.55;
+  if (tx + w > wbox.width - 12) tx = e.clientX - wbox.left - w - 28;
+  if (!peek.classList.contains('is-on')) { px = tx; py = ty; }
+  if (!raf) raf = requestAnimationFrame(tick);
+}, { passive: true });
+addEventListener('scroll', () => { wbox = null; }, { passive: true });
+list.addEventListener('focusin', (e) => { const row = e.target.closest('.work__row'); if (row) { show(row); peek.classList.remove('is-on'); } });
+list.addEventListener('focusout', hide);
+</script>
+</body>
+</html>

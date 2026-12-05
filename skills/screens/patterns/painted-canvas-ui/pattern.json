@@ -1,0 +1,329 @@
+{
+  "name": "painted-canvas-ui",
+  "title": "Painted canvas UI",
+  "summary": "A real painting is the ground and metaphor of a product screen; a chrome-free UI sits on its sky and the painting's weather follows the product's state.",
+  "covers": [
+    "painted-canvas",
+    "opening",
+    "micro-motion"
+  ],
+  "tags": [
+    "painting",
+    "painted",
+    "illustration",
+    "art direction",
+    "finance",
+    "fintech",
+    "savings",
+    "insurance",
+    "product screen",
+    "app landing",
+    "calm",
+    "weather",
+    "rain",
+    "woodblock",
+    "ukiyo-e",
+    "two colours",
+    "metaphor",
+    "dashboard hero"
+  ],
+  "types": [
+    "product",
+    "app",
+    "landing"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Painted finance landing screen (rater's reference set)",
+      "url": ""
+    }
+  ],
+  "libraries": [],
+  "motion": "expressive",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Grow your cover before it pours.",
+      "so a broken boiler is a bad afternoon, not a bad month",
+      "£640 out for the boiler. Back where you were in four paydays.",
+      "Three months covered. Six is the goal.",
+      "This autumn in the pot",
+      "Takes four minutes. Move money out any time, no notice."
+    ],
+    "colors": [
+      "#e8dfca",
+      "#1f243e",
+      "#395e98",
+      "#8f887a",
+      "#1f2339",
+      "#f4ecd8",
+      "#232842",
+      "#444b6b",
+      "#6a7190",
+      "#3a3f5c",
+      "#7c829c",
+      "#171b30",
+      "#8c8a9c",
+      "#b4b2c2",
+      "#161a2e",
+      "#1a2038"
+    ],
+    "fonts": [
+      "Onest"
+    ],
+    "assets": [
+      "night-rain-karasaki.webp",
+      "karasaki-after-rain.webp",
+      "karasaki-water.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".pc",
+    "slots": [
+      {
+        "name": "painting",
+        "what": "one public-domain painting whose scene is the product's metaphor, with a calm open area (sky, water, wall) for the UI: .pc-canvas img",
+        "required": true,
+        "limits": "≤ 2400 px wide, sharp at 1:1; widen/heighten the open area by duplicating real rows/columns, never stretch; UI must end before the open area at 1440×900 and 1024×768"
+      },
+      {
+        "name": "after image",
+        "what": "the same painting with its weather taken out (img.pc-after), shown for the 'clear' state",
+        "required": false,
+        "limits": "same size and crop as the painting; transparent where nothing changes"
+      },
+      {
+        "name": "water tile",
+        "what": "a tileable patch cut from the painting's own ground band (.pc-fade and .pc-below background), so the page runs on in the painting",
+        "required": true,
+        "limits": "≈ 640 px square, repeats seamlessly; named in pattern.css as a literal assets/<file>"
+      },
+      {
+        "name": "header",
+        "what": ".pc-bar: brand mark and one small outlined link",
+        "required": false,
+        "limits": "the pattern draws its own header on the painting; drop the page's header over the stage or remove this one"
+      },
+      {
+        "name": "headline + sub",
+        "what": ".pc-title (2 lines) and .pc-sub (≤ 2 lines)",
+        "required": true,
+        "limits": "headline ≤ ~26 characters per line at 30rem; sub ≤ 110 characters"
+      },
+      {
+        "name": "figures",
+        "what": "3 figures in one row (dt label + dd value; data-key/data-value/data-format to tween)",
+        "required": true,
+        "limits": "labels ≤ 12 characters so they stay on one line at 390; values ≤ 9 characters"
+      },
+      {
+        "name": "chart",
+        "what": "one segmented chart: .pc-cells with one .pc-cell > .pc-fill per unit of the goal (--p-cells), ticks, a note line",
+        "required": true,
+        "limits": "4–8 cells; note ≤ 1 line at 30rem"
+      },
+      {
+        "name": "states",
+        "what": "2–4 .pc-state tabs, each with data-saved, data-note, data-light (rain|storm|clear), data-weather",
+        "required": true,
+        "limits": "tab labels ≤ 22 characters; all tabs on one line at 390"
+      },
+      {
+        "name": "below: plate + ledger",
+        "what": ".pc-below on the water: a detail crop of the painting (.pc-plate, --p-plate-x/y in asset px) with a two-line label, and 3–6 ledger rows (.pc-row is-topup|is-dip) whose hover sets the section's weather",
+        "required": false,
+        "limits": "plate never above 1:1 device px (--p-plate-scale .8 wide / .5 phone)"
+      },
+      {
+        "name": "close",
+        "what": ".pc-close: one big line, a small line, a CTA; .pc-credit for the painting",
+        "required": true,
+        "limits": "credit names the painting, artist, source and licence"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-font",
+        "role": "the one UI face",
+        "default": "\"Onest\", ui-sans-serif, sans-serif"
+      },
+      {
+        "name": "--p-paper",
+        "role": "the painting's light colour: type on dark, chart stripes, CTA fill",
+        "default": "#e8dfca"
+      },
+      {
+        "name": "--p-ink",
+        "role": "the painting's dark colour: type on light, CTA text",
+        "default": "#1f243e"
+      },
+      {
+        "name": "--p-deep",
+        "role": "root background, the colour the painting fades into",
+        "default": "#1f243e light / #171b30 dark"
+      },
+      {
+        "name": "--p-accent",
+        "role": "one supporting tone from the painting",
+        "default": "#395e98"
+      },
+      {
+        "name": "--p-sky-ink",
+        "role": "type colour over the painting's open area (paper in dark and in the storm)",
+        "default": "var(--p-ink)"
+      },
+      {
+        "name": "--p-sky-soft",
+        "role": "secondary type over the open area",
+        "default": "rgba(31,36,62,.86)"
+      },
+      {
+        "name": "--p-veil",
+        "role": "wash that quiets the print behind the UI block and under the header link",
+        "default": "rgba(232,223,202,.74) light / rgba(22,26,46,.62) dark"
+      },
+      {
+        "name": "--p-water",
+        "role": "the print's flat deep water under the tile",
+        "default": "#1f2339"
+      },
+      {
+        "name": "--p-rain-quiet",
+        "role": "axis + fraction where the UI sits; pattern.js dims streaks there",
+        "default": "x .42"
+      },
+      {
+        "name": "--p-night",
+        "role": "dark-theme multiply grade over the painting",
+        "default": "transparent / #8c8a9c dark"
+      },
+      {
+        "name": "--p-night-water",
+        "role": "dark-theme grade over the water tile",
+        "default": "transparent / #b4b2c2 dark"
+      },
+      {
+        "name": "--p-focus",
+        "role": "object-position of the painting on wide screens (open area left, subject right)",
+        "default": "0% 40%"
+      },
+      {
+        "name": "--p-focus-phone",
+        "role": "object-position on the phone (subject centred)",
+        "default": "74% 0%"
+      },
+      {
+        "name": "--p-crop-top",
+        "role": "trims a dark band at the painting's top",
+        "default": "8%"
+      },
+      {
+        "name": "--p-ui-width",
+        "role": "width of the UI block",
+        "default": "30rem"
+      },
+      {
+        "name": "--p-phone-picture",
+        "role": "height of the painting on the phone before it fades into the water",
+        "default": "54svh (min 380px)"
+      },
+      {
+        "name": "--p-parallax",
+        "role": "painting drift factor while scrolling (read by pattern.js; phone sets 0)",
+        "default": "init option parallax .18"
+      },
+      {
+        "name": "--p-cells",
+        "role": "number of chart cells",
+        "default": "6"
+      },
+      {
+        "name": "--p-plate-x",
+        "role": "asset x (px) at the plate's centre",
+        "default": "1600px"
+      },
+      {
+        "name": "--p-plate-y",
+        "role": "asset y (px) at the plate's centre",
+        "default": "1110px (1020px phone)"
+      },
+      {
+        "name": "--p-plate-scale",
+        "role": "plate zoom, never above 1:1 device px",
+        "default": ".8 (.5 phone)"
+      },
+      {
+        "name": "--p-plate-ratio",
+        "role": "plate aspect",
+        "default": "4 / 3 (1 / 1 phone)"
+      },
+      {
+        "name": "--p-ease-in",
+        "role": "easing of arrivals (CTA arrow)",
+        "default": "cubic-bezier(.22,1,.36,1)"
+      },
+      {
+        "name": "--p-ease-move",
+        "role": "easing of state changes (overlays, chart, header colour)",
+        "default": "cubic-bezier(.65,0,.35,1)"
+      }
+    ],
+    "perBrand": [
+      "the painting and the two images made from it (after image, water tile): never Hiroshige's Night Rain at Karasaki",
+      "the weather: rain only if the scene has rain (otherwise drift clouds, move water, change light), with states that match the product",
+      "all copy: brand, headline, figures, states, notes, ledger, close",
+      "the UI face (not Onest)",
+      "the two-colour palette sampled from the painting (not #e8dfca / #1f243e / #395e98)"
+    ],
+    "motion": {
+      "allowed": [
+        "opening on first visibility: painting scale 1.06→1 over 2.8 s, UI lines rise 520 ms 70 ms apart, chart fills",
+        "rain: one 2D canvas per .pc-rain box in a rAF loop, only while the box is on screen",
+        "state change: figures tween 600 ms, chart clip-path 700 ms, overlays 600 ms, lightning flash 520 ms on storm",
+        "ledger hover/focus changes the below section's weather",
+        "scroll parallax: the painting drifts at 0.18× from the stage's top (off on the phone)"
+      ],
+      "reduced": "no rain, flash, push-in or parallax; states switch instantly to their final values; overlays and the washed sky still change without transitions",
+      "owns": [
+        "the first screen: the stage is a full-height hero (100svh, 600–1100 px) with its own header",
+        "arrow keys inside its tablist",
+        "pointer/focus on ledger rows (weather of the below section)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 500,
+      "longTaskMs": 146,
+      "droppedPct": 40,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle, 1440×900, software GL, machine load 6–8 (noisy): opening 21–76 % dropped (median ~40), worst frame 67–167 ms, longest task 51–146 ms; scroll 23–50 % dropped, worst 83–200 ms. A variant with no rain and one with no blend overlays measured the same within noise, so the cost is not the rain loop; expect far less on a GPU laptop. Keep one rain box per screen, drops ≤ 180, rainRes 1."
+    },
+    "globals": {
+      "css": [],
+      "scroll": "native",
+      "js": [
+        "window.initPaintedCanvas(root, options) returns { select(i), destroy() } (also stored as root.__pc; a second init returns it)",
+        "window scroll listener (passive, rAF-throttled parallax; reads scrollY only) and window resize listener (reads --p-parallax / --p-rain-quiet and the stage's top)",
+        "document visibilitychange and a prefers-reduced-motion change listener",
+        "IntersectionObserver on the stage and rain boxes; ResizeObservers on the stage, root and rain boxes",
+        "the rain loop reads window.scrollY once a frame; text under rain boxes is measured on resize/state/fonts (Range rects), never in the loop",
+        "destroy() removes all of the above and the added canvases"
+      ]
+    },
+    "layout": {
+      "firstScreen": true,
+      "pinVh": 0,
+      "signature": true,
+      "z": [
+        0,
+        6
+      ],
+      "productUi": false
+    }
+  }
+}

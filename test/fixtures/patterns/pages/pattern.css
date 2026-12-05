@@ -1,0 +1,4 @@
+:root { --p-font: "Familjen Grotesk", sans-serif; --p-ground: #f2e6d0; --p-ink: #0b2230; --p-accent: #125a78; }
+html[data-theme="dark"] { --p-ground: #0b2230; --p-ink: #f2e6d0; }
+body { font-family: var(--p-font); background: var(--p-ground); color: var(--p-ink); }
+@media (prefers-reduced-motion: reduce) { .tide { transition: none; } }

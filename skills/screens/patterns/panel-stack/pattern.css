@@ -1,0 +1,212 @@
+/* panel-stack · full-viewport sheets that slide up over the last one on a shared hairline grid.
+   Knobs: every --p-* custom property below. Structure:
+   .ps > .ps-panel.ps-panel--a|--b > .ps-sheet > (.ps-lines, content, .ps-shade)
+   Layout inside a sheet: .ps-row (the grid) > .ps-cell children placed with grid-column; .ps-pin hugs a grid line. */
+
+.ps, .ps-host {
+  /* grid */
+  --p-cols: 4;
+  --p-margin: 24px;            /* outer margin = first and last grid line */
+  --p-pad: 12px;               /* content inset from a grid line */
+  --p-line-w: 1px;
+  /* handover */
+  --p-recede-scale: 1;         /* covered sheet shrinks to this (1 keeps its grid on the page grid; below .97 the lines double up) */
+  --p-recede-lift: 0.06;       /* …and rises by this share of the viewport */
+  --p-recede-shade: 0.62;      /* …and darkens to this opacity of --p-shade */
+  --p-tab-h: 30px;             /* the empty band on top of every sheet; an arriving sheet's tab stands this far proud */
+  --p-radius: 8px;             /* corners of the tab and of an arriving sheet (drawn in its clip, px) */
+  --p-drift: 0.1;              /* photo travel inside its frame, share of the frame height */
+  --p-slate-h: 56px;           /* the strip each sheet carries under its band: name, place, one action */
+  /* --p-settle (per frame, default 0): a photo that fills its sheet arrives this much larger and settles to 1 as the sheet lands */
+  --p-shade: #000;
+  /* type */
+  --p-font: "Schibsted Grotesk", system-ui, sans-serif;
+  --p-display-size: clamp(58px, 11.6vw, 216px);
+  --p-title-size: clamp(52px, 8.2vw, 150px);
+  --p-name-step: .36em;          /* extra drop of the name's second line */
+  /* colour (set per theme in the page) */
+  --p-a-bg: #d4a72c; --p-a-ink: #16130c; --p-a-display: #16130c; --p-a-tone: #7a2a12; --p-a-line: rgba(22, 19, 12, .28);
+  --p-b-bg: #141210; --p-b-ink: #efe6d8; --p-b-display: #efe6d8; --p-b-tone: #e2b43c; --p-b-line: rgba(239, 230, 216, .16);
+  --p-ground: var(--p-b-bg);   /* what shows above the first sheet while it is dealt in: set it to the page colour */
+  position: relative;
+  font-family: var(--p-font);
+}
+@media (max-width: 1100px) { .ps, .ps-host { --p-margin: 20px; } }
+@media (max-width: 700px)  { .ps, .ps-host { --p-cols: 2; --p-margin: 14px; --p-pad: 10px; --p-tab-h: 28px; } }
+
+.ps-panel {
+  position: sticky;            /* top is set by pattern.js: min(0, viewport − panel height) */
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  isolation: isolate;
+}
+.ps-sheet {
+  position: relative;
+  min-height: inherit;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  transform-origin: 50% 50%;
+  /* no border-radius here: the arriving sheet's rounded top corners are drawn into its clip by pattern.js,
+     so a covered, transformed sheet stays a plain rectangle the compositor moves cheaply */
+}
+/* no standing will-change: translate3d promotes a sheet only while it moves; standing layers on every sheet,
+   frame and shade overloaded the compositor (click-scroll dropped 20+ frames, 8 without) */
+.ps-panel--a { --bg: var(--p-a-bg); --ink: var(--p-a-ink); --display: var(--p-a-display); --tone: var(--p-a-tone); --line: var(--p-a-line); }
+.ps-panel--b { --bg: var(--p-b-bg); --ink: var(--p-b-ink); --display: var(--p-b-display); --tone: var(--p-b-tone); --line: var(--p-b-line); }
+
+/* the hairline grid: column rules through the band and the slate only, at the same x in every sheet, so the columns
+   read as one rail across the stack and the tab visibly takes one column. They stop above the content: rules through
+   headlines and copy read as noise, and masking them around text breaks them into stubs. */
+.ps-lines {
+  position: absolute;
+  inset: 0 var(--p-margin) auto;
+  height: calc(var(--p-tab-h) + var(--p-slate-h));
+  pointer-events: none;
+  z-index: 0;
+  background-image: linear-gradient(to right, var(--line) var(--p-line-w), transparent var(--p-line-w));
+  background-size: calc(100% / var(--p-cols)) 100%;
+  background-repeat: repeat-x;
+  border-right: var(--p-line-w) solid var(--line);
+  transform-origin: 50% 0;
+}
+.ps-shade {
+  position: absolute; inset: 0; z-index: 5;
+  background: var(--p-shade);
+  opacity: 0;
+  pointer-events: none;
+}
+.ps-sheet > :not(.ps-lines):not(.ps-shade) { position: relative; z-index: 1; }
+
+/* the band and its tab: the chapter label sits in column (i mod cols) + 1, which pattern.js writes as --p-tab-col */
+.ps-tabs { height: var(--p-tab-h); align-items: end; }
+.ps-tab { grid-column: var(--p-tab-col, 1); padding-bottom: 2px; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: .01em; white-space: nowrap; display: flex; gap: .8em; }
+.ps-tab b { font-weight: inherit; opacity: .6; font-variant-numeric: tabular-nums; }
+/* the slate: every sheet carries its own label strip (name, chapter, action) at its top, so nothing floats over the
+   stack and no text ever slides under a fixed header; the strip arrives and recedes with its sheet */
+.ps-slate { height: var(--p-slate-h); align-items: center; }
+.ps-slate > * { justify-self: start; }
+.ps-slate > .ps-slate-end { justify-self: end; grid-column: -2 / -1; }
+/* a text block that crosses a grid line masks it, so hairlines never run through copy */
+.ps-mask { background: var(--bg); }
+/* a photo that is the whole sheet: it sits under the grid lines and drifts like any frame */
+.ps-sheet > .ps-frame.ps-bleed { position: absolute; inset: 0; z-index: 0; border-radius: 0; }
+.ps-sheet > .ps-frame.ps-bleed ~ .ps-lines { z-index: 0; }
+
+/* layout on the grid */
+.ps-row {
+  display: grid;
+  grid-template-columns: repeat(var(--p-cols), minmax(0, 1fr));
+  margin-inline: var(--p-margin);
+}
+.ps-cell { padding-inline: var(--p-pad); min-width: 0; }
+.ps-pin { padding-inline: 0; }           /* hugs the grid line on its left */
+
+/* small label on a grid line: plain text, no box (boxes on every label read as template chrome) */
+.ps-tag {
+  display: inline-flex; align-items: baseline; gap: .6em;
+  font-size: 12px; line-height: 1.2; font-weight: 500; letter-spacing: .01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* big type broken across the grid */
+.ps-display {
+  font-size: var(--p-display-size);
+  line-height: .84;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  margin-block: 0;
+}
+.ps-title {
+  font-size: var(--p-title-size);
+  line-height: .9;
+  font-weight: 700;
+  letter-spacing: -.04em;
+  margin: 0;
+}
+/* two-line title in one element: "Salt<br>and sand". Line 1 sits on a grid line, line 2 hangs one column in
+   (hanging indent), and ::first-line takes the display colour while the rest takes the tone. */
+.ps-title {
+  --p-indent: calc(100cqw / var(--p-cols));
+  padding-left: calc(var(--p-pad) + var(--p-indent));
+  text-indent: calc(-1 * var(--p-indent));
+  color: var(--tone);
+}
+.ps-title::first-line { color: var(--display); }
+.ps-row { container-type: inline-size; }
+@media (max-width: 700px) { .ps-title { --p-indent: 26cqw; } }
+/* the name: line 2 steps down far enough that the lines' glyph boxes never touch */
+.ps-display .ps-line + .ps-line { margin-top: var(--p-name-step); }
+.ps-line { display: block; overflow: hidden; padding-bottom: .02em; }
+.ps-line > span { display: block; }
+
+/* photos that move inside their frames */
+.ps-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--bg));
+  container-type: size;
+}
+.ps-frame > img, .ps-frame .ps-drift {
+  position: absolute; left: 0; width: 100%;
+  top: calc(var(--p-drift) * -100%);
+  height: calc(100% + var(--p-drift) * 200%);
+  object-fit: cover;
+}
+.ps-frame .ps-drift > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* optional slow push-in on the opening photo: .ps-frame > .ps-drift > img.ps-push (scroll drift and push stack) */
+.ps-push { transform-origin: var(--p-push-origin, 50% 60%); }
+/* captions sit under the frame on the grid line, two short lines, no box */
+.ps-cap { display: grid; gap: 2px; padding-top: 9px; font-size: 12px; line-height: 1.3; }
+.ps-cap b { font-weight: 600; }
+.ps-cap span { opacity: .72; }
+
+/* opening (pattern.js adds .ps-go on the root once the page has a size): the first sheet is dealt in like every later one.
+   It rises from below over --p-ground with its chapter tab standing proud (two ground-coloured pieces cover the band
+   outside the tab, with the tab's rounded corners cut in), and the band closes flat as it lands (the pieces shrink to
+   the top). Transforms only; the sheet's animation does not fill forwards, so the recede can transform it later. */
+@keyframes ps-deal { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ps-flat { from { transform: none; } to { transform: scaleY(0); } }
+.ps-js .ps-opening > .ps-panel:first-child > .ps-sheet { animation: ps-deal 1050ms cubic-bezier(.2, .9, .3, 1) backwards paused; }
+.ps-js .ps-opening > .ps-panel:first-child .ps-tabs::before,
+.ps-js .ps-opening > .ps-panel:first-child .ps-tabs::after {
+  content: ""; position: absolute; top: 0; height: 100%; z-index: 2; pointer-events: none; transform-origin: 50% 0;
+  animation: ps-flat 360ms cubic-bezier(.65, 0, .35, 1) 700ms both paused;
+}
+.ps-js .ps-opening > .ps-panel:first-child .ps-tabs::before {
+  left: calc(-1 * var(--p-margin)); width: calc(var(--p-margin) + var(--p-radius));
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--p-radius) - .5px), var(--p-ground) var(--p-radius)) 100% 0 / var(--p-radius) var(--p-radius) no-repeat,
+              linear-gradient(var(--p-ground), var(--p-ground)) 0 0 / var(--p-margin) 100% no-repeat;
+}
+.ps-js .ps-opening > .ps-panel:first-child .ps-tabs::after {
+  left: calc(100% / var(--p-cols) - var(--p-radius)); right: calc(-1 * var(--p-margin));
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--p-radius) - .5px), var(--p-ground) var(--p-radius)) 0 0 / var(--p-radius) var(--p-radius) no-repeat,
+              linear-gradient(var(--p-ground), var(--p-ground)) var(--p-radius) 0 / 100% 100% no-repeat;
+}
+.ps-js .ps-opening:not(.ps-dealt) > .ps-panel:not(:first-child) { visibility: hidden; }
+.ps-opening.ps-go > .ps-panel:first-child > .ps-sheet, .ps-opening.ps-go > .ps-panel:first-child .ps-tabs::before, .ps-opening.ps-go > .ps-panel:first-child .ps-tabs::after { animation-play-state: running; }
+@keyframes ps-rise { from { transform: translateY(104%); } to { transform: none; } }
+@keyframes ps-draw { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes ps-open { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ps-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ps-push { from { transform: scale(var(--p-push, 1.22)); } to { transform: none; } }
+.ps-js .ps-opening .ps-lines, .ps-js .ps-opening .ps-line > span, .ps-js .ps-opening .ps-open, .ps-js .ps-opening .ps-later { animation-play-state: paused; animation-fill-mode: both; }
+.ps-js .ps-opening .ps-lines { animation: ps-draw 700ms cubic-bezier(.65, 0, .35, 1) 650ms both paused; }
+.ps-js .ps-opening .ps-line > span { animation: ps-rise 1000ms cubic-bezier(.22, 1, .36, 1) both paused; animation-delay: calc(420ms + var(--i, 0) * 130ms); }
+.ps-js .ps-opening .ps-open { animation: ps-open 1000ms cubic-bezier(.65, 0, .35, 1) 560ms both paused; }
+.ps-js .ps-opening .ps-later { animation: ps-fade 600ms cubic-bezier(.22, 1, .36, 1) both paused; animation-delay: calc(900ms + var(--i, 0) * 90ms); }
+.ps-js .ps-opening .ps-push { animation: ps-push 9s cubic-bezier(.3, .3, .35, 1) 500ms both paused; }
+.ps-opening.ps-go .ps-lines, .ps-opening.ps-go .ps-line > span, .ps-opening.ps-go .ps-open, .ps-opening.ps-go .ps-later, .ps-opening.ps-go .ps-push { animation-play-state: running; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-js .ps-opening .ps-lines, .ps-js .ps-opening .ps-line > span, .ps-js .ps-opening .ps-open, .ps-js .ps-opening .ps-later, .ps-js .ps-opening .ps-push,
+  .ps-js .ps-opening > .ps-panel:first-child > .ps-sheet { animation: none !important; }
+  .ps-js .ps-opening > .ps-panel:first-child .ps-tabs::before, .ps-js .ps-opening > .ps-panel:first-child .ps-tabs::after { display: none; }
+  .ps-frame > img, .ps-frame .ps-drift { transform: none !important; }
+  .ps-sheet { transform: none !important; clip-path: none !important; will-change: auto !important; }
+  .ps-shade { opacity: 0 !important; }
+}

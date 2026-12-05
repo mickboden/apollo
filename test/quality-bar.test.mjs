@@ -392,6 +392,14 @@ test('bar critic and eval judging compare against the top tier', () => {
 test('the package ships no image files outside the test fixtures', () => {
   const g = spawnSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' });
   if (g.status !== 0) return;
-  const imgs = g.stdout.split('\n').filter((f) => /\.(png|jpe?g|gif|webp|heic|avif|bmp|tiff?)$/i.test(f) && !f.startsWith('test/fixtures/'));
+  // Pattern demos may ship public-domain/CC0 assets, each credited by file name in its README's Credits.
+  const credited = (f) => {
+    const m = /^skills\/screens\/patterns\/([^/]+)\/assets\/([^/]+)$/.exec(f);
+    if (!m) return false;
+    const readme = existsSync(join(ROOT, 'skills/screens/patterns', m[1], 'README.md')) ? readFileSync(join(ROOT, 'skills/screens/patterns', m[1], 'README.md'), 'utf8') : '';
+    const credits = readme.split(/^##\s+Credits/m)[1] || '';
+    return credits.includes(m[2]);
+  };
+  const imgs = g.stdout.split('\n').filter((f) => /\.(png|jpe?g|gif|webp|heic|avif|bmp|tiff?)$/i.test(f) && !f.startsWith('test/fixtures/') && !credited(f));
   assert.deepEqual(imgs, []);
 });

@@ -17,6 +17,7 @@ The contract is the list of everything agreed. It is written before the build, k
 - References: Linear <https://linear.app/>, Things 3 <https://culturedcode.com/things/> (dashboard bar, picked by screens)
 - [ ] Borrow from Linear: the app rebuilt in HTML at full width instead of a framed screenshot
 - [ ] Borrow from Things 3: one quiet colour per list, everything else monochrome
+- [ ] Patterns: panel-stack (skills/screens/patterns/), picked for the week-by-week story; adapted: the product's own type, colours from the team photo, its own copy, pin shortened to two panels; `cli.mjs patterns check` and `cli.mjs patterns compose --page` pass
 - [ ] Ownable move: the team colour fills the logo tile on open, and that colour marks today's row all page long
 
 ### Style
@@ -60,3 +61,4 @@ The contract is the list of everything agreed. It is written before the build, k
 7. **The Bar section is written before the build** (New and Refine; Explore has no contract, so each direction's notes carry it) by the specialist: 2–3 references from `cli.mjs bar <type>` ([bar/README.md](bar/README.md)), one concrete move borrowed from each, and the one ownable move that belongs to this product. Borrowed moves are rebuilt in the product's own material, never copied. Tweak and Fix have no Bar section. The bar critic checks the build against these references (gates.md, "Bar check and craft loop").
 8. **Earlier versions can come back.** When a liked version is replaced, keep it reachable (a file, a branch, a toggle) until the person lets it go.
 9. **The ownable move is named** (New, Refine, Explore). The Bar section's ownable-move line names the element that carries it: the move itself (the plan, the stage, the porthole), not a caption beside it. No `data-signature` mark is required (the round-3..8 prune dropped it: the rater never sees it and judged copies had to strip it).
+10. **Patterns are named before the build** (New and Refine; [compose.md](compose.md)). The Bar section's **Patterns** line lists the 2–4 library patterns the page composes (or "none" with a reason), each with why it serves the subject and what was adapted (type, palette, imagery, copy, proportions, motion timing). The demo look never ships: `cli.mjs patterns gate <page>` (`pattern-unadapted` plus the page compose check) passes or carries a written override.

@@ -1,0 +1,380 @@
+{
+  "name": "product-shelf",
+  "title": "Object Shelf",
+  "summary": "Real cut-out objects on one oak shelf, each under its own lamp, drawn as flat eye-projected planes: drag with inertia, objects rock and lift into their light, a pick carries one forward as the house lights dim, with a loupe for a closer look.",
+  "covers": [
+    "product-shelf",
+    "micro-motion",
+    "opening"
+  ],
+  "tags": [
+    "product",
+    "shelf",
+    "collection",
+    "auction",
+    "catalogue",
+    "objects",
+    "drag",
+    "carousel",
+    "3d",
+    "cut-out",
+    "detail view",
+    "shop"
+  ],
+  "types": [
+    "product",
+    "landing",
+    "editorial"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Shopify Editions",
+      "url": "https://www.shopify.com/editions"
+    }
+  ],
+  "libraries": [],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Tea and Table",
+      "Orme & Lindqvist",
+      "See them before you bid",
+      "Request the printed catalogue",
+      "set out at their true size against one another",
+      "The silver chain ties the lid to the handle",
+      "Watch this lot"
+    ],
+    "colors": [
+      "#0b0e0d",
+      "#0b1c89",
+      "#10132e",
+      "#111514",
+      "#1a1915",
+      "#2a2620",
+      "#2b1a0e",
+      "#3a372f",
+      "#3e2110",
+      "#5c584f",
+      "#5d3c1f",
+      "#6a4626",
+      "#7f5e34",
+      "#a38654",
+      "#a39d92",
+      "#b4bcff",
+      "#c9ab7c",
+      "#cdc6b9",
+      "#dcd6cb",
+      "#ebe6dc",
+      "#f5f2ec",
+      "#fbf9f5"
+    ],
+    "fonts": [
+      "Commissioner"
+    ],
+    "assets": [
+      "caddy-pink.webp",
+      "caddy-turquoise.webp",
+      "creamer-cow.webp",
+      "jug-blue-glass.webp",
+      "jug-cherries.webp",
+      "jug-worcester.webp",
+      "teapot-chelsea.webp",
+      "teapot-dresser.webp",
+      "teapot-red.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".psh",
+    "slots": [
+      {
+        "name": "lots",
+        "what": "li.psh-item per object, style --h (real height in cm), --ar (image width/height), --fx/--fw (footprint centre/width as fractions); inside: .psh-back, .psh-floor, .psh-drop > .psh-sway > button.psh-obj > img, .psh-tag",
+        "required": true,
+        "limits": "5–12 lots; physical objects only"
+      },
+      {
+        "name": "cut-out photos",
+        "what": "one transparent WebP per object, object touching the bottom edge",
+        "required": true,
+        "limits": "~840 px tall (the loupe needs real detail), ≤ 45 KB at q50, accurate alt text"
+      },
+      {
+        "name": "ticket",
+        "what": ".psh-tag: lot number and a short title · price",
+        "required": true,
+        "limits": "≤ 28 chars after the number"
+      },
+      {
+        "name": "detail card",
+        "what": ".psh-card per lot: p.psh-info-lot, h3 title, p.psh-info-meta (maker, place, date / material), p.psh-info-note, p.psh-info-est, actions (button.psh-btn[data-watch] with data-off/data-on, a.psh-link)",
+        "required": true,
+        "limits": "title ≤ 40 chars; note one sentence ≤ 200 chars; measure ≤ 34ch"
+      },
+      {
+        "name": "index bar",
+        "what": ".psh-bar with .psh-index buttons (full, short and number labels), meter, pan buttons, count",
+        "required": true,
+        "limits": "short names ≤ 12 chars (used below 1180 px)"
+      },
+      {
+        "name": "grain texture",
+        "what": "assets/oak-grain.webp, greyscale, multiplied over the wood colours",
+        "required": false,
+        "limits": "swap for the brand's material or keep; ≤ 30 KB"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-cm",
+        "role": "px per real centimetre: objects stand true to size; the tallest should be 35–45% of the stage (the script reads it)",
+        "default": "clamp(13px, min(calc(.9vw + 7px), 2.6svh), 22px)"
+      },
+      {
+        "name": "--p-depth",
+        "role": "plank depth (top face); the script reads it",
+        "default": "calc(var(--p-cm) * 6.5)"
+      },
+      {
+        "name": "--p-edge",
+        "role": "plank front edge thickness, carries the lot tickets",
+        "default": "calc(var(--p-cm) * 2.3)"
+      },
+      {
+        "name": "--p-gap",
+        "role": "space between objects",
+        "default": "calc(var(--p-cm) * 3.4)"
+      },
+      {
+        "name": "--p-pad",
+        "role": "shelf run-in at both ends",
+        "default": "clamp(24px, 7vw, 120px)"
+      },
+      {
+        "name": "--p-floor",
+        "role": "shelf surface height from the stage bottom",
+        "default": "25%"
+      },
+      {
+        "name": "--p-stage-h",
+        "role": "stage height",
+        "default": "max(calc(var(--p-cm) * 26), 430px)"
+      },
+      {
+        "name": "--p-persp",
+        "role": "eye distance of the flat projection",
+        "default": "860px"
+      },
+      {
+        "name": "--p-eye",
+        "role": "eye height: higher shows more of the shelf top",
+        "default": "6%"
+      },
+      {
+        "name": "--p-lift",
+        "role": "hover lift",
+        "default": "-30px"
+      },
+      {
+        "name": "--p-dur-lift",
+        "role": "hover duration",
+        "default": "560ms"
+      },
+      {
+        "name": "--p-ease-out",
+        "role": "ease of lifts and arrivals",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      },
+      {
+        "name": "--p-ease-move",
+        "role": "ease of carried moves",
+        "default": "cubic-bezier(.65, 0, .35, 1)"
+      },
+      {
+        "name": "--p-font",
+        "role": "detail copy, tickets, index",
+        "default": "\"Commissioner\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-wall",
+        "role": "wall under the lamps",
+        "default": "#dcd6cb"
+      },
+      {
+        "name": "--p-wall-low",
+        "role": "wall away from the lamps",
+        "default": "#cdc6b9"
+      },
+      {
+        "name": "--p-lamp",
+        "role": "rgb triplet of the lamp light",
+        "default": "255, 250, 240"
+      },
+      {
+        "name": "--p-lamp-k",
+        "role": "lamp strength (~.9 light room, ~.3 dark room)",
+        "default": ".92"
+      },
+      {
+        "name": "--p-shade",
+        "role": "object shading from shoulders to base",
+        "default": ".4"
+      },
+      {
+        "name": "--p-wood",
+        "role": "plank top",
+        "default": "#c9ab7c"
+      },
+      {
+        "name": "--p-wood-back",
+        "role": "plank top at the wall",
+        "default": "#a38654"
+      },
+      {
+        "name": "--p-wood-edge",
+        "role": "plank front face",
+        "default": "#a38654"
+      },
+      {
+        "name": "--p-wood-edge-low",
+        "role": "plank front face, lower edge",
+        "default": "#7f5e34"
+      },
+      {
+        "name": "--p-grain",
+        "role": "oak grain contrast",
+        "default": ".9"
+      },
+      {
+        "name": "--p-shadow",
+        "role": "rgb triplet of all cast shadows",
+        "default": "38, 28, 16"
+      },
+      {
+        "name": "--p-shadow-k",
+        "role": "shadow strength",
+        "default": "1"
+      },
+      {
+        "name": "--p-ink",
+        "role": "main ink",
+        "default": "#1a1915"
+      },
+      {
+        "name": "--p-ink-2",
+        "role": "secondary ink",
+        "default": "#5c584f"
+      },
+      {
+        "name": "--p-line",
+        "role": "hairlines",
+        "default": "rgba(26, 25, 21, .16)"
+      },
+      {
+        "name": "--p-accent",
+        "role": "accent (watch button, index state)",
+        "default": "#0b1c89"
+      },
+      {
+        "name": "--p-on-accent",
+        "role": "ink on the accent",
+        "default": "#f5f2ec"
+      },
+      {
+        "name": "--p-tag",
+        "role": "lot ticket paper",
+        "default": "#fbf9f5"
+      },
+      {
+        "name": "--p-tag-ink",
+        "role": "lot ticket ink",
+        "default": "#3a372f"
+      },
+      {
+        "name": "--p-dim",
+        "role": "shelf opacity while an object is held",
+        "default": "1"
+      },
+      {
+        "name": "--p-hush",
+        "role": "the house lights going down over the whole viewport while a lot is held",
+        "default": "rgba(24, 20, 15, .93)"
+      },
+      {
+        "name": "--p-hint-ink",
+        "role": "ink of the hint in the held lot's light",
+        "default": "#4a453d"
+      },
+      {
+        "name": "--p-loupe",
+        "role": "loupe diameter (optional, default 220px)",
+        "default": "150px"
+      },
+      {
+        "name": "--p-info-x",
+        "role": "left inset of the detail copy (optional)"
+      },
+      {
+        "name": "--p-bar-x",
+        "role": "side inset of the index bar (optional)"
+      }
+    ],
+    "perBrand": [
+      "the objects and their cut-out photos, heights and footprints",
+      "all copy: lot titles, maker lines, notes, prices, tickets, index names",
+      "--p-font (Commissioner in the demo)",
+      "the room: wall, lamp, wood and accent sampled from the brand's own objects, for both themes",
+      "the auction framing (Tea and Table, Orme & Lindqvist) if the brand is not an auction"
+    ],
+    "motion": {
+      "allowed": [
+        "opening (first ~2 s on first visibility): lots lowered into their light one by one",
+        "pointer: drag with inertia, rock, hover lift, camera parallax, idle drift while on screen",
+        "pick: carry forward to the detail with house lights down, loupe over the held object, swap to the next/previous lot in place, carry back on close"
+      ],
+      "reduced": "no drop-in, rock, parallax, drift or hover turn; drag has no inertia; picking and swapping cross-fade",
+      "owns": [
+        "pointer drag, horizontal wheel and arrow keys on the stage",
+        "the whole viewport while a lot is held (fixed hush layer; a click outside the stage and index closes)",
+        "page scroll only on phones while a lot is open (documentElement overflow hidden)",
+        "on wide screens open() smooth-scrolls the stage fully into view first"
+      ]
+    },
+    "budget": {
+      "assetsKB": 419,
+      "longTaskMs": 150,
+      "droppedPct": 10,
+      "webgl": false,
+      "notes": "Measured at 4× CPU throttle, software GL (no GPU), 1440×900 light, artifacts/patterns-v2/tools/budget-psh.mjs, 4 runs: opening 2–14% dropped (decode and first lamp layers; one 164 ms long task in the worst run); drag both ways 1.5–2.2% dropped, ≤ 1 long task of 67 ms; detail (open, two steps, close) 1–13% dropped with 0–3 long tasks of 97–146 ms at the open/swap/close clicks, mostly paint/raster (script ≤ 80 ms, style ≤ 170 ms per transition). Numbers vary ±2× with machine load. Assets: 9 cut-outs 27–64 KB + oak grain 26 KB; Commissioner from Google Fonts is extra."
+    },
+    "globals": {
+      "css": [],
+      "scroll": "native (page scroll is only held on phones while a lot is open)",
+      "js": [
+        "ProductShelf: the window.ProductShelf global (init)",
+        "ProductShelf: auto-init on DOMContentLoaded for every .psh without data-psh-manual",
+        "ProductShelf: ProductShelf.init(root, { friction, sway, parallax, drift, opening, onOpen, onClose, onWatch }) returns an api with destroy(); root.__psh holds it",
+        "ProductShelf: window pointermove/pointerup/pointercancel and passive scroll listeners, document click (close on outside click) and visibilitychange; all removed by destroy()",
+        "ProductShelf: document.documentElement.style.overflow = hidden on phones while a lot is open (restored on close/destroy)",
+        "ProductShelf: a position: fixed full-viewport hush layer (.psh-scrim::before) and a fixed phone detail at z-index 50 while a lot is held",
+        "ProductShelf: matchMedia queries (reduced motion, pointer type) read when needed; no change listeners"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 0,
+      "signature": false,
+      "z": [
+        2,
+        50
+      ],
+      "productUi": false
+    }
+  }
+}

@@ -1,0 +1,123 @@
+/* hero-3d-objects · a studio opening: a few real 3D objects float over a huge name and cast one soft
+   shadow on the page. Knobs are the --p-* properties; themes switch only through html[data-theme]. */
+/* tokens live on the pattern roots: the hero (.h3d) and the closing shelf band (.h3d-band), never on :root;
+   light values are the default, html[data-theme="dark"] overrides them */
+.h3d, .h3d-band {
+  --p-font-display: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --p-font-text: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --p-name-size: clamp(5.25rem, 17.6vw, 19rem);   /* the name: 2 lines, keep ≥ 15vw on desktop */
+  --p-name-track: -0.062em;
+  --p-name-step: 0.92em;                          /* how far the second line steps right */
+  --p-hero-min: 640px;                            /* the hero never gets shorter than this */
+  --p-gutter: clamp(1.25rem, 2.6vw, 2.75rem);
+  --p-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-rise-ms: 900ms;                             /* the name's opening rise */
+  /* light is the default, so the pattern also works on a page with no data-theme */
+  --p-ground: #ececea;
+  --p-ink: #1b1416;
+  --p-muted: #5f5658;
+  --p-rule: #d0cfcd;
+  --p-accent: #7d3137;
+  --p-band: #211c1b;           /* the closing band: a warm charcoal shelf, so the reds stay red */
+  --p-band-ink: #f4f1f0;
+  --p-band-muted: #b5abaa;
+  --p-band-rule: rgb(244 241 240 / 0.2);
+  --p-band-spot: rgb(255 238 226 / 0.13);    /* a broad soft light over the shelf */
+  --p-band-shelf: rgb(255 238 226 / 0.09);   /* the lit top of the shelf, under the objects */
+  --p-band-shelf-edge: rgb(255 238 226 / 0.34);
+  --p-band-spot-size: 62% 70%;
+  --p-peek-ground: #dcdada;
+  --p-shadow: 0.2;             /* the objects' cast shadow on the page */
+  --p-pool: transparent;       /* the light pool behind the objects (dark theme only) */
+}
+html[data-theme="dark"] :is(.h3d, .h3d-band) {
+  --p-ground: #151112;
+  --p-ink: #efe9e8;
+  --p-muted: #9d8589;
+  --p-rule: #31282a;
+  --p-accent: #d08a8f;
+  --p-band: #0c0a0a;           /* dark ends in a darker room: one narrow warm spot on the shelf */
+  --p-band-ink: #efe9e8;
+  --p-band-muted: #a18e90;
+  --p-band-rule: rgb(239 233 232 / 0.16);
+  --p-band-spot: rgb(255 214 190 / 0.22);
+  --p-band-shelf: rgb(255 214 190 / 0.12);
+  --p-band-shelf-edge: rgb(255 214 190 / 0.4);
+  --p-band-spot-size: 34% 58%;
+  --p-peek-ground: #241c1e;
+  --p-shadow: 0.72;
+  --p-pool: rgb(168 104 92 / 0.36);  /* a warm key light falls on the dark page behind the objects */
+}
+
+/* ---- the hero ---------------------------------------------------------------------------- */
+.h3d {
+  position: relative;
+  min-height: max(var(--p-hero-min), 100svh);
+  overflow: clip;
+  isolation: isolate;
+  background: radial-gradient(58% 72% at 70% 48%, var(--p-pool), transparent 74%);
+  touch-action: pan-y pinch-zoom; /* a sideways swipe pushes the objects instead of panning */
+}
+.h3d__stage {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  pointer-events: none;      /* the page stays selectable and clickable under the objects */
+  z-index: 2;
+}
+.h3d__name {
+  position: absolute; left: var(--p-gutter); right: var(--p-gutter); bottom: clamp(0.75rem, 2.4vh, 2rem);
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-weight: 600;
+  font-size: var(--p-name-size);
+  line-height: 0.8;
+  letter-spacing: var(--p-name-track);
+  color: var(--p-ink);
+  z-index: 1;
+}
+.h3d__name > span { display: block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.06em; }
+.h3d__name > span + span { padding-left: var(--p-name-step); }
+.h3d__name > span > span { display: inline-block; }
+.h3d__caption {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  margin: 0; width: 12.5rem;
+  font: 400 0.875rem/1.35 var(--p-font-text);
+  color: var(--p-ink);
+  opacity: 0; transform: translate3d(-999px, 0, 0);
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.h3d__caption b { display: block; font-weight: 600; }
+.h3d__caption span { color: var(--p-muted); }
+.h3d__caption.is-on { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .h3d__name > span > span { animation: h3d-rise var(--p-rise-ms) var(--p-ease-out) both; }
+  .h3d__name > span + span > span { animation-delay: 90ms; }
+}
+@keyframes h3d-rise { from { transform: translate3d(0, 105%, 0); } }
+
+/* ---- posters: pre-rendered stills that fly in before three.js has loaded, then hand over --------- */
+.h3d-posters { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: clip; visibility: hidden; }
+.h3d-posters.is-on { visibility: visible; }
+.h3d-poster { position: absolute; left: 0; top: 0; }
+.h3d-poster__drift, .h3d-poster__img { display: block; width: 100%; height: 100%; }
+.h3d-poster__img { will-change: transform; user-select: none; }
+.h3d-shadows { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: clip; visibility: hidden; }
+.h3d-shadows.is-on { visibility: visible; }
+.h3d-shadow { position: absolute; left: 0; top: 0; }
+.h3d-shadow__drift, .h3d-shadow__body { display: block; width: 100%; height: 100%; }
+.h3d-shadow__drift { will-change: transform; }
+.h3d-shadow__body { background: no-repeat center / 100% 100%; }
+/* a silhouette of the poster: black, blurred, its ink as strong as the theme's shadow (--p-shadow) */
+.h3d-shadow__img { display: block; width: 100%; height: 100%; user-select: none; filter: brightness(0) blur(var(--sh-blur, 6px)) opacity(var(--p-shadow)); }
+.h3d-shadow.is-ground .h3d-shadow__img { display: none; }
+/* tumble frames: two tiles of the pitch sheet, cross-blended; hidden (and the poster shown) except while turning */
+.h3d-turn { position: absolute; inset: 0; visibility: hidden; }
+.h3d-turn > i { position: absolute; inset: 0; background-repeat: no-repeat; }
+.h3d-poster__drift, .h3d-shadow__body { position: relative; }
+.h3d-poster.is-turning .h3d-turn, .h3d-shadow.is-turning .h3d-turn { visibility: visible; }
+.h3d-poster.is-turning .h3d-poster__img, .h3d-shadow.is-turning .h3d-shadow__img { visibility: hidden; }
+.h3d-shadow__turn { filter: brightness(0) blur(var(--sh-blur, 6px)) opacity(var(--p-shadow)); }
+.h3d-shadow.is-ground .h3d-shadow__body { background-image: radial-gradient(closest-side, rgb(0 0 0 / 0.68), rgb(0 0 0 / 0.26) 55%, transparent); }

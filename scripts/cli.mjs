@@ -36,6 +36,7 @@ export const COMMANDS = {
   assets: 'Real materials with no key: CC0 / public-domain photos (Openverse, Wikimedia Commons), models, HDRIs and textures (Poly Haven, Khronos), verified for real pixel size, recorded with credits: assets search "<shot>" [--kind photo|model|hdri|texture] [--sheet png] | assets add <n> [--focus x,y,w,h] | assets list [--html]',
   imagery: 'Are the photos good enough and one set? dim, low-detail, past native width, weak product photo, mixed grade: imagery <url|file> [--width 1440] [--out dir] [--json]',
   signature: 'Is the ownable move at hero scale on the first screen? signature <url|file> [--sel "css"] [--width 1440] (marks: data-signature)',
+  patterns: 'The pattern library, proven building blocks to adapt (not copy): patterns list | show <name> | pick --brief "..." | check <file> (fails pattern-unadapted: a pattern shipped with its demo look) | compose a,b (what breaks when patterns share a page) | validate',
   handmade: 'Hand-made toolkit pieces: handmade filters [--ink #hex] (paint, crayon, rough, stamp) | handmade stroke "x,y x,y ..." [--width 3] (a pressure stroke)',
   variety: 'Does a round of outputs share one look (ground, two-tone headlines, display face)? variety <file|dir|url...> [--json]',
   'eval-deck': 'Build or score a blind A/B deck: eval-deck <dirA> <dirB> --out <dir> [--cases-dir <dir>] | --score <dir>',

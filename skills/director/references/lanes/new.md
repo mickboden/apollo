@@ -39,6 +39,10 @@ For each, take a screenshot (`cli.mjs render <url> --widths 1440 --themes light 
 
 Skip this step only when the person says so, or when the project already has a rated reference round for this surface. Either way, `cli.mjs bar <type> --project <root> --ground <the Direction's ground>` lists the bar for this kind of artifact (the person's own typed references first, then the top tier, then the public library, [bar/README.md](../bar/README.md)); put two or three of its references on the deck next to the category ones, so the person rates against the best, not only the competitors. Save the rated deck with `"type"` so ♥ references feed the bar next time.
 
+## 3b. Patterns (composition first)
+
+Right after the Direction, the specialist picks the page's patterns ([compose.md](../compose.md)): `cli.mjs patterns pick --brief "<request>" --type <type>`, then 2–4 that serve the subject, each with a one-line reason (none when none fits; product UI and phone apps only `micro-motion` or `panel-stack`, or none). The concepts and the build start from them: one first-screen owner, one or two signature motions, the joining sections to the same bar, never the demo look. They go on the contract's **Patterns** line.
+
 ## 4. Concepts
 
 Brief the **screens** agent (and **motion** for openings and signature motion) with the context, the brief, the dials and the rated references (winners and losers, with notes). The agent follows its new-work playbook:
@@ -63,7 +67,7 @@ Brief **screens** (and **motion**) with the contract (including its Bar section)
 ## 7. Gates
 
 The passes on the final build ([gates.md](../gates.md), "Order"), hard ones first. `cli.mjs gates <page> --lane new --type <type> --record` runs the CLI ones at once (Chrome gates in parallel, mount and the opening alone after them; logs in `.design/gates/`) and records them; open the sheets it leaves:
-1. **Hard:** flow on the core task (`cli.mjs flow <url> --steps .design/flow.json --app --width 390` on phone apps; at 390 and 1440 elsewhere; never overridden), `cli.mjs mount <url> --motion` (comes up in a hidden frame, follows a resize, moves within 2 s), `cli.mjs scroll <url>` when anything moves on scroll (open the contact sheets at 1440, 1024 and 390: every reveal fires, the moving idea reads in every frame or is cut from it), `cli.mjs imagery <url>` on any page with photos.
+1. **Hard:** flow on the core task (`cli.mjs flow <url> --steps .design/flow.json --app --width 390` on phone apps; at 390 and 1440 elsewhere; never overridden), `cli.mjs mount <url> --motion` (comes up in a hidden frame, follows a resize, moves within 2 s), `cli.mjs scroll <url>` when anything moves on scroll (open the contact sheets at 1440, 1024 and 390: every reveal fires, the moving idea reads in every frame or is cut from it), `cli.mjs imagery <url>` on any page with photos, `cli.mjs patterns gate <page> --type <type>` on a page that composes patterns (`pattern-unadapted` and the compose check: budgets, duplicate ids, libraries once, one Lenis).
 2. **Check:** `cli.mjs first-screen <url> --type <type>` (open the 1440 and 390 shots: a site's first screen is one committed idea, never the slide template; an app's says what it is for and what to tap first), `cli.mjs density <url> --type <type>`, `cli.mjs finish <url>` plus the by-eye pass (type, measure, leading, rag, two or three micro-animations), `cli.mjs style` and `cli.mjs palette`. Each finding fixed or overridden in writing.
 3. **Advisory:** `scenes`, `signature`, `motion --opening`, and on product and data screens the quiet pass ([restraint.md](../restraint.md)). On showcase and story pages, **don't cut toward plain**: every section to the end of the page keeps its own picture, motion or idea.
 

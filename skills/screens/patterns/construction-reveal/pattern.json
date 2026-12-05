@@ -1,0 +1,266 @@
+{
+  "name": "construction-reveal",
+  "title": "Construction reveal",
+  "summary": "A pinned scroll story where one object is built in front of you inside a measured ink drawing of its place: a setting-out drawing, the recovered parts standing in a row with their numbers, each lifting into its slot as lit material, a last part dropped in and the temporary support struck, with small corner readouts.",
+  "covers": [
+    "scroll-story",
+    "pinned-scrub",
+    "hero-3d"
+  ],
+  "tags": [
+    "scroll story",
+    "3d",
+    "construction",
+    "how it's made",
+    "build",
+    "assembly",
+    "engineering",
+    "architecture",
+    "restoration",
+    "craft",
+    "manufacturing",
+    "product",
+    "process",
+    "case study",
+    "line drawing",
+    "HUD",
+    "ink survey",
+    "technical drawing"
+  ],
+  "types": [
+    "landing",
+    "editorial",
+    "product",
+    "portfolio"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Igloo",
+      "url": "https://www.igloo.inc/"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "three",
+      "version": "0.187.0"
+    }
+  ],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Arch three, put back stone by stone.",
+      "Nineteen stones came back out of the beck.",
+      "Set from both sides at once.",
+      "The keystone goes in last.",
+      "Then the timber comes out.",
+      "Arden Stoneworks repairs dry-stone walls",
+      "Holm Beck packhorse bridge",
+      "Most of what we look after is this size"
+    ],
+    "colors": [
+      "#e6e3dc",
+      "#24251a",
+      "#34362b",
+      "#2a2b21",
+      "#b8741f",
+      "#fff1d6",
+      "#ecebef",
+      "#1c1e25",
+      "#e9e8e4",
+      "#b9bbc0",
+      "#dcdae2",
+      "#e9b866",
+      "#ffe9c4"
+    ],
+    "fonts": [
+      "Chivo",
+      "Chivo Mono"
+    ],
+    "assets": [
+      "malham-beck-bridge.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".cr",
+    "slots": [
+      {
+        "name": "object",
+        "what": "opts.model: plan() → plain data for one real object (parts with true outlines, positions, depths and set order; guides, support, accent polylines; frame / camera) and build(THREE, kit, plan) → part geometry, materials, extras, onTheme, update",
+        "required": true,
+        "limits": "one object with 10–40 real parts and true dimensions; a last part that drops in and a support that is struck are optional (part.drop, plan.support)"
+      },
+      {
+        "name": "beats",
+        "what": "ol.cr__beats of 4–6 li.cr__beat: an h1/h2 .cr__title and a p.cr__text, each wrapped in .cr__mask > .cr__in; opts.beats gives the progress at which each takes over",
+        "required": true,
+        "limits": "title ≤ 7 words (≤ 2 lines at 1440), text ≤ 30 words (≈ 36ch); about one beat per 100vh of --p-pin-length"
+      },
+      {
+        "name": "readouts",
+        "what": ".cr__hud.cr__hud--br with a .cr__tag stage name, a .cr__rail of ticks (one i per beat) and one counter, written by the page's onUpdate(state, api) (state.beat, state.set, state.setCount, part.rv)",
+        "required": false,
+        "limits": "2–4 short mono readouts, ≤ 24 characters each; real numbers from the brand's build"
+      },
+      {
+        "name": "header",
+        "what": "optional page header inside the stage (the demo's header.top: wordmark + one link)",
+        "required": false,
+        "limits": "≤ 2 items; it sits over the drawing for the whole pin"
+      },
+      {
+        "name": "canvas",
+        "what": "canvas.cr__canvas inside .cr__stage (aria-hidden); the opening SVG is generated",
+        "required": true,
+        "limits": "one per root"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-material",
+        "role": "static tier (no GPU): the fill of a part once set",
+        "default": "var(--p-ink-soft)"
+      },
+      {
+        "name": "--p-ground",
+        "role": "the sheet: stage and page ground (the canvas clears to it)",
+        "default": "#e6e3dc (dark #1c1e25)"
+      },
+      {
+        "name": "--p-ink",
+        "role": "captions and readouts",
+        "default": "#24251a (dark #e9e8e4)"
+      },
+      {
+        "name": "--p-ink-soft",
+        "role": "caption body",
+        "default": "#34362b (dark #b9bbc0)"
+      },
+      {
+        "name": "--p-line",
+        "role": "the drawing: guides, survey, part outlines, wash",
+        "default": "#2a2b21 (dark #dcdae2)"
+      },
+      {
+        "name": "--p-accent",
+        "role": "the one accent line (thrust line)",
+        "default": "#b8741f (dark #e9b866)"
+      },
+      {
+        "name": "--p-glow",
+        "role": "edge glow while a part fills (only if opts.glow > 0)",
+        "default": "#fff1d6 (dark #ffe9c4)"
+      },
+      {
+        "name": "--p-hud-bg",
+        "role": "readout chip ground",
+        "default": "#24251a (dark #e9e8e4)"
+      },
+      {
+        "name": "--p-hud-ink",
+        "role": "readout chip ink",
+        "default": "#ecebef (dark #1c1e25)"
+      },
+      {
+        "name": "--p-wash",
+        "role": "opacity of the survey wash on the parts that exist",
+        "default": ".1"
+      },
+      {
+        "name": "--p-stage",
+        "role": "optional different sheet or image behind a see-through canvas",
+        "default": "unset (falls back to --p-ground)"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "captions and the stage tag",
+        "default": "Chivo"
+      },
+      {
+        "name": "--p-font-mono",
+        "role": "the corner readouts only",
+        "default": "Chivo Mono"
+      },
+      {
+        "name": "--p-pin-length",
+        "role": "scroll length of the whole build",
+        "default": "620vh (≈ 100vh per beat, not below 450vh)"
+      },
+      {
+        "name": "--p-inset",
+        "role": "corner inset of captions and readouts",
+        "default": "clamp(20px, 3.2vw, 44px)"
+      },
+      {
+        "name": "--p-caption-width",
+        "role": "caption column width",
+        "default": "30rem"
+      },
+      {
+        "name": "--p-ease",
+        "role": "caption line rise",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      }
+    ],
+    "perBrand": [
+      "the object itself: plan() with the brand's true outlines, dimensions, parts, set order and stages, and build() with its own material (the demo's arch, gritstone shader, ink survey, yard row, chalk numbers and timber centre must all go)",
+      "colour tokens sampled from a photograph of the real place or material, light and dark (dark ink on a pale sheet reads as a drawing)",
+      "display and mono faces (--p-font-display, --p-font-mono)",
+      "all copy: every beat's title and text, the stage names, the counter and its true totals, the header",
+      "opts.beats, the timeline ranges and --p-pin-length matched to the brand's own stages",
+      "the demo's closing section, photograph and page header (demo.html only, outside the pattern core)"
+    ],
+    "motion": {
+      "allowed": [
+        "opening (no scroll, 2.6 s): the SVG setting-out drawing draws itself, then the survey wash sweeps; Three loads only after it settles or at the first scroll",
+        "pinned scrub inside the root for --p-pin-length: parts lift from the yard and set in order, the camera turns from elevation to three-quarter view, the last part drops, the support is struck, the accent line draws (progress damped ≈ 140 ms)",
+        "idle camera drift while the stage is on screen (a few frames a second on a slow device)",
+        "captions step at beats[].at: lines rise out of a mask (0.7 s)"
+      ],
+      "reduced": "the drawing appears complete with no draw-on; the scene jumps to each scroll position with no damping or drift; captions swap by opacity; the pin stays (scroll position still drives the stages)",
+      "owns": [
+        "page scroll while the stage is pinned (one sticky 100vh/100svh stage over a --p-pin-length section, native scroll)",
+        "a requestAnimationFrame loop while opening, moving or drifting (stops when still or off screen)",
+        "one WebGL context on .cr__canvas"
+      ]
+    },
+    "budget": {
+      "assetsKB": 284,
+      "longTaskMs": 0,
+      "droppedPct": 0,
+      "webgl": true,
+      "notes": "tools/budget.mjs at 4× CPU, 1440 and 390, GPU-less sandbox (SwiftShader): the static tier (softwareGL() → .is-static, three.js never loads) holds opening and scroll at 60 fps, 0% dropped, 0 long tasks (before it: 2587 ms task at the first scroll, 92% dropped). The live tier needs a GPU: opening 60 fps, 0 long tasks (SVG before Three); one WebGL context."
+    },
+    "globals": {
+      "css": [
+        "@keyframes cr-draw and cr-wash (global animation names); every rule is scoped under .cr, theme tokens as html[data-theme] .cr",
+        "no ancestor of .cr__stage may set overflow hidden/auto/clip, or the sticky pin breaks"
+      ],
+      "scroll": "native (CSS sticky stage; reads the root's bounding box on window scroll, own damped progress); no Lenis, no ScrollTrigger",
+      "js": [
+        "window.ConstructionReveal = { init, orderSegments, flatten }",
+        "an import map for \"three\" and \"three/addons/\" (0.187.0); pattern.js is a classic script that imports them dynamically",
+        "ConstructionReveal: passive window scroll and resize listeners, a document visibilitychange listener, a prefers-reduced-motion change listener",
+        "ConstructionReveal: ResizeObservers and an IntersectionObserver on the stage, a MutationObserver on <html> data-theme (reads document.documentElement.dataset.theme)",
+        "ConstructionReveal.init(root, { model, beats, timeline, onUpdate, … }) → api { plan, parts, state, ready, kick(), destroy() }; destroy() removes every listener and observer, stops the loop and disposes the renderer",
+        "sets --cr-horizon on .cr__stage"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 620,
+      "signature": true,
+      "z": [
+        2,
+        2
+      ],
+      "productUi": false
+    }
+  }
+}

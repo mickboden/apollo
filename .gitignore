@@ -4,3 +4,4 @@ evals/results/
 /.apollo/
 .superpowers/
 artifacts/
+evals/out/

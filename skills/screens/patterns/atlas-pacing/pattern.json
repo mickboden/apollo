@@ -1,0 +1,331 @@
+{
+  "name": "atlas-pacing",
+  "title": "Grid-paced scroll scenes",
+  "summary": "One statement per screen on full-bleed pictures under a paired hairline grid; scroll hands each scene to the next through the grid (a cell that opens to full bleed, a picture that closes into one cell, a column that rises and widens).",
+  "covers": [
+    "site-pacing",
+    "scroll-story",
+    "page-transition",
+    "opening"
+  ],
+  "tags": [
+    "scroll story",
+    "site pacing",
+    "full-bleed",
+    "photography",
+    "hairline grid",
+    "grid",
+    "statement",
+    "headline",
+    "page transition",
+    "scene transition",
+    "pinned",
+    "scrub",
+    "landing",
+    "brand site",
+    "craft",
+    "manufacturing",
+    "hardware",
+    "maker",
+    "editorial",
+    "letter-spacing",
+    "tracking",
+    "line reveal"
+  ],
+  "types": [
+    "landing",
+    "product",
+    "editorial",
+    "portfolio"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Atlas Motion",
+      "url": "https://atlasmotion.com/"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "gsap",
+      "version": "3.15.1"
+    },
+    {
+      "name": "lenis",
+      "version": "1.3.30"
+    }
+  ],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Rope for ships that still sail",
+      "lays manila, hemp and polyester rope for tall ships",
+      "a 200-metre halyard has no weak point waiting for a gale",
+      "Forty to ninety yarns twist into each strand",
+      "Three strands walk the 340-metre floor and close into rope",
+      "Samples reach you within a week",
+      "Made for the long watch"
+    ],
+    "colors": [
+      "#12171a",
+      "#dcdcd6",
+      "#ece6da",
+      "#a39d91",
+      "#0b0f11",
+      "#1d2729",
+      "#596364"
+    ],
+    "fonts": [
+      "Mona Sans"
+    ],
+    "assets": [
+      "aloft.webp",
+      "strand.webp",
+      "dusk.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".ap",
+    "slots": [
+      {
+        "name": "scenes",
+        "what": "3–5 section.ap-scene inside .ap-stage, each with data-ap-in (window | under | column) saying how it enters; the first has none",
+        "required": true,
+        "limits": "fewer than 3 has no pace, more than 5 tires; every scene but the last needs a full-bleed picture"
+      },
+      {
+        "name": "picture",
+        "what": "one full-bleed .ap-media img per picture scene, graded as one set, with data-ap-focus (and optional data-ap-cell-scale) on the picture that closes into a cell",
+        "required": true,
+        "limits": "≥ 1800 px wide, a quiet zone where the text sits at 1440, 1024 and 390; the cell picture needs a detail that reads small"
+      },
+      {
+        "name": "statement",
+        "what": "h1/h2 .ap-statement in two .ap-split parts, each placed in a grid slot (.ap-slot + ap-at-x1..x4 / ap-to-x4 + ap-above/below-y1/y2)",
+        "required": true,
+        "limits": "2–3 words per part, one display cut for all statements; the parts move apart on scroll, so check each final slot against the subject"
+      },
+      {
+        "name": "paragraph",
+        "what": ".ap-copy.ap-lines: prose that rises line by line",
+        "required": true,
+        "limits": "≤ 40 words, ≤ --p-copy-measure (≈ 30ch); no numbered steps"
+      },
+      {
+        "name": "ground scene",
+        "what": "optional .ap-scene--ground: a statement on the theme ground with the previous picture framed in .ap-cell beside it",
+        "required": false,
+        "limits": "≤ 2 parts + ≤ 40 words; the cell note ≤ 2 lines"
+      },
+      {
+        "name": "closing",
+        "what": "last scene: a balanced two-line statement in open sky and one call to action (.ap-slot link)",
+        "required": true,
+        "limits": "one link; statement ≤ 6 words"
+      },
+      {
+        "name": "chrome",
+        "what": "optional header .ap-chrome (links and buttons) passed as opts.chrome; turns to ink over the ground scene",
+        "required": false,
+        "limits": "≤ 5 items; the progress hairline follows the first item"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "ground scene and track ground",
+        "default": "#dcdcd6 (dark #12171a)"
+      },
+      {
+        "name": "--p-ink",
+        "role": "type on the ground, chrome over the ground",
+        "default": "#1d2729 (dark #ece6da)"
+      },
+      {
+        "name": "--p-muted",
+        "role": "labels and notes on the ground",
+        "default": "#596364 (dark #a39d91)"
+      },
+      {
+        "name": "--p-on-photo",
+        "role": "statements and chrome over pictures",
+        "default": "#ece6da"
+      },
+      {
+        "name": "--p-on-photo-muted",
+        "role": "paragraphs over pictures",
+        "default": "rgba(236,230,218,.78) (dark .74)"
+      },
+      {
+        "name": "--p-line-photo",
+        "role": "grid hairlines over pictures",
+        "default": "rgba(236,230,218,.2) (dark .17)"
+      },
+      {
+        "name": "--p-line-ground",
+        "role": "grid hairlines over the ground",
+        "default": "rgba(29,39,41,.17) (dark rgba(236,230,218,.13))"
+      },
+      {
+        "name": "--p-shade",
+        "role": "scrims and the shade behind cropping pictures",
+        "default": "#0b0f11"
+      },
+      {
+        "name": "--p-x1",
+        "role": "grid vertical pair 1 (share of width)",
+        "default": "14% (phone 5%)"
+      },
+      {
+        "name": "--p-x2",
+        "role": "grid vertical pair 2",
+        "default": "27% (phone 22%)"
+      },
+      {
+        "name": "--p-x3",
+        "role": "grid vertical pair 3",
+        "default": "73% (phone 78%)"
+      },
+      {
+        "name": "--p-x4",
+        "role": "grid vertical pair 4",
+        "default": "86% (phone 95%)"
+      },
+      {
+        "name": "--p-y1",
+        "role": "grid horizontal pair 1 (share of height)",
+        "default": "33.4% (phone 31%)"
+      },
+      {
+        "name": "--p-y2",
+        "role": "grid horizontal pair 2",
+        "default": "66.6% (phone 64%)"
+      },
+      {
+        "name": "--p-pair",
+        "role": "gap between the two hairlines of a pair",
+        "default": "8px"
+      },
+      {
+        "name": "--p-gut",
+        "role": "text inset from a hairline",
+        "default": "clamp(12px, 1.1vw, 18px)"
+      },
+      {
+        "name": "--p-edge",
+        "role": "outer page inset",
+        "default": "clamp(16px, 2vw, 32px)"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "statements",
+        "default": "Mona Sans"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "paragraphs, labels, chrome",
+        "default": "Mona Sans"
+      },
+      {
+        "name": "--p-display-size",
+        "role": "statement size",
+        "default": "clamp(40px, 5.3vw, 96px); desktop 5.5–6vw, phone 10–11vw"
+      },
+      {
+        "name": "--p-display-wdth",
+        "role": "display width axis, one cut for every statement",
+        "default": "112% (demo 82%, phone 75%)"
+      },
+      {
+        "name": "--p-display-wght",
+        "role": "display weight",
+        "default": "560 (demo 600)"
+      },
+      {
+        "name": "--p-copy-size",
+        "role": "paragraph size",
+        "default": "clamp(14px, 1.06vw, 16px)"
+      },
+      {
+        "name": "--p-copy-measure",
+        "role": "paragraph measure",
+        "default": "30ch (≤ 32ch)"
+      },
+      {
+        "name": "--p-screens",
+        "role": "track length in screens; set by pattern.js from the timeline",
+        "default": "7.3 (JS: ≈ 5.5 for 3 scenes at 1440)"
+      },
+      {
+        "name": "--p-open-x",
+        "role": "opening headline stack position (share of width), the first picture's quiet zone",
+        "default": "50% (demo 36%, phone 29%)"
+      },
+      {
+        "name": "--p-open-y",
+        "role": "opening headline stack position (share of height)",
+        "default": "50% (demo 50%, phone 33%)"
+      }
+    ],
+    "perBrand": [
+      "every picture (3–5, ≥ 1800 px, graded as one set) with its quiet zone, data-ap-focus and per-picture object-position (--p-media-x / --p-media-y)",
+      "colour tokens sampled from the brand's own pictures, light and dark",
+      "display and text faces and the one display cut (--p-font-display, --p-display-wdth / -wght, --p-display-size)",
+      "all copy: brand, statements, paragraphs, cell note, closing call to action, header links",
+      "slot placement of each statement part and paragraph (ap-at-x* / ap-above|below-y*), checked against each subject at 1440, 1024 and 390, and the opening position --p-open-x / --p-open-y",
+      "the demo's per-scene scrims (radial and linear gradients in demo.html) re-placed under each picture's text"
+    ],
+    "motion": {
+      "allowed": [
+        "opening on first visibility (no scroll): grid hairlines draw in 1.3 s, the headline closes from open tracking 1.6 s, the first picture pushes 1.12 → 1 over 9 s",
+        "scrubbed handovers through the grid inside the track (window / under / column), ≈ 0.85 screens each",
+        "text played in time (never scrubbed) as the scroll crosses each statement's window: letters close / scatter, lines rise / lift",
+        "header items turn to ink as the ground reaches them; a progress hairline"
+      ],
+      "reduced": "html.ap-js is never set: the scenes sit in normal flow at their final layout, the framed cell is a still figure; no scrub, no Lenis, no opening",
+      "owns": [
+        "page scroll: its own Lenis (wheel smoothing) unless the page passes one as opts.lenis",
+        "a sticky 100vh stage over a (--p-screens + 1) × 100vh track",
+        "in-page anchor clicks (document click, history.pushState) to scenes or anything inside them"
+      ]
+    },
+    "budget": {
+      "assetsKB": 328,
+      "longTaskMs": 80,
+      "droppedPct": 0.6,
+      "webgl": false,
+      "notes": "tools/budget.mjs at 4× CPU throttle, 1440, loaded sandbox: opening 60 fps, 0% dropped, worst frame 17 ms; scroll 60 fps, 0.2–0.6% dropped. One long task of 78–80 ms: the one-time timeline build (letter split, line measure, timeline, ScrollTrigger refresh) at the first scroll intent or at idle 2.4 s after the opening. GSAP + ScrollTrigger + Lenis ≈ 90 KB of script, loaded in <head>."
+    },
+    "globals": {
+      "css": [
+        "html.ap-js (class set on <html> by a one-line head script and removed by JS under reduced motion) gates the pinned layout; every rule is scoped under .ap / .ap-chrome",
+        ".ap-grid and .ap-progress are position: fixed (z-index 40 / 45), clipped to the track by clip-path: inset(0) on .ap; keep page chrome above 45 or put it in .ap-chrome"
+      ],
+      "scroll": "lenis (own instance) + ScrollTrigger scrub over a sticky track (no pin-spacer); pass opts.lenis to use the page's Lenis instead, then no own raf/ticker and destroy() leaves it running",
+      "js": [
+        "window.initAtlasPacing(root, opts) → { rebuild(), destroy() }",
+        "gsap.registerPlugin(ScrollTrigger); ScrollTrigger.refresh() after each build",
+        "gsap.ticker.lagSmoothing(0) and a ticker callback driving Lenis (only when it starts its own Lenis)",
+        "AtlasPacing: window resize listener; capture-phase window wheel / touchstart / keydown / scroll listeners for the first scroll intent (removed after the build)",
+        "AtlasPacing: document click listener (in-page anchors, history.pushState), document.fonts loadingdone, document visibilitychange",
+        "AtlasPacing: ResizeObserver and IntersectionObserver on the stage; matchMedia prefers-reduced-motion change listener"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 830,
+      "signature": true,
+      "z": [
+        2,
+        45
+      ],
+      "productUi": false
+    }
+  }
+}

@@ -1,0 +1,123 @@
+/* Pinned scrub: one stage, pinned, scrubbed through 4 beats. Knobs are the --p-* properties. */
+.psc {
+  --p-ground: #e3e1df;
+  --p-steam: rgba(120, 100, 84, .5);
+  --p-steel: #3a3f45;         /* Set: the clamps */
+  --p-steel-hi: #a7aeb5;
+  --p-ink: #2a1708;
+  --p-muted: #5c4636;
+  --p-accent: #c07d41;        /* rail fill, active tick */
+  --p-accent-ink: #8a5424;    /* accent used as text */
+  --p-hair: rgba(42, 23, 8, .22);
+  --p-font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --p-font-text: "Literata", Georgia, serif;
+  --p-wood: #d9a066;          /* rods: body, edge, highlight, and the body when wet from the steam */
+  --p-wood-edge: #9c5f2b;
+  --p-wood-hi: #f4d2a0;
+  --p-wood-wet: #8e5426;
+  --p-pad: clamp(20px, 3.4vw, 56px);
+  --p-col: min(40vw, 600px);  /* text column width on desktop */
+  --p-ease: cubic-bezier(.22, 1, .36, 1);
+  --p-in: 520ms;
+  --p-out: 260ms;
+  position: relative;
+  color: var(--p-ink);
+  background: var(--p-ground);
+}
+html[data-theme="dark"] .psc {
+  --p-ground: #3d3935;
+  --p-steam: rgba(245, 232, 218, .42);
+  --p-steel: #1c1f23;
+  --p-steel-hi: #8d959d;
+  --p-ink: #e0e0e0;
+  --p-muted: #b8aa9c;
+  --p-accent: #e3ab73;
+  --p-accent-ink: #e3ab73;
+  --p-hair: rgba(224, 224, 224, .2);
+}
+.psc-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* Figure: positioned by layout(); the camera (push-in / pull-back) is a transform on .psc-cam. */
+.psc-fig { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.psc-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+.psc-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* Rods are drawn as round beech dowels: a dark edge, the body, and a highlight offset towards the
+   light (top left), all three <use> copies of one path per rod. --wet (0-100) darkens the body. */
+.psc-rods { --wet: 0; }
+.psc-rods use, .psc-mask path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.psc-rods .e { stroke: var(--p-wood-edge); }
+.psc-rods .b { stroke: color-mix(in srgb, var(--p-wood-wet) calc(var(--wet) * 1%), var(--p-wood)); }
+.psc-rods .h { stroke: var(--p-wood-hi); opacity: calc(.5 - var(--wet) * .003); }
+.psc-mask path { stroke: #fff; }
+.psc-mask .psc-cover { fill: #000; stroke: none; }
+/* Set: steel strap collars over the parts (band and rivets), positioned by the script. */
+.psc-clamp { display: none; }
+.psc-clamp .band { fill: var(--p-steel); stroke: var(--p-steel-hi); stroke-width: 1.4px; }
+.psc-clamp .rivet { fill: var(--p-steel-hi); }
+
+/* Steam: drawn wisps rising off the bundle in the steam beat (an engraver's steam lines, not blur):
+   each wisp is one curling stroke whose dash travels up it and thins out. Shown only in that beat. */
+.psc-steam { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; display: none; }
+.psc-steam svg { position: absolute; left: 0; bottom: 0; overflow: visible; }
+.psc-steam path { fill: none; stroke: var(--p-steam); stroke-linecap: round; stroke-dasharray: .42 1.6; stroke-dashoffset: .42; animation: psc-wisp 3.8s cubic-bezier(.35, .1, .6, 1) infinite; }
+.psc-steam path:nth-child(3n) { animation-duration: 4.6s; }
+.psc-steam path:nth-child(3n+1) { animation-duration: 3.2s; }
+@keyframes psc-wisp {
+  0% { stroke-dashoffset: .42; opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: .8; }
+  100% { stroke-dashoffset: -1.05; opacity: 0; }
+}
+/* Photo layers are HTML images (decoded off the main thread) laid over the figure's crop of the
+   source image: the crop is the SVG viewBox 100 150 645 1090 inside an 843×1380 photo. */
+.psc-layer { position: absolute; display: block; max-width: none; left: -15.504%; top: -13.761%; width: 130.698%; height: 126.606%; }
+.psc-mask-img { -webkit-mask-image: url(#psc-reveal); mask-image: url(#psc-reveal); -webkit-mask-composite: source-in; mask-composite: intersect; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.psc-shadow { opacity: 0; }
+.psc:not(.psc-static) .psc-photo, .psc:not(.psc-static) .psc-mask-img { display: none; }
+html[data-theme="dark"] .psc-shadow { mix-blend-mode: multiply; }
+
+/* Rack labels (the cut list): placed by layout() with transforms. */
+.psc-rack { position: absolute; inset: 0; pointer-events: none; }
+.psc-tag { position: absolute; left: 0; top: 0; font: 500 14px/1.25 var(--p-font-display); letter-spacing: .01em; white-space: nowrap; }
+.psc-tag b { display: block; font-weight: 600; color: var(--p-ink); }
+.psc-tag span { color: var(--p-muted); font-variant-numeric: tabular-nums; }
+.psc-ruler svg { display: block; overflow: visible; }
+.psc-ruler path { fill: none; stroke: var(--p-muted); stroke-width: 1; opacity: .7; }
+.psc-ruler text { fill: var(--p-muted); font: 500 11px var(--p-font-display); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.psc-ruler text:first-of-type { text-anchor: start; }
+
+/* Masked headline: the opening raises .psc-li inside .psc-line; the scroll exit lifts .psc-line itself. */
+.psc-line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.psc-li { display: block; will-change: transform; }
+
+/* Steps: one visible at a time, swapped on thresholds by CSS transitions. */
+.psc-steps { list-style: none; margin: 0; padding: 0; }
+.psc-live .psc-step { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; transition: visibility 0s linear var(--p-out); }
+.psc-live .psc-step.is-active { visibility: visible; transition: none; }
+.psc-word { display: block; overflow: hidden; font: 600 var(--p-word, clamp(64px, 9vw, 148px))/.92 var(--p-font-display); letter-spacing: -.035em; padding-bottom: .1em; margin: 0; }
+.psc-word > span { display: block; }
+.psc-live .psc-word > span { transform: translate3d(0, 105%, 0); transition: transform var(--p-out) cubic-bezier(.55, 0, .7, .2); }
+.psc-live .psc-step.is-past .psc-word > span { transform: translate3d(0, -105%, 0); }
+.psc-live .psc-step.is-active .psc-word > span { transform: none; transition: transform var(--p-in) var(--p-ease) 60ms; }
+.psc-cap { margin: 0; max-width: 34ch; font: 400 var(--p-cap, 18px)/1.55 var(--p-font-text); color: var(--p-ink); text-wrap: pretty; }
+.psc-live .psc-cap { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity var(--p-out) ease, transform var(--p-out) ease; }
+.psc-live .psc-step.is-active .psc-cap { opacity: 1; transform: none; transition: opacity var(--p-in) ease 140ms, transform var(--p-in) var(--p-ease) 140ms; }
+
+/* Rail: a hairline with one tick per beat; the fill scales with progress. */
+.psc-rail { position: relative; }
+.psc-rail-track { position: relative; height: 1px; background: var(--p-hair); }
+.psc-rail-fill { position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--p-accent); transform-origin: 0 50%; transform: scaleX(0); }
+.psc-rail-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.psc-rail-item { position: relative; padding-top: 14px; font: 500 14px/1 var(--p-font-display); letter-spacing: .02em; color: var(--p-muted); transition: color 300ms ease; }
+.psc-rail-item::before { content: ""; position: absolute; left: 0; top: -4px; width: 1px; height: 9px; background: var(--p-hair); transition: background-color 300ms ease, transform 300ms var(--p-ease); transform-origin: 50% 100%; }
+.psc-rail-item.is-past, .psc-rail-item.is-active { color: var(--p-ink); }
+.psc-rail-item.is-active::before, .psc-rail-item.is-past::before { background: var(--p-accent); }
+.psc-rail-item.is-active::before { transform: scaleY(1.8); }
+
+/* Static fallback (reduced motion or no GSAP): everything readable in normal flow. */
+.psc-static .psc-stage { height: auto; overflow: visible; }
+.psc-static .psc-rack, .psc-static .psc-rods, .psc-static .psc-irons, .psc-static .psc-steam, .psc-static .psc-rail, .psc-static .psc-count { display: none; }
+.psc-static .psc-photo, .psc-static .psc-shadow { opacity: 1; }
+.psc-static .psc-mask-img { display: none; }
+.psc-static .psc-step { position: static; visibility: visible; }
+.psc-static .psc-word > span, .psc-static .psc-cap { transform: none; opacity: 1; transition: none; }

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<title>Bough — a rainy-day pot that fills on payday</title>
+<meta name="description" content="Bough sets a little aside every payday, so a broken boiler is a bad afternoon, not a bad month.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap">
+<link rel="preload" as="image" href="assets/night-rain-karasaki.webp">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html, body { margin: 0; }
+  body { background: #1f2339; }
+  html[data-theme="dark"] body { background: #090d1f; }
+  a:focus-visible { outline-offset: 3px; }
+  ::selection { background: #395e98; color: #e8dfca; }
+</style>
+</head>
+<body>
+<main class="pc" id="bough" data-pattern="painted-canvas-ui" data-light="rain">
+  <section class="pc-stage" aria-label="Your rainy-day pot">
+    <div class="pc-canvas">
+      <div class="pc-picture" data-motion="opening">
+        <img src="assets/night-rain-karasaki.webp" width="2400" height="1420" alt="Woodblock print by Hiroshige: heavy rain falls in straight lines over an old pine on a stone embankment, its branches propped over dark blue water, with boats moored in the distance." fetchpriority="high" decoding="async">
+        <img class="pc-after" src="assets/karasaki-after-rain.webp" width="2400" height="1420" alt="" decoding="async">
+      </div>
+    </div>
+    <div class="pc-night"></div>
+    <div class="pc-storm"></div>
+    <div class="pc-clear"></div>
+    <div class="pc-veil"></div>
+    <div class="pc-flash"></div>
+    <div class="pc-rain" data-ink=".62" data-signature data-motion="signature" aria-hidden="true"></div>
+    <div class="pc-fade"></div>
+
+    <header class="pc-bar">
+      <a class="pc-brand" href="#bough" aria-label="Bough, home">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c-2.6 1.4-4.4 2.4-7.5 2.9 2.6.9 5 .9 7.5 0 2.5.9 4.9.9 7.5 0-3.1-.5-4.9-1.5-7.5-2.9Zm0 5.2c-3.2 1.6-5.3 2.6-8.5 3.1 2.9 1 5.8 1 8.5 0 2.7 1 5.6 1 8.5 0-3.2-.5-5.3-1.5-8.5-3.1ZM9.3 12.4h1.4v5.1H9.3z" fill="currentColor"/></svg>
+        Bough
+      </a>
+      <a class="pc-link" href="#start">Sign in</a>
+    </header>
+
+    <div class="pc-ui">
+      <h1 class="pc-title pc-in">Grow your cover before it pours.</h1>
+      <p class="pc-sub pc-in">Bough sets a little aside every payday, so a broken boiler is a bad afternoon, not a bad month.</p>
+
+      <div id="pc-panel" role="tabpanel" aria-labelledby="pc-tab-today">
+        <dl class="pc-figs pc-in">
+          <div><dt>Put by</dt><dd data-key="saved" data-value="4180" data-format="money"><span class="pc-num">£4,180.00</span></dd></div>
+          <div><dt>Covers</dt><dd data-key="months" data-value="3.007" data-format="months"><span class="pc-num">3.0</span><small>months</small></dd></div>
+          <div><dt>Each payday</dt><dd>+£180.00</dd></div>
+        </dl>
+
+        <figure class="pc-chart pc-in" aria-label="Months of essentials covered, out of a six-month goal">
+          <div class="pc-cells" data-motion="reveal">
+            <span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span>
+          </div>
+          <div class="pc-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6 months</span></div>
+          <p class="pc-note" aria-live="polite">Three months covered. Six is the goal.</p>
+        </figure>
+      </div>
+
+      <div class="pc-states pc-in" role="tablist" aria-label="Look ahead">
+        <button class="pc-state" role="tab" id="pc-tab-today" aria-controls="pc-panel" aria-selected="true" data-saved="4180" data-weather="rain" data-light="rain" data-note="Three months covered. Six is the goal.">Today</button>
+        <button class="pc-state" role="tab" id="pc-tab-boiler" aria-controls="pc-panel" aria-selected="false" data-saved="3540" data-weather="storm" data-light="storm" data-note="£640 out for the boiler. Back where you were in four paydays.">If the boiler goes</button>
+        <button class="pc-state" role="tab" id="pc-tab-later" aria-controls="pc-panel" aria-selected="false" data-saved="6340" data-weather="clear" data-light="clear" data-note="Four and a half months covered, on the same £180 a payday.">After twelve paydays</button>
+        <span class="pc-rule" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pc-below" aria-labelledby="pc-ledger-title">
+    <div class="pc-rain" data-ink="0" data-strength=".7" aria-hidden="true"></div>
+    <div class="pc-section">
+      <figure class="pc-plate">
+        <div class="pc-plate-frame">
+          <div class="pc-plate-img" role="img" aria-label="Detail of the print: under the pine, thin wooden props stand in the rain beside a blue stone embankment over the water."></div>
+        </div>
+        <figcaption><b>Detail, lower right</b>Under the old pine, thin wooden props hold up its lowest branches.</figcaption>
+      </figure>
+      <div class="pc-ledger-wrap">
+        <h2 class="pc-h2" id="pc-ledger-title">This autumn in the pot</h2>
+        <p class="pc-lede">Five entries since September. Every dip is logged with what it was for, and the cover it left you.</p>
+      <ol class="pc-ledger">
+        <li class="pc-row is-topup" tabindex="0"><span class="pc-when">28 Nov</span><span class="pc-what">Payday top-up<small>Standing order</small></span><span class="pc-amt">+£180.00</span><span class="pc-cells" aria-hidden="true"><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.007"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span></span><span class="pc-mo">3.0</span></li>
+        <li class="pc-row is-dip" tabindex="0"><span class="pc-when">17 Nov</span><span class="pc-what">Vet, Juno’s paw<small>Out of hours</small></span><span class="pc-amt is-dip">−£212.00</span><span class="pc-cells" aria-hidden="true"><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.878"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span></span><span class="pc-mo">2.8</span></li>
+        <li class="pc-row is-topup" tabindex="0"><span class="pc-when">31 Oct</span><span class="pc-what">Payday top-up<small>Standing order</small></span><span class="pc-amt">+£180.00</span><span class="pc-cells" aria-hidden="true"><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.030"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span></span><span class="pc-mo">3.0</span></li>
+        <li class="pc-row is-dip" tabindex="0"><span class="pc-when">09 Oct</span><span class="pc-what">Taxi home, train strike<small>Last train cancelled</small></span><span class="pc-amt is-dip">−£46.50</span><span class="pc-cells" aria-hidden="true"><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.901"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span></span><span class="pc-mo">2.9</span></li>
+        <li class="pc-row is-topup" tabindex="0"><span class="pc-when">30 Sep</span><span class="pc-what">Payday top-up<small>Standing order</small></span><span class="pc-amt">+£180.00</span><span class="pc-cells" aria-hidden="true"><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:1.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.934"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span><span class="pc-cell"><span class="pc-fill" style="--f:0.000"></span></span></span><span class="pc-mo">2.9</span></li>
+      </ol>
+      </div>
+    </div>
+
+    <div class="pc-close" id="start">
+      <h2 class="pc-close-title">Start a pot on your next payday.</h2>
+      <p class="pc-small">Takes four minutes. Move money out any time, no notice.</p>
+      <a class="pc-cta" href="#start">Start a pot <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
+    <p class="pc-credit">Picture: Utagawa Hiroshige, <i>Night Rain at Karasaki</i>, from the series Eight Views of Ōmi, about 1834. Public domain, via <a href="https://commons.wikimedia.org/wiki/File:Hiroshige_Heavy_rain_on_a_pine_tree_2.jpg">Wikimedia Commons</a>. Bough is a fictional brand.</p>
+  </section>
+</main>
+<script src="./pattern.js"></script>
+<script>initPaintedCanvas(document.getElementById('bough'), { essentials: 1390, goalMonths: 6 });</script>
+</body>
+</html>

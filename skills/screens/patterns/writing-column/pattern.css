@@ -1,0 +1,307 @@
+/* writing-column · a narrow reading column with a margin contents list, a tick ruler that maps
+   and tracks the piece, sidenotes in the right margin and link previews. Knobs are the --p-* vars. */
+
+html[data-theme="light"] .wc-page {
+  --p-ground: #fcfcfb;
+  --p-panel: #f1f3f3;
+  --p-ink: #171a1b;
+  --p-muted: #5f6b70;
+  --p-faint: #8b979b;
+  --p-hair: #e2e6e6;
+  --p-hair-strong: #c9d0d1;
+  --p-accent: #2d738c;
+  --p-accent-ink: #ffffff;
+  --p-select: #d5e6ec;
+  --p-shadow: 0 1px 2px rgb(23 26 27 / .06), 0 8px 24px rgb(23 26 27 / .08);
+  color-scheme: light;
+}
+html[data-theme="dark"] .wc-page {
+  --p-ground: #101517;
+  --p-panel: #172024;
+  --p-ink: #e4eae9;
+  --p-muted: #97a5a8;
+  --p-faint: #6d7b7e;
+  --p-hair: #232e31;
+  --p-hair-strong: #34444a;
+  --p-accent: #79b6ca;
+  --p-accent-ink: #0d1416;
+  --p-select: #24414b;
+  --p-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 10px 28px rgb(0 0 0 / .45);
+  color-scheme: dark;
+}
+
+.wc-page {
+  --p-font-text: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --p-font-mono: "Geist Mono", ui-monospace, monospace;
+  --p-size: 15px;          /* body; keep 14–16px */
+  --p-leading: 1.62;       /* body; keep 1.5–1.7 */
+  --p-measure: 35rem;      /* ≈ 64–68 characters of Geist at 15px */
+  --p-small: 13px;         /* sidenotes, captions, contents */
+  --p-micro: 12px;         /* mono metadata only */
+  --p-toc-w: 12.5rem;
+  --p-note-w: 13.5rem;
+  --p-gap: 4rem;           /* column ↔ margins */
+  --p-radius: 0px;         /* figures and panels: square, set on hairlines */
+  --wc-bar-h: 56px;
+  --p-ease: cubic-bezier(.22, 1, .36, 1);
+  --p-ease-move: cubic-bezier(.65, 0, .35, 1);
+}
+
+.wc-page {
+  background: var(--p-ground);
+  color: var(--p-ink);
+  font: 400 var(--p-size)/var(--p-leading) var(--p-font-text);
+  font-feature-settings: "ss01" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  margin: 0;
+  min-height: 100vh;
+  transition: background-color 160ms var(--p-ease), color 160ms var(--p-ease);
+}
+.wc-page ::selection { background: var(--p-select); }
+
+/* ---------- top bar with the ruler ---------- */
+.wc-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: var(--wc-bar-h); padding: 0 28px;
+  background: var(--p-ground);
+  transition: background-color 160ms var(--p-ease), box-shadow 160ms var(--p-ease);
+}
+.wc-bar.is-scrolled { box-shadow: 0 1px 0 var(--p-hair); }
+.wc-brand { justify-self: start; padding: 10px 8px; margin-left: -8px; font-weight: 500; font-size: var(--p-small); color: var(--p-ink); text-decoration: none; letter-spacing: -.005em; border-radius: 2px; }
+.wc-brand span { color: var(--p-muted); font-weight: 400; }
+.wc-bar-end { justify-self: end; display: flex; gap: 4px; align-items: center; }
+.wc-textbtn {
+  appearance: none; border: 0; background: none; color: var(--p-muted);
+  font: 400 var(--p-small)/1 var(--p-font-text); padding: 10px 10px; min-height: 36px; border-radius: 6px; cursor: pointer;
+  transition: color 140ms var(--p-ease), background-color 140ms var(--p-ease);
+}
+.wc-textbtn:hover { color: var(--p-ink); background: var(--p-panel); }
+.wc-textbtn:active { transform: scale(.97); }
+
+/* the ruler: a measuring scale. Evenly spaced ticks stand for equal lengths of the piece; tall ticks open
+   sections. Ticks stand on one baseline, like a ruler's edge; the 2px rule under them is the screen. */
+.wc-ruler { position: relative; display: flex; align-items: center; height: 40px; }
+.wc-ticks { position: relative; display: flex; align-items: flex-end; gap: var(--p-tick-gap, 5px); height: 20px; }
+.wc-tick { width: 1px; height: 8px; background: var(--p-hair-strong); transform-origin: 50% 100%; transition: background-color 160ms var(--p-ease), transform 140ms var(--p-ease); flex: none; }
+.wc-tick.is-section { height: 19px; background: var(--p-faint); }
+.wc-ruler.is-loupe .wc-tick { transition-property: background-color; }
+.wc-tick.is-read { background: var(--p-ink); }
+.wc-tick.is-view { background: var(--p-accent); }
+/* the section under the pointer: its ticks turn ink and grow (the loupe), nothing is drawn behind them */
+.wc-tick.is-hover { background: var(--p-ink); }
+.wc-window {
+  /* the part of the note on screen: a 2px rule under the ticks, the ticks above it turn accent */
+  position: absolute; left: 0; top: 50%; height: 2px; width: 100px; margin-top: 13px;
+  background: var(--p-accent); border-radius: 1px; transform-origin: 0 50%;
+  pointer-events: none;   /* scroll-linked: follows the page 1:1, no transition to lag behind it */
+}
+.wc-hits { position: absolute; inset: 0; display: flex; }
+.wc-hit { appearance: none; border: 0; background: none; padding: 0; height: 40px; cursor: pointer; border-radius: 2px; flex: none; }
+.wc-tip {
+  position: absolute; top: 44px; left: 0; white-space: nowrap; pointer-events: none;
+  font: 500 var(--p-small)/1 var(--p-font-text); color: var(--p-ink);
+  background: var(--p-ground); box-shadow: 0 0 0 1px var(--p-hair), var(--p-shadow); padding: 7px 9px; border-radius: 6px;
+  opacity: 0; transform: translateY(-2px); transition: opacity 140ms var(--p-ease), transform 140ms var(--p-ease);
+}
+.wc-tip.is-on { opacity: 1; transform: translateY(0); }
+/* where you are, in words, beside the map */
+.wc-where { position: absolute; left: calc(100% + 16px); top: 50%; transform: translateY(-50%); white-space: pre; pointer-events: none; font: 400 var(--p-small)/1 var(--p-font-text); color: var(--p-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- layout: contents · column · notes ---------- */
+.wc-layout {
+  display: grid;
+  grid-template-columns: 1fr var(--p-toc-w) var(--p-measure) var(--p-note-w) 1fr;
+  column-gap: 0;
+  padding: 72px 28px 0;
+}
+.wc-toc { grid-column: 2; position: relative; }
+.wc-toc-inner { position: sticky; top: 104px; padding-right: 24px; }
+.wc-column { grid-column: 3; min-width: 0; position: relative; }
+.wc-toc ol { list-style: none; margin: 0; padding: 0; }
+.wc-toc li { margin: 0; }
+.wc-toc a {
+  display: block; padding: 5px 0 5px 14px; color: var(--p-faint); text-decoration: none;
+  font-size: var(--p-small); line-height: 1.45; border-radius: 2px;
+  transition: color 140ms var(--p-ease);
+}
+.wc-toc a:hover { color: var(--p-ink); }
+.wc-toc a.is-current { color: var(--p-ink); }
+.wc-toc-mark {
+  position: absolute; left: 0; top: 0; width: 7px; height: 1px; background: var(--p-ink);
+  transition: transform 220ms var(--p-ease-move); pointer-events: none;
+}
+.wc-toc-head { font: 400 var(--p-small)/1.4 var(--p-font-text); color: var(--p-faint); margin: 0 0 10px 14px; }
+
+/* ---------- the column ---------- */
+.wc-head { margin: 0 0 32px; }
+.wc-title { font-size: 19px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+.wc-meta { display: flex; gap: 8px; margin-top: 4px; font: 400 var(--p-size)/1.5 var(--p-font-text); color: var(--p-faint); }
+.wc-prose > p { margin: 0 0 1.05em; text-wrap: pretty; hanging-punctuation: first; }
+.wc-prose > h2 {
+  font-size: var(--p-size); line-height: 1.4; font-weight: 500; letter-spacing: -.005em;
+  margin: 2.6em 0 .55em; text-wrap: balance; scroll-margin-top: 88px;
+}
+/* section numbers hang in the left gutter, level with the heading (inline on phones, where there is no gutter) */
+.wc-prose { counter-reset: wc-sec; }
+.wc-prose > h2 { counter-increment: wc-sec; position: relative; }
+.wc-prose > h2::before {
+  content: counter(wc-sec, decimal-leading-zero); position: absolute; right: calc(100% + 18px); top: 0;
+  font: 400 var(--p-micro)/calc(var(--p-size) * 1.4) var(--p-font-mono); color: var(--p-faint);
+  font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+.wc-prose em { font-style: italic; }
+.wc-prose strong { font-weight: 500; }
+.wc-prose a, .wc-link {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
+  text-decoration-color: color-mix(in srgb, var(--p-accent) 55%, transparent);
+  border-radius: 2px;
+  transition: text-decoration-color 140ms var(--p-ease), color 140ms var(--p-ease);
+}
+.wc-prose a:hover, .wc-link:hover { text-decoration-color: var(--p-accent); color: var(--p-accent); }
+.wc-page :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+
+/* footnote reference */
+.wc-ref {
+  /* small mark; the ::after grows the hit box to 24px without adding width at a line end */
+  position: relative; display: inline; padding: 0 0 0 2px; text-decoration: none;
+  font: 500 10.5px/1 var(--p-font-mono); color: var(--p-accent); vertical-align: super;
+  border-radius: 2px; transition: color 140ms var(--p-ease), background-color 140ms var(--p-ease), box-shadow 140ms var(--p-ease);
+}
+.wc-prose a.wc-ref { text-decoration: none; }
+.wc-ref::after { content: ""; position: absolute; left: -16px; right: 0; top: -8px; bottom: -8px; }
+
+/* sidenotes: in the right margin on wide screens, after the paragraph below that */
+.wc-note {
+  font-size: var(--p-small); line-height: 1.5; color: var(--p-muted); text-wrap: pretty; border-radius: 3px;
+  transition: color 140ms var(--p-ease), background-color 140ms var(--p-ease), box-shadow 140ms var(--p-ease);
+}
+/* facts beside the title: fills the margin's first screen with what the note is about */
+.wc-facts { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: var(--p-small); line-height: 1.45; }
+.wc-facts div { display: flex; align-items: baseline; gap: 8px; }
+.wc-facts dt { color: var(--p-faint); }
+.wc-facts dd { margin: 0; color: var(--p-muted); }
+.wc-notes-margin .wc-facts { position: absolute; top: 2px; left: calc(100% + 2.75rem); width: calc(var(--p-note-w) - 2.75rem); margin: 0; display: block; padding-left: 0; }
+.wc-notes-margin .wc-facts div { display: block; margin-bottom: 12px; }
+.wc-note b { font: 500 10.5px/1 var(--p-font-mono); color: var(--p-accent); margin-right: 6px; position: relative; top: -.15em; }
+/* a reference and its note light up together: the same marker behind both */
+.wc-ref.is-hot { color: var(--p-ink); background: var(--p-select); box-shadow: 0 0 0 2px var(--p-select); }
+.wc-note.is-hot { color: var(--p-ink); background: var(--p-select); box-shadow: 0 0 0 6px var(--p-select); }
+.wc-notes-inline .wc-note.is-hot { box-shadow: inset 2px 0 0 var(--p-accent), 0 0 0 4px var(--p-select); }
+.wc-notes-margin .wc-note { position: absolute; left: calc(100% + 2.75rem); width: calc(var(--p-note-w) - 2.75rem); margin: 0; }
+.wc-notes-inline .wc-note { margin: -.35em 0 1.3em; padding: 0 0 0 14px; border-radius: 0; box-shadow: inset 1px 0 0 var(--p-hair-strong); }
+
+/* figures at column width */
+.wc-figure { margin: 2em 0 2.2em; }
+.wc-panel { border-block: 1px solid var(--p-hair); border-radius: var(--p-radius); transition: border-color 160ms var(--p-ease); }
+.wc-figure img { display: block; width: 100%; height: auto; border-radius: var(--p-radius); }
+.wc-figure figcaption { margin-top: 10px; font-size: var(--p-small); line-height: 1.5; color: var(--p-muted); text-wrap: pretty; }
+.wc-figure figcaption .wc-fig-n { font: 400 var(--p-micro)/1 var(--p-font-mono); color: var(--p-faint); margin-right: 8px; }
+.wc-figure:target .wc-panel, .wc-figure.is-flash .wc-panel { box-shadow: 0 0 0 1px var(--p-accent); }
+
+.wc-foot { margin: 64px 0 0; padding: 20px 0 72px; border-top: 1px solid var(--p-hair); display: flex; justify-content: space-between; gap: 24px; font-size: var(--p-small); color: var(--p-muted); }
+.wc-foot > span { max-width: 15rem; text-wrap: balance; }
+.wc-foot strong { display: block; color: var(--p-ink); font-weight: 500; }
+.wc-foot-top { display: block; margin-top: 10px; color: var(--p-ink); text-decoration: underline; text-decoration-color: var(--p-hair-strong); text-underline-offset: .22em; transition: text-decoration-color 140ms var(--p-ease); }
+.wc-foot-top:hover { text-decoration-color: var(--p-accent); }
+.wc-foot-next { text-align: right; }
+@media (max-width: 560px) { .wc-foot { flex-direction: column; gap: 14px; } .wc-foot-next { text-align: left; } .wc-foot > span { max-width: none; } }
+
+/* ---------- link preview ---------- */
+.wc-preview {
+  position: fixed; left: 0; top: 0; z-index: 40; width: 300px; pointer-events: none;
+  background: var(--p-ground); color: var(--p-ink); border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--p-hair), var(--p-shadow);
+  opacity: 0; visibility: hidden;
+  transition: opacity 110ms ease-in, visibility 0s linear 110ms;
+}
+.wc-preview.is-open { opacity: 1; visibility: visible; transition: opacity 160ms var(--p-ease), visibility 0s; }
+.wc-preview-in { padding: 12px 14px 13px; transform: translateY(4px); transition: transform 110ms ease-in; }
+.wc-preview.is-open .wc-preview-in { transform: translateY(0); transition: transform 160ms var(--p-ease); }
+.wc-pv img { display: block; width: calc(100% + 28px); margin: -12px -14px 11px; height: 132px; object-fit: cover; border-radius: 10px 10px 0 0; }
+.wc-pv .pv-src { font-size: 12px; line-height: 1.4; color: var(--p-faint); margin: 0 0 4px; }
+.wc-pv .pv-title { font-weight: 500; font-size: 13.5px; line-height: 1.35; margin: 0 0 4px; }
+.wc-pv .pv-body { font-size: var(--p-small); line-height: 1.5; color: var(--p-muted); margin: 0; }
+
+/* ---------- touch peek: a tap on a preview link or a note number opens this; the link leaves only from here ---------- */
+.wc-peek {
+  position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 42;
+  max-width: 460px; margin: 0 auto; background: var(--p-ground); color: var(--p-ink); border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--p-hair), var(--p-shadow);
+  opacity: 0; visibility: hidden; transform: translateY(12px);
+  transition: opacity 140ms ease-in, transform 140ms ease-in, visibility 0s linear 140ms;
+}
+.wc-peek.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms var(--p-ease), transform 240ms var(--p-ease), visibility 0s; }
+.wc-peek .wc-pv { padding: 14px 16px 4px; }
+.wc-peek .wc-pv img { width: calc(100% + 32px); margin: -14px -16px 12px; height: 150px; border-radius: 14px 14px 0 0; }
+.wc-peek .wc-pv .pv-body { font-size: 14px; }
+.wc-peek .wc-pv b { font: 500 11px/1 var(--p-font-mono); color: var(--p-accent); margin-right: 6px; }
+.wc-peek-bar { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px 8px; }
+.wc-peek-bar a, .wc-peek-bar button {
+  appearance: none; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 10px; border-radius: 8px; font: 400 14px/1 var(--p-font-text); color: var(--p-muted); text-decoration: none;
+  transition: color 140ms var(--p-ease), background-color 140ms var(--p-ease);
+}
+.wc-peek-bar a { color: var(--p-accent); font-weight: 500; }
+.wc-peek-bar [hidden] { display: none; }
+.wc-peek-bar a:hover, .wc-peek-bar button:hover { background: var(--p-panel); }
+.wc-peek-bar a:active, .wc-peek-bar button:active { transform: scale(.97); }
+.wc-peek-scrim { inset: 0; z-index: 41; }
+
+/* ---------- phone contents sheet ---------- */
+.wc-sheet {
+  position: fixed; top: var(--wc-bar-h); left: 12px; right: 12px; z-index: 30;
+  background: var(--p-ground); border-radius: 10px; box-shadow: 0 0 0 1px var(--p-hair), var(--p-shadow);
+  padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity 120ms ease-in, transform 120ms ease-in, visibility 0s linear 120ms;
+}
+.wc-sheet.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity 180ms var(--p-ease), transform 180ms var(--p-ease), visibility 0s; }
+.wc-sheet ol { list-style: none; margin: 0; padding: 0; }
+.wc-sheet a { display: flex; justify-content: space-between; padding: 12px 12px; min-height: 44px; box-sizing: border-box; color: var(--p-muted); text-decoration: none; border-radius: 6px; font-size: 15px; }
+.wc-sheet a.is-current { color: var(--p-ink); background: var(--p-panel); }
+.wc-sheet a span { font: 400 var(--p-micro)/1.9 var(--p-font-mono); color: var(--p-faint); }
+.wc-contents-btn { display: none; }
+.wc-sheet-theme { display: block; width: 100%; text-align: left; appearance: none; border: 0; background: none; cursor: pointer;
+  margin-top: 9px; padding: 12px; min-height: 44px; border-radius: 6px; position: relative;
+  font: 400 var(--p-small)/1.4 var(--p-font-text); color: var(--p-muted); transition: color 140ms var(--p-ease), background-color 140ms var(--p-ease); }
+.wc-sheet-theme::before { content: ""; position: absolute; left: 12px; right: 12px; top: -5px; height: 1px; background: var(--p-hair); }
+.wc-sheet-theme:hover { color: var(--p-ink); background: var(--p-panel); }
+.wc-scrim { position: fixed; inset: var(--wc-bar-h) 0 0; z-index: 29; background: color-mix(in srgb, var(--p-ground) 55%, rgb(10 16 18 / .5)); opacity: 0; visibility: hidden; transition: opacity 120ms ease-in, visibility 0s linear 120ms; }
+.wc-scrim.wc-peek-scrim { inset: 0; }
+.wc-scrim.is-open { opacity: 1; visibility: visible; transition: opacity 180ms var(--p-ease), visibility 0s; }
+.wc-sheet a:hover { color: var(--p-ink); }
+
+@media (max-width: 1179px) {
+  /* notes go inline: keep the column centred, the contents list balanced by an equal empty track */
+  .wc-layout { grid-template-columns: 1fr var(--p-toc-w) min(var(--p-measure), calc(100vw - 2 * var(--p-toc-w) - 56px)) var(--p-toc-w) 1fr; }
+}
+@media (max-width: 860px) {
+  /* the ruler gets its own full-width row under the bar: a map the width of the phone, the section named above it */
+  .wc-page { --p-size: 15.5px; --wc-bar-h: 74px; }
+  .wc-bar-end .wc-theme-btn { display: none; }
+  .wc-bar { padding: 0 8px 0 20px; grid-template-columns: auto 1fr auto; grid-template-rows: 46px 28px; align-items: center; }
+  /* the bar keeps 8px on the right for the Contents button's hit area; the ruler matches the 20px left margin */
+  .wc-brand { grid-row: 1; }
+  .wc-bar-end { grid-row: 1; grid-column: 3; }
+  .wc-ruler { grid-row: 2; grid-column: 1 / -1; height: 28px; align-self: start; margin-right: 12px; }
+  .wc-ticks { flex: 1; justify-content: space-between; gap: 0; height: 18px; }
+  .wc-tick { height: 7px; } .wc-tick.is-section { height: 16px; }
+  .wc-window { margin-top: 10px; }
+  .wc-hit { height: 28px; }
+  .wc-tip { display: none; }
+  .wc-where { left: 50%; top: -23px; transform: translate(-50%, -50%); max-width: calc(100vw - 210px); overflow: hidden; text-overflow: ellipsis; color: var(--p-ink); }
+  .wc-layout { display: block; padding: 40px 20px 0; }
+  .wc-toc { display: none; }
+  .wc-contents-btn { display: inline-block; }
+  .wc-column { max-width: var(--p-measure); margin: 0 auto; }
+  .wc-prose > h2::before { position: static; margin-right: 12px; }
+}
+@media (max-width: 420px) {
+  .wc-brand span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-window, .wc-toc-mark, .wc-preview-in, .wc-sheet, .wc-tip, .wc-peek { transition-property: opacity, background-color, color !important; }
+  .wc-preview-in, .wc-tip, .wc-sheet, .wc-peek { transform: none !important; }
+}

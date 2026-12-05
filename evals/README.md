@@ -79,6 +79,10 @@ One self-contained HTML page per round, built by `evals/rater.mjs` from `evals/r
 
 `node evals/rater.mjs build <runRoot> --round roundN-selfeval --prefill <judgeDir>` builds the same rater with a blind judge's values ([`agents/judge.md`](../agents/judge.md), one `judge.json` per case) shown in blue: click to keep, Approve side or case (Y), or change it. The export carries only confirmed values, and `score` measures the judge against the rater (`evals/ledger/judge.jsonl`) and writes the round to `evals/judge-calibration/`. `rater.mjs agree <judgeDir> --paste <export>` measures a judge against a plain export. The cycle, the threshold for judge-only rounds and the current numbers are in [SELF-IMPROVING-LOOP.md](SELF-IMPROVING-LOOP.md).
 
+### Pattern gallery
+
+`node evals/pattern-gallery.mjs build [--out <file>]` builds one self-contained page with every pattern of the library (`skills/screens/patterns/`) live: each demo inlined (its CSS, JS and assets as data URIs) into an iframe, light and dark (Space flips, S side by side), Desktop 1440, Laptop 1024 and Phone 390, each frame loaded the first time it is shown at full size. Per pattern: a 1–7 score (same labels as the rater), keep or drop, and a comment, kept in localStorage; **Export verdicts** gives text to paste back. `node evals/pattern-gallery.mjs read <export.md>` prints the scores and the keep and drop lists; a dropped pattern's folder leaves the library.
+
 ### Sheets (static screenshots)
 
 `node evals/sheets.mjs <runRoot>` still makes one PNG per case (desktop 1440 above phone 390, A left, B right) for a quick look or a record, and `sheets.mjs --score` still scores a filled-in `sheets/scores.md`. The rater replaced them for rating.

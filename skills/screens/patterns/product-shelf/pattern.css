@@ -1,0 +1,500 @@
+/* product-shelf · objects standing on a shelf as things you can pick up.
+   Knobs are the --p-* properties on .psh (or any ancestor). Themes: html[data-theme="light|dark"]. */
+
+/* zero-specificity reset, so the pattern does not lean on the page's own */
+:where(.psh), :where(.psh) *, :where(.psh) *::before, :where(.psh) *::after { box-sizing: border-box; }
+
+.psh {
+  /* scale: px per real centimetre, so objects stand true to size against each other */
+  --p-cm: clamp(13px, min(calc(.9vw + 7px), 2.6svh), 22px);
+  --p-depth: calc(var(--p-cm) * 6.5);    /* how deep the plank is (top face) */
+  --p-edge: calc(var(--p-cm) * 2.3);     /* front edge thickness, carries the lot tickets */
+  --p-gap: calc(var(--p-cm) * 3.4);      /* space between objects */
+  --p-pad: clamp(24px, 7vw, 120px);      /* shelf run-in at both ends */
+  --p-floor: 25%;                        /* shelf surface height from the stage bottom */
+  --p-stage-h: max(calc(var(--p-cm) * 26), 430px);
+  --p-persp: 860px;
+  --p-eye: 6%;                           /* eye height: higher shows more of the shelf top */
+  --p-lift: -30px;                       /* hover lift */
+  --p-dur-lift: 560ms;
+  --p-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --p-ease-move: cubic-bezier(.65, 0, .35, 1);
+  --p-font: "Commissioner", system-ui, sans-serif;
+
+  /* light: each lot has its own picture light; the room is only as bright as its lamps */
+  --p-wall: #dcd6cb;
+  --p-wall-low: #cdc6b9;                 /* the wall away from the lamps */
+  --p-lamp: 255, 250, 240;               /* rgb of the lamp light on the wall */
+  --p-lamp-k: .92;                        /* lamp strength */
+  --p-shade: .4;                         /* how much the lamp shades each object from top to base */
+  /* the plank: pale oak */
+  --p-wood: #c9ab7c;
+  --p-wood-back: #a38654;
+  --p-wood-edge: #a38654;
+  --p-wood-edge-low: #7f5e34;
+  --p-grain: .9;                        /* grain contrast */
+  --p-shadow: 38, 28, 16;                /* rgb triplet for all cast shadows */
+  --p-shadow-k: 1;                       /* shadow strength */
+  --p-ink: #1a1915;
+  --p-ink-2: #5c584f;
+  --p-line: rgba(26, 25, 21, .16);
+  --p-accent: #0b1c89;
+  --p-on-accent: #f5f2ec;
+  --p-tag: #fbf9f5;
+  --p-tag-ink: #3a372f;
+  --p-dim: 1;                            /* shelf opacity while an object is held */
+  --p-hush: rgba(24, 20, 15, .93);       /* the house lights going down around a held object (the whole screen) */
+  --p-hint-ink: #4a453d;                 /* the hint sits in the held lot's lamp light */
+
+  position: relative;
+  font-family: var(--p-font);
+  color: var(--p-ink);
+}
+html[data-theme="dark"] .psh {
+  /* an evening viewing: green-black walls, warm lamps, walnut */
+  --p-wall: #111514;
+  --p-wall-low: #0b0e0d;
+  --p-lamp: 255, 214, 160;
+  --p-lamp-k: .3;
+  --p-shade: .7;
+  --p-wood: #6a4626;
+  --p-wood-back: #2b1a0e;
+  --p-wood-edge: #5d3c1f;
+  --p-wood-edge-low: #3e2110;
+  --p-grain: .8;
+  --p-shadow: 0, 0, 0;
+  --p-shadow-k: 1.5;
+  --p-ink: #ebe6dc;
+  --p-ink-2: #a39d92;
+  --p-line: rgba(235, 230, 220, .15);
+  --p-accent: #d2ac72;
+  --p-on-accent: #1c140a;
+  --p-tag: #ebe6dc;
+  --p-tag-ink: #2a2620;
+  --p-dim: 1;
+  --p-hush: rgba(5, 5, 4, .92);
+  --p-hint-ink: #cfc8bb;
+}
+
+/* ---------- stage: the room ---------- */
+.psh-stage {
+  position: relative;
+  height: var(--p-stage-h);
+  overflow: hidden;
+  /* the wall falls off toward the floor; the lamps (per lot, below) do the lighting */
+  background: linear-gradient(to bottom, var(--p-wall) 0 40%, var(--p-wall-low) calc(100% - var(--p-floor) + 2%), var(--p-wall) 100%);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* the far wall, painted flat into one opaque layer: wall colour, lime-wash, every lamp pool, every
+   cast shadow and the shelf's shadow. The script moves the lamps and shadows in here, already projected
+   (sizes in a smaller --p-cm, positions pulled towards the eye point), and slides it with the shelf in
+   whole pixels: per frame it is one unscaled 2D copy, the cheapest thing a compositor can draw. */
+.psh-wallpaper {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  will-change: transform; pointer-events: none;
+  background: linear-gradient(to bottom, var(--p-wall) 0 40%, var(--p-wall-low) calc(100% - var(--p-floor) - 4%), var(--p-wall) 100%);
+}
+.psh-wallpaper > * { position: absolute; }
+/* lime-wash grain on the wall: static, painted once */
+.psh-wallpaper::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.psh-stage:focus-visible { outline: 2px solid var(--p-accent); outline-offset: -2px; }
+.psh-stage.is-dragging { cursor: grabbing; }
+.psh-dolly { position: absolute; inset: 0; pointer-events: none; /* 3D layers sit in front of the objects in hit-testing; only .psh-obj takes the pointer */ transform-origin: 50% 72%; transition: opacity 560ms var(--p-ease-out), transform 900ms var(--p-ease-out); }
+.psh-camera {
+  position: absolute; inset: 0;
+  /* read by the script: the eye's distance and height. Nothing shares a 3D space: every plane is placed
+     flat by the script (projected from the same eye), so no plane can cut another */
+  --persp: var(--p-persp); --eye: var(--p-eye);
+}
+.psh-world { position: absolute; inset: 0; }
+
+/* the track moves sideways; it is as wide as its objects */
+.psh-track {
+  position: absolute; left: 0; bottom: var(--p-floor);
+  display: flex; align-items: flex-end; gap: var(--p-gap);
+  margin: 0; padding: 0 var(--p-pad); list-style: none;
+  will-change: transform;
+}
+
+/* plank: a slab of oak; top face lies back into the wall, front edge faces you */
+/* the plank sits at the front (z = 0) and moves 1:1 with the drag; its top face is laid back under
+   its own perspective, whose origin the script keeps on the eye */
+.psh-plank { position: absolute; left: 0; top: 0; height: 0; perspective: var(--p-persp); pointer-events: none; will-change: transform; }
+.psh-plank i { position: absolute; left: 0; right: 0; display: block; }
+.psh-plank-top, .psh-plank-front { overflow: hidden; }
+/* grain: a quarter-sawn oak figure (assets/oak-grain.webp, greyscale, multiplied over the wood colours so
+   both themes share it; src: a periodic noise field, tileable) */
+.psh-plank-top::after, .psh-plank-front::after {
+  content: ""; position: absolute; inset: 0; opacity: var(--p-grain); mix-blend-mode: multiply;
+  background: url("assets/oak-grain.webp") 0 0 / calc(var(--p-cm) * 90) calc(var(--p-cm) * 12);
+}
+.psh-plank-front::after { background-size: calc(var(--p-cm) * 90) calc(var(--p-cm) * 6); background-position: calc(var(--p-cm) * 31) 0; }
+.psh-plank-top {
+  bottom: 0; height: var(--p-depth);
+  transform-origin: 50% 100%; transform: rotateX(90deg); will-change: transform;
+  background: linear-gradient(to top, var(--p-wood) 0 10%, var(--p-wood-back));
+}
+.psh-plank-front {
+  top: 0; height: var(--p-edge);
+  /* a planed slab: a bright arris where the lamps catch the top edge, the face darkening as it turns away, a dark lip underneath */
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--p-wood), #fff 30%) 0 1px, color-mix(in srgb, var(--p-wood), var(--p-wood-edge) 40%) 2px, var(--p-wood-edge) 30%, var(--p-wood-edge-low) calc(100% - 2px), color-mix(in srgb, var(--p-wood-edge-low), #000 35%) calc(100% - 2px));
+}
+/* the shelf throws a soft shadow down the wall: the lamps are above it */
+.psh-plank .psh-plank-under, .psh-wallpaper > .psh-plank-under {
+  top: 0; height: calc(var(--p-edge) * 8); left: 0; right: 0;
+  transform: translateZ(calc(var(--p-depth) * -1));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  background:
+    linear-gradient(to bottom, rgba(var(--p-shadow), 0), rgba(var(--p-shadow), calc(.3 * var(--p-shadow-k))) 12%, rgba(var(--p-shadow), calc(.12 * var(--p-shadow-k))) 30%, transparent 72%);
+}
+
+/* before the opening: the lamps are lit, the lots are not there yet (the script sets .is-waiting at
+   start-up and clears it when their photos are decoded; without the script nothing is hidden) */
+.psh.is-waiting .psh-item, .psh.is-waiting .psh-contact, .psh.is-waiting .psh-wall { visibility: hidden; }
+
+/* ---------- one object ---------- */
+.psh-item {
+  --w: calc(var(--h) * var(--p-cm) * var(--ar));
+  position: relative; flex: none;
+  width: var(--w); height: calc(var(--h) * var(--p-cm));
+  pointer-events: none;
+}
+.psh-item > * { position: absolute; }
+/* two light planes per lot, each one compositor layer: the wall behind it (lamp pool + cast shadow)
+   and the plank under it (lamp light + contact shadow). Their children paint flat into the plane. */
+.psh-wallpaper > .psh-plank-under { transform: none; height: calc(var(--p-cm) * 1.6 * 8); }
+@media (max-width: 640px) { .psh-wallpaper > .psh-plank-under { height: calc(var(--p-cm) * 2 * 8); } }
+/* the lamp light and contact shadow under each lot are painted into the plank's top face (one layer) */
+.psh-plank-top > .psh-floor {
+  --w: calc(var(--h) * var(--p-cm) * var(--ar));
+  position: absolute; left: calc(var(--lx) - var(--w) * .4); top: 0; bottom: auto; right: auto; height: 100%; transform: none;
+}
+/* moved into the wallpaper: placed at the lot's box (--lx/--ly from the script), no 3D */
+.psh-wallpaper > .psh-back {
+  --w: calc(var(--h) * var(--p-cm) * var(--ar));
+  left: calc(var(--lx) - var(--bl)); top: calc(var(--ly) - var(--bt)); right: auto; bottom: auto;
+  width: calc(var(--w) + var(--bl) * 2); height: calc(var(--h) * var(--p-cm) + var(--bt) + var(--bb));
+  transform: none;
+}
+/* a layer draws only inside its own box, so the wall plane is sized to hold the whole lamp pool and shadow */
+.psh-back {
+  --bl: calc(var(--w) * .35 + var(--p-cm) * 3.5); --bt: calc(var(--h) * var(--p-cm) * 1.1); --bb: calc(var(--h) * var(--p-cm) * .45);
+  left: calc(var(--bl) * -1); right: calc(var(--bl) * -1); top: calc(var(--bt) * -1); bottom: calc(var(--bb) * -1);
+  transform: translateZ(calc(var(--p-depth) * -.5 + .5px)); pointer-events: none; }
+.psh-floor {
+  left: calc(var(--w) * -.4); width: calc(var(--w) * 1.8); bottom: calc(var(--p-depth) * -.5); height: var(--p-depth);
+  /* lifted 2px off the plank so it never z-fights with the top face */
+  transform: translateY(-2px) rotateX(90deg);
+  pointer-events: none;
+}
+.psh-back > *, .psh-floor > * { position: absolute; display: block; }
+/* its picture light: a pool on the wall behind it, brightest a little above its middle */
+.psh-spot {
+  left: calc(var(--bl) + var(--w) / 2); bottom: var(--bb); width: calc(var(--w) * 1.15 + var(--p-cm) * 6); height: calc(min(var(--h) * 2, 17.5) * var(--p-cm));
+  transform: translate(-50%, 4%);
+  background:
+    radial-gradient(50% 47% at 50% 56%, rgba(var(--p-lamp), var(--p-lamp-k)), rgba(var(--p-lamp), calc(var(--p-lamp-k) * .72)) 36%, rgba(var(--p-lamp), calc(var(--p-lamp-k) * .2)) 72%, transparent),
+    radial-gradient(30% 30% at 50% 32%, rgba(var(--p-lamp), calc(var(--p-lamp-k) * .35)), transparent);
+  opacity: .92;
+  pointer-events: none;
+}
+.psh-wall {
+  /* the object's box plus room for the blur */
+  left: calc(var(--bl) - var(--h) * var(--p-cm) * .2); top: calc(var(--bt) - var(--h) * var(--p-cm) * .2);
+  width: calc(var(--w) + var(--h) * var(--p-cm) * .4); height: calc(var(--h) * var(--p-cm) * 1.4);
+  transform: translate(4%, 5%) scale(1.04);
+  opacity: calc(.24 * var(--p-shadow-k));
+  transition: transform var(--p-dur-lift) var(--p-ease-out), opacity var(--p-dur-lift) var(--p-ease-out);
+  pointer-events: none;
+}
+/* copies of the photo: a blacked-out, blurred silhouette on the wall; a shading layer on the object
+   (static filters, never animated) */
+.psh-silhouette, .psh-shade { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.psh-silhouette { inset: auto; left: calc(var(--h) * var(--p-cm) * .2); top: calc(var(--h) * var(--p-cm) * .2); width: var(--w); height: calc(var(--h) * var(--p-cm)); filter: brightness(0) blur(calc(var(--p-cm) * .55)); }
+.psh-shade {
+  filter: brightness(0);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 18%, rgba(0,0,0,.25) 55%, #000); mask-image: linear-gradient(to bottom, transparent 18%, rgba(0,0,0,.25) 55%, #000);
+  opacity: var(--p-shade); transition: opacity var(--p-dur-lift) var(--p-ease-out);
+}
+html[data-theme="dark"] .psh-wall { opacity: .55; }
+/* the lamp's light where it lands on the plank */
+.psh-pool {
+  inset: 0;
+  background: radial-gradient(50% 50% at 50% 46%, rgba(var(--p-lamp), calc(var(--p-lamp-k) * .55)), transparent);
+  transition: opacity 700ms var(--p-ease-out);
+  pointer-events: none;
+}
+.psh-contact {
+  /* --fx / --fw: centre and width of the object's footprint as fractions of its image width */
+  left: calc(var(--w) * (.4 + var(--fx, .5) - var(--fw, .8) * .65)); width: calc(var(--w) * var(--fw, .8) * 1.3);
+  top: calc(var(--p-depth) * .24); height: calc(var(--p-depth) * .44);
+  background:
+    radial-gradient(50% 34% at 50% 50%, rgba(var(--p-shadow), calc(.66 * var(--p-shadow-k))), rgba(var(--p-shadow), calc(.22 * var(--p-shadow-k))) 60%, transparent),
+    radial-gradient(closest-side, rgba(var(--p-shadow), calc(.18 * var(--p-shadow-k))), transparent);
+  transition: transform var(--p-dur-lift) var(--p-ease-out), opacity var(--p-dur-lift) var(--p-ease-out);
+  pointer-events: none;
+}
+/* where the object touches the plank: a tight occlusion line in the object's own plane */
+.psh-item::after {
+  content: ""; position: absolute; pointer-events: none;
+  left: calc(var(--fx, .5) * 100% - var(--fw, .8) * 52%); width: calc(var(--fw, .8) * 104%);
+  bottom: -3px; height: 7px;
+  background: radial-gradient(closest-side, rgba(var(--p-shadow), calc(.46 * var(--p-shadow-k))), transparent);
+  transition: opacity 260ms var(--p-ease-out);
+}
+.psh-item.is-hover::after, .psh-item.is-held::after { opacity: 0; }
+.psh-drop, .psh-sway { inset: 0; }
+.psh-sway { position: absolute; transform-origin: 50% 100%; will-change: transform; }
+.psh-obj {
+  position: absolute; inset: 0; display: block; padding: 0; margin: 0;
+  border: 0; background: none; color: inherit; cursor: pointer;
+  transform-origin: 50% 100%;
+  transform: perspective(var(--p-persp)) translate3d(0, 0, 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
+  transition: transform var(--p-dur-lift) var(--p-ease-out);
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+}
+.psh-obj img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.psh-obj:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 8px; border-radius: 4px; }
+
+.psh-item.is-hover .psh-obj { transform: perspective(var(--p-persp)) translate3d(0, var(--p-lift), 56px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.05); }
+.psh-item.is-hover .psh-shade { opacity: calc(var(--p-shade) * .3); }
+.psh-item.is-hover .psh-contact, .psh-floor.is-hover .psh-contact { transform: scale(1.3, 1.25); opacity: .6; }
+.psh-item.is-hover .psh-wall, .psh-back.is-hover .psh-wall { transform: translate(7%, 12%) scale(1.08); opacity: calc(.12 * var(--p-shadow-k)); }
+/* the lamp brightens on the lot you hover: a bloom behind it, its own small layer (the wall and plank
+   are big painted layers; changing them on hover would repaint them every frame) */
+.psh-item::before {
+  content: ""; position: absolute; left: -40%; right: -40%; top: -28%; bottom: -4%; pointer-events: none;
+  background: radial-gradient(closest-side at 50% 58%, rgba(var(--p-lamp), calc(var(--p-lamp-k) * .7)), rgba(var(--p-lamp), calc(var(--p-lamp-k) * .25)) 55%, transparent);
+  opacity: 0; transition: opacity 500ms var(--p-ease-out); will-change: opacity;
+}
+.psh-item.is-hover::before { opacity: 1; }
+.psh-item.is-held .psh-obj { visibility: hidden; }
+.psh-item.is-held .psh-contact, .psh-floor.is-held .psh-contact, .psh-item.is-held .psh-wall, .psh-back.is-held .psh-wall, .psh-item.is-held .psh-tag { opacity: 0; transition-duration: 260ms; }
+
+/* lot ticket on the front edge; on hover the title and estimate slide out under it */
+.psh-tag {
+  left: 50%; top: 100%; width: max-content;
+  /* on the front edge: --tag-dy (from the script) is how far the front edge sits below the objects' feet */
+  transform: translate(-50%, calc(var(--tag-dy, 0px) + var(--p-edge) * .2));
+  display: grid; justify-items: center;
+  font: 600 14px/1 var(--p-font); letter-spacing: .02em; white-space: nowrap;
+  color: var(--p-tag-ink);
+  transition: opacity 260ms var(--p-ease-out);
+  pointer-events: none;
+}
+.psh-tag b {
+  display: flex; align-items: center; gap: .4em; height: calc(var(--p-edge) * .56); min-height: 22px; padding: 0 .7em;
+  font-weight: 600; background: var(--p-tag); border-radius: 2px; box-shadow: 0 1px 2px rgba(var(--p-shadow), .25);
+  transition: background-color 280ms var(--p-ease-out), color 280ms var(--p-ease-out);
+}
+.psh-tag > span {
+  margin-top: calc(var(--p-edge) * .5); font-weight: 600; font-size: 15px; color: var(--p-ink);
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity 240ms var(--p-ease-out), transform 360ms var(--p-ease-out);
+}
+.psh-item.is-hover .psh-tag > span { opacity: 1; transform: none; transition-delay: 80ms; }
+.psh-item.is-watched .psh-tag b { background: var(--p-accent); color: var(--p-on-accent); }
+.psh-tag svg { width: 9px; height: 9px; display: none; }
+.psh-item.is-watched .psh-tag svg { display: block; }
+.psh-card { display: none; }
+
+/* ---------- held object: the detail view ---------- */
+.psh-stage.is-open { cursor: default; }
+.psh-stage.is-open .psh-dolly { opacity: var(--p-dim); transform: translateY(calc(var(--p-cm) * 2.5)) scale(.94); } /* the shelf drops away into the dark */
+.psh-stage.is-open .psh-tag { opacity: 0; } /* the shelf steps back as the lot comes forward */
+/* the house lights go down around a held object: the whole screen (header and index too) dims except
+   the lamp on the held lot. Fixed to the viewport so there is no box edge; centred by the script (--vx/--vy) */
+.psh-scrim::before, .psh-scrim::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 560ms var(--p-ease-out); pointer-events: none; }
+/* the lamp on the held lot is part of the same fixed layer (a clipped glow inside the stage showed its box) */
+.psh-scrim::before { position: fixed; background:
+  radial-gradient(circle at var(--vx, 68vw) var(--vy, 50vh), rgba(var(--p-lamp), calc(var(--p-lamp-k) * .2)), rgba(var(--p-lamp), calc(var(--p-lamp-k) * .06)) calc(var(--hr, 180px) * 1.1), rgba(var(--p-lamp), 0) calc(var(--hr, 180px) * 1.9))
+  var(--p-hush); }
+@media (min-width: 761px) { .psh-glow { display: none; } }
+.psh-scrim::after { display: none; }
+/* with the lights down the copy is light on the dimmed room, in both themes */
+@media (min-width: 761px) {
+  .psh-stage.is-open .psh-detail { --p-ink: #f3eee5; --p-ink-2: #dcd5c9; --p-line: rgba(243, 238, 229, .34); --p-hint-ink: #cfc8bb; }
+  /* a pressed (watching) button reads in the room's light ink, not the accent, which can be dark */
+  .psh-stage.is-open .psh-detail .psh-btn[aria-pressed="true"] { color: var(--p-ink); box-shadow: inset 0 0 0 1.5px rgba(243, 238, 229, .62); }
+}
+.psh-stage.is-open .psh-scrim::before, .psh-stage.is-open .psh-scrim::after { opacity: 1; }
+.psh-detail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.psh-stage.is-open .psh-detail { pointer-events: auto; }
+.psh-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; cursor: zoom-out; touch-action: none; }
+.psh-fly {
+  position: absolute; left: 0; top: 0; visibility: hidden;
+  transform-origin: 0 0; will-change: transform; pointer-events: none;
+  perspective: 1200px;
+}
+.psh-fly.is-on { visibility: visible; }
+.psh-turn { position: absolute; inset: 0; transform: rotateX(var(--trx, 0deg)) rotateY(var(--try, 0deg)); transition: transform 700ms var(--p-ease-out); }
+.psh-turn img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.psh-held {
+  position: absolute; left: 0; top: 0; width: 100px; height: 24px; pointer-events: none;
+  opacity: 0; transition: opacity 420ms var(--p-ease-out);
+}
+.psh-held::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(var(--p-shadow), calc(.3 * var(--p-shadow-k))), transparent); }
+.psh-stage.is-open .psh-held.is-on { opacity: 1; transition-delay: 220ms; }
+/* the lamp lands on the floor round the held object: a warm pool it stands in (one static layer with the shadow) */
+.psh-held::before { content: ""; position: absolute; left: -75%; right: -75%; top: -160%; bottom: -160%;
+  background: radial-gradient(closest-side, rgba(var(--p-lamp), .34), rgba(var(--p-lamp), .1) 55%, transparent); }
+@media (max-width: 760px) { .psh-held::before { display: none; } }
+.psh-glow {
+  position: absolute; left: 0; top: 0; width: 100px; height: 100px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--p-lamp), calc(var(--p-lamp-k) * .9)), rgba(var(--p-lamp), calc(var(--p-lamp-k) * .3)) 60%, transparent);
+  opacity: 0; transform: scale(.7); transition: opacity 600ms var(--p-ease-out), transform 900ms var(--p-ease-out);
+}
+.psh-stage.is-open .psh-glow.is-on { opacity: 1; transform: none; transition-delay: 120ms; }
+
+/* the loupe: a closer look at the photograph, from the same file at its full size */
+.psh-loupe {
+  position: absolute; left: 0; top: 0; z-index: 2; width: var(--p-loupe, 220px); height: var(--p-loupe, 220px);
+  margin: calc(var(--p-loupe, 220px) / -2) 0 0 calc(var(--p-loupe, 220px) / -2);
+  border-radius: 50%; pointer-events: none; background-color: var(--p-wall); background-repeat: no-repeat;
+  box-shadow: 0 18px 40px -8px rgba(var(--p-shadow), calc(.45 * var(--p-shadow-k))), 0 0 0 1px rgba(var(--p-shadow), .18), inset 0 0 0 3px rgba(255, 255, 255, .55), inset 0 0 24px rgba(var(--p-shadow), .16);
+  opacity: 0; scale: .6; transition: opacity 180ms var(--p-ease-out), scale 320ms var(--p-ease-out);
+  will-change: transform;
+}
+.psh-loupe.is-on { opacity: 1; scale: 1; }
+.psh-scrim.is-looking { cursor: none; }
+.psh-hint {
+  position: absolute; left: 0; top: 0; z-index: 2; margin: 0; transform: translateX(-50%);
+  font-size: 13px; font-weight: 500; color: var(--p-hint-ink); white-space: nowrap; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity 300ms var(--p-ease-out), visibility 0s linear 300ms;
+}
+.psh-stage.is-open .psh-hint.is-on { opacity: 1; visibility: visible; transition-delay: 700ms, 700ms; }
+.psh-hint-touch, .psh-hint.is-touch .psh-hint-fine { display: none; }
+.psh-hint.is-touch .psh-hint-touch { display: inline; }
+
+.psh-info {
+  position: absolute; z-index: 2;
+  left: var(--p-info-x, clamp(24px, 6vw, 96px)); top: 50%; width: min(34ch, 32vw);
+  transform: translateY(-50%);
+  color: var(--p-ink);
+}
+.psh-info > * { opacity: 0; transform: translateY(10px); transition: opacity 260ms var(--p-ease-out), transform 260ms var(--p-ease-out); }
+.psh-stage.is-open .psh-info.is-in > * { opacity: 1; transform: none; transition-duration: 460ms; }
+.psh-stage.is-open .psh-info.is-in > :nth-child(2) { transition-delay: 40ms; }
+.psh-stage.is-open .psh-info.is-in > :nth-child(3) { transition-delay: 80ms; }
+.psh-stage.is-open .psh-info.is-in > :nth-child(4) { transition-delay: 120ms; }
+.psh-stage.is-open .psh-info.is-in > :nth-child(n+5) { transition-delay: 160ms; }
+.psh-info-lot { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--p-ink-2); }
+.psh-info h3 { margin: 0 0 8px; font-size: clamp(25px, 2.3vw, 39px); line-height: 1.08; font-weight: 640; letter-spacing: -.02em; font-variation-settings: "FLAR" 100; text-wrap: balance; }
+.psh-info-meta { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: var(--p-ink-2); }
+.psh-info-note { margin: 0 0 20px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.psh-info-est { margin: 0 0 24px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.psh-info-actions { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+
+.psh-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  font: 600 16px/1 var(--p-font); color: var(--p-on-accent); background: var(--p-accent);
+  border: 0; border-radius: 3px; cursor: pointer;
+  transition: transform 120ms var(--p-ease-out), background-color 160ms var(--p-ease-out), color 160ms;
+}
+.psh-btn:hover { background: color-mix(in srgb, var(--p-accent) 86%, var(--p-ink)); }
+.psh-btn:active { transform: scale(.97); }
+.psh-btn:focus-visible, .psh-link:focus-visible, .psh-icon:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
+.psh-btn svg { width: 14px; height: 14px; display: none; }
+.psh-btn[aria-pressed="true"] svg { display: block; }
+.psh-btn[aria-pressed="true"] { background: transparent; color: var(--p-accent); box-shadow: inset 0 0 0 1.5px var(--p-accent); }
+.psh-link {
+  min-height: 44px; display: inline-flex; align-items: center; padding: 0;
+  font: 500 16px/1 var(--p-font); color: var(--p-ink); background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--p-line);
+  transition: text-decoration-color 160ms;
+}
+.psh-link:hover { text-decoration-color: currentColor; }
+
+.psh-icon {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--p-line); border-radius: 50%; background: transparent; color: var(--p-ink); cursor: pointer;
+  transition: background-color 160ms, border-color 160ms, transform 120ms var(--p-ease-out);
+}
+.psh-icon:hover { border-color: var(--p-ink); }
+.psh-icon:active { transform: scale(.94); }
+.psh-icon svg { width: 16px; height: 16px; }
+.psh-icon[disabled] { opacity: .35; cursor: default; }
+.psh-close { position: absolute; z-index: 3; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 32px); opacity: 0; transform: scale(.9); transition: opacity 200ms, transform 200ms var(--p-ease-out); }
+.psh-stage.is-open .psh-close { opacity: 1; transform: none; transition-delay: 200ms; }
+.psh-step { position: absolute; z-index: 3; right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 32px); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity 200ms; font-size: 13px; font-weight: 600; color: var(--p-ink-2); font-variant-numeric: tabular-nums; }
+.psh-stage.is-open .psh-step { opacity: 1; transition-delay: 240ms; }
+.psh-stage:not(.is-open) .psh-close, .psh-stage:not(.is-open) .psh-step { pointer-events: none; }
+
+/* ---------- under the shelf: lot index + pan ---------- */
+.psh-bar {
+  display: grid; grid-template-columns: 1fr auto; gap: 16px 32px; align-items: start;
+  padding: 16px var(--p-bar-x, clamp(20px, 4vw, 56px)) 0;
+}
+.psh-index { position: relative; display: flex; gap: 0; margin: 0; padding: 12px 0 0; list-style: none; overflow: hidden; }
+.psh-index::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--p-line); }
+.psh-meter { position: absolute; left: 0; top: -1px; width: 100%; height: 3px; background: var(--p-ink); transform-origin: 0 0; will-change: transform; }
+.psh-index li { flex: 1 1 0; min-width: 0; }
+.psh-index button {
+  display: block; width: 100%; padding: 0 8px 0 0; min-height: 44px; text-align: left;
+  font: 500 13px/1.35 var(--p-font); color: var(--p-ink-2); background: none; border: 0; cursor: pointer;
+  transition: color 150ms;
+}
+.psh-index button b { display: block; font-weight: 600; color: var(--p-ink); }
+.psh-index button span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.psh-index .psh-s { display: none; }
+.psh-index button:hover { color: var(--p-ink); }
+.psh-index button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.psh-pan { display: flex; gap: 8px; padding-top: 12px; transition: opacity 240ms var(--p-ease-out), visibility 0s; }
+.psh.is-open .psh-pan { opacity: 0; visibility: hidden; transition: opacity 200ms var(--p-ease-out), visibility 0s 200ms; }
+.psh-count { display: none; font-size: 13px; font-weight: 600; color: var(--p-ink-2); align-self: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- laptop / phone ---------- */
+@media (max-width: 1180px) {
+  .psh-index .psh-l { display: none; }
+  .psh-index .psh-s { display: block; }
+}
+@media (max-width: 900px) {
+  .psh-index .psh-s { display: none; } /* numbers only; each button keeps its full name as its label */
+}
+@media (max-width: 760px) {
+  .psh {
+    /* smaller centimetres so two or three lots share the screen and still compare in size */
+    --p-cm: clamp(10px, 3.4vw, 15px);
+    --p-stage-h: max(calc(var(--p-cm) * 23), 280px);
+    --p-floor: 25%;
+    --p-eye: 4%;
+    --p-gap: calc(var(--p-cm) * 2.4);
+    --p-pad: 22px;
+    --p-edge: calc(var(--p-cm) * 2);
+    --p-loupe: 150px;
+  }
+  .psh-index { display: none; }
+  .psh-count { display: block; }
+  /* the room fades into the page under the shelf instead of stopping on a line */
+  .psh-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16%; pointer-events: none; background: linear-gradient(to bottom, color-mix(in srgb, var(--p-wall) 0%, transparent), var(--p-wall)); }
+  .psh-bar { grid-template-columns: 1fr auto; padding-top: 12px; }
+  /* on a phone the held object gets the whole screen */
+  .psh-detail { position: fixed; z-index: 50; }
+  .psh-scrim::after { display: block; background: linear-gradient(to bottom, var(--p-wall), var(--p-wall-low)); transition-duration: 220ms; } /* the room is covered before the copy arrives */
+  .psh-scrim::before { display: none; }
+  .psh-info { left: 20px; right: 20px; top: auto; bottom: max(20px, env(safe-area-inset-bottom)); width: auto; transform: none; }
+  .psh-info h3 { font-size: 25px; }
+  .psh-info-meta, .psh-info-note { margin-bottom: 12px; }
+  .psh-info-lot { margin-bottom: 6px; }
+  .psh-info-est { margin-bottom: 16px; }
+  .psh-step { top: clamp(16px, 3vw, 32px); bottom: auto; right: auto; left: 20px; }
+  .psh-step .psh-step-n { order: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psh-obj, .psh-wall, .psh-contact, .psh-turn, .psh-loupe, .psh-glow { transition: none !important; }
+  .psh-tag > span { transform: none !important; }
+  .psh-item.is-hover .psh-obj { transform: none; }
+  .psh-item.is-hover .psh-contact { transform: none; opacity: 1; }
+  .psh-info > * { transform: none !important; }
+  .psh-dolly { transition-duration: 160ms; }
+}

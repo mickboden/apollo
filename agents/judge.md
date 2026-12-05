@@ -124,7 +124,7 @@ The direction's **score** is the lowest of first, motion + 1 and material + 1: a
 
 ## Solo mode (the Director's self-judge)
 
-When your brief gives **one page** instead of A and B (the build Apollo is about to hand over), judge it alone with the same method, scale and hard rules: look at it at the three sizes, walk the core task, run `cli.mjs mount`, list every flaw (heavy or light) and AI pattern first, name the weakest stretch, then pick the anchor the execution matches; there is no starting score. You don't know whether it is good and you must not assume it is because it went through gates. Write `judge-solo.json`:
+When your brief gives **one page** instead of A and B (the build Apollo is about to hand over), judge it alone. You are a fresh judge: your brief gives only the page, the request and the core task. Do not open the build's REPORT, PROGRESS, `.design/`, move tries or earlier judge files, and do not ask what changed; a judge who knows the build's history scores it kind (proof v2: 4 in the job, 3 from a fresh judge). Use the same method, scale and hard rules: look at it at the three sizes, walk the core task, run `cli.mjs mount`, list every flaw (heavy or light) and AI pattern first, name the weakest stretch, then pick the anchor the execution matches; there is no starting score. You don't know whether it is good and you must not assume it is because it went through gates. Write `judge-solo.json`:
 
 ```json
 { "score": 3, "flaws": ["the first screen just sits there", "product drawn, not photographed", "too much text on the phone home"], "good": ["the booking flow is three clear taps"], "note": "nice idea but the animation isnt entire and the bag needs real photos.", "mount": "clean", "looked": ["S-desktop.png", "..."] }

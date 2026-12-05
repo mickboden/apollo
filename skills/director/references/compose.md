@@ -8,7 +8,7 @@ New and Refine build pages **composition-first**. The rater scores the library's
 
 - `cli.mjs patterns pick --brief "<the request>" --type <type>` ranks the patterns by fit and leaves out the ones that can't share the page (its "Left out" lines say why: a second first-screen owner, a third signature motion, pins over budget, a library conflict, product UI).
 - Keep **2–4** for a site, story, showcase or landing page, each with **one reason tied to the subject** ("atlas-pacing: the tour is six places, one statement on each"). **None** when none serves the subject; say so in one line and build from scratch.
-- **Product UI and phone apps** (app, dashboard, data, settings, form): only `micro-motion` or `panel-stack`, or none. A product's landing page is a site.
+- **Product UI and phone apps** (app, dashboard, data, settings, form): only the quiet patterns (`contract.layout.productUi`; `patterns pick` names them), or none. A product's landing page is a site.
 - `section-transitions` is never auto-picked (a rater candidate at 3; `noAutoPick`); use it only when the person asks. Prefer a `kept` pattern over a `candidate` when two fit.
 - Pick for what the subject needs, not for what impresses: the signature motion is the subject moving (the bridge being built, the flock lifting), not decoration.
 - Write the picks on the contract's **Patterns** line (contract.md, rule 10).
@@ -16,11 +16,13 @@ New and Refine build pages **composition-first**. The rater scores the library's
 ## 2. Plan the page before building
 
 - **One skeleton**: which pattern owns which section, in order, and the joining sections between them.
-- **First screen has one owner.** `opening-2s`, `hero-3d-objects` and `painted-canvas-ui` own it; the others sit lower.
+- **First screen has one owner.** The patterns with `contract.layout.firstScreen` own it (`patterns list` shows them); the others sit lower.
 - **Motion budget: one or two signature motions per page** (`contract.layout.signature`); everything else stays quiet (reveals, hovers, micro-motion). Motion only where it serves the subject.
 - **Pin budget, per beat**: a pinned section earns one screen of scroll (100vh) per story beat it shows (`contract.layout.beats`; on a page, the count of its `beatSel` elements or `data-beats` on its root), so a six-island panel stack is six screens of content, not dwell. Only the scroll **held** beyond that counts: at most two sections hold the scroll, and the held scroll together stays within **600vh** at 1440 (`pin-budget`); no section holds more than **260vh per beat** (`pin-slow`: a beat that drags). Each pattern's pacing knob shortens its pin.
 - **Overrides are never silent.** A page budget (`pin-budget`, `pin-slow`, `motion-budget`, `first-screen-owners`, `too-many-patterns`) is overridden only with a full reason (8+ words: what the brief needs that the budget blocks), recorded with `progress override`; `progress verify` prints every override and the hand-over lists each with its reason. `duplicate-id`, `library-twice` and `two-lenis` are refused.
-- **The signature move first** ([lanes/new.md](lanes/new.md) §4b): the brief's own core move is built as a standalone demo and judged alone to 5 before it joins the patterns on the page; at 5 it is offered to the library (`patterns offer`).
+- **The signature move first, from the library** ([lanes/new.md](lanes/new.md) §4b): the brief's own core move starts from a pattern rated 5 or kept at 4 (`patterns pick --move "<the move>"`, `move start --from <pattern>`), is adapted as a standalone demo and judged alone to 5 by a fresh judge before it joins the page; from scratch only when none fits, and then at 5 it is offered to the library (`patterns offer`).
+- **The library is whatever is in it.** Pick, `--move` and `--section` read every folder with a `pattern.json`; a pattern a judge admitted at 5 is picked at once, so nothing names patterns by hand. Roles come from `contract.layout.role` or the footprint (signature motion: a move; quiet: a section).
+- **Weak joins are rebuilt from section patterns** (`patterns pick --section "<what the stretch does>"`) or cut; a stretch under 3 is never overridden.
 - `cli.mjs patterns compose a,b,c` before writing code: library conflicts and these budgets.
 
 ## 3. Adapt deeply

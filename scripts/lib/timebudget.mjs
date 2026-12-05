@@ -10,8 +10,9 @@
 export const PHASE_ALIASES = {
   load: 'load', start: 'load', context: 'load',
   brief: 'direction', direction: 'direction', dials: 'direction', references: 'direction', assets: 'direction', refs: 'direction',
+  patterns: 'direction', compose: 'direction', 'pick-patterns': 'direction', plan: 'direction',
   concepts: 'first-screen', 'first-screen': 'first-screen', first: 'first-screen', pick: 'first-screen', diagnose: 'diagnose', capture: 'capture',
-  contract: 'build', build: 'build', fix: 'build', edit: 'build',
+  contract: 'build', build: 'build', fix: 'build', edit: 'build', adapt: 'build', join: 'build',
   gates: 'gates', gate: 'gates', 'self-judge': 'gates', judge: 'gates', compare: 'gates', render: 'gates', review: 'gates',
   polish: 'polish', 'fix-loop': 'polish', 'craft-loop': 'polish', 'polish-loop': 'polish', loop: 'polish',
   handover: 'handover', 'hand-over': 'handover', 'handed-over': 'handover', board: 'handover',

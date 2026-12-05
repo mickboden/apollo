@@ -166,3 +166,13 @@ test('docs: the time budget is in the skill, the lane and its own reference', ()
   const lane = readFileSync(join(root, 'skills/director/references/lanes/new.md'), 'utf8');
   assert.match(lane, /cli\.mjs gates <page> --lane new/); assert.match(lane, /flat-score/); assert.match(lane, /open brief/);
 });
+
+test('composition first fits the time plan: pattern picking is the direction step, adapting is the build', () => {
+  const t = timeCheck({ lane: 'New', startedAt: at(0), phase: 'patterns' }, { now: at(7) });
+  assert.equal(t.step, 'direction'); assert.equal(t.status, 'on-track');
+  assert.equal(timeCheck({ lane: 'Refine', startedAt: at(0), phase: 'adapt' }, { now: at(10) }).step, 'build');
+  const compose = readFileSync(join(root, 'skills/director/references/compose.md'), 'utf8');
+  assert.match(compose, /time\.md/); assert.match(compose, /direction step/);
+  assert.match(readFileSync(join(root, 'skills/director/references/time.md'), 'utf8'), /compose\.md/);
+  assert.match(readFileSync(join(root, 'skills/director/references/lanes/new.md'), 'utf8'), /Patterns\*\* line\. Time: inside the direction step/);
+});

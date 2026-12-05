@@ -4,6 +4,8 @@ New and Refine build pages **composition-first**. The rater scores the library's
 
 ## 1. Pick (right after the Direction)
 
+**Time** ([time.md](time.md)): picking and planning are part of the direction step (done by minute 7 in New, 6 in Refine; about 3 minutes: `patterns pick`, the **Compose** sections of the kept patterns' READMEs only, `patterns compose`). Adapting and joining are the build. On a closed brief the core-motion proof built first is the signature pattern, adapted; on an open brief the three first screens may differ in their first-screen owner. The patterns gate runs inside `cli.mjs gates`. Record it: `progress add --phase patterns`.
+
 - `cli.mjs patterns pick --brief "<the request>" --type <type>` ranks the patterns by fit and leaves out the ones that can't share the page (its "Left out" lines say why: a second first-screen owner, a third signature motion, pins over budget, a library conflict, product UI).
 - Keep **2–4** for a site, story, showcase or landing page, each with **one reason tied to the subject** ("atlas-pacing: the tour is six places, one statement on each"). **None** when none serves the subject; say so in one line and build from scratch.
 - **Product UI and phone apps** (app, dashboard, data, settings, form): only `micro-motion` or `panel-stack`, or none. A product's landing page is a site.

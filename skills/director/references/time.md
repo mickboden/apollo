@@ -27,6 +27,8 @@ The build itself, the part the rater sees, was about a sixth of the time. So the
 | Review | load 1 · gates 8 · hand-over 10 | 10 |
 | Tweak | build 3 · hand-over 5 | 5 |
 
+**Composition first** ([compose.md](compose.md)) fits inside these steps: picking 2–4 patterns and planning the page belong to the direction step (`progress add --phase patterns`, about 3 minutes); adapting them and building the joining sections is the build. Starting from patterns that already run should shorten the build and the polish, not add a phase.
+
 A brief is **closed** when the request names its core move, scene or look ("the watch comes apart on scroll", "a risograph poster"): one direction is built. It is **open** when it names none of them: best of 3 first screens. Every round-9 brief was closed. A person who asks for "thorough" or sets a budget (`--budget`) stretches the plan in proportion.
 
 ## The time check

@@ -1,169 +1,178 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// Builds docs/how-apollo-works.html: one self-contained page, three views.
+// npm run maps  (or: node docs/src/maps/build-maps.mjs <out.html>)
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { map1 } from './map1.mjs';
-import { map2 } from './map2.mjs';
-const b64 = (f) => readFileSync(new URL('fonts/' + f, import.meta.url)).toString('base64');
-const OUT = process.argv[2] || fileURLToPath(new URL('../../how-apollo-works.html', import.meta.url));
-const m1 = map1(), m2 = map2();
-const W = 1160;
+import { lanes, m1, m2, details, time, BUILT } from './content.mjs';
+
+const here = (f) => new URL(f, import.meta.url);
+const b64 = (f) => readFileSync(here('fonts/' + f)).toString('base64');
+const OUT = process.argv[2] || fileURLToPath(here('../../how-apollo-works.html'));
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const ICON = {
+  step: '<rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  decision: '<path d="M7 1.8 12.2 7 7 12.2 1.8 7Z" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  agent: '<circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  judge: '<circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/>',
+  gate: '<path d="M4.8 1.8h4.4l3 3v4.4l-3 3H4.8l-3-3V4.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 7h4.8" stroke="currentColor" stroke-width="1.2"/>',
+  store: '<ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+  human: '<circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/>',
+};
+const KINDNAME = { step: 'Step', decision: 'Decision', agent: 'Agent', judge: 'Judge (automatic)', gate: 'Gate (automatic)', store: 'Data store', human: 'The person' };
+const icon = (k) => `<svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${ICON[k]}</svg>`;
+
+// every clickable thing registers its inspector data here
+const INSPECT = {};
+function node(id, d, { k = '', cls = '', extra = '' } = {}) {
+  INSPECT[id] = { kind: KINDNAME[d.kind], title: d.title, sub: d.sub, detail: d.detail, src: d.src };
+  return `<button type="button" class="n k-${d.kind} ${cls}" id="${id}" data-d="${id}" aria-haspopup="dialog">
+<span class="k">${k}${icon(d.kind)}</span><span class="t">${esc(d.title)}</span><span class="s">${esc(d.sub)}</span>${extra}</button>`;
+}
+const D = (id, opts = {}) => node(id, details[id], opts);
+const chip = (s, cls = '') => `<span class="chip ${cls}">${s}</span>`;
+
+// ---------- map 1 fans ----------
+const FAN = {
+  quotes: () => `<div class="g"><div class="gt">said, for example</div><div class="chips" style="gap:10px">
+<span class="quote">“make the greeting a little bigger”</span><span class="quote">“a new page for our folding kayak”</span><span class="quote">“what’s wrong with this?”</span></div></div>`,
+  lanes: () => {
+    const L = lanes.map((l) => {
+      INSPECT['lane-' + l.id] = { kind: 'Lane', title: l.name + ' · ' + l.min + ' min', sub: l.when, detail: l.detail, src: l.src };
+      return `<button type="button" class="lane${l.on ? ' on' : ''}" data-d="lane-${l.id}"><b>${l.name}</b><span>${l.min} min</span></button>`;
+    }).join('');
+    return `<div class="g w100" data-tick><div class="lanes">${L}</div><div class="lanecap">unattended budget per lane · this map follows <b style="font-weight:500;color:var(--ink)">New</b>, the longest path</div></div>`;
+  },
+  taste: () => `
+<div class="g w100 gframe" data-tick><div class="gt">read before anything is built</div><div class="frow">
+<div class="g w-s">${D('st-profile', { cls: 'k-store sm wide', extra: `<span class="stack"><span>base taste</span><span>personal</span><span>brand</span><span>project</span></span>` })}</div>
+<div class="g w-s" style="display:flex;flex-direction:column;gap:12px">${D('st-bar', { cls: 'sm wide' })}${D('st-principles', { cls: 'sm wide' })}</div>
+<div class="g" style="flex:1 1 180px;max-width:260px">${D('h-board', { cls: 'sm wide' })}</div></div></div>`,
+  compose: () => {
+    const fams = ['Openings', 'Scroll stories', '3D and objects', 'Type-led', 'Photo treatments', 'Product imagery', 'Sections between', 'Product UI', 'Posters, editorial', 'Micro-interactions', 'Page skeletons'];
+    return `<div class="g w-a" data-tick>${D('st-library', { cls: 'sm wide', extra: `<span class="fams">${fams.map((f) => `<span>${f}</span>`).join('')}</span>` })}</div>
+<div class="g w-b selfloop" data-tick data-self>${D('n-move', { cls: 'sm wide' })}</div>`;
+  },
+  build: () => `<div class="g" data-tick style="flex:0 1 auto"><div class="gt">plugin agents</div><div style="display:flex;gap:10px;flex-wrap:wrap">${D('a-screens', { cls: 'sm' })}${D('a-motion', { cls: 'sm' })}</div></div>`,
+  gates: () => `<div class="g w100" data-tick><div class="tiers">
+<div class="tier">${D('g-hard', { cls: 'sm wide k-gate', extra: '<span class="cnt">6 gates</span>' })}</div>
+<div class="tier">${D('g-check', { cls: 'sm wide', extra: '<span class="cnt">5 gates</span>' })}</div>
+<div class="tier">${D('g-adv', { cls: 'sm wide', extra: '<span class="cnt">4 checks</span>' })}</div>
+</div></div>`,
+  judge: () => `<div class="g pair" data-tick>${D('j-critics', { cls: 'sm wide', extra: '<span class="cnt">7 critics</span>' })}${D('j-self', { cls: 'sm wide' })}${D('j-joins', { cls: 'sm wide' })}</div>`,
+  handover: () => `<div class="g w100" data-tick><div class="steps">${[
+    ['1', 'The ask, the lane'], ['2', 'Score, top three flaws, overrides'], ['3', 'Screenshots, motion'], ['4', 'Gates, one line each'], ['5', 'What changed, next'],
+  ].map(([i, s]) => `<span><i>${i}</i>${s}</span>`).join('')}</div></div>`,
+};
+// these node kinds are set by the content; gates sub-tiers show as gates
+details['g-check'].kind = 'gate'; details['g-adv'].kind = 'gate';
+
+const LOOPICO = '<svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOOPNOTE = {
+  r6: [['auto', '↺ a gate fails: fix loop back to Build, ≤ 2']],
+  r7: [['auto', '↺ top three flaws: one polish loop in Build'], ['auto', '↺ weak join: rebuilt in Compose']],
+  r8: [['human', '↺ ratings and corrections: saved to a profile layer (Read)']],
+};
+const FEED_IN = new Set(['r3', 'r4']); // rows whose fan feeds the node (data in)
+
+function map1() {
+  const rows = m1.rows.map((r, i) => {
+    const idx = String(i + 1).padStart(2, '0');
+    const notes = (LOOPNOTE[r.id] || []).map(([t, s]) => `<span class="loopnote ${t}">${LOOPICO}<span>${esc(s.replace(/^↺ /, ''))}</span></span>`).join('');
+    const n = node(r.id, r.node, { k: `<span>${idx} · ${r.stage}<span class="min-m">&nbsp;· min ${r.min}</span></span>`, extra: notes });
+    return `<div class="row" data-row="${r.id}"${r.next ? ` data-next="${esc(r.next)}"` : ''}${FEED_IN.has(r.id) ? ' data-in' : ''}>
+${n}<div class="fan${r.fan === 'compose' ? ' gap-l' : ''}">${FAN[r.fan]()}</div></div>`;
+  }).join('\n');
+  return `<div class="m1" id="m1">${rows}</div>`;
+}
+
+function map2() {
+  const ring = m2.ring.map((d) => node(d.id, d, { k: `<span><b>${d.no.padStart(2, '0')}</b><span class="kw">&nbsp;· ${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span></span>`, cls: '', extra: '' }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
+  const SCALE = `<div class="scale" style="grid-area:scale" aria-label="Auto-admit thresholds"><div class="gt">auto-admit · judge score</div>
+<div class="sbar">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<span class="${v < 4 ? 'z0' : v === 4 ? 'z1' : 'z2'}">${v}</span>`).join('')}</div>
+<div class="slab"><span style="grid-column:1/4">dropped</span><span style="grid-column:4/5;text-align:center">candidate</span><span style="grid-column:5/8;text-align:right">kept</span></div>
+<p class="snote">Dropped patterns keep the reason. Both bars rise by one when the judge runs 0.5 above the owner for 3 batches.</p></div>`;
+  const fac = m2.factory.map((d) => node(d.id, d, { k: `<span class="kw">${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span>`, cls: 'sm', extra: '' }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
+  return `<div class="m2" id="m2">${ring}
+<div class="fac" id="fac"><div class="ft"><span><b>Pattern factory</b> · between rounds, unattended</span><span class="fb">in batches</span></div>${fac}${SCALE}</div></div>`;
+}
+
+function timeView() {
+  const max = 80;
+  const pct = (m) => (m / max * 100).toFixed(3) + '%';
+  let prev = 0;
+  const segs = time.plan.map(([name, m], i) => {
+    const s = `<i class="seg" style="left:${pct(prev)};width:${pct(m - prev)};background:${i % 2 ? '#8F8E95' : 'var(--ink)'}"></i>
+<span class="seglab ${i % 2 ? 'dn' : 'up'}" style="left:${pct(prev)}">${name} <span style="color:var(--ink3)">${m}</span></span>`;
+    prev = m; return s;
+  }).join('');
+  const plan = `<div class="trow"><div class="lab"><b>The plan</b><span>New, closed brief · step done by minute</span></div>
+<div class="track" style="--h:64px"><div style="position:absolute;left:0;right:0;top:22px;height:18px">${segs}
+<span class="bv" style="left:calc(${pct(40)} + 8px)">40 <span>min budget</span></span></div><div class="seglist">${time.plan.map(([name, m]) => `<span>${name} <b>${m}</b></span>`).join('')}</div></div></div>`;
+  const rounds = time.rounds.map((r) => {
+    const wh = r.range ? `<i class="whisk" style="left:${pct(r.range[0])};width:${pct(r.range[1] - r.range[0])};top:12px"></i>` : '';
+    const pol = r.label === 'Round 9' ? `<i class="polish" style="left:${pct(69 - 31)};width:${pct(31)};top:3px"></i>` : '';
+    return `<div class="trow"><div class="lab"><b>${r.label}</b><span>measured, mean per page</span></div>
+<div class="track" style="--h:${r.label === 'Round 9' ? 74 : 58}px"><i class="bud" style="left:${pct(40)}"></i>
+<i class="bar1" style="top:3px;width:${pct(r.apollo)}"></i>${pol}${wh}<span class="bv" style="top:3px;left:calc(${pct(r.range ? r.range[1] : r.apollo)} + 8px)">${r.apollo} <span>Apollo${r.range ? ` · range ${r.range[0]}–${r.range[1]}` : ''}</span></span>
+<i class="bar1 base" style="top:29px;width:${pct(r.base)}"></i><span class="bv" style="top:29px;left:calc(${pct(r.base)} + 8px)">${r.base} <span>no Apollo</span></span>
+${r.label === 'Round 9' ? `<span class="tnote" style="position:absolute;top:52px;left:${pct(38)}">↑ 31 min of polish loops; the score moved once in 12</span>` : ''}
+</div></div>`;
+  }).join('');
+  const ticks = [0, 10, 20, 30, 40, 50, 60, 70, 80].map((m) => `<span style="left:${pct(m)}">${m}</span>`).join('');
+  return `<div class="tkeys"><span><i style="background:var(--ink)"></i>Apollo</span><span><i style="background:#BDBCB6"></i>same model, no Apollo</span><span><i style="background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#55555B 3px 6px)"></i>polish loops</span><span><i style="width:0;border-left:1px dashed #9A9AA0;height:12px;border-radius:0"></i>40-minute budget</span></div>
+${plan}${rounds}<div class="axis">${ticks}</div><div class="tkeys" style="margin-top:8px;color:var(--ink3);font-family:var(--mono);font-size:10.5px">minutes per page</div>`;
+}
+
+const legend = `<div class="legend" aria-label="Legend">
+<span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
+<span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
+<span class="sep"></span><span class="li"><i class="lg-line"></i>Flow</span><span class="li"><i class="lg-auto"></i>Automatic loop</span><span class="li"><i class="lg-hum"></i>Loop through the person</span><span class="li"><i class="lg-feed"></i>Reads from</span></div>`;
+
 const font = `
-@font-face{font-family:"News";src:url(data:font/woff2;base64,${b64('sub-serif.woff2')}) format("woff2");font-weight:200 800;font-style:normal;font-display:block}
-@font-face{font-family:"News";src:url(data:font/woff2;base64,${b64('sub-serif-italic.woff2')}) format("woff2");font-weight:200 800;font-style:italic;font-display:block}
-@font-face{font-family:"Plex";src:url(data:font/woff2;base64,${b64('sub-sans.woff2')}) format("woff2");font-weight:100 700;font-display:block}
-@font-face{font-family:"Plex";src:url(data:font/woff2;base64,${b64('x-sans.woff2')}) format("woff2");font-weight:100 700;unicode-range:U+2190-21BA,U+2264-2265;font-display:block}
-@font-face{font-family:"PlexMono";src:url(data:font/woff2;base64,${b64('sub-mono.woff2')}) format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:"PlexMono";src:url(data:font/woff2;base64,${b64('x-mono.woff2')}) format("woff2");font-weight:400;unicode-range:U+2190-21BA,U+2264-2265;font-display:block}`;
+@font-face{font-family:"Plex";src:url(data:font/woff2;base64,${b64('sub-sans.woff2')}) format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:"Plex";src:url(data:font/woff2;base64,${b64('x-sans.woff2')}) format("woff2");font-weight:100 700;unicode-range:U+2190-21BA,U+2264-2265;font-display:swap}
+@font-face{font-family:"PlexMono";src:url(data:font/woff2;base64,${b64('sub-mono.woff2')}) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PlexMono";src:url(data:font/woff2;base64,${b64('x-mono.woff2')}) format("woff2");font-weight:400;unicode-range:U+2190-21BA,U+2264-2265;font-display:swap}`;
 
-const css = `
-:root{--paper:#F4F1EA;--paper2:#EDE9DF;--ink:#1D1C19;--ink2:#4C4840;--ink3:#8A8477;--rule:#D3CCBE;--blue:#2A4BB0;--verm:#BF4320;--plan:#9A9385}
-*{box-sizing:border-box}
-html{background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body{margin:0;font:400 16px/1.55 Plex,system-ui,sans-serif}
-.wrap{max-width:${W + 112}px;margin:0 auto;padding:72px 56px 96px}
-.kicker{font:400 12px/1.4 PlexMono,ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);display:flex;gap:24px;flex-wrap:wrap;border-top:1.5px solid var(--ink);padding-top:14px}
-h1{font:400 clamp(44px,5.4vw,76px)/1.0 News,Georgia,serif;letter-spacing:-.02em;margin:48px 0 0;max-width:15ch}
-h1 em{font-style:italic;color:var(--ink2)}
-.dek{font:400 19px/1.55 News,Georgia,serif;color:var(--ink2);max-width:60ch;margin:26px 0 0}
-.legend{margin:56px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 32px;border-top:1px solid var(--rule);padding-top:20px}
-.legend div{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--ink2)}
-.legend svg{flex:none;margin-top:3px}
-.legend b{color:var(--ink);font-weight:500}
-section.map{margin-top:104px}
-.maphead{display:grid;grid-template-columns:auto 1fr;column-gap:28px;align-items:baseline;border-top:1.5px solid var(--ink);padding-top:16px;margin-bottom:44px}
-.maphead .no{font:400 12px PlexMono,monospace;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase}
-.maphead h2{font:400 38px/1.1 News,Georgia,serif;letter-spacing:-.01em;margin:0}
-.maphead h2 em{color:var(--ink2)}
-svg.map{display:block;width:100%;height:auto;overflow:visible}
-.caption{display:grid;grid-template-columns:130px minmax(0,62ch);gap:0;margin-top:40px;border-top:1px solid var(--rule);padding-top:18px}
-.caption .lbl{font:400 11px/1.9 PlexMono,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-.caption p{margin:0;font:400 17px/1.6 News,Georgia,serif;color:var(--ink)}
-.notes{margin-top:104px;border-top:1.5px solid var(--ink);padding-top:16px;display:grid;grid-template-columns:130px 1fr;gap:0}
-.notes h3{grid-column:1/-1;font:400 28px/1.2 News,Georgia,serif;margin:20px 0 22px}
-.notes .lbl{font:400 11px/1.9 PlexMono,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-.notes ol{margin:0;padding:0;list-style:none;counter-reset:n;columns:2;column-gap:48px}
-.notes li{counter-increment:n;break-inside:avoid;font-size:14px;line-height:1.55;color:var(--ink2);margin:0 0 16px;padding-left:28px;position:relative}
-.notes li::before{content:counter(n,decimal-leading-zero);position:absolute;left:0;top:2px;font:400 11px PlexMono,monospace;color:var(--ink3)}
-.notes code,.caption code,.legend code{font:400 .88em PlexMono,monospace;color:var(--ink)}
-footer{margin-top:72px;font:400 12px PlexMono,monospace;color:var(--ink3);letter-spacing:.04em;border-top:1px solid var(--rule);padding-top:14px}
-/* svg */
-.map text{font-family:Plex,sans-serif}
-.map .num{font:400 11px PlexMono,monospace;letter-spacing:.06em;fill:var(--ink3)}
-.map .title{font:400 22px News,Georgia,serif;fill:var(--ink);letter-spacing:-.005em}
-.map .title-s{font-size:19px}
-.map .title-planned{fill:var(--plan);font-style:italic}
-.map .body{font-size:13px;fill:var(--ink2)}
-.map .ink{fill:var(--ink)}
-.map .b,.map tspan.b{font-weight:600;fill:var(--ink)}
-.map tspan.it{font-family:News,serif;font-style:italic;font-size:14.5px;fill:var(--ink)}
-.map tspan.m{font-family:PlexMono,monospace;font-size:12px;fill:var(--ink)}
-.map tspan.blue{fill:var(--blue);font-weight:600}
-.map .planned-text{fill:var(--plan)}
-.map .note{font-size:12.5px;fill:var(--ink2);font-style:normal}
-.map .cmd{font:400 11.5px PlexMono,monospace;fill:var(--ink3)}
-.map .roman{font:italic 400 30px News,serif;fill:var(--ink)}
-.map .rail{font:400 10.5px PlexMono,monospace;letter-spacing:.12em;fill:var(--ink3)}
-.map .cont{font:400 11px PlexMono,monospace;fill:var(--ink3)}
-.map .lane{font:400 12px PlexMono,monospace;fill:var(--ink3)}
-.map .lane-on{fill:var(--ink)}
-.map .lane-ul{stroke:var(--ink);stroke-width:1.5}
-.map .track{stroke:var(--rule);stroke-width:1;fill:none}
-.map .seg{stroke:var(--ink);stroke-width:2;fill:none}
-.map .seg-planned,.map .seg-planned-track{stroke:var(--plan);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
-.map .seg-planned-thin{stroke:var(--plan);stroke-width:1;stroke-dasharray:4 3}
-.map .dash-arrow{stroke:var(--plan);stroke-width:1;stroke-dasharray:4 3;fill:none}
-.map .hair{stroke:var(--rule);stroke-width:1}
-.map .chev{stroke:var(--ink);stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.map .chev-planned{stroke:var(--plan);stroke-width:1.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.map .loop{stroke:var(--ink2);stroke-width:1;fill:none}
-.map .chev-loop{stroke:var(--ink2);stroke-width:1.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.map .loop-label{font:italic 400 13px News,serif;fill:var(--ink2)}
-.map .mk-blue{fill:var(--blue)}
-.map .mk-verm{fill:var(--verm)}
-.map .mk-verm-o{fill:none;stroke:var(--verm);stroke-width:1.6;stroke-dasharray:2.2 1.6}
-.map .mk-verm-sq{fill:var(--verm)}
-.map .tag rect{fill:none;stroke:var(--ink);stroke-width:1}
-.map .tag text{font:400 10px PlexMono,monospace;letter-spacing:.04em;fill:var(--ink)}
-.map .tag-planned rect{stroke:var(--plan);stroke-dasharray:3 2}
-.map .tag-planned text{fill:var(--plan)}
-.map .tier-hard{stroke:var(--ink);stroke-width:2.4}
-.map .tier-check{stroke:var(--ink);stroke-width:1.2}
-.map .tier-adv{stroke:var(--ink3);stroke-width:1;stroke-dasharray:1.5 3}
-.map .tier-name{font:400 17px News,serif;fill:var(--ink)}
-.map .tier-rule{font-size:12.5px;font-weight:500;fill:var(--ink)}
-.map .tier-items{font-size:12.5px;fill:var(--ink2)}
-.map .band-rule{stroke:var(--ink);stroke-width:1.5}
-.map .band-title{font:400 24px News,serif;fill:var(--ink)}
-.map .band-sub{font-size:13px;fill:var(--ink2)}
-.map .band-note{font-size:13px;fill:var(--ink2)}
-.map .grid{stroke:var(--rule);stroke-width:1}
-.map .grid0{stroke:var(--ink3);stroke-width:1}
-.map .scale{font:400 10.5px PlexMono,monospace;fill:var(--ink3)}
-.map .lane-name{font:400 16px News,serif;fill:var(--ink)}
-.map .lane-name-on{font-style:italic}
-.map .lane-route{font-size:12.5px;fill:var(--ink2)}
-.map .bar{fill:var(--ink)}
-.map .bar-move{fill:var(--ink2)}
-.map .bar-polish{fill:var(--ink3)}
-.map .bar-end{font:400 11px PlexMono,monospace;fill:var(--ink)}
-.map .bar-label{font:400 10px PlexMono,monospace;fill:var(--ink3)}
-.map .val-blue{fill:none;stroke:var(--blue);stroke-width:1.2}
-.map .val-blue-t{font:600 13px Plex,sans-serif;fill:var(--blue)}
-.map .val-ink{fill:none;stroke:var(--ink);stroke-width:1.2}
-.map .val-ink-t{font:600 13px Plex,sans-serif;fill:var(--ink)}
-@media (max-width:1100px){.wrap{padding:48px 32px 72px}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.notes ol{columns:1}}
-`;
-
-const lg = (svg, html) => `<div><svg width="36" height="14" viewBox="0 0 36 14">${svg}</svg><span>${html}</span></div>`;
-const legend = `<div class="legend map">
-${lg('<line x1="0" y1="7" x2="36" y2="7" class="seg"/>', '<b>Built.</b> In the code at <code>e7fac66</code>, the head of <code>langdock/apollo-compose</code>.')}
-${lg('<line x1="0" y1="7" x2="36" y2="7" class="seg-planned"/>', '<b>Planned.</b> Being built on another branch, or written down but not yet in code.')}
-${lg('<g class="tag"><rect x="1" y="1" width="34" height="12" rx="6"/></g>', '<b>New.</b> Built in <code>e7fac66</code>; not yet tried in a blind round.')}
-${lg('<line x1="0" y1="7" x2="36" y2="7" class="track"/><path d="M15 2L20 7L15 12" class="chev"/>', '<b>Flow.</b> A thin line carries the work along; a curve marks a loop back.')}
-${lg('<path d="M18 2.5L22.5 7L18 11.5L13.5 7Z" class="mk-blue"/>', '<b>A blind judge scores here.</b> In the rater, blue is the judge’s value.')}
-${lg('<circle cx="18" cy="7" r="4.5" class="mk-verm"/>', '<b>A person acts here.</b> Asks, rates, decides or says go.')}
-${lg('<circle cx="18" cy="7" r="4.5" class="mk-verm-o"/>', '<b>Where the person is meant to step back,</b> once the judge has earned it.')}
-${lg('<line x1="0" y1="4" x2="36" y2="4" class="tier-hard"/><line x1="0" y1="10" x2="36" y2="10" class="tier-adv"/>', '<b>Gate weight.</b> Heavy rule: blocks. Dotted: advice only.')}
-</div>`;
+const css = readFileSync(here('page.css'), 'utf8');
+const js = readFileSync(here('client.js'), 'utf8');
+const M1 = map1(), M2 = map2(), TV = timeView();
 
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How Apollo works, and how it improves</title>
-<style>${font}${css}</style></head>
+<style>${font}
+${css}</style></head>
 <body><div class="wrap">
-<div class="kicker"><span>Apollo · system maps</span><span>As built at e7fac66 · langdock/apollo-compose</span><span>5 December 2026</span></div>
-<h1>How Apollo works, <em>and how it gets better</em></h1>
-<p class="dek">Two maps, drawn from the code rather than from intentions. The first follows one request to its hand-over. The second follows the eval loop that decides what Apollo changes next. Anything not yet in the code is dashed.</p>
+<header class="top">
+<div class="bar"><span>Apollo · system maps</span><span>Drawn from the code · 5 Dec 2026</span></div>
+<div class="hero"><h1>How Apollo works,<br><span>and how it improves</span></h1>
+<p class="dek">One request from its first line to an honest hand-over, then the loop that decides what Apollo changes next. <b>Click any box</b> for its detail and the file it comes from.</p></div>
+<nav class="toc"><a href="#works"><span class="no">01</span><b>How Apollo works</b><span>Eight steps, four loops back</span></a><a href="#improves"><span class="no">02</span><b>How Apollo improves</b><span>Blind rounds and the pattern factory</span></a><a href="#time"><span class="no">03</span><b>Where a page’s time goes</b><span>Plan against measured minutes</span></a></nav>
+</header>
+
+<section class="view" id="works">
+<div class="vhead"><div><span class="no">01 · One request</span><h2>How Apollo works</h2><p>Drawn for a New page, the longest lane. Other lanes skip steps: Tweak goes straight to a one-step change and two checks; Review stops at a report.</p></div><span class="hint">click a box · Esc closes</span></div>
+<div class="panel"><div class="panel-in">${M1}</div></div>${legend}
+</section>
+
+<section class="view" id="improves">
+<div class="vhead"><div><span class="no">02 · Between jobs</span><h2>How Apollo improves</h2><p>Every round is blind. A judge does the first pass, the owner confirms or corrects it, and the corrections calibrate the judge. Inside the loop, the pattern factory grows the library unattended.</p></div><span class="hint">orange = needs the owner</span></div>
+<div class="panel"><div class="panel-in">${M2}</div></div>
+<div class="owner-strip"><span class="lbl">The owner’s part</span><ol><li>Rates each blind round <span>· live pages, about an hour</span></li><li>Spot-checks about 5 patterns a batch <span>· recalibrates the pattern judge</span></li><li>Test-runs before anything merges</li></ol></div>
 ${legend}
-
-<section class="map" id="map-1">
-<div class="maphead"><span class="no">Map 1</span><h2>From a request <em>to a hand-over</em></h2></div>
-<svg class="map" viewBox="-4 0 ${W + 8} ${m1.h}" role="img" aria-label="Map 1: how Apollo turns a request into a hand-over">${m1.svg}</svg>
-<div class="caption"><span class="lbl">In short</span><p>A request goes into one of seven lanes; the path drawn is New, the longest. Apollo reads the person’s taste, decides a style from this brief, picks proven patterns to build from and gets real pictures on disk before any page code. The brief’s own signature move is built and judged alone first; specialists then build the page. Measured gates, a bar check and a blind self-judge decide whether it is good enough, one polish loop fixes the judge’s top three flaws, and the hand-over opens with the score and the flaws, not with praise.</p></div>
 </section>
 
-<section class="map" id="map-2">
-<div class="maphead"><span class="no">Map 2</span><h2>The loop <em>that makes it better</em></h2></div>
-<svg class="map" viewBox="-4 0 ${W + 8} ${m2.h}" role="img" aria-label="Map 2: the self-improving eval loop">${m2.svg}</svg>
-<div class="caption"><span class="lbl">In short</span><p>Every round, Apollo and a no-Apollo baseline get the same fresh briefs; fixed cases compare Apollo with its earlier self. A blind judge fills in the rater first, and the owner confirms or corrects every value; those corrections recalibrate the judge and critic-bar, and the misses become fixes and new abilities before the next round. Inside the loop the pattern library grows from rater-kept patterns and from signature moves that scored well on real pages. The factory and scouting that would let it grow without the owner are still planned.</p></div>
+<section class="view" id="time">
+<div class="vhead"><div><span class="no">03 · Minutes</span><h2>Where a page’s time goes</h2><p>Round 9 spent most of its time in polish loops that barely moved the score. The plan now protects the build and allows one polish loop.</p></div><span class="hint">round 10 from the run notes</span></div>
+<div class="panel" style="background-image:none"><div class="tv">${TV}</div></div>
 </section>
 
-<section class="notes">
-<span class="lbl" style="grid-column:1/-1">Accuracy</span>
-<h3>Where the code and the docs disagree</h3>
-<span></span>
-<ol>
-<li>The signature move first, judged joins, real imagery before the build and pins per story beat were briefed as planned, but <code>e7fac66</code> builds them (<code>move</code>, <code>joins</code>, <code>recolored-variant</code>, <code>pin-slow</code>), so they are drawn solid and tagged new. Round 10 is pinned to <code>0a18b12</code> and does not use them.</li>
-<li>The <code>progress</code> help text still says New takes 36 or 40 minutes; the code (<code>timebudget.mjs</code>), SKILL.md and time.md say 40 or 42.</li>
-<li>SELF-IMPROVING-LOOP.md says a bias above +0.5 also blocks judge-only rounds; <code>judgeOnlyAllowed()</code> checks only winner agreement and score error. Spot checks and “every third round in full” are written down but not coded.</li>
-<li>SELF-IMPROVING-LOOP.md’s “where the judge stands” stops at the round-8 re-anchor and still lists the “start at 3” rule that judge.md has since dropped. The ledger has rounds 8 and 9.</li>
-<li>The fixed-case ledger (<code>evals/ledger/regression.jsonl</code>) is empty: every round scored since the ledger began is on the creative track.</li>
-<li>The project notes say writing-column was rated 4 and kept; its <code>pattern.json</code> still says candidate, scored by the judge.</li>
-<li>Gallery verdicts are read by <code>pattern-gallery.mjs read</code> but written into <code>pattern.json</code> by hand. The library README already states “judge 5+ is kept before the rater looks”; nothing admits patterns on its own yet.</li>
-<li>The repo’s AGENTS.md folder map and CLI list predate the pattern library and the <code>gates</code>, <code>polish</code>, <code>move</code> and <code>joins</code> commands.</li>
-</ol>
-</section>
-<footer>Sources: skills/director (SKILL.md, lanes, compose, gates, time, contract) · agents · skills/screens/patterns · scripts/cli.mjs · evals (README, SELF-IMPROVING-LOOP, rater, ledger, judge-calibration).</footer>
-</div></body></html>`;
-mkdirSync(OUT.replace(/\/[^/]+$/, ''), { recursive: true });
+<footer><span>Drawn from <code>${BUILT.compose}</code> and <code>${BUILT.factory}</code></span><span>Regenerate: <code>npm run maps</code></span></footer>
+</div>
+<aside class="insp" id="insp" role="dialog" aria-live="polite" aria-label="Detail"><div class="ik"><span id="ik"></span><button class="x" id="ix" type="button">close · esc</button></div><h3 id="it"></h3><p class="is" id="is"></p><ul id="il"></ul><div class="src" id="isrc"></div></aside>
+<script>const INSPECT=${JSON.stringify(INSPECT)};
+${js}</script>
+</body></html>`;
 writeFileSync(OUT, html);
-console.log(OUT, (html.length / 1024).toFixed(0) + ' KB', 'm1', m1.h, 'm2', m2.h);
+console.log(`wrote ${OUT} (${(html.length / 1024).toFixed(0)} KB)`);

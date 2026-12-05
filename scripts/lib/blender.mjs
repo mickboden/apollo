@@ -2,7 +2,7 @@
 // renders for the web, and check web budgets. Zero-setup: every caller gets a clear "not installed"
 // result instead of a crash, and the Director falls back to photos or a three.js stage.
 import { existsSync, readdirSync, statSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve, dirname, basename, extname } from 'node:path';
+import { join, resolve, dirname, basename, extname, relative, sep } from 'node:path';
 import { homedir, platform as osPlatform } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { createConnection } from 'node:net';
@@ -129,10 +129,10 @@ export function probeMcp({ host = 'localhost', port = Number(process.env.BLENDER
 }
 
 /** Build the argv for the bpy runner. */
-export function runnerArgs({ scene, mode = 'still', out, sizes, samples, timeLimit, frames, frameRange, preset, engine, progress, textureSize, glbBudgetKb, options = {} }) {
+export function runnerArgs({ scene, mode = 'still', out, sizes, samples, timeLimit, frames, frameRange, preset, engine, progress, textureSize, glbBudgetKb, shot, options = {} }) {
   if (!scene) throw new Error('a scene file is required (see scripts/blender/examples/)');
   const a = ['-b', '--factory-startup', '--python-exit-code', '1', '-P', RUNNER, '--', '--scene', resolve(scene), '--mode', mode, '--out', resolve(out || 'blender-out')];
-  const kv = { '--sizes': sizes, '--samples': samples, '--time-limit': timeLimit, '--frames': frames, '--frame-range': frameRange, '--preset': preset, '--engine': engine, '--progress': progress, '--texture-size': textureSize, '--glb-budget-kb': glbBudgetKb };
+  const kv = { '--sizes': sizes, '--samples': samples, '--time-limit': timeLimit, '--frames': frames, '--frame-range': frameRange, '--preset': preset, '--engine': engine, '--progress': progress, '--texture-size': textureSize, '--glb-budget-kb': glbBudgetKb, '--shot': shot && typeof shot === 'object' ? JSON.stringify(shot) : shot };
   for (const [k, v] of Object.entries(kv)) if (v !== undefined && v !== null && v !== '') a.push(k, String(v));
   for (const [k, v] of Object.entries(options)) a.push('--option', `${k}=${v}`);
   return a;
@@ -272,16 +272,62 @@ export function gltfpack(input, output, { textures = true } = {}) {
 }
 
 /** Add Blender outputs to the project asset manifest (.design/assets.json). */
+// --- the asset manifest (.design/assets.json, version 2; skills/director/references/assets.md "The manifest").
+// Blender writes entries with source "blender": stills as kind "photo" (so a page fills them like any photo),
+// sequences as kind "sequence" with frames { pattern, count, fps }, models as kind "model" with glb. Paths are
+// project-relative. Upsert matches the manifest's rule: same id and role is replaced, and a role is held by one
+// entry. The licence is optional for source "blender" (licenceClass "own").
+export const MANIFEST_VERSION = 2;
+const rel = (root, p) => (p && !/^https?:/.test(p) ? relative(resolve(root), resolve(p)).split(sep).join('/') : p || null);
+const titleOf = (scene) => basename(String(scene || 'render'), '.py').replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+function common(root, { id, role, scene, title, alt, blender, seconds, samples, slot }) {
+  return {
+    id: id.startsWith('blender:') ? id : `blender:${id}`, source: 'blender', provider: 'blender', slot: slot || null, role: role || null,
+    title: title || titleOf(scene), creator: 'Blender render (Apollo)', licence: 'own render', licenceClass: 'own',
+    alt: alt || '', added: new Date().toISOString(),
+    render: { scene: scene ? basename(scene) : null, blender: blender || null, seconds: seconds ?? null, samples: samples ?? null },
+  };
+}
+/** A rendered still as a manifest photo: files grouped per width ({ width, height, webp, avif?, jpg? }). */
+export function stillEntry(root, { png, width, height, files = [], ...o }) {
+  const byW = new Map();
+  for (const f of files) {
+    const w = f.width; const e = byW.get(w) || { width: w, height: Math.round((w * height) / width) };
+    e[f.format || extname(f.path).slice(1)] = rel(root, f.path); byW.set(w, e);
+  }
+  return { ...common(root, o), kind: 'photo', slot: o.slot || 'hero-product', raw: rel(root, png), width, height, files: [...byW.values()].sort((a, b) => a.width - b.width), focus: o.focus || null, crop: null };
+}
+/** A scroll-scrub sequence: frames.pattern is project-relative (e.g. assets/3d/vase/seq/desktop/%04d.webp). */
+export function sequenceEntry(root, { dir, count, fps = 30, width, height, mp4, kb, ...o }) {
+  return { ...common(root, o), kind: 'sequence', frames: { pattern: rel(root, join(dir, '%04d.webp')), count, fps }, width, height, mp4: rel(root, mp4), kb: kb ?? null };
+}
+/** A realtime model: the optimised GLB. */
+export function modelEntry(root, { glb, kb, triangles, ...o }) {
+  return { ...common(root, o), kind: 'model', glb: rel(root, glb), kb: kb ?? null, triangles: triangles ?? null };
+}
+/** The manifest's own validation rules for an entry (mirrors validateEntry in scripts/lib/manifest.mjs). */
+export function manifestProblems(e) {
+  const why = [];
+  if (!e.id) why.push('id missing');
+  if (!['photo', 'model', 'hdri', 'texture', 'sequence', 'video'].includes(e.kind)) why.push(`kind "${e.kind}"`);
+  if (e.source !== 'blender') why.push('source not blender');
+  if (e.kind === 'photo' && !e.alt) why.push('alt missing');
+  if (e.kind === 'photo' && !(e.files?.length || e.raw)) why.push('no file: raw or files');
+  if (e.kind === 'sequence' && !e.frames?.pattern) why.push('frames.pattern missing');
+  if (e.kind === 'model' && !e.glb) why.push('glb missing');
+  return why;
+}
 export function recordAssets(root, entries) {
-  const p = join(root, '.design', 'assets.json');
-  let m = { assets: [] };
+  const p = join(resolve(root), '.design', 'assets.json');
+  let m = { version: MANIFEST_VERSION, assets: [] };
   try { m = JSON.parse(readFileSync(p, 'utf8')); } catch { /* new manifest */ }
   if (!Array.isArray(m.assets)) m.assets = [];
   for (const e of entries) {
-    const a = { provider: 'blender', licence: 'own render', ...e };
-    const i = m.assets.findIndex((x) => x.id === a.id);
-    if (i >= 0) m.assets[i] = { ...m.assets[i], ...a }; else m.assets.push(a);
+    const bad = manifestProblems(e);
+    if (bad.length) throw new Error(`manifest entry ${e.id}: ${bad.join(', ')}`);
+    m.assets = m.assets.filter((a) => !(a.id === e.id && (a.role || null) === (e.role || null)) && !(e.role && a.role === e.role)).concat(e);
   }
-  mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, JSON.stringify(m, null, 2));
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, `${JSON.stringify({ ...m, version: MANIFEST_VERSION, assets: m.assets }, null, 2)}\n`);
   return p;
 }

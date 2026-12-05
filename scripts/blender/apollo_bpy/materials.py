@@ -107,14 +107,15 @@ class N:
         if normal is not None: self.set(b, 'Normal', normal)
         return b
 
-    def image(self, path, non_color=False, coord=None, proj='FLAT', scale=1.0):
+    def image(self, path, non_color=False, coord=None, proj='FLAT', scale=1.0, rotation=0.0):
         img = bpy.data.images.load(path, check_existing=True)
         if non_color: img.colorspace_settings.name = 'Non-Color'
         t = self.new('ShaderNodeTexImage', projection=proj)
         t.image = img
-        if coord is not None or scale != 1.0:
+        if coord is not None or scale != 1.0 or rotation:
             mp = self.new('ShaderNodeMapping')
             self.set(mp, 'Scale', (scale, scale, scale))
+            if rotation: self.set(mp, 'Rotation', (0, 0, rotation))
             self.link(coord if isinstance(coord, bpy.types.NodeSocket) else self.coord(coord or 'UV'), mp.inputs['Vector'])
             self.link(mp.outputs[0], t.inputs['Vector'])
         return t
@@ -225,6 +226,90 @@ def ceramic_glaze(name='Ceramic glaze', color='#d9cfbd', speckle='#5b4636', spec
     return m
 
 
+def ash_glaze(name='Ash glaze', height=0.27, shoulder=0.62, glaze_line=0.035, clay='#9a9182', speckle='#2e2119',
+              speckle_amount=1.0, thin='#7d5434', satin='#8e8a70', green='#5e5f37', thick='#2e2e19', runs=1.0, seed=0.0):
+    """Wood-ash stoneware glaze over a speckled buff body, driven by a glaze-thickness field the way a kiln does it:
+    ash settles on surfaces facing up (the shoulder), melts and runs down in rivulets that end in beads,
+    pools in the throwing rings and breaks thin (toasty amber) on their ridges. Thickness drives colour
+    (amber -> oat satin -> green -> deep glassy olive), gloss (thin = satin, thick = glassy), coat, speckle
+    show-through and a raised bump. Object origin at the foot; height/shoulder/glaze_line in metres / fraction."""
+    m, n = new_material(name)
+    obj = n.coord('Object')
+    sep = n.new('ShaderNodeSeparateXYZ'); n.link(obj, sep.inputs[0])
+    z = sep.outputs['Z']
+    geo = n.new('ShaderNodeNewGeometry')
+    nz = n.new('ShaderNodeSeparateXYZ'); n.link(geo.outputs['Normal'], nz.inputs[0])
+    up = n.maprange(nz.outputs['Z'], 0.15, 0.75, 0.0, 1.0)            # ash lands on what faces the sky
+    zs = height * shoulder
+    ragged = n.maprange(n.noise(scale=14.0, detail=3, rough=0.6).outputs['Fac'], 0.3, 0.7, -0.018, 0.018)
+    zr = n.math('ADD', z, ragged.outputs[0])
+    band = n.maprange(zr, zs - 0.05 * height / 0.27, zs, 0.0, 1.0)     # and the shoulder catches most of it
+    t_up = n.math('MULTIPLY', up.outputs[0], band.outputs[0])
+    t_up = n.math('MULTIPLY', t_up, n.maprange(n.noise(scale=11.0, detail=4, rough=0.6).outputs['Fac'], 0.3, 0.7, 0.62, 1.0).outputs[0])
+    # rivulets: noise stretched along Z so each run is one vertical streak; a second stretched noise sets
+    # where each run stops, and the glaze piles into a bead just above that point
+    mp = n.new('ShaderNodeMapping'); n.set(mp, 'Scale', (95.0, 95.0, 1.5)); n.set(mp, 'Location', (seed, seed * 0.7, 0)); n.link(obj, mp.inputs['Vector'])
+    st = n.noise(scale=1.0, detail=2, rough=0.45, coord=mp.outputs[0])
+    mask = n.maprange(st.outputs['Fac'], 0.53, 0.6, 0.0, runs)
+    mp2 = n.new('ShaderNodeMapping'); n.set(mp2, 'Scale', (60.0, 60.0, 0.5)); n.set(mp2, 'Location', (3.1 + seed, 1.7, 0)); n.link(obj, mp2.inputs['Vector'])
+    en = n.noise(scale=1.0, detail=1, rough=0.4, coord=mp2.outputs[0])
+    end = n.maprange(en.outputs['Fac'], 0.3, 0.7, glaze_line + 0.004, zs - 0.02)
+    above = n.math('SUBTRACT', z, end.outputs[0])
+    alive = n.maprange(above, -0.001, 0.004, 0.0, 1.0)
+    bead = n.maprange(above, 0.0, 0.012, 1.0, 0.0)
+    below_sh = n.maprange(zr, zs + 0.03, zs - 0.01, 0.0, 1.0)
+    t_run = n.math('MULTIPLY', n.math('MULTIPLY', mask.outputs[0], alive.outputs[0]),
+                   n.math('MULTIPLY', below_sh.outputs[0], n.math('ADD', n.math('MULTIPLY', bead.outputs[0], 0.4), 0.6)))
+    # throwing rings: pool in the grooves, break on the ridges (Pointiness; Cycles)
+    ridge = n.maprange(geo.outputs['Pointiness'], 0.495, 0.53, -1.0, 1.0)
+    pool = n.math('MULTIPLY', ridge.outputs[0], -0.07)
+    # glaze line: the dipped edge carries a fat roll of glaze
+    wav = n.noise(scale=9.0, detail=2, rough=0.5, distortion=0.3)
+    gl = n.math('ADD', glaze_line, n.maprange(wav.outputs['Fac'], 0.3, 0.7, -0.006, 0.006).outputs[0])
+    tongue = n.maprange(st.outputs['Fac'], 0.56, 0.66, 0.0, 0.014)   # some runs carry on past the dipped edge
+    gl = n.math('SUBTRACT', gl, tongue.outputs[0])
+    edge = n.math('SUBTRACT', z, gl)
+    glazed = n.maprange(edge, 0.0, 0.0008, 0.0, 1.0)
+    roll = n.maprange(edge, 0.0, 0.006, 0.35, 0.0)
+    # everywhere the glaze moved a little: fine vertical streaking over a broad thick/thin drift
+    mp3 = n.new('ShaderNodeMapping'); n.set(mp3, 'Scale', (150.0, 150.0, 2.5)); n.set(mp3, 'Location', (7.3 + seed, 2.2, 0)); n.link(obj, mp3.inputs['Vector'])
+    fine = n.maprange(n.noise(scale=1.0, detail=3, rough=0.55, coord=mp3.outputs[0]).outputs['Fac'], 0.35, 0.68, 0.0, 0.2)
+    broad = n.maprange(n.noise(scale=3.0, detail=3, rough=0.6).outputs['Fac'], 0.3, 0.7, 0.24, 0.4)
+    base_t = n.math('ADD', broad.outputs[0], n.math('MULTIPLY', fine.outputs[0], below_sh.outputs[0]))
+    t = n.math('MAXIMUM', base_t.outputs[0], n.math('MULTIPLY', t_up, 1.0))
+    t = n.math('MAXIMUM', t, t_run)
+    t = n.math('ADD', t, pool, clamp=True)
+    t = n.math('ADD', t, roll.outputs[0], clamp=True)
+    ramp = n.ramp(t, [(0.0, hexrgb(thin)), (0.2, hexrgb(satin)), (0.3, hexrgb(satin)), (0.45, hexrgb('#78774f')), (0.66, hexrgb(green)), (0.95, hexrgb(thick))])
+    gcol = ramp.outputs['Color']
+    # iron speckle in the body: shows through thin glaze, drowns under thick
+    v1 = n.voronoi(scale=170, coord='Object'); v2 = n.voronoi(scale=52, coord='Object')
+    spk = n.math('MAXIMUM', n.math('LESS_THAN', v1.outputs['Distance'], 0.13 * speckle_amount),
+                 n.math('LESS_THAN', v2.outputs['Distance'], 0.065 * speckle_amount))
+    show = n.math('MULTIPLY', spk, n.maprange(t, 0.2, 0.8, 0.95, 0.2).outputs[0])
+    gcol = n.mix(show, gcol, hexrgb(speckle))
+    # raw foot: buff stoneware, flashed toasty where the kiln flame licked it, same speckle, sandy grit
+    cc = _drift(n, hexrgb(clay), 0.12, 7.0)
+    flash = n.maprange(n.noise(scale=4.0, detail=3).outputs['Fac'], 0.45, 0.7, 0.0, 0.4)
+    cc = n.mix(flash.outputs[0], cc, hexrgb('#9c7a5a'))
+    cc = n.mix(n.math('MULTIPLY', spk, 0.9), cc, hexrgb(speckle))
+    col = n.mix(glazed.outputs[0], cc, gcol)
+    rg = n.maprange(t, 0.18, 0.85, 0.46, 0.05)
+    micro = n.maprange(n.noise(scale=160, detail=2).outputs['Fac'], 0.0, 1.0, -0.04, 0.04)
+    rg2 = n.math('ADD', rg.outputs[0], micro.outputs[0], clamp=True)
+    r = n.mix(glazed.outputs[0], 0.86, rg2, dtype='FLOAT')
+    peel = n.noise(scale=380, detail=2, rough=0.5)
+    grit = n.noise(scale=1100, detail=1, rough=0.5)
+    hz = n.math('ADD', t, n.math('MULTIPLY', peel.outputs['Fac'], 0.06))
+    h = n.mix(glazed.outputs[0], grit.outputs['Fac'], hz, dtype='FLOAT')
+    bmp = n.bump(h, strength=0.35, distance=0.0009)
+    coat = n.math('MULTIPLY', glazed.outputs[0], n.maprange(t, 0.3, 0.9, 0.05, 0.6).outputs[0])
+    p = principled(n, base=col, rough=r, normal=bmp, sss=0.03, sss_radius=(0.4, 0.25, 0.15), sss_scale=0.02,
+                   coat=coat, coat_rough=0.05, ior=1.52)
+    n.out(p)
+    return m
+
+
 def raw_clay(name='Raw clay', color='#a8816a'):
     m, n = new_material(name)
     col = _drift(n, hexrgb(color), 0.12, 6.0)
@@ -234,25 +319,47 @@ def raw_clay(name='Raw clay', color='#a8816a'):
     return m
 
 
-def linen(name='Linen', color='#ece4d6', translucency=0.45, weave=900.0, slub=0.5):
-    """Woven linen for lampshades and textiles: weave bump from two crossed wave textures on UV, slubs
-    (thicker threads) as low-frequency streaks, sheen, and translucency so a light behind it glows warm."""
+def linen(name='Linen', color='#ece4d6', translucency=0.45, weave=900.0, slub=0.5, asset='rough_linen', tile=0.27, transmit=0.55):
+    """Woven linen for lampshades and textiles. Uses a photographed CC0 weave (Poly Haven rough_linen, a
+    0.27 m tile; UV in metres) for the normal and roughness with our own colour, slubs as low-frequency
+    streaks, sheen, and translucency so a light behind it glows warm and the weave shows backlit.
+    Offline it falls back to a soft procedural weave (kept coarse enough not to moire at hero distance)."""
     m, n = new_material(name)
     uv = n.coord('UV')
-    wa = n.new('ShaderNodeTexWave', wave_type='BANDS', bands_direction='X'); n.set(wa, 'Scale', weave); n.link(uv, wa.inputs['Vector'])
-    wb = n.new('ShaderNodeTexWave', wave_type='BANDS', bands_direction='Y'); n.set(wb, 'Scale', weave); n.link(uv, wb.inputs['Vector'])
-    n.set(wa, 'Distortion', 2.0); n.set(wb, 'Distortion', 2.0)
-    weave_h = n.math('MULTIPLY', wa.outputs['Fac'], wb.outputs['Fac'])
-    # slubs: stretched noise along the weft
+    maps = assets.texture(asset, maps=('nor_gl', 'Rough', 'Displacement')) if asset else {}
     sl = n.new('ShaderNodeMapping'); n.set(sl, 'Scale', (2.0, 140.0, 1.0)); n.link(uv, sl.inputs['Vector'])
     sln = n.noise(scale=6.0, detail=3, coord=sl.outputs[0])
     slub_v = n.maprange(sln.outputs['Fac'], 0.55, 0.8, 0.0, slub)
-    h = n.math('ADD', weave_h, slub_v.outputs[0])
     base = _drift(n, hexrgb(color), 0.04, 3.0, coord='UV')
-    tint = n.mix(slub_v.outputs[0], base, tuple(c * 0.86 for c in hexrgb(color)[:3]))
-    bmp = n.bump(h, 0.6, 0.0006)
-    p = principled(n, base=tint, rough=0.9, normal=bmp, sheen=0.5, sheen_rough=0.4)
-    tr = n.new('ShaderNodeBsdfTranslucent'); n.set(tr, 'Color', tint); n.set(tr, 'Normal', bmp)
+    tint = n.mix(n.math('MULTIPLY', slub_v.outputs[0], 0.5), base, tuple(c * 0.86 for c in hexrgb(color)[:3]))
+    dens = None
+    if 'nor_gl' in maps:
+        nm = n.new('ShaderNodeNormalMap'); n.set(nm, 'Strength', 0.8)
+        nn = n.image(maps['nor_gl'], True, coord=uv, scale=1.0 / tile)
+        n.link(nn.outputs['Color'], nm.inputs['Color'])
+        bmp = n.bump(slub_v.outputs[0], 0.3, 0.0006, normal=nm.outputs[0])
+        if 'Displacement' in maps:
+            # weave density: where the threads sit tight less light passes
+            # (only in the transmitted colour: front-lit, a scan's wrinkle-scale height reads as blotches)
+            dens = n.image(maps['Displacement'], True, coord=uv, scale=1.0 / tile)
+        rough = 0.88
+        if 'Rough' in maps:
+            rr = n.image(maps['Rough'], True, coord=uv, scale=1.0 / tile)
+            rough = n.maprange(rr.outputs['Color'], 0.0, 1.0, 0.75, 0.98).outputs[0]
+    else:
+        wa = n.new('ShaderNodeTexWave', wave_type='BANDS', bands_direction='X'); n.set(wa, 'Scale', weave); n.link(uv, wa.inputs['Vector'])
+        wb = n.new('ShaderNodeTexWave', wave_type='BANDS', bands_direction='Y'); n.set(wb, 'Scale', weave); n.link(uv, wb.inputs['Vector'])
+        n.set(wa, 'Distortion', 2.0); n.set(wb, 'Distortion', 2.0)
+        h = n.math('ADD', n.math('MULTIPLY', n.math('MULTIPLY', wa.outputs['Fac'], wb.outputs['Fac']), 0.3), slub_v.outputs[0])
+        bmp = n.bump(h, 0.3, 0.0006); rough = 0.9
+    p = principled(n, base=tint, rough=rough, normal=bmp, sheen=0.5, sheen_rough=0.4)
+    # backlit, the weave and slubs show: thicker threads pass less light (transmit scales how much gets through)
+    tcol = tint
+    if dens is not None:
+        tcol = n.mix(n.maprange(dens.outputs['Color'], 0.15, 0.85, 0.0, 0.6).outputs[0], tint, tuple(c * 0.45 for c in hexrgb(color)[:3]))
+    tcol = n.mix(n.math('MULTIPLY', slub_v.outputs[0], 1.2, clamp=True), tcol, tuple(c * 0.5 for c in hexrgb(color)[:3]))
+    tcol = n.mix(1.0, tcol, (transmit, transmit, transmit), blend='MULTIPLY')
+    tr = n.new('ShaderNodeBsdfTranslucent'); n.set(tr, 'Color', tcol); n.set(tr, 'Normal', bmp)
     mx = n.new('ShaderNodeMixShader'); n.set(mx, 0, translucency)
     n.link(p.outputs[0], mx.inputs[1]); n.link(tr.outputs[0], mx.inputs[2])
     n.out(mx)
@@ -281,25 +388,35 @@ def metal(name='Brass', color='#c9a46a', rough=0.28, tarnish='#6e5a3a', tarnish_
     return m
 
 
-def wood_pbr(name='Oak', asset='oak_veneer_01', scale=1.0, rough_bias=0.0, tint=None, coord='UV'):
-    """Photographed Poly Haven wood (CC0). Falls back to a procedural grain when offline."""
+def wood_pbr(name='Oak', asset='oak_veneer_01', scale=1.0, rough_bias=0.0, tint=None, coord='UV', rotation=0.0,
+             saturation=1.0, value=1.0, coat=0.15, coat_rough=0.35):
+    """Photographed Poly Haven wood (CC0). Falls back to a procedural grain when offline.
+    scale = UV metres per texture tile inverse (UV in metres: scale = 1 / tile size in metres, from the asset's
+    real dimensions; e.g. white_oak_veneer is a 0.5 m tile -> scale 2.0). rotation (radians) turns the grain
+    to run along the board. saturation/value pull a scan's colour back to neutral (scans and AgX both push
+    orange). coat: a satin clearcoat that reflects the scene softly."""
     maps = assets.texture(asset)
     m, n = new_material(name)
     if not maps:
         return _wood_procedural(m, n)
     c = n.coord(coord)
-    diff = n.image(maps['Diffuse'], coord=c, scale=scale)
+    diff = n.image(maps['Diffuse'], coord=c, scale=scale, rotation=rotation)
     col = diff.outputs['Color']
+    if saturation != 1.0 or value != 1.0:
+        hsv = n.new('ShaderNodeHueSaturation'); n.set(hsv, 'Saturation', saturation); n.set(hsv, 'Value', value)
+        n.set(hsv, 'Color', col); col = hsv.outputs[0]
     if tint:
         tm = n.mix(0.35, col, hexrgb(tint), blend='MULTIPLY'); col = tm
     kw = {}
     if 'Rough' in maps:
-        rr = n.image(maps['Rough'], True, coord=c, scale=scale)
+        rr = n.image(maps['Rough'], True, coord=c, scale=scale, rotation=rotation)
         kw['rough'] = n.math('ADD', rr.outputs['Color'], rough_bias, clamp=True) if rough_bias else rr.outputs['Color']
     if 'nor_gl' in maps:
-        nm = n.new('ShaderNodeNormalMap'); nn = n.image(maps['nor_gl'], True, coord=c, scale=scale)
+        nm = n.new('ShaderNodeNormalMap'); nn = n.image(maps['nor_gl'], True, coord=c, scale=scale, rotation=rotation)
         n.link(nn.outputs['Color'], nm.inputs['Color']); kw['normal'] = nm
-    p = principled(n, base=col, coat=0.15, coat_rough=0.35, **kw)
+    # the satin finish wears unevenly: coat roughness drifts
+    cr = _rough(n, coat_rough, 0.12, 3.0, 0.03)
+    p = principled(n, base=col, coat=coat, coat_rough=cr, **kw)
     n.out(p)
     return m
 
@@ -335,24 +452,51 @@ def plaster_pbr(name='Plaster wall', asset='plastered_wall_02', scale=1.0, tint=
     return m
 
 
-def polypropylene(name='Polypropylene', color='#e8e6e1', rough=0.42, corrugation=0.0, flute=0.006, scuffs=0.4, sss=0.12, crease_attr=None):
+def polypropylene(name='Polypropylene', color='#e8e6e1', rough=0.42, corrugation=0.0, flute=0.006, scuffs=0.4, sss=0.12,
+                  crease_attr=None, flute_lines=0.0, abrasion=0.0, abrasion_height=0.06, handling=0.0):
     """Thin plastic sheet (folding boats, packaging, cases): satin with broad roughness breakup, faint
     translucency, optional twin-wall corrugation (flute pitch in metres along UV v), scuffs and fine
-    scratches that only show in the highlight, a little dirt in the creases."""
+    scratches that only show in the highlight, a little dirt in the creases.
+
+    flute_lines: twin-wall sheet shows its internal ribs through the skin as faint darker, glossier lines
+    (0.04-0.1 reads at hero distance). abrasion: grey drag marks on the lowest abrasion_height metres
+    (keel and chines of a boat). handling: faint greyish smudges in a band (UV v near the sheet edges,
+    where hands go)."""
     m, n = new_material(name)
     uv = n.coord('UV')
     sep = n.new('ShaderNodeSeparateXYZ'); n.link(uv, sep.inputs[0])
-    col = _drift(n, hexrgb(color), 0.035, 1.2)
+    obj = n.new('ShaderNodeSeparateXYZ'); n.link(n.coord('Object'), obj.inputs[0])
+    col = _drift(n, hexrgb(color), 0.05, 1.2)
+    # a second, larger drift: sheet stock is never one even white (slight yellow/cool shifts across a sheet)
+    big = n.noise(scale=0.6, detail=1, rough=0.4)
+    col = n.mix(n.maprange(big.outputs['Fac'], 0.35, 0.65, 0.0, 0.5).outputs[0], col,
+                tuple(c * k for c, k in zip(hexrgb(color)[:3], (0.97, 0.975, 0.95))))
     sc_n = n.noise(scale=6, detail=8, rough=0.7, distortion=0.6)
     sc_mask = n.maprange(sc_n.outputs['Fac'], 0.58, 0.72, 0.0, scuffs)
     scr = n.new('ShaderNodeMapping'); n.set(scr, 'Scale', (1.0, 60.0, 1.0)); n.link(n.coord('Object'), scr.inputs['Vector'])
     scrn = n.noise(scale=30, detail=1, coord=scr.outputs[0])
     scratches = n.maprange(scrn.outputs['Fac'], 0.68, 0.72, 0.0, 0.12)
-    r = n.math('ADD', _rough(n, rough, 0.08, 2.2, 0.03), sc_mask.outputs[0], clamp=True)
+    r = n.math('ADD', _rough(n, rough, 0.1, 2.2, 0.04), sc_mask.outputs[0], clamp=True)
     r = n.math('ADD', r, scratches.outputs[0], clamp=True)
     ao = n.new('ShaderNodeAmbientOcclusion'); n.set(ao, 'Distance', 0.05)
     dirt = n.math('MULTIPLY', n.math('SUBTRACT', 1.0, ao.outputs['AO'], clamp=True), 0.5)
     col2 = n.mix(dirt, col, tuple(c * 0.55 for c in hexrgb(color)[:3]))
+    if abrasion:
+        # drag marks: long streaks along the length (object X), only low on the hull, broken up by noise
+        st = n.new('ShaderNodeMapping'); n.set(st, 'Scale', (0.6, 40.0, 40.0)); n.link(n.coord('Object'), st.inputs['Vector'])
+        stn = n.noise(scale=3.0, detail=6, rough=0.65, coord=st.outputs[0])
+        low = n.maprange(obj.outputs['Z'], abrasion_height * 0.25, abrasion_height, 1.0, 0.0)
+        brk = n.noise(scale=4.0, detail=3)
+        am = n.math('MULTIPLY', n.math('MULTIPLY', low.outputs[0], n.maprange(stn.outputs['Fac'], 0.45, 0.7, 0.0, 1.0).outputs[0]),
+                    n.maprange(brk.outputs['Fac'], 0.35, 0.6, 0.2, 1.0).outputs[0])
+        am = n.math('MULTIPLY', am, abrasion, clamp=True)
+        col2 = n.mix(am, col2, (0.42, 0.41, 0.39))
+        r = n.math('ADD', r, n.math('MULTIPLY', am, 0.35), clamp=True)
+    if handling:
+        hn = n.noise(scale=9.0, detail=4, rough=0.6)
+        hm = n.math('MULTIPLY', n.maprange(hn.outputs['Fac'], 0.55, 0.75, 0.0, handling).outputs[0], 1.0, clamp=True)
+        col2 = n.mix(hm, col2, (0.5, 0.49, 0.46))
+        r = n.math('ADD', r, n.math('MULTIPLY', hm, -0.12), clamp=True)
     crease = None
     if crease_attr:
         at = n.new('ShaderNodeAttribute', attribute_name=crease_attr)
@@ -361,13 +505,24 @@ def polypropylene(name='Polypropylene', color='#e8e6e1', rough=0.42, corrugation
         r = n.math('ADD', r, n.math('MULTIPLY', crease.outputs[0], 0.2), clamp=True)
     h = n.noise(scale=500, detail=2)
     hh = h.outputs['Fac']
-    if corrugation:
+    if corrugation or flute_lines:
         mp = n.math('MULTIPLY', sep.outputs['Y'], 1.0 / flute)
         sn = n.math('SINE', n.math('MULTIPLY', mp, 6.28318))
-        hh = n.math('ADD', n.math('MULTIPLY', sn, corrugation), n.math('MULTIPLY', h.outputs['Fac'], 0.3))
-    # oil-canning: thin sheet is never dead flat between creases
+        if corrugation:
+            hh = n.math('ADD', n.math('MULTIPLY', sn, corrugation), n.math('MULTIPLY', h.outputs['Fac'], 0.3))
+        if flute_lines:
+            # the rib under the skin: a narrow line each pitch, slightly darker (more wall = less light through)
+            # and a touch glossier; its strength wanders so it reads as structure, not a printed stripe
+            line = n.maprange(sn, 0.82, 1.0, 0.0, 1.0)
+            wander = n.noise(scale=1.5, detail=2)
+            lm = n.math('MULTIPLY', line.outputs[0], n.maprange(wander.outputs['Fac'], 0.3, 0.7, 0.5, 1.0).outputs[0])
+            col2 = n.mix(n.math('MULTIPLY', lm, flute_lines), col2, tuple(c * 0.72 for c in hexrgb(color)[:3]))
+            r = n.math('SUBTRACT', r, n.math('MULTIPLY', lm, 0.08), clamp=True)
+    # oil-canning: thin sheet is never dead flat between creases; plus orange-peel micro texture
     wav = n.noise(scale=2.2, detail=2, rough=0.5)
     hh = n.math('ADD', hh, n.math('MULTIPLY', wav.outputs['Fac'], 6.0))
+    peel = n.noise(scale=900, detail=1)
+    hh = n.math('ADD', hh, n.math('MULTIPLY', peel.outputs['Fac'], 0.25))
     if crease is not None:
         hh = n.math('SUBTRACT', hh, n.math('MULTIPLY', crease.outputs[0], 1.5))
     bmp = n.bump(hh, 0.25, 0.0004)

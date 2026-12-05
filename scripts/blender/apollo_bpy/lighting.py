@@ -143,7 +143,7 @@ def product_studio(lo, hi, backdrop='#e6e2db', key_k=5600, rim_k=6500, hdri='stu
 
 def tabletop_editorial(lo, hi, wood='oak_veneer_01', wall='white_stucco', wall_tint='#e6ddcf', sun_k=4700,
                        gobo=True, hdri='white_home_studio', intensity=1.0, wall_distance=None, table_scale=1.0,
-                       sun_dir=(-0.82, -0.32, 0.42)):
+                       sun_dir=(-0.82, -0.32, 0.42), wood_opts=None):
     c, r = _size(lo, hi)
     floor = lo.z
     tw, td, th = r * 9 * table_scale, r * 5 * table_scale, 0.035
@@ -152,7 +152,7 @@ def tabletop_editorial(lo, hi, wood='oak_veneer_01', wall='white_stucco', wall_t
     bpy.ops.object.transform_apply(scale=True)
     geo.bevel(table, 0.003, 3, angle=None)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.cube_project(cube_size=1.0); bpy.ops.object.mode_set(mode='OBJECT')
-    M.assign(table, M.wood_pbr('Table wood', wood, scale=1.0))
+    M.assign(table, M.wood_pbr('Table wood', wood, **({'scale': 1.0} | (wood_opts or {}))))
     wd = wall_distance or r * 2.6
     bpy.ops.mesh.primitive_plane_add(size=1, location=(c.x, c.y + wd, floor + r * 4))
     wallo = bpy.context.active_object; wallo.name = 'Wall'; wallo.scale = (r * 20, r * 10, 1); wallo.rotation_euler = (math.radians(90), 0, 0)

@@ -2,7 +2,8 @@
 
   blender -b --factory-startup -P scripts/blender/run.py -- --scene my_product.py --mode still --out out/
       [--preset product-studio] [--sizes desktop=2560x1600,phone=780x1400] [--samples 384] [--time-limit 420]
-      [--frames 72] [--engine CYCLES|EEVEE] [--progress out/progress.json] [--blend out/scene.blend] [--draft]
+      [--frames 72] [--engine CYCLES|EEVEE] [--progress out/progress.json] [--blend out/scene.blend]
+      [--shot '{"azimuth":-20,"elevation":30,"fill":0.3,"target":[1.2,0,0.3]}']  (override the framing: close-up checks)
 
 Modes: still (one image per size), sequence (frames 0001.png… per size, resumable: existing frames are
 skipped), glb (bake + export for three.js), blend (just build and save). Writes <out>/render.json with
@@ -43,6 +44,7 @@ def parse():
     p.add_argument('--glb-budget-kb', type=int, default=2500)
     p.add_argument('--texture-size', type=int, default=1024)
     p.add_argument('--option', action='append', default=[])  # key=value passed to the scene as ctx.options
+    p.add_argument('--shot')  # JSON merged over the scene's shot(), e.g. '{"azimuth":-20,"fill":0.3}' for close-up checks
     return p.parse_args(argv)
 
 
@@ -96,6 +98,10 @@ def main():
         sc = bpy.context.scene
         sc.render.resolution_x, sc.render.resolution_y = w, h
         s = scene_mod.shot(ctx, size_name, a.mode, t) if hasattr(scene_mod, 'shot') else {}
+        if a.shot:
+            s = {**s, **json.loads(a.shot)}
+            if 'target' in s and not hasattr(s['target'], 'x'):
+                from mathutils import Vector; s['target'] = Vector(s['target'])
         cam = ctx.cam
         cam.data.lens = s.get('focal', 85); cam.data.dof.aperture_fstop = s.get('fstop', 8)
         cam.data.dof.use_dof = s.get('fstop', 8) > 0

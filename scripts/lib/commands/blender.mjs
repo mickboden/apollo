@@ -3,7 +3,7 @@ import { join, resolve, basename, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from '../args.mjs';
 import {
-  detect, probeMcp, runnerArgs, runBlender, encodeStill, encodeSequence, checkBudgets, gltfpack, recordAssets,
+  detect, probeMcp, runnerArgs, runBlender, encodeStill, encodeSequence, checkBudgets, gltfpack, recordAssets, stillEntry, sequenceEntry, modelEntry,
   hasFfmpeg, installHint, ltsTarball, PRESETS, EXAMPLES, BUDGETS, MCP_PORT,
 } from '../blender.mjs';
 import { imageMetrics, gradeMetrics } from '../render3d.mjs';
@@ -11,15 +11,16 @@ import { imageMetrics, gradeMetrics } from '../render3d.mjs';
 const USAGE = `Usage:
   blender doctor [--json]                      find Blender, ffmpeg, gltfpack and a running Blender MCP add-on
   blender presets                              lighting presets and example scenes
-  blender render <scene.py> [--out dir] [--sizes desktop=2400x1500,phone=780x1560] [--samples 128] [--time-limit 300] [--preset p] [--id hero] [--project dir]
+  blender render <scene.py> [--out dir] [--sizes desktop=2400x1500,phone=780x1560] [--samples 128] [--time-limit 300] [--preset p] [--id hero] [--role hero] [--alt text] [--title t] [--project dir]
   blender sequence <scene.py> [--out dir] [--frames 48] [--sizes desktop=1200x750,phone=640x960] [--samples 24] [--id scrub] [--project dir]
+  blender draft <scene.py> [--sizes desktop=960x600] [--samples 32] [--shot '{"location":[1,-1.3,0.9],"target":[1.5,0,0.3],"focal":40}']   quick look (no encode); --shot overrides the framing for close-up checks of details
   blender export <scene.py> [--out dir] [--texture-size 1024] [--budget-kb 2500] [--id model] [--project dir]
   blender check [--still a.png,b.png] [--glb model.glb] [--sequence dir] [--phone] [--json]   the 3D gate's numbers (noise, fireflies, clipped highlights, crushed blacks) and web budgets
   blender install [--version 5.2.5]            Linux x64: download the LTS into .apollo/tools; elsewhere print how
   blender mcp                                  how to drive a live Blender through the blender-mcp add-on
 Scenes are Python files using scripts/blender/apollo_bpy (see scripts/blender/examples/). Renders resume: rerun the same command after an interruption.`;
 
-const str = ['out', 'sizes', 'samples', 'time-limit', 'preset', 'id', 'project', 'frames', 'frame-range', 'texture-size', 'budget-kb', 'still', 'glb', 'sequence', 'version', 'engine', 'role'];
+const str = ['out', 'sizes', 'samples', 'time-limit', 'preset', 'id', 'project', 'frames', 'frame-range', 'texture-size', 'budget-kb', 'still', 'glb', 'sequence', 'version', 'engine', 'role', 'shot', 'title', 'alt'];
 
 async function needBlender(json) {
   const d = detect();
@@ -117,26 +118,30 @@ Status: ${mcp.ok ? `listening on ${mcp.host}:${mcp.port}` : `not running (${mcp.
     return findings.length ? 1 : 0;
   }
 
-  if (!['render', 'sequence', 'export'].includes(sub)) { console.error(`Unknown subcommand ${sub}\n${USAGE}`); return 2; }
+  if (!['render', 'sequence', 'export', 'draft'].includes(sub)) { console.error(`Unknown subcommand ${sub}\n${USAGE}`); return 2; }
   const scene = positionals[0];
   if (!scene || !existsSync(scene)) { console.error(`blender ${sub}: a scene file is required\n${USAGE}`); return 2; }
   const d = await needBlender(); if (!d.ok) return 2;
-  const mode = { render: 'still', sequence: 'sequence', export: 'glb' }[sub];
+  const mode = { render: 'still', sequence: 'sequence', export: 'glb', draft: 'draft' }[sub];
   const out = resolve(flags.out || join(root, 'assets', '3d', basename(scene, '.py'), sub));
   mkdirSync(out, { recursive: true });
-  const args = runnerArgs({ scene, mode, out, sizes: flags.sizes, samples: flags.samples, timeLimit: flags['time-limit'], frames: flags.frames, frameRange: flags['frame-range'], preset: flags.preset, engine: flags.engine, progress: join(out, 'progress.json'), textureSize: flags['texture-size'], glbBudgetKb: flags['budget-kb'], options: options(flags) });
+  const args = runnerArgs({ scene, mode, out, sizes: flags.sizes, samples: flags.samples, timeLimit: flags['time-limit'], frames: flags.frames, frameRange: flags['frame-range'], preset: flags.preset, engine: flags.engine, progress: join(out, 'progress.json'), textureSize: flags['texture-size'], glbBudgetKb: flags['budget-kb'], shot: flags.shot, options: options(flags) });
   console.log(`Blender ${d.version.string}: ${sub} ${basename(scene)} -> ${out}`);
   const r = await runBlender(d.path, args);
   if (r.code !== 0) { console.error(`Blender failed (exit ${r.code}):\n${r.tail.split('\n').slice(-15).join('\n')}`); return 2; }
+  if (sub === 'draft') { for (const o of r.report?.outputs || []) if (o.path) console.log(`${o.size} ${o.width}x${o.height} ${o.seconds}s -> ${o.path}`); return 0; }
   const outs = r.report?.outputs || [];
   const id = flags.id || `${basename(scene, '.py')}-${sub}`;
   const entries = [];
+  // manifest roles are unique, so the phone crop of a hero is its own role ("hero-phone")
+  const roleFor = (role, size) => (size && size !== 'desktop' ? `${role}-${size}` : role);
+  const meta = { scene, blender: d.version.string, title: flags.title, alt: flags.alt || `${flags.title || basename(scene, '.py').replace(/[_-]+/g, ' ')}, rendered in Blender` };
   if (sub === 'render' && !flags['no-encode']) {
     for (const o of outs.filter((x) => x.path)) {
       const widths = o.width >= 1600 ? [1440, Math.min(o.width, 2400)] : [Math.min(o.width, 780)];
       const e = encodeStill(o.path, join(out, 'web'), { widths });
       console.log(e.ok ? `  ${o.size}: ${o.seconds}s render · ${e.files.map((f) => `${basename(f.path)} ${f.kb} KB`).join(', ')}` : `  ${o.size}: ${e.reason}`);
-      entries.push({ id: `${id}-${o.size}`, kind: 'render', role: flags.role || 'hero', size: o.size, width: o.width, height: o.height, src: o.path, files: e.ok ? e.files.map((f) => f.path) : [o.path], seconds: o.seconds });
+      entries.push(stillEntry(root, { ...meta, id: `${id}-${o.size}`, role: roleFor(flags.role || 'hero', o.size), png: o.path, width: o.width, height: o.height, files: e.ok ? e.files : [], seconds: o.seconds, samples: o.samples }));
     }
   }
   if (sub === 'sequence' && !flags['no-encode']) {
@@ -144,7 +149,7 @@ Status: ${mcp.ok ? `listening on ${mcp.host}:${mcp.port}` : `not running (${mcp.
       const e = encodeSequence(o.dir, join(out, 'web'), { name: `${o.size}`, width: o.width });
       const b = e.ok ? checkBudgets({ sequenceDir: e.dir, phone: o.size === 'phone' }) : null;
       console.log(e.ok ? `  ${o.size}: ${o.frames} frames in ${o.seconds}s · webp ${e.kb} KB${e.mp4 ? ` · mp4 ${e.mp4.kb} KB (all-intra)` : ''}${b && !b.ok ? `\n  ✗ ${b.findings.map((f) => f.detail).join('; ')}` : ''}` : `  ${o.size}: ${e.reason}`);
-      entries.push({ id: `${id}-${o.size}`, kind: 'sequence', role: flags.role || 'scroll-scrub', size: o.size, width: o.width, height: o.height, frames: o.frames, dir: e.ok ? e.dir : o.dir, mp4: e.mp4?.path, kb: e.kb, seconds: o.seconds });
+      if (e.ok) entries.push(sequenceEntry(root, { ...meta, id: `${id}-${o.size}`, role: roleFor(flags.role || 'scroll-scrub', o.size), dir: e.dir, count: e.frames, width: o.width, height: o.height, mp4: e.mp4?.path, kb: e.kb, seconds: o.seconds }));
     }
   }
   if (sub === 'export') {
@@ -156,9 +161,9 @@ Status: ${mcp.ok ? `listening on ${mcp.host}:${mcp.port}` : `not running (${mcp.
       }
       const b = checkBudgets({ glb });
       console.log(`  ${basename(glb)} ${b.facts.glb.kb} KB, ${b.facts.glb.triangles} triangles, ${o.seconds}s${b.ok ? '' : `\n  ✗ ${b.findings.map((f) => f.detail).join('; ')}`}`);
-      entries.push({ id, kind: 'model', role: flags.role || 'interactive', src: glb, kb: b.facts.glb.kb, triangles: b.facts.glb.triangles, seconds: o.seconds });
+      entries.push(modelEntry(root, { ...meta, id, role: flags.role || 'interactive', glb, kb: b.facts.glb.kb, triangles: b.facts.glb.triangles, seconds: o.seconds }));
     }
   }
-  if (entries.length) console.log(`Recorded in ${recordAssets(root, entries.map((e) => ({ ...e, scene: scene, blender: d.version.string })))}`);
+  if (entries.length) console.log(`Recorded in ${recordAssets(root, entries)}`);
   return 0;
 }

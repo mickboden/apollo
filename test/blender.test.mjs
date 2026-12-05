@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
-  candidates, parseVersion, versionOk, detect, runnerArgs, inspectGlb, checkBudgets, recordAssets, ltsTarball,
+  candidates, parseVersion, versionOk, detect, runnerArgs, inspectGlb, checkBudgets, recordAssets, stillEntry, sequenceEntry, modelEntry, manifestProblems, ltsTarball,
   installHint, PRESETS, BUDGETS, RUNNER, runBlender,
 } from '../scripts/lib/blender.mjs';
 import { computeMetrics, gradeMetrics, LIMITS } from '../scripts/lib/render3d.mjs';
@@ -64,6 +64,10 @@ test('runner arguments', () => {
   for (const x of ['--mode', 'sequence', '--frames', '48', '--sizes', 'desktop=1200x750', '--samples', '24', '--option', 'color=red']) assert.ok(a.includes(x), x);
   assert.ok(!a.includes('--time-limit'));
   assert.throws(() => runnerArgs({}), /scene/);
+  // --shot: close-up framing override, objects are serialised
+  const b = runnerArgs({ scene: 'k.py', mode: 'draft', out: '/tmp/o', shot: { focal: 40, target: [1, 0, 0.3] } });
+  assert.equal(b[b.indexOf('--shot') + 1], '{"focal":40,"target":[1,0,0.3]}');
+  assert.ok(!runnerArgs({ scene: 'k.py' }).includes('--shot'));
 });
 
 function rgba(w, h, f) {
@@ -114,15 +118,30 @@ test('GLB inspection and web budgets', () => {
   assert.ok(BUDGETS.sequenceDesktopKb > BUDGETS.sequencePhoneKb);
 });
 
-test('Blender outputs are recorded in .design/assets.json and merged by id', () => {
+test('Blender outputs are recorded in .design/assets.json as manifest v2 entries (source blender)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'apollo-assets-'));
   mkdirSync(join(dir, '.design'));
-  writeFileSync(join(dir, '.design', 'assets.json'), JSON.stringify({ assets: [{ id: 'photo-1', kind: 'photo' }] }));
-  recordAssets(dir, [{ id: 'kayak-hero-desktop', kind: 'render', role: 'hero' }]);
-  recordAssets(dir, [{ id: 'kayak-hero-desktop', kind: 'render', role: 'hero', seconds: 300 }, { id: 'kayak-scrub', kind: 'sequence' }]);
+  writeFileSync(join(dir, '.design', 'assets.json'), JSON.stringify({ version: 2, assets: [{ id: 'wc:1', kind: 'photo', source: 'archive', role: 'texture' }] }));
+  const out = join(dir, 'assets', '3d', 'vase', 'render');
+  const still = stillEntry(dir, { id: 'vase-render-desktop', role: 'hero', scene: 'scripts/blender/examples/stoneware_vase.py', alt: 'Ash-glazed stoneware vase on an oak table',
+    png: join(out, 'desktop.png'), width: 2400, height: 1500, seconds: 300, samples: 256,
+    files: [{ path: join(out, 'web', 'desktop-1440.webp'), width: 1440, format: 'webp' }, { path: join(out, 'web', 'desktop-1440.avif'), width: 1440, format: 'avif' }, { path: join(out, 'web', 'desktop-2400.webp'), width: 2400, format: 'webp' }] });
+  assert.equal(still.id, 'blender:vase-render-desktop'); assert.equal(still.kind, 'photo'); assert.equal(still.source, 'blender');
+  assert.equal(still.raw, 'assets/3d/vase/render/desktop.png');
+  assert.deepEqual(still.files, [{ width: 1440, height: 900, webp: 'assets/3d/vase/render/web/desktop-1440.webp', avif: 'assets/3d/vase/render/web/desktop-1440.avif' }, { width: 2400, height: 1500, webp: 'assets/3d/vase/render/web/desktop-2400.webp' }]);
+  const seq = sequenceEntry(dir, { id: 'vase-seq-desktop', role: 'scroll-scrub', dir: join(dir, 'assets', '3d', 'vase', 'seq', 'desktop'), count: 48, width: 1200, height: 750 });
+  assert.deepEqual(seq.frames, { pattern: 'assets/3d/vase/seq/desktop/%04d.webp', count: 48, fps: 30 });
+  const glb = modelEntry(dir, { id: 'vase-model', role: 'interactive', glb: join(dir, 'assets', '3d', 'vase', 'model.glb'), kb: 480, triangles: 90000 });
+  assert.equal(glb.kind, 'model'); assert.equal(glb.glb, 'assets/3d/vase/model.glb');
+  for (const e of [still, seq, glb]) assert.deepEqual(manifestProblems(e), []);
+  assert.deepEqual(manifestProblems({ ...still, alt: '' }), ['alt missing']);
+  recordAssets(dir, [still, seq]);
+  recordAssets(dir, [{ ...still, render: { ...still.render, seconds: 280 } }, glb]);
   const m = JSON.parse(readFileSync(join(dir, '.design', 'assets.json'), 'utf8'));
-  assert.deepEqual(m.assets.map((a) => a.id), ['photo-1', 'kayak-hero-desktop', 'kayak-scrub']);
-  assert.equal(m.assets[1].provider, 'blender'); assert.equal(m.assets[1].seconds, 300);
+  assert.equal(m.version, 2);
+  assert.deepEqual(m.assets.map((a) => a.id), ['wc:1', 'blender:vase-seq-desktop', 'blender:vase-render-desktop', 'blender:vase-model']);
+  assert.equal(m.assets[2].render.seconds, 280);
+  assert.throws(() => recordAssets(dir, [{ id: 'x', kind: 'render', source: 'blender' }]), /kind/);
 });
 
 test('cli: presets and mcp run without Blender; render without a scene is a usage error', () => {

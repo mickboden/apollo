@@ -2,7 +2,7 @@
 
 Procedural Cycles materials don't survive glTF, so every object is flattened to a mesh, grouped by
 surface type (dielectric, metal, emissive, glass), UV-unwrapped, and its look is baked into one texture
-set per group: albedo (with a share of baked ambient occlusion, so contact shadows survive in a plain
+set per group: albedo (baked from each material's Base Color input via an emission pass, with a share of baked ambient occlusion, so contact shadows survive in a plain
 three.js scene), roughness and a tangent-space normal map that keeps the shader bump detail. The GLB
 uses Draco geometry and WebP textures; the Node side can repack it with gltfpack (meshopt, KTX2).
 """
@@ -109,14 +109,30 @@ def _decimate(ob, max_tris):
 
 
 def _unwrap(ob, margin=0.004):
+    """Add a 'bake' UV atlas as the active (bake target) layer. The scene's own UVs stay the active RENDER
+    layer while baking, because UV-driven procedurals (weave, flutes, print) must be evaluated on the
+    modelling UVs, not on the atlas; _finish_uvs swaps the atlas in afterwards."""
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
-    for uv in list(ob.data.uv_layers): ob.data.uv_layers.remove(uv)
-    ob.data.uv_layers.new(name='UVMap')
+    uvs = ob.data.uv_layers
+    for uv in list(uvs)[1:]: uvs.remove(uv)
+    if len(uvs): uvs[0].active_render = True
+    bake = uvs.new(name='bake')
+    uvs.active = bake
+    if len(uvs) == 1: bake.active_render = True
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=margin, area_weight=0.6, scale_to_bounds=False)
     try: bpy.ops.uv.pack_islands(margin=margin, rotate=True)
     except Exception: pass
     bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def _finish_uvs(ob):
+    """After baking: the atlas becomes the only UV layer (what the baked textures and glTF use)."""
+    uvs = ob.data.uv_layers
+    bake = uvs.get('bake')
+    if bake is None: return
+    for uv in [u for u in uvs if u.name != 'bake']: uvs.remove(uv)
+    bake = uvs.get('bake'); bake.active_render = True; uvs.active = bake; bake.name = 'UVMap'
 
 
 def _bake(ob, kind, size, samples, non_color):
@@ -141,6 +157,41 @@ def _bake(ob, kind, size, samples, non_color):
     if kind == 'NORMAL':
         kw.update(normal_space='TANGENT')
     bpy.ops.object.bake(**kw)
+    return img
+
+
+def _bake_socket(ob, socket, size, samples, non_color):
+    """Bake what a Principled input (Base Color, Roughness, ...) evaluates to, by routing its source into an
+    Emission shader and baking EMIT. A DIFFUSE colour bake goes black on metals (metallic=1 has no diffuse)
+    and picks up the wrong lobe on mixed shaders (linen = principled + translucent); EMIT reads the input
+    itself. Several samples average fine procedural patterns instead of aliasing them into streaks."""
+    restore = []
+    for m in ob.data.materials:
+        if m is None or not m.use_nodes: continue
+        nt = m.node_tree
+        out = next((nd for nd in nt.nodes if nd.type == 'OUTPUT_MATERIAL' and nd.is_active_output), None) or \
+            next((nd for nd in nt.nodes if nd.type == 'OUTPUT_MATERIAL'), None)
+        if out is None: continue
+        p = _principled(m)
+        em = nt.nodes.new('ShaderNodeEmission'); em.name = 'apollo_emit'
+        em.inputs['Strength'].default_value = 1.0
+        src = p.inputs.get(socket) if p else None
+        if src is not None and src.is_linked:
+            nt.links.new(src.links[0].from_socket, em.inputs['Color'])
+        elif src is not None:
+            v = src.default_value
+            em.inputs['Color'].default_value = (v[0], v[1], v[2], 1.0) if hasattr(v, '__len__') else (v, v, v, 1.0)
+        else:
+            em.inputs['Color'].default_value = (0.5, 0.5, 0.5, 1.0) if socket == 'Roughness' else (0.8, 0.8, 0.8, 1.0)
+        prev = out.inputs['Surface'].links[0].from_socket if out.inputs['Surface'].is_linked else None
+        nt.links.new(em.outputs[0], out.inputs['Surface'])
+        restore.append((nt, out, prev, em))
+    try:
+        img = _bake(ob, 'EMIT', size, samples, non_color)
+    finally:
+        for nt, out, prev, em in restore:
+            if prev is not None: nt.links.new(prev, out.inputs['Surface'])
+            nt.nodes.remove(em)
     return img
 
 
@@ -215,12 +266,13 @@ def glb(objs, path, texture_size=1024, budget_kb=2500, max_tris=110000, progress
         _unwrap(ob)
         imgs = {}
         tb = time.time()
-        imgs['DIFFUSE'] = _bake(ob, 'DIFFUSE', size, 1, False)
-        imgs['ROUGHNESS'] = _bake(ob, 'ROUGHNESS', size, 1, True)
+        imgs['DIFFUSE'] = _bake_socket(ob, 'Base Color', size, 32, False)
+        imgs['ROUGHNESS'] = _bake_socket(ob, 'Roughness', size, 16, True)
         imgs['NORMAL'] = _bake(ob, 'NORMAL', size, 4, True)
         if ao:
             a = _bake(ob, 'AO', size, samples, True)
-            _fold_ao(imgs['DIFFUSE'], a, 0.6)
+            _fold_ao(imgs['DIFFUSE'], a, 0.4)
+        _finish_uvs(ob)
         _rebuild_material(ob, g, imgs)
         for k, im in imgs.items(): info['textures'].append({'group': g, 'map': k.lower(), 'size': size})
         info['groups'][g] = {'triangles': tris, 'bake_seconds': round(time.time() - tb, 1)}

@@ -44,9 +44,9 @@ def realtime(ctx): ...               # what goes into the GLB
 ```
 
 Commands (all resumable: rerun after an interruption and finished frames are skipped):
-- `cli.mjs blender render scene.py --sizes desktop=2400x1500,phone=780x1560 --samples 128 --time-limit 300`: stills, then webp/avif/jpg at 1440 and 2400 wide (phone 780), recorded in `.design/assets.json` as `kind: "render"`.
-- `cli.mjs blender sequence scene.py --frames 48 --sizes desktop=1200x750,phone=640x960 --samples 24`: frames, webp frames for a canvas scrub and an **all-intra mp4** (every frame a keyframe, so `video.currentTime` scrubbing is instant both ways), recorded as `kind: "sequence"`.
-- `cli.mjs blender export scene.py --texture-size 1024`: the GLB, recorded as `kind: "model"`.
+- `cli.mjs blender render scene.py --sizes desktop=2400x1500,phone=780x1560 --samples 128 --time-limit 300`: stills, then webp/avif/jpg at 1440 and 2400 wide (phone 780), recorded in `.design/assets.json` as `kind: "photo"`, `source: "blender"` (the phone crop gets its own role, `hero-phone`). `--role`, `--alt` and `--title` fill the entry.
+- `cli.mjs blender sequence scene.py --frames 48 --sizes desktop=1200x750,phone=640x960 --samples 24`: frames, webp frames for a canvas scrub and an **all-intra mp4** (every frame a keyframe, so `video.currentTime` scrubbing is instant both ways), recorded as `kind: "sequence"` with `frames: { pattern, count, fps }`.
+- `cli.mjs blender export scene.py --texture-size 1024`: the GLB, recorded as `kind: "model"` with `glb`.
 - `cli.mjs blender check --still hero.png --glb model.glb --sequence web/desktop`: the 3D gate's numbers and the web budgets.
 
 ## Modelling
@@ -65,6 +65,9 @@ Physically based and figured, never one flat colour with one roughness:
 - Subsurface scattering for wax, skin, ceramic glaze, soft plastics; translucency for shades and thin sheets.
 - Photographed PBR sets from Poly Haven (oak, plaster, concrete) for sets and large surfaces (`assets.py`, cached, credited in `render.json`).
 - Colours given as sRGB hex and converted to linear (`M.hexrgb`); a dark brand colour in linear by mistake turns muddy.
+- Scans at their real size: UV is in metres, so a texture's scale is 1 / its tile size (Poly Haven lists dimensions; `white_oak_veneer` is 0.5 m, `rough_linen` 0.27 m). Turn the grain to run along the board, and pull a scan's saturation down (0.75–0.85): scans plus AgX read orange.
+- **Glazes follow thickness, the way a kiln does.** `M.ash_glaze` computes one glaze-thickness field (ash settling on up-facing surfaces, runs that end in beads, pooling in throwing rings, a fat roll at the dipped edge) and drives colour, gloss, coat, speckle show-through and bump from it; one field keeps them consistent. Throwing rings are a spiral pushed per vertex (`examples/stoneware_vase.py`), with zones the rib smoothed almost flat; even stacked rings read as machined.
+- **Lit shades and thin translucent sheets are one surface, not a solidified shell.** The Translucent BSDF passes light through one surface; a two-skinned shade blocks the bulb from its outer skin and renders dull with faceted bands. Let the light come out of the open top and bottom.
 
 ## Light and camera
 
@@ -72,13 +75,23 @@ Physically based and figured, never one flat colour with one roughness:
 - **Meter the subject**, don't guess exposure: `METER` renders a tiny preview, reads the subject's 97th-percentile luminance and sets exposure so highlights sit just under white.
 - **A long lens** (70–100 mm) at a low elevation (8–20°) for heroes, f/4–8. Wide lenses distort products into toys.
 - **Phone framing is its own shot**, not a crop of the desktop frame: a steeper angle or a diagonal that fits a long object in a portrait frame.
+- **The light tells the story the copy promises.** "Dusk, lamp on" means the lamp is the key: drop the window to a dim cool fill about two stops under it, kill the sun patch, let the shade be the brightest thing in frame, and set the white balance (`view_settings.use_white_balance`, temperature about 4500 K, tint below the default 10 to take magenta out of a cool fill on a warm wall) so the lamp reads warm, not orange.
+- A set should not die into a muddy black foreground; light the sweep so it stays mid-grey to the bottom edge, and give the world enough ambient for a tight contact shadow under the object.
 - Sequences move the camera like a dolly operator (eased orbit and push-in), meter once so exposure never flickers, and keep the same light across frames.
 
 ## Web
 
 - Stills: webp (or avif) at 1440 and 2400 wide for desktop, 780 for phone; under 600 KB each. Serve with `<picture>` and `srcset`; never the render PNG.
 - Sequences: 48–72 frames, webp at the display width, under 8 MB on desktop and 4 MB on a phone (or the all-intra mp4). Preload the first frame as the poster; scrub on a canvas with `drawImage` from decoded `ImageBitmap`s, frame index from scroll progress, and draw only when the index changes. Under reduced motion show the still.
-- GLB: Draco or meshopt, WebP or KTX2 textures, 1024 px (2048 at most), under 2.5 MB and 250k triangles. The export bakes albedo (with a share of baked ambient occlusion), roughness and normals from the Cycles materials, so the procedural look survives. Show it under an HDRI (`scene.environment`) with AgX or ACES tone mapping, a contact shadow and a poster frame from the still.
+- GLB: Draco or meshopt, WebP or KTX2 textures, 1024 px (2048 at most), under 2.5 MB and 250k triangles. The export bakes albedo (each material's Base Color input through an emission pass, so metals keep their colour and mixed shaders bake the right lobe; with a share of baked ambient occlusion), roughness and normals from the Cycles materials, so the procedural look survives. Show it under an HDRI (`scene.environment`) with AgX or ACES tone mapping, a contact shadow and a poster frame from the still.
+
+### Hand-back through the asset manifest
+
+Renders go into the same manifest as every other asset (`.design/assets.json`, version 2; the format is in `assets.md`, "The manifest"), so a page fills a Blender still exactly like a photo:
+- still: `{ id: "blender:<name>-desktop", kind: "photo", source: "blender", provider: "blender", role: "hero", raw: "assets/3d/<scene>/render/desktop.png", files: [{ width, height, webp, avif }], alt, width, height, title, creator }`;
+- sequence: `{ kind: "sequence", frames: { pattern: "assets/3d/<scene>/sequence/web/desktop/%04d.webp", count, fps }, mp4 }`;
+- model: `{ kind: "model", glb }`.
+Paths are project-relative; the licence is not needed for `source: "blender"` (licenceClass `own`). Entries upsert by id and role, and a role belongs to one entry. Render facts (scene, Blender version, seconds, samples) sit under `render`; consumers ignore fields they do not know.
 
 ## The 3D gate
 

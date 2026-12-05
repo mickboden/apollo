@@ -36,11 +36,11 @@
   /* shape, density, motion character */
   --p-radius: 0px;
   --p-rail: clamp(270px, 23vw, 340px);
-  --p-inset: clamp(270px, 23vw, 360px);
+  --p-inset: clamp(300px, 26vw, 400px);
   --p-pad: clamp(26px, 2.6vw, 40px);
   --p-ease: cubic-bezier(.16, 1, .3, 1);
   --p-reveal: 760ms;
-  --p-close: 300ms;
+  --p-fold: .09;
   --p-photo: saturate(.86) sepia(.08) contrast(1.03);
   --p-zoom: 1;
   --p-breathe: 1;
@@ -60,9 +60,9 @@ html[data-theme="dark"] .rs {
    a narrow grotesk throughout, flat plates with a red head bar, a quicker unfold. */
 html[data-preset="harbour"] .rs {
   --p-sea: #a3bcc8; --p-grat: #95afbc; --p-flat: #bdd1d9; --p-shoal-1: #d3e2e7; --p-shoal-2: #bfd3db;
-  --p-land: #f3efe6; --p-coast: #24343e; --p-snd: #4d6774; --p-route: #d2301c; --p-plan: #f2a08f;
-  --p-boat: #14222b; --p-boat-deck: #f3efe6; --p-label-land: #24343e; --p-label-water: #1d4458; --p-halo: transparent;
-  --p-paper: #f3efe6; --p-ink: #14222b; --p-muted: #4c5b63; --p-rule: #c6c3b8;
+  --p-land: #f1f1ec; --p-coast: #24343e; --p-snd: #4d6774; --p-route: #d2301c; --p-plan: #f2a08f;
+  --p-boat: #14222b; --p-boat-deck: #f1f1ec; --p-label-land: #24343e; --p-label-water: #1d4458; --p-halo: transparent;
+  --p-paper: #e9eef0; --p-ink: #14222b; --p-muted: #4a5960; --p-rule: #c2ccd1;
   --p-font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --p-font-text: "Archivo", system-ui, sans-serif;
   --p-font-num: "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -73,11 +73,11 @@ html[data-preset="harbour"] .rs {
   --p-pin-track: 0;
   --p-radius: 2px;
   --p-rail: clamp(260px, 22vw, 320px);
-  --p-inset: clamp(270px, 23vw, 350px);
+  --p-inset: clamp(300px, 26vw, 390px);
   --p-pad: clamp(24px, 2.4vw, 36px);
   --p-ease: cubic-bezier(.3, .9, .2, 1);
   --p-reveal: 520ms;
-  --p-close: 240ms;
+  --p-fold: .07;
   --p-photo: saturate(.9) contrast(1.06) brightness(1.02) hue-rotate(-4deg);
   --p-zoom: 1.12;
   --p-breathe: .86;
@@ -127,12 +127,15 @@ html[data-preset="harbour"] .rs {
 .rs-pin:focus-visible { outline: none; }
 .rs-pin:focus-visible i { outline: 2px solid var(--p-ink); outline-offset: 5px; }
 .rs-boat { width: 0; height: 0; z-index: 1; }
+.rs-boat svg { transition: opacity .25s linear; }
+.rs-boat.is-docked svg { opacity: 0; } /* alongside, the pier mark stands for the boat */
 .rs-pin { z-index: 2; } /* a moored boat never hides its pier's name */
 .rs-boat svg { position: absolute; left: -19px; top: -8px; width: 38px; height: 16px; overflow: visible; }
 .rs-boat path { fill: var(--p-boat); stroke: var(--p-sea); stroke-width: 1.2; paint-order: stroke; }
 .rs-boat .rs-boat-deck { fill: var(--p-boat-deck); stroke: none; }
 .rs-leader { width: 1px; height: 1px; background: var(--p-ink); transform-origin: 0 50%; opacity: 0; transition: opacity .2s; }
-.rs-leader.is-on { opacity: 1; transition-delay: .1s; }
+.rs:not(.rs-on) .rs-leader { display: none; }
+.rs.rs-on .rs-leader { transition: none; }
 
 @keyframes rs-pop { from { transform: scale(0); } }
 .rs.rs-intro .rs-pin i { animation: rs-pop .6s var(--p-ease) both; animation-delay: calc(var(--i) * 140ms + 120ms); }
@@ -209,12 +212,11 @@ html[data-preset="harbour"] .rs-leader { height: 1.5px; background: var(--p-ink)
   .rs.rs-on .rs-stop { position: absolute; left: 0; top: 0; width: var(--p-inset); }
   .rs.rs-on .rs-stop .rs-say { font-size: 15.5px; }
 }
-/* the unfold, both widths: from the edge the leader joins (--rs-from, set per pier by the script); the fold back is short
-   and accelerating and fades with it, and visibility drops only once it is shut */
-.rs.rs-on .rs-stop { visibility: hidden; opacity: 0; clip-path: var(--rs-from, inset(0 100% 0 0)); pointer-events: none;
-  transition: clip-path var(--p-close) cubic-bezier(.55, 0, .8, .2), opacity var(--p-close) linear, visibility 0s linear var(--p-close); }
-.rs.rs-on .rs-stop.is-on { visibility: visible; opacity: 1; clip-path: inset(0 0 0 0 round var(--p-radius)); pointer-events: auto;
-  transition: clip-path var(--p-reveal) var(--p-ease), opacity 120ms linear, visibility 0s; }
+/* the unfold, both widths: the script clips each card from the edge its leader joins. It opens in --p-reveal once the boat
+   is at the pier; on the way out the fold follows the scroll position over --p-fold of a crossing, so a passed card is
+   shut at any scroll speed */
+.rs.rs-on .rs-stop { visibility: hidden; opacity: 0; pointer-events: none; }
+.rs.rs-on .rs-stop.is-on { pointer-events: auto; }
 .rs.rs-on .rs-stop img { transform: scale(1.08); transition: transform calc(var(--p-reveal) * 1.6) var(--p-ease); }
 .rs.rs-on .rs-stop.is-on img { transform: none; }
 

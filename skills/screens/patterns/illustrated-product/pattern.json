@@ -1,0 +1,486 @@
+{
+  "name": "illustrated-product",
+  "title": "Illustrated product",
+  "summary": "The product drawn as a two-ink technical print that draws itself on first view; picking a colourway puts the sheet back under the press, ink by ink, each impression landing a hair off register and settling home, and taking it apart pulls the camera back while the parts lift out top first into a patent-style exploded view tied to the parts list.",
+  "family": "product-imagery",
+  "slots": [
+    "illustrated-product"
+  ],
+  "covers": [
+    "illustrated-product"
+  ],
+  "tags": [
+    "product",
+    "illustration",
+    "technical drawing",
+    "exploded view",
+    "parts",
+    "variants",
+    "colourways",
+    "riso",
+    "risograph",
+    "letterpress",
+    "patent drawing",
+    "manual",
+    "hardware",
+    "kitchenware",
+    "configurator",
+    "no product photos",
+    "spare parts",
+    "print look"
+  ],
+  "types": [
+    "product",
+    "landing",
+    "editorial"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Risograph two-drum printing",
+      "url": "https://en.wikipedia.org/wiki/Risograph"
+    },
+    {
+      "name": "Patent drawings (USPTO drawing rules, reference numerals and leader lines)",
+      "url": "https://www.uspto.gov/web/offices/pac/mpep/s608.html"
+    },
+    {
+      "name": "Teenage Engineering product guides",
+      "url": "https://teenage.engineering/guides"
+    }
+  ],
+  "libraries": [],
+  "motion": "expressive",
+  "phone": "full",
+  "presets": [
+    {
+      "id": "riso",
+      "label": "Riso",
+      "theme": "light",
+      "brief": "A small hardware, kitchenware, bike or stationery maker with a playful, printed, indie voice: product pages and launches where colourways matter and photos per variant don't exist yet."
+    },
+    {
+      "id": "letterpress",
+      "label": "Letterpress",
+      "theme": "light",
+      "brief": "A design-led maker (kitchenware, stationery, bikes, homeware) with a crafted, tactile, confident voice: opaque enamel colour printed into grey board, a Bodoni name, the product explained like a good printed manual."
+    }
+  ],
+  "fingerprint": {
+    "copy": [
+      "A three-cup stovetop espresso maker, cast in eight faces by Brava in Omegna",
+      "15 g of fine coffee, levelled, never pressed",
+      "Coffee climbs the centre column into here",
+      "Hinged at the handle (22); the knob (26) stays cool",
+      "Exploded view. Point at a part to read it",
+      "Printed in Fluorescent Pink and Medium Blue"
+    ],
+    "colors": [
+      "#f5f4f0",
+      "#1d2130",
+      "#575c6b",
+      "#3255a4",
+      "#ff48b0",
+      "#914e72",
+      "#82d8d5",
+      "#f15060",
+      "#ffe800",
+      "#bdbab3",
+      "#17181a",
+      "#45433e",
+      "#ec4a82",
+      "#3fc2a2",
+      "#f7c51e",
+      "#20223a",
+      "#173a34",
+      "#3a2010"
+    ],
+    "fonts": [
+      "Archivo",
+      "Bodoni Moda",
+      "Schibsted Grotesk"
+    ],
+    "assets": [
+      "paper.webp",
+      "speckle.webp",
+      "board.webp"
+    ]
+  },
+  "contract": {
+    "root": ".ip",
+    "slots": [
+      {
+        "name": "title",
+        "what": "product name",
+        "required": true,
+        "limits": "1–2 words, one line at 300–420 px column width"
+      },
+      {
+        "name": "sub",
+        "what": "what the product is, in one or two sentences",
+        "required": true,
+        "limits": "≤ 30 words"
+      },
+      {
+        "name": "variants",
+        "what": "colourways as radio inputs; each maps to two inks --p-v<i>-a (line) and --p-v<i>-b (body)",
+        "required": true,
+        "limits": "2–4 variants; data-inks / data-finish fill the ink note"
+      },
+      {
+        "name": "drawing",
+        "what": "the product as millimetre geometry in pattern.js buildParts(): solids (octFrustum, roundFrustum, custom paths) grouped into parts with an exploded offset, reference numerals and anchors",
+        "required": true,
+        "limits": "3–8 parts on one axis; ≤ 40 solids; numerals even (10, 12, 14…) as in patent drawings"
+      },
+      {
+        "name": "parts",
+        "what": "ordered list of buttons[data-part] matching the drawing's part ids: numeral, name, one-line note",
+        "required": true,
+        "limits": "one row per moving part; note ≤ 60 characters"
+      },
+      {
+        "name": "caption",
+        "what": "figcaption with data-closed and data-open texts",
+        "required": true,
+        "limits": "one line each"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "paper / ground",
+        "default": "#f5f4f0 (letterpress #bdbab3 grey board)"
+      },
+      {
+        "name": "--p-ko",
+        "role": "knockout fill behind each solid (= ground)",
+        "default": "#f5f4f0"
+      },
+      {
+        "name": "--p-text",
+        "role": "text",
+        "default": "#1d2130"
+      },
+      {
+        "name": "--p-muted",
+        "role": "secondary text",
+        "default": "#575c6b"
+      },
+      {
+        "name": "--p-hair",
+        "role": "hairlines",
+        "default": "rgb(29 33 48 / .16)"
+      },
+      {
+        "name": "--p-v0-a",
+        "role": "variant 0 line ink",
+        "default": "Riso Medium Blue/Fluorescent Pink, Burgundy/Mint, Bright Red/Yellow"
+      },
+      {
+        "name": "--p-v0-b",
+        "role": "variant 0 body ink",
+        "default": "Riso Medium Blue/Fluorescent Pink, Burgundy/Mint, Bright Red/Yellow"
+      },
+      {
+        "name": "--p-v1-a",
+        "role": "variant 1 line ink",
+        "default": "Riso Medium Blue/Fluorescent Pink, Burgundy/Mint, Bright Red/Yellow"
+      },
+      {
+        "name": "--p-v1-b",
+        "role": "variant 1 body ink",
+        "default": "Riso Medium Blue/Fluorescent Pink, Burgundy/Mint, Bright Red/Yellow"
+      },
+      {
+        "name": "--p-v2-a",
+        "role": "variant 2 line ink",
+        "default": "Riso Medium Blue/Fluorescent Pink, Burgundy/Mint, Bright Red/Yellow"
+      },
+      {
+        "name": "--p-v2-b",
+        "role": "variant 2 body ink",
+        "default": "Riso Medium Blue/Fluorescent Pink, Burgundy/Mint, Bright Red/Yellow"
+      },
+      {
+        "name": "--p-blend",
+        "role": "how ink A overprints ink B",
+        "default": "multiply (letterpress normal: opaque inks)"
+      },
+      {
+        "name": "--p-misreg",
+        "role": "misregistration of ink B per pass, drawing units",
+        "default": "2.2 (letterpress 1.2)"
+      },
+      {
+        "name": "--p-b-opacity",
+        "role": "body ink strength",
+        "default": "1"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "title face",
+        "default": "Archivo 125% width (letterpress Bodoni Moda 600, opsz 12)"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "text face",
+        "default": "Archivo (letterpress Schibsted Grotesk)"
+      },
+      {
+        "name": "--p-font-label",
+        "role": "numerals, dimensions",
+        "default": "Archivo (letterpress Schibsted Grotesk)"
+      },
+      {
+        "name": "--p-display-stretch",
+        "role": "title shape",
+        "default": "125% / 800 / none / -0.025em"
+      },
+      {
+        "name": "--p-display-weight",
+        "role": "title shape",
+        "default": "125% / 800 / none / -0.025em"
+      },
+      {
+        "name": "--p-display-case",
+        "role": "title shape",
+        "default": "125% / 800 / none / -0.025em"
+      },
+      {
+        "name": "--p-display-track",
+        "role": "title shape",
+        "default": "125% / 800 / none / -0.025em"
+      },
+      {
+        "name": "--p-num-size",
+        "role": "callout numerals (drawing units)",
+        "default": "19px (30px on phone)"
+      },
+      {
+        "name": "--p-w-o",
+        "role": "line weights: outline, edge, detail, centre",
+        "default": "1.9 / 1.1 / .72 / .62"
+      },
+      {
+        "name": "--p-w-e",
+        "role": "line weights: outline, edge, detail, centre",
+        "default": "1.9 / 1.1 / .72 / .62"
+      },
+      {
+        "name": "--p-w-d",
+        "role": "line weights: outline, edge, detail, centre",
+        "default": "1.9 / 1.1 / .72 / .62"
+      },
+      {
+        "name": "--p-w-c",
+        "role": "line weights: outline, edge, detail, centre",
+        "default": "1.9 / 1.1 / .72 / .62"
+      },
+      {
+        "name": "--p-radius",
+        "role": "corners of controls",
+        "default": "0px"
+      },
+      {
+        "name": "--p-gap",
+        "role": "density",
+        "default": "clamp(32px,5vw,88px) / clamp(20px,3.4vw,56px) / 8px"
+      },
+      {
+        "name": "--p-pad",
+        "role": "density",
+        "default": "clamp(32px,5vw,88px) / clamp(20px,3.4vw,56px) / 8px"
+      },
+      {
+        "name": "--p-row-pad",
+        "role": "density",
+        "default": "clamp(32px,5vw,88px) / clamp(20px,3.4vw,56px) / 8px"
+      },
+      {
+        "name": "--p-draw-ms",
+        "role": "line draw on first view",
+        "default": "900ms + 60ms per part"
+      },
+      {
+        "name": "--p-ease-draw",
+        "role": "line draw on first view",
+        "default": "900ms + 60ms per part"
+      },
+      {
+        "name": "--p-lift-ms",
+        "role": "exploded view",
+        "default": "560ms spring (linear()) / 22ms; letterpress 480ms no overshoot"
+      },
+      {
+        "name": "--p-ease-lift",
+        "role": "exploded view",
+        "default": "560ms spring (linear()) / 22ms; letterpress 480ms no overshoot"
+      },
+      {
+        "name": "--p-stagger",
+        "role": "delay between parts when taking apart (top first) and putting together (bottom first)",
+        "default": "60ms (letterpress 45ms)"
+      },
+      {
+        "name": "--p-pass-ms",
+        "role": "press pass (variant re-ink): duration ms and the settle ease after contact",
+        "default": "680 / settle cubic-bezier(.2,1.3,.4,1); letterpress 820 / cubic-bezier(.15,1.25,.35,1)"
+      },
+      {
+        "name": "--p-ease-pass",
+        "role": "press pass (variant re-ink): duration ms and the settle ease after contact",
+        "default": "680 / settle cubic-bezier(.2,1.3,.4,1); letterpress 820 / cubic-bezier(.15,1.25,.35,1)"
+      },
+      {
+        "name": "--p-press-off",
+        "role": "how far off register a new impression lands before it settles home, px",
+        "default": "7 (letterpress 10)"
+      },
+      {
+        "name": "--p-press-shadow",
+        "role": "peak opacity of the platen shadow as it comes down",
+        "default": ".12 (letterpress .3, dark .5)"
+      },
+      {
+        "name": "--p-grain",
+        "role": "paper grain and ink voids",
+        "default": "paper.webp multiply .5 / speckle .6"
+      },
+      {
+        "name": "--p-grain-blend",
+        "role": "paper grain and ink voids",
+        "default": "paper.webp multiply .5 / speckle .6"
+      },
+      {
+        "name": "--p-grain-opacity",
+        "role": "paper grain and ink voids",
+        "default": "paper.webp multiply .5 / speckle .6"
+      },
+      {
+        "name": "--p-speckle-opacity",
+        "role": "paper grain and ink voids",
+        "default": "paper.webp multiply .5 / speckle .6"
+      },
+      {
+        "name": "--p-note",
+        "role": "which ink-note template the variant fills (inks | finish)",
+        "default": "inks (letterpress finish)"
+      },
+      {
+        "name": "--p-font-num",
+        "role": "reference numerals in the drawing and list",
+        "default": "label face (letterpress Bodoni Moda, opsz 11)"
+      },
+      {
+        "name": "--p-zoom-closed",
+        "role": "scale of the assembled drawing, from the pot's base, so it fills the sheet",
+        "default": "1.13 (letterpress 1.08)"
+      },
+      {
+        "name": "--p-dim",
+        "role": "opacity of the other parts when one is pointed at, exploded",
+        "default": "0.26 (letterpress 0.36)"
+      },
+      {
+        "name": "--p-dim-closed",
+        "role": "the same, assembled",
+        "default": "0.42 (letterpress 0.5)"
+      },
+      {
+        "name": "--p-switch-ms",
+        "role": "Assembled / Exploded switch chip slide",
+        "default": "380ms"
+      }
+    ],
+    "perBrand": [
+      "the drawing itself: the brand's own product as geometry (never the moka pot)",
+      "the variant inks, taken from the product's real colourways",
+      "the type pair",
+      "all copy: name, sub, part names and notes, captions",
+      "paper and grain (stock colour, texture strength)"
+    ],
+    "motion": {
+      "allowed": [
+        "line draw on first view (stroke-dashoffset, 900 ms + 60 ms per part, data-motion=opening)",
+        "first press pass after the draw (680 ms, opacity and transforms only)",
+        "press pass per variant change, body ink then line ink: the platen shadow comes down, the new impression is struck over the old print at 30-37 % of the pass a few px off register and slightly large, the old print stays underneath until the pass ends (never a blank frame), the sheet gives a 0.8 % kiss, the impression settles home with a small overshoot; the title, swatch ring, chips and ink note change at the same strike; every pick runs the full pass",
+        "exploded view on the Assembled / Exploded switch, a click on a part or a row preview: the camera pulls back from the closed zoom while parts lift top first with a spring (560 ms, 60 ms stagger), leaders draw after each part lands; putting together reverses bottom first, then zooms in",
+        "callout leaders draw (260 ms), other parts dim (200 ms)"
+      ],
+      "reduced": "the printed final state at once: no draw, no press; variants and the exploded view switch instantly and stay fully usable",
+      "owns": [
+        "pointer over the sheet and the parts list (hover only highlights a part and its row; clicks and the switch change the view)",
+        "Escape (puts it back together)",
+        "arrow keys, Home and End inside the parts list"
+      ]
+    },
+    "budget": {
+      "assetsKB": 35,
+      "longTaskMs": 150,
+      "droppedPct": 27,
+      "webgl": false,
+      "notes": "three generated WebP textures (paper 9, speckle 9, board 16 KB) plus Google Fonts; the SVG is generated in JS from mm geometry. Opening at 4x CPU, DPR 2 on a busy machine (load ~3/CPU): 21-27% dropped frames, 4-6 long tasks totalling 120-150 ms (SVG build and the first pass clone), judged smooth by verify; hover lifts and presses are opacity and transforms only."
+    },
+    "globals": {
+      "css": [
+        "nothing outside .ip; the demo sets html color-scheme",
+        "fonts are linked by the page (Archivo; Bodoni Moda + Schibsted Grotesk for letterpress)"
+      ],
+      "scroll": "native",
+      "js": [
+        "window.initIllustratedProduct(opts) → { open(v), select(id), variant(i), destroy() }",
+        "listeners on the root, the sheet, rows, radios and document visibilitychange; all on one AbortController",
+        "one IntersectionObserver and one ResizeObserver on the sheet",
+        "SVG pattern ids are ip<l|m|d|x|y><n>, unique per printed stage",
+        "one .ip-platen element is added inside the sheet for the press shadow and removed by destroy()"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 0,
+      "signature": true,
+      "z": [
+        0,
+        3
+      ],
+      "productUi": false
+    }
+  },
+  "judge": {
+    "score": 4,
+    "raw": 4,
+    "note": "nice approach, the print drawing itself and the take apart are lovely. but the colour change just blinks after a pause, the off register press doesnt read, and the exploded view stays faded after you point at a part. letterpress gets muddy. on the way.",
+    "presets": {
+      "riso": 4,
+      "letterpress": 4
+    },
+    "flaws": [
+      "the colour press, the signature, reads as a blink, not a strike: after a click nothing happens for ~240 ms, then the new ink shows as a 2-3 frame ghosted double image and snaps in. The off-register landing and settle home cannot be seen at normal speed. On riso the two passes take ~1.1 s, and the half-changed state (new body colour, old line colour) sits for ~0.6 s, which feels laggy when you switch colours a few times",
+      "leftover state in the exploded view: once exploded with the switch, pointing at any part row leaves the whole drawing faded to about a third, with one part lit, after the pointer leaves. It only clears when you reassemble, so the patent view you just opened stays washed out (both presets; worst on letterpress, where faded yellow on grey board turns muddy)",
+      "letterpress press pass: a grey shadow cloud builds around the pot for ~400 ms before each impression and looks like a dirty smudge on the board, not a platen coming down"
+    ],
+    "surprise": "changing the colourway re-prints the sheet ink by ink, like putting it back under the press, instead of swapping a picture",
+    "generic": "clear",
+    "date": "2026-12-05"
+  },
+  "admit": {
+    "status": "candidate",
+    "reason": "judge 4: candidate (kept needs 5)",
+    "nearest": {
+      "name": "spec-sheet",
+      "structure": 0.776,
+      "motion": 0.692,
+      "look": 0.069
+    },
+    "thresholds": {
+      "kept": 5,
+      "candidate": 4
+    }
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "judge",
+    "status": "candidate"
+  }
+}

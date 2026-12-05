@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ottavo stovetop espresso maker · illustrated product demo</title>
+<!-- Presets: html[data-preset] picks a style preset (tokens only); each preset names its default theme. ?preset= and ?theme= override. -->
+<script>(()=>{const d=document.documentElement,q=new URLSearchParams(location.search),P={"riso":"light","letterpress":"light"};if(!d.dataset.preset)d.dataset.preset=P[q.get('preset')]?q.get('preset'):Object.keys(P)[0];if(d.dataset.theme)return;const t=q.get('theme');d.dataset.theme=t==='dark'||t==='light'?t:(P[d.dataset.preset]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Schibsted+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+<section class="ip" data-pattern="illustrated-product" aria-labelledby="ip-title">
+  <div class="ip-wrap">
+    <header class="ip-head">
+      <h1 class="ip-title" id="ip-title">Ottavo <span class="ip-size">3</span></h1>
+      <p class="ip-sub">A three-cup stovetop espresso maker, cast in eight faces by Brava in Omegna. Every part unscrews or lifts out, and every part can be bought again on its own.</p>
+    </header>
+
+    <fieldset class="ip-variants">
+      <legend class="ip-label">Enamel</legend>
+      <label class="ip-variant"><input type="radio" name="ip-enamel" value="rosa" data-inks="Fluorescent Pink and Medium Blue" data-finish="pink" checked><span class="ip-swatch" style="--sa:var(--p-v0-a);--sb:var(--p-v0-b)" aria-hidden="true"></span><span class="ip-vname">Rosa</span><span class="ip-vinks">pink on blue</span></label>
+      <label class="ip-variant"><input type="radio" name="ip-enamel" value="menta" data-inks="Mint and Burgundy" data-finish="mint"><span class="ip-swatch" style="--sa:var(--p-v1-a);--sb:var(--p-v1-b)" aria-hidden="true"></span><span class="ip-vname">Menta</span><span class="ip-vinks">mint on burgundy</span></label>
+      <label class="ip-variant"><input type="radio" name="ip-enamel" value="sole" data-inks="Yellow and Bright Red" data-finish="yellow"><span class="ip-swatch" style="--sa:var(--p-v2-a);--sb:var(--p-v2-b)" aria-hidden="true"></span><span class="ip-vname">Sole</span><span class="ip-vinks">yellow on red</span></label>
+      <p class="ip-inknote" aria-live="polite" data-inks="Printed in {inks}." data-finish="Finish: {finish} enamel over cast aluminium.">Printed in Fluorescent Pink and Medium Blue.</p>
+    </fieldset>
+
+    <figure class="ip-figure">
+      <div class="ip-sheet" data-motion="opening" role="img" aria-label="Technical drawing of the Ottavo 3 espresso maker; point at or pick a part to find it, or take it apart">
+        <div class="ip-passes"></div>
+        <div class="ip-grain" aria-hidden="true"></div>
+        <svg class="ip-marks" viewBox="0 0 600 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+          <g class="ip-crop"><path d="M0 22H16M22 0V16M600 22H584M578 0V16M0 738H16M22 760V744M600 738H584M578 760V744"/></g>
+          <g class="ip-reg ip-reg-b"><circle cx="300" cy="22" r="7"/><path d="M288 22H312M300 10V34"/></g>
+          <g class="ip-reg ip-reg-a"><circle cx="300" cy="22" r="7"/><path d="M288 22H312M300 10V34"/></g>
+          <g class="ip-strip"><rect x="496" y="733" width="14" height="10" class="ip-sb"/><rect x="512" y="733" width="14" height="10" class="ip-sb ip-t"/><rect x="528" y="733" width="14" height="10" class="ip-sa"/><rect x="544" y="733" width="14" height="10" class="ip-sa ip-t"/><rect x="560" y="733" width="14" height="10" class="ip-sb"/><rect x="560" y="733" width="14" height="10" class="ip-sa ip-over"/></g>
+        </svg>
+      </div>
+      <button class="ip-toggle" type="button" aria-pressed="false" aria-label="Exploded view"><span class="ip-t0">Assembled</span><span class="ip-t1">Exploded</span></button>
+      <figcaption class="ip-caption" data-closed="Fig. 1 — Assembled, 170 mm tall. Point at a part to find it." data-open="Fig. 2 — Exploded view. Point at a part to read it.">Fig. 1 — Assembled, 170 mm tall. Point at a part to find it.</figcaption>
+    </figure>
+
+    <ol class="ip-parts" aria-label="Parts">
+      <li><button class="ip-row" type="button" data-part="boiler"><span class="ip-n">10</span><span class="ip-pname">Boiler</span><span class="ip-pnote">Cold water to just under the valve (12).</span></button></li>
+      <li><button class="ip-row" type="button" data-part="funnel"><span class="ip-n">14</span><span class="ip-pname">Funnel</span><span class="ip-pnote">15 g of fine coffee, levelled, never pressed.</span></button></li>
+      <li><button class="ip-row" type="button" data-part="filter"><span class="ip-n">18</span><span class="ip-pname">Filter plate</span><span class="ip-pnote">Holds the grounds back; lifts out to rinse.</span></button></li>
+      <li><button class="ip-row" type="button" data-part="gasket"><span class="ip-n">16</span><span class="ip-pname">Gasket</span><span class="ip-pnote">Silicone. Replace it once a year.</span></button></li>
+      <li><button class="ip-row" type="button" data-part="collector"><span class="ip-n">20</span><span class="ip-pname">Collector</span><span class="ip-pnote">Coffee climbs the centre column into here.</span></button></li>
+      <li><button class="ip-row" type="button" data-part="lid"><span class="ip-n">24</span><span class="ip-pname">Lid</span><span class="ip-pnote">Hinged at the handle (22); the knob (26) stays cool.</span></button></li>
+    </ol>
+  </div>
+</section>
+<script src="./pattern.js"></script>
+<script>
+  const api = window.initIllustratedProduct({ root: document.querySelector('.ip') });
+  // api.destroy() removes every listener, observer, timer and frame loop.
+</script>
+</body>
+</html>

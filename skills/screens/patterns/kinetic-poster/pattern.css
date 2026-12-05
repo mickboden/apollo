@@ -101,7 +101,7 @@ html[data-preset="bloom"] .kp {
   --p-font-display: "Archivo", "Arial Black", sans-serif;
   --p-display-weight: 800;
   --p-display-stretch: 125%;
-  --p-wdth-min: 100;
+  --p-wdth-min: 62.5;
   --p-wdth-max: 125;
   --p-font-text: "Jost", "Futura", "Century Gothic", sans-serif;
   --p-text-weight: 400;
@@ -119,22 +119,22 @@ html[data-preset="bloom"] .kp {
   --p-radius: 999px;
   --p-rule-width: 1px;
   --p-rows: 4;
-  --p-beat: 900;
+  --p-beat: 640;
   --p-bar: 4;
   --p-snap: 0;
   --p-stagger: .7;
-  --p-lens-x: 1.6;
-  --p-lens-y: 1.9;
+  --p-lens-x: 3.2;
+  --p-lens-y: 2.2;
   --p-distort-wide: 2.2;
-  --p-distort-narrow: 1.45;
+  --p-distort-narrow: 1.5;
   --p-lead-swing: 2;
   --p-lead-lift: .55;
   --p-top-calm: .5;
-  --p-lens-width: .95;
-  --p-lens-height: .95;
+  --p-lens-width: .7;
+  --p-lens-height: .8;
   --p-loop-min: 18;
   --p-unison-in: 3;
-  --p-unison-hold: 1.5;
+  --p-unison-hold: 2;
   --p-unison-out: 3;
   --p-unison-snap: 140;
 }

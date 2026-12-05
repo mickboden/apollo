@@ -1,0 +1,329 @@
+/* Illustrated product: every rule hangs from .ip; tokens are declared on the root, per preset and theme.
+   riso (default, light): two spot inks on neutral stock, halftone screens, misregistration, a wide grotesk, a spring.
+   letterpress (light): opaque enamel inks punched into grey board, a coarse screen, a Bodoni title and reference
+   numerals over a plain grotesk, a heavier platen. */
+.ip {
+  /* paper and text */
+  --p-ground: #f5f4f0;
+  --p-ko: #f5f4f0;
+  --p-text: #1d2130;
+  --p-muted: #575c6b;
+  --p-hair: rgb(29 33 48 / .16);
+  /* variant inks (a = line ink, b = enamel ink), real Riso drum colours */
+  --p-v0-a: #3255a4; --p-v0-b: #ff48b0;
+  --p-v1-a: #914e72; --p-v1-b: #82d8d5;
+  --p-v2-a: #f15060; --p-v2-b: #ffe800;
+  --p-blend: multiply;
+  --p-misreg: 2.2;
+  --p-b-opacity: 1;
+  /* type */
+  --p-font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --p-font-text: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --p-font-label: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --p-font-num: var(--p-font-label);
+  --p-display-stretch: 125%;
+  --p-display-weight: 800;
+  --p-display-case: none;
+  --p-display-track: -0.025em;
+  --p-text-size: 16px;
+  --p-num-size: 19px;
+  /* drawing line weights (drawing units; 1 mm = 2.75) */
+  --p-w-o: 1.9; --p-w-e: 1.1; --p-w-d: .72; --p-w-c: .62;
+  /* shape and density */
+  --p-radius: 0px;
+  --p-gap: clamp(32px, 5vw, 88px);
+  --p-pad: clamp(20px, 3.4vw, 56px);
+  --p-row-pad: 8px;
+  /* motion */
+  --p-draw-ms: 900ms;
+  --p-ease-draw: cubic-bezier(.55, .05, .25, 1);
+  --p-lift-ms: 560ms;
+  --p-stagger: 60ms;
+  --p-zoom-closed: 1.13;
+  --p-dim: .26;
+  --p-dim-closed: .42;
+  --p-switch-ms: 380ms;
+  --p-ease-lift: linear(0, 0.048 3.3%, 0.167 6.7%, 0.32 10%, 0.483 13.3%, 0.638 16.7%, 0.773 20%, 0.882 23.3%, 0.966 26.7%, 1.024 30%, 1.06 33.3%, 1.078 36.7%, 1.084 40%, 1.079 43.3%, 1.069 46.7%, 1.057 50%, 1.043 53.3%, 1.03 56.7%, 1.019 60%, 1.01 63.3%, 1.003 66.7%, 0.998 70%, 0.995 73.3%, 0.993 80%, 0.995 90%, 1);
+  --p-pass-ms: 680;
+  --p-ease-pass: cubic-bezier(.2, 1.3, .4, 1);
+  --p-press-off: 7;
+  --p-press-shadow: .12;
+  --p-ease: cubic-bezier(.22, 1, .36, 1);
+  --p-grain: url("assets/paper.webp");
+  --p-grain-blend: multiply;
+  --p-grain-opacity: .5;
+  --p-speckle-opacity: .6;
+  --ink-a-now: var(--p-v0-a);
+  --ink-b-now: var(--p-v0-b);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--p-ground);
+  color: var(--p-text);
+  font: 400 var(--p-text-size)/1.5 var(--p-font-text);
+  display: grid;
+  overflow: hidden; overflow: clip;
+}
+html[data-theme="dark"] .ip {
+  --p-ground: #18191d; --p-ko: #18191d; --p-text: #ebe9e3; --p-muted: #a4a39d; --p-hair: rgb(235 233 227 / .16);
+  --p-v0-a: #7f9cf0; --p-v1-a: #e7a2c6; --p-v2-a: #ff8a8f;
+  --p-blend: screen; --p-grain-blend: soft-light; --p-grain-opacity: .5; --p-speckle-opacity: 0;
+}
+html[data-preset="letterpress"] .ip {
+  /* grey board, opaque enamel inks laid side by side, a second line pass in a dark ink of the same family */
+  --p-ground: #bdbab3;
+  --p-ko: #bdbab3;
+  --p-text: #17181a;
+  --p-muted: #45433e;
+  --p-hair: rgb(23 24 26 / .22);
+  --p-v0-a: #20223a; --p-v0-b: #ec4a82;
+  --p-v1-a: #173a34; --p-v1-b: #3fc2a2;
+  --p-v2-a: #3a2010; --p-v2-b: #f7c51e;
+  --p-blend: normal;
+  --p-misreg: 1.2;
+  --p-b-opacity: 1;
+  --p-font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --p-font-text: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --p-font-label: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --p-font-num: "Bodoni Moda", "Didot", serif;
+  --p-display-stretch: 100%;
+  --p-display-weight: 600;
+  --p-display-case: none;
+  --p-display-track: -0.02em;
+  --p-text-size: 16px;
+  --p-num-size: 22px;
+  --p-w-o: 2.1; --p-w-e: 1.2; --p-w-d: .78; --p-w-c: .66;
+  --p-zoom-closed: 1.08;
+  --p-dim: .36;
+  --p-dim-closed: .5;
+  --p-gap: clamp(28px, 4vw, 64px);
+  --p-row-pad: 9px;
+  --p-draw-ms: 1000ms;
+  --p-ease-draw: cubic-bezier(.4, 0, .2, 1);
+  --p-lift-ms: 480ms;
+  --p-stagger: 45ms;
+  --p-ease-lift: cubic-bezier(.3, 0, .1, 1);
+  --p-pass-ms: 820;
+  --p-ease-pass: cubic-bezier(.15, 1.25, .35, 1);
+  --p-press-off: 10;
+  --p-press-shadow: .3;
+  --p-grain: url("assets/board.webp");
+  --p-grain-blend: multiply;
+  --p-grain-opacity: .55;
+  --p-note: finish;
+  --p-speckle-opacity: .45;
+}
+html[data-preset="letterpress"][data-theme="dark"] .ip {
+  /* the same inks on black board */
+  --p-ground: #1b1b1c; --p-ko: #1b1b1c; --p-text: #ecebe6; --p-muted: #a9a7a0; --p-hair: rgb(236 235 230 / .2);
+  --p-v0-a: #f1efe8; --p-v1-a: #f1efe8; --p-v2-a: #f1efe8;
+  --p-grain-blend: screen; --p-grain-opacity: .12; --p-speckle-opacity: 0; --p-press-shadow: .5;
+}
+
+/* grain over the whole print, text included */
+.ip::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: var(--p-grain) 0 0 / 384px 384px repeat;
+  mix-blend-mode: var(--p-grain-blend); opacity: var(--p-grain-opacity);
+}
+
+.ip-wrap {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box;
+  padding: var(--p-pad);
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "head fig" "inks fig" "parts fig";
+  column-gap: var(--p-gap);
+  align-content: center;
+}
+
+/* ——— text column ——— */
+.ip-head { grid-area: head; align-self: end; }
+.ip-title {
+  margin: 0; color: var(--ink-a-now);
+  font-family: var(--p-font-display); font-weight: var(--p-display-weight); font-stretch: var(--p-display-stretch);
+  font-size: clamp(54px, 6.3vw, 98px); line-height: .88; white-space: nowrap; letter-spacing: var(--p-display-track); text-transform: var(--p-display-case);
+  transition: color 420ms var(--p-ease);
+}
+.ip-size { font-weight: 300; }
+.ip-sub { margin: 18px 0 0; max-width: 34ch; color: var(--p-text); text-wrap: pretty; }
+
+.ip-variants { grid-area: inks; margin: 30px 0 0; padding: 0; border: 0; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ip-label { padding: 0; margin: 0 0 10px; font: 600 13px/1 var(--p-font-label); color: var(--p-muted); grid-column: 1 / -1; float: left; width: 100%; }
+.ip-variant {
+  position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center;
+  padding: 10px 10px 10px 8px; cursor: pointer; border-radius: var(--p-radius);
+  box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 160ms var(--p-ease);
+}
+.ip-variant input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ip-swatch { grid-row: span 2; position: relative; width: 34px; height: 30px; }
+.ip-swatch::before, .ip-swatch::after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; top: 4px; }
+.ip-swatch::before { left: 0; background: var(--sb); }
+.ip-swatch::after { left: 11px; top: 5px; background: var(--sa); mix-blend-mode: var(--p-blend); }
+.ip-vname { font: 650 15px/1.15 var(--p-font-text); }
+.ip-vinks { display: none; }
+.ip-inknote { grid-column: 1 / -1; margin: 8px 0 0; font-size: 12.5px; color: var(--p-muted); }
+.ip-variant:hover { box-shadow: inset 0 0 0 1px var(--p-hair); }
+.ip-variant:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink-a-now); }
+.ip-variant:has(input:focus-visible) { outline: 2px solid var(--ink-a-now); outline-offset: 3px; }
+
+.ip-parts { grid-area: parts; list-style: none; margin: 28px 0 0; padding: 0; align-self: start; border-bottom: 1px solid var(--p-hair); }
+.ip-row {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: baseline;
+  padding: var(--p-row-pad) 6px var(--p-row-pad) 0; border-top: 1px solid var(--p-hair);
+}
+.ip-n { font: 600 14px/1 var(--p-font-label); font-variant-numeric: tabular-nums; color: var(--ink-a-now); justify-self: start; padding: 4px 6px; margin-left: -6px; transition: background-color 160ms var(--p-ease), color 160ms var(--p-ease); }
+.ip-pname { font: 650 15px/1.25 var(--p-font-text); }
+.ip-pnote { grid-column: 2; font-size: 13px; line-height: 1.4; color: var(--p-muted); margin-top: 2px; }
+.ip-row:hover .ip-n, .ip-row[aria-current="true"] .ip-n { background: var(--ink-b-now); color: var(--p-text); }
+.ip-row:focus-visible { outline: 2px solid var(--ink-a-now); outline-offset: 2px; }
+
+/* ——— the sheet ——— */
+.ip-figure { grid-area: fig; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-content: center; justify-self: center; width: min(100%, calc((100svh - 2 * var(--p-pad) - 64px) * 600 / 760)); min-width: 0; }
+.ip-sheet {
+  grid-area: 1 / 1 / 2 / -1; position: relative; width: 100%; aspect-ratio: 600 / 760;
+  cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.ip-passes, .ip-pass, .ip-pass-in, .ip-stage { position: absolute; inset: 0; }
+.ip-pass { overflow: hidden; }
+/* Assembled, the pot is drawn large from its base (45 % / 81.84 % of the sheet); taking it apart pulls the
+   camera back to the exploded zoom while the parts lift top first, then put back bottom first. */
+.ip-stage {
+  transform-origin: 45% 81.84%;
+  transform: translate(0, 0) scale(var(--p-zoom-closed));
+  transition: transform calc(var(--p-lift-ms) + 5 * var(--p-stagger) * .6) var(--p-ease-lift) calc(5 * var(--p-stagger) * .6);
+}
+.ip-sheet.is-open .ip-stage { transform: translate(calc((1 - var(--zoom)) * 5%), calc((1 - var(--zoom)) * -31.84%)) scale(var(--zoom)); transition-delay: 0ms; }
+.ip-part {
+  position: absolute; left: 0; width: 100%;
+  transition: transform var(--p-lift-ms) var(--p-ease-lift) calc(var(--i) * var(--p-stagger) * .6), opacity 220ms var(--p-ease);
+}
+.ip-sheet.is-open .ip-part { transform: translateY(var(--dy)); transition-delay: calc((5 - var(--i)) * var(--p-stagger)), 0ms; }
+.ip-sheet[data-active]:not([data-active=""]) .ip-part:not(.is-active) { opacity: var(--p-dim-closed); }
+.ip-sheet.is-open[data-active]:not([data-active=""]) .ip-part:not(.is-active) { opacity: var(--p-dim); }
+.ip-part svg, .ip-axis, .ip-dims { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.ip-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ip-ko { fill: var(--p-ko); pointer-events: fill; cursor: pointer; }
+.ip-b { transform: translate(calc(var(--mx) * 1px), calc(var(--my) * 1px)); opacity: var(--p-b-opacity); }
+.ip-a, .ip-fa { mix-blend-mode: var(--p-blend); }
+.ip-stage { --ip-fa: var(--ink-a); --ip-bs: var(--ink-b); }
+.ip-a path, .ip-axis path, .ip-dimlines path, .ip-lead { fill: none; stroke: var(--ink-a); stroke-linecap: round; stroke-linejoin: round; }
+.ip-k-o { stroke-width: var(--p-w-o); }
+.ip-k-e { stroke-width: var(--p-w-e); }
+.ip-k-d { stroke-width: var(--p-w-d); }
+.ip-k-h { stroke-width: var(--p-w-d); stroke-dasharray: 5 3.4; stroke-linecap: butt !important; opacity: .9; }
+.ip-k-c { stroke-width: var(--p-w-c); stroke-dasharray: 16 4 2.5 4; stroke-linecap: butt !important; }
+.ip-dimlines path { stroke-width: var(--p-w-c); }
+.ip-arrows path { fill: var(--ink-a); }
+.ip-dimtext { fill: var(--ink-a); font: 500 13px var(--p-font-label); }
+.ip-dims { transition: opacity 200ms var(--p-ease); }
+.ip-sheet.is-open .ip-dims { opacity: 0; }
+.ip-axis { transform-origin: 50% 51.1%; transform: scaleY(.66); transition: transform var(--p-lift-ms) var(--p-ease-lift); }
+.ip-sheet.is-open .ip-axis { transform: scaleY(1); }
+
+/* lines-only first state, the draw, the passes */
+.ip-stage.is-lines .ip-b, .ip-stage.is-lines .ip-fa, .ip-stage.is-lines .ip-dash, .ip-stage.is-lines .ip-axis, .ip-stage.is-lines .ip-arrows, .ip-stage.is-lines .ip-dimtext { visibility: hidden; }
+.ip-sheet.is-pending .ip-draw { stroke-dasharray: 1 1.02; stroke-dashoffset: 1; }
+.ip-sheet.is-drawing .ip-draw { animation: ip-draw var(--p-draw-ms) var(--p-ease-draw) calc(var(--i, 3) * 60ms) both; }
+@keyframes ip-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* the platen's shadow as it comes down on the sheet */
+.ip-platen { position: absolute; inset: -12% -16%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, rgb(0 0 0 / .85), rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .14) 82%, rgb(0 0 0 / 0)); }
+.ip-passes { transform-origin: 50% 55%; }
+
+/* callouts (exploded view) */
+.ip-call { opacity: 0; transition: opacity 160ms var(--p-ease); }
+.ip-lead { stroke-width: .8; stroke-dasharray: 1 1.02; stroke-dashoffset: 1; transition: stroke-dashoffset 260ms var(--p-ease); }
+.ip-tip { fill: var(--ink-a); }
+.ip-num { fill: var(--ink-a); font: 600 var(--p-num-size)/1 var(--p-font-num); font-variant-numeric: tabular-nums; }
+.ip-sub .ip-num { font-weight: 400; font-size: calc(var(--p-num-size) * .84); }
+.ip-sheet.is-open .ip-call { opacity: 1; transition-delay: calc(240ms + (5 - var(--i)) * var(--p-stagger)); }
+.ip-sheet.is-open .ip-lead { stroke-dashoffset: 0; transition-delay: calc(280ms + (5 - var(--i)) * var(--p-stagger)); }
+.ip-part.is-active .ip-num { font-weight: 800; }
+.ip-part.is-active .ip-lead { stroke-width: 1.3; }
+
+/* grain speckle (ink voids) over the sheet only */
+.ip-grain { position: absolute; inset: 0; pointer-events: none; background: url("assets/speckle.webp") 0 0 / 384px 384px repeat; opacity: var(--p-speckle-opacity); }
+
+.ip-figure > .ip-toggle { grid-area: 2 / 2; }
+.ip-toggle {
+  all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  margin-top: 12px; min-height: 40px; cursor: pointer; isolation: isolate;
+  font: 600 13px/1 var(--p-font-text); color: var(--p-text);
+  border: 1.5px solid var(--ink-a-now); border-radius: var(--p-radius);
+  transition: border-color 420ms var(--p-ease);
+}
+.ip-toggle > span { position: relative; z-index: 1; padding: 0 14px; text-align: center; transition: color var(--p-switch-ms) var(--p-ease); }
+.ip-toggle::before {
+  /* the ink chip under the current view slides across, same ink as the active numeral */
+  content: ""; position: absolute; z-index: 0; inset: 3px; width: calc(50% - 3px); background: var(--ink-b-now);
+  transition: transform var(--p-switch-ms) var(--p-ease), background-color 420ms var(--p-ease);
+}
+.ip-toggle[aria-pressed="true"]::before { transform: translateX(100%); }
+.ip-toggle > .ip-t0, .ip-toggle[aria-pressed="true"] > .ip-t1 { color: var(--p-text); }
+.ip-toggle[aria-pressed="true"] > .ip-t0, .ip-toggle > .ip-t1 { color: var(--p-muted); }
+.ip-toggle:hover > span { color: var(--p-text); }
+.ip-toggle:focus-visible { outline: 2px solid var(--ink-a-now); outline-offset: 3px; }
+.ip-caption { grid-area: 2 / 1; align-self: center; margin-top: 12px; font-size: 13px; color: var(--p-muted); text-wrap: pretty; }
+
+/* riso print furniture: crop marks, a registration target printed by both drums (off register like the
+   drawing), and an ink strip with each ink solid, 30 % and overprinted */
+.ip-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ip-crop path, .ip-reg path, .ip-reg circle { fill: none; stroke-width: .8; }
+.ip-crop path { stroke: var(--ink-a-now); opacity: .7; }
+.ip-reg-a path, .ip-reg-a circle { stroke: var(--ink-a-now); mix-blend-mode: var(--p-blend); }
+.ip-reg-b path, .ip-reg-b circle { stroke: var(--ink-b-now); }
+.ip-reg-b { transform: translate(calc(var(--p-misreg) * .7px), calc(var(--p-misreg) * .45px)); }
+.ip-sa { fill: var(--ink-a-now); mix-blend-mode: var(--p-blend); }
+.ip-sb { fill: var(--ink-b-now); }
+.ip-strip .ip-t { opacity: .3; }
+.ip-crop, .ip-reg, .ip-strip rect { transition: fill 420ms var(--p-ease), stroke 420ms var(--p-ease); }
+
+/* letterpress: a debossed Bodoni title, square swatches, the switch chip in the line ink */
+html[data-preset="letterpress"] .ip-title { font-size: clamp(64px, 7.4vw, 116px); line-height: .9; font-variation-settings: "opsz" 12; text-shadow: 0 1px 0 rgb(255 255 255 / .35); }
+html[data-preset="letterpress"][data-theme="dark"] .ip-title { text-shadow: 0 -1px 0 rgb(0 0 0 / .6); }
+html[data-preset="letterpress"] .ip-vname, html[data-preset="letterpress"] .ip-pname { font-weight: 600; font-size: 15.5px; }
+html[data-preset="letterpress"] .ip-pnote { font-size: 14px; }
+html[data-preset="letterpress"] .ip-swatch::before, html[data-preset="letterpress"] .ip-swatch::after { border-radius: 0; width: 20px; height: 20px; }
+html[data-preset="letterpress"] .ip-toggle { border-width: 1.5px; }
+html[data-preset="letterpress"] .ip-n { font: 600 19px/1 var(--p-font-num); font-variation-settings: "opsz" 11; }
+html[data-preset="letterpress"] .ip-num { font-weight: 600; font-variation-settings: "opsz" 11; }
+html[data-preset="letterpress"] .ip-dimtext { font: 600 16px var(--p-font-num); font-variation-settings: "opsz" 11; }
+html[data-preset="letterpress"] .ip-crop path { opacity: .85; }
+
+@media (max-width: 1100px) {
+  .ip-wrap { grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ip { --p-num-size: 30px; --p-pad: 20px; }
+  html[data-preset="letterpress"] .ip { --p-num-size: 27px; }
+  .ip-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "inks" "fig" "parts"; padding-top: 28px; }
+  .ip-figure { width: auto; justify-self: stretch; margin: 14px calc(-1 * var(--p-pad)) 0; padding: 8px var(--p-pad) 10px; position: sticky; top: 0; z-index: 2; background: var(--p-ground); column-gap: 14px; }
+  .ip-sheet { width: min(100%, calc(54svh * 600 / 760)); justify-self: center; }
+  .ip-dimtext { font-size: 21px; }
+  .ip-figure { box-shadow: 0 1px 0 var(--p-hair); }
+  .ip-toggle { min-height: 44px; }
+  .ip-toggle > span { padding: 0 10px; }
+  .ip-caption { font-size: 12.5px; }
+  .ip-figure { padding-bottom: 16px; }
+  .ip-variants { margin-top: 22px; gap: 4px; }
+  .ip-variant { grid-template-columns: 1fr; justify-items: start; row-gap: 6px; padding: 10px 8px; }
+  .ip-swatch { grid-row: auto; }
+  .ip-parts { margin-top: 18px; }
+  .ip-row { padding: 14px 6px 14px 0; }
+  .ip-sub { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ip *, .ip *::before, .ip *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; animation-duration: 1ms !important; animation-delay: 0ms !important; }
+}
+/* letterpress: a coarse screen with the dots nearly touching, so the enamel reads as solid colour with a punch */
+html[data-preset="letterpress"] .ip pattern[id^="ipl"] circle { r: 1.25px; }
+html[data-preset="letterpress"] .ip pattern[id^="ipm"] circle { r: 1.7px; }
+/* when the text column is taller than the screen, the drawing and its switch stay in view beside it */
+@media (min-width: 761px) {
+  .ip-figure { align-self: start; position: sticky; top: var(--p-pad); }
+}

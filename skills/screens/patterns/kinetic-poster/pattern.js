@@ -5,8 +5,8 @@
    the lead voice plays the same pattern one cycle faster per loop, so it drifts out of step and lands back in unison
    exactly when the loop wraps (seamless). The wrap is a beat you see: over the last --p-unison-in beats the stagger
    folds to zero so every voice falls into step on one letter; on the downbeat the whole stack snaps flat together
-   (lens off, equal voices) and takes the fast voice's colour, holds --p-unison-hold beats, then lets go and the
-   voices trail apart again. All of it is a pure function of loop time, so it lands the same on every cycle. Width comes from the face first: each letter takes the nearest step of the
+   (lens off, equal voices) and takes the fast voice's colour, holds --p-unison-hold beats, then lets go: the voices
+   trail apart again and flip back to their own ink one by one on the stagger (hard colour steps, never a mix). All of it is a pure function of loop time, so it lands the same on every cycle. Width comes from the face first: each letter takes the nearest step of the
    display face's width axis (font-stretch keyword steps, set only when the step changes) and scale only covers the
    rest, never past --p-distort either way; row heights and letter widths are shared out with bounds (water-fill) so
    no letter is squashed into a lozenge or a hairline. The pointer takes over the lens; voice one springs to it and
@@ -57,7 +57,7 @@
     // pointer lens
     let pActive = false, pX = 0, pY = 0, mix = 0, followY = 0;
     let followX = [], velX = [], velY = 0;
-    let lastCount = '', lastHit = -1;
+    let lastCount = '', lastHit = -1, rowHit = [];
     let Nt = 48, hold = 0, uIn = 4, uOut = 4;
 
     function readCfg() {
@@ -105,7 +105,7 @@
       if (R === cfg.rows && rowEls.length) return;
       R = cfg.rows;
       stage.textContent = '';
-      rowEls = []; glyphEls = [];
+      rowEls = []; glyphEls = []; rowHit = [];
       const want = parseInt(stage.dataset.lead, 10);
       lead = clamp(Number.isFinite(want) ? want : Math.floor(R / 2), 0, R - 1);
       if (R > 1 && lead === R - 1 && R < 5) lead = R - 2; // a short stack keeps the lead inside
@@ -318,9 +318,17 @@
           x += w + letterGap;
         }
       }
-      // the unison colour: one custom property on the root, written only when it changes
-      const hitQ = Math.round(hit * (1 - mix) * 100) / 100;
-      if (hitQ !== lastHit) { lastHit = hitQ; root.style.setProperty('--kp-hit', String(hitQ)); }
+      // the unison colour, in hard steps only (never a mix between two inks): every voice prints the unison colour
+      // from the downbeat; after the hold the voices flip back one by one, top to bottom, on the stagger, so the
+      // release is a cascade of clean colours. One custom property per voice (0/1), written only when it changes.
+      const inHand = mix < 0.5;
+      const step = R > 1 ? Math.min(Math.max(cfg.stagger, 0.25), (uOut * 0.8) / (R - 1)) : 0;
+      for (let i = 0; i < R; i++) {
+        const v = hold > 0 && inHand && (t < hold || sLoop < i * step) ? 1 : 0;
+        if (rowHit[i] !== v) { rowHit[i] = v; rowEls[i].style.setProperty('--kp-hit', String(v)); }
+      }
+      const g = hold > 0 && inHand && t < hold ? 1 : 0;
+      if (g !== lastHit) { lastHit = g; root.style.setProperty('--kp-hit', String(g)); }
       // the unison count
       const prog = t / Nt;
       if (trackFill) trackFill.style.transform = `scaleX(${(reduce.matches && !playing ? 0 : prog).toFixed(4)})`;
@@ -458,6 +466,7 @@
         cancelAnimationFrame(raf); raf = 0;
         ro.disconnect(); io.disconnect(); ac.abort();
         root.style.removeProperty('--kp-hit');
+        rowEls.forEach((r) => r.style.removeProperty('--kp-hit'));
         root.classList.remove('kp-is-on', 'kp-is-off', 'kp-is-paused');
       },
     };

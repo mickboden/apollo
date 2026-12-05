@@ -92,7 +92,7 @@
       "#fbfbf8",
       "#a3bcc8",
       "#d3e2e7",
-      "#f3efe6",
+      "#f1f1ec",
       "#24343e",
       "#d2301c",
       "#f2a08f",
@@ -183,7 +183,7 @@
       {
         "name": "--p-land",
         "role": "land fill",
-        "default": "#f1e4b3 / harbour #f3efe6"
+        "default": "#f1e4b3 / harbour #f1f1ec"
       },
       {
         "name": "--p-coast",
@@ -303,7 +303,7 @@
       {
         "name": "--p-inset",
         "role": "inset width",
-        "default": "clamp(270px, 23vw, 360px)"
+        "default": "clamp(300px, 26vw, 400px) / harbour clamp(300px, 26vw, 390px)"
       },
       {
         "name": "--p-pad",
@@ -317,13 +317,13 @@
       },
       {
         "name": "--p-reveal",
-        "role": "inset reveal time",
+        "role": "inset unfold time once the boat is at the pier (fold-back follows scroll, see --p-fold)",
         "default": "760ms / harbour 520ms"
       },
       {
-        "name": "--p-close",
-        "role": "fold-back time of a pier inset (short and accelerating, fades with it; visibility drops when shut)",
-        "default": "300ms / harbour 240ms"
+        "name": "--p-fold",
+        "role": "share of a crossing over which a passed pier's inset folds back, mapped to scroll position (not time), so it is shut at any scroll speed (read by JS)",
+        "default": ".09 / harbour .07"
       },
       {
         "name": "--p-photo",
@@ -345,14 +345,14 @@
       "the chart itself: a real coastline or street plan for the brand's route, its own place names, soundings or none",
       "the course colour (one accent) and the land/sea pair, from the subject's own world (chart magenta, a transit line colour, a trail blaze)",
       "the type pair and figure face for the log",
-      "inset shape, unfold and fold-back (--p-radius, --p-reveal, --p-close), the photo grade (--p-photo) and camera character (--p-zoom, --p-breathe)",
+      "inset shape, unfold and fold-back (--p-radius, --p-reveal, --p-fold), the photo grade (--p-photo) and camera character (--p-zoom, --p-breathe)",
       "all copy, stops, photographs, the log's unit and the clock (drop the clock if times are meaningless)"
     ],
     "motion": {
       "allowed": [
         "opening on first visibility (3.4 s): overview, planned course draws in, pins pop in with a 140 ms stagger, camera eases to the first stop",
         "scroll-scrubbed: course draws, boat travels and turns along the tangent, camera dwells at each stop (0.24 of each stretch either side) and pulls back over each crossing",
-        "stop inset unfolds from its pin on a leader line (clip-path from the edge the leader joins, 760 ms; harbour 520 ms) with a slight image settle; it folds back in 300 ms (harbour 240 ms), accelerating and fading, then is hidden",
+        "stop inset unfolds from its pin on a leader line (clip-path from the edge the leader joins, 760 ms; harbour 520 ms) with a slight image settle; leaving, it folds back toward its leader edge in step with the scroll (over the last --p-fold of the dwell) and is hidden the moment the boat leaves the pier, at any scroll speed or jump",
         "phone: the same scroll track; the chart is the whole pinned screen and the photograph rises as a sheet at its foot, joined to the pin by the leader",
         "log figures and timetable rule fill with distance and time",
         "pin click scrolls to that stop"
@@ -365,10 +365,10 @@
     },
     "budget": {
       "assetsKB": 356,
-      "longTaskMs": 110,
-      "droppedPct": 7,
+      "longTaskMs": 50,
+      "droppedPct": 3,
       "webgl": false,
-      "notes": "Measured on a shared 4-CPU sandbox at load ≈1.5–3 per CPU, so numbers run pessimistic. Opening passes the verify gate (CPU 4×, DPR 2) for both presets. Scripted scroll through the track at CPU 4×, DPR 1: atlas 6.4% dropped frames, longest task 109 ms; harbour 3.9%, no long task. Photos 356 KB (six WebP, 760×507); demo.html ≈183 KB with the inline chart (the rail's index chart reuses the land path with <use>). Paint strategy: shoal bands are filled outlines (no wide strokes), the course has its own svg, the chart and course become composited layers only while the camera moves (re-rastered crisp at rest), the index chart is its own layer and only its frame and dot move."
+      "notes": "Measured on a shared 4-CPU sandbox at load ≈1–2 per CPU, so numbers run pessimistic. Opening passes the verify gate (CPU 4×, DPR 2) for both presets (fails only when the box is at load ≈2+ per CPU from other jobs; rerun green). Scripted scroll through the track at CPU 4×, DPR 1: atlas 1.9% dropped frames, harbour 0.6%, no long task. Photos 356 KB (six WebP, 760×507); demo.html ≈60 KB with the inline chart (calmer chart: 70 land contours, one halo band round big islands only, ~50 soundings; the rail's index chart reuses the land path with <use>). Paint strategy: shoal bands are filled outlines (no wide strokes), the course has its own svg, the chart and course become composited layers only while the camera moves (re-rastered crisp at rest), the index chart is its own layer and only its frame and dot move. Card fold-back is scroll-mapped: no timers to outrun."
     },
     "globals": {
       "css": [
@@ -399,17 +399,17 @@
   "judge": {
     "score": 4,
     "raw": 4,
-    "note": "nice quiet idea and it actually works, the boat, clock and timetable all run with the scroll. but scroll a bit faster and old photos hang around half faded in the middle of the map, and the islands look generated and busy. on the way, needs the exit fixed and a calmer chart.",
+    "note": "works every time, fast or slow, and the clock and timetable running with the boat is a nice touch. atlas looks good. harbour is flat and the names crash into the pins, the islands look generated and the last stop barely gets shown. on the way.",
     "presets": {
-      "atlas": 4,
+      "atlas": 5,
       "harbour": 4
     },
     "flaws": [
-      "the photo leaves with a plain fade that lags the scroll: on a quick scroll or a timetable jump the last stop's picture hangs ghosted in mid-chart, away from its pin (desktop: Lillvind's photo half-faded while the boat is at 7.3 nm, Ytterboda's grey ghost mid-map on the jump back to Lillvind; phone: Ytterboda's sheet ghosted over Västerlöt). Slow scrolling is clean, normal flicks are not",
-      "the chart reads procedural: evenly sized blob islets with the same halo scattered like noise over the whole sea, so at 1440 the map is busy and the thin course and boat get lost in it; it looks generated more than surveyed",
-      "the camera lean-in at stops and pull-back over crossings is so slight it reads as a pan, so the 'camera' part of the move barely registers"
+      "harbour: the stop names collide with their diamond pins at nearly every pier (Saltvarp, Ormskär, Västerlöt read 'Saltvar◆', '◆rmskär' on the phone and desktop), and the grey-blue chart with thin grey labels is low-contrast and flat, so the course and boat get lost; the weaker preset",
+      "the land is smooth noise-blob islands, not a convincing coastline: it reads as a generated map rather than a real chart, and some piers sit on specks of land that don't match their photo (Lillvind's rocky shore on a dot island)",
+      "the last stop gets no proper moment: Ytterboda's photo only shows in a short window before the map unpins, and on a fast scroll to the end it slides off cut at the top edge"
     ],
-    "surprise": "the scroll is the ship's log: distance and ship's clock tick with the boat on a real nautical chart (soundings, buff land, magenta course) rather than a tile map, and the timetable rows light as it docks. A design-literate viewer has seen scroll story maps before, so this is a modest surprise, not a 'woah'.",
+    "surprise": "scroll is sailing time: a ship's clock and nautical-mile log that keep running while the boat waits at each pier, on a properly drawn chart with soundings and shallows",
     "generic": "clear",
     "date": "2026-12-05"
   },
@@ -418,7 +418,7 @@
     "reason": "judge 4: candidate (kept needs 5)",
     "nearest": {
       "name": "spec-sheet",
-      "structure": 0.809,
+      "structure": 0.826,
       "motion": 0.545,
       "look": 0
     },

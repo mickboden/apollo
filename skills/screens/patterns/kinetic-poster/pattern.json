@@ -391,7 +391,7 @@
     "motion": {
       "allowed": [
         "the word stack: per-letter width steps on the face's wdth axis (font-stretch, set only when the step changes) plus scaleX for the rest, per-voice scaleY, all inside a fixed measure and bounded distortion, looping seamlessly (time)",
-        "the unison, once per loop: the stagger folds to zero, on the downbeat the stack snaps flat (equal voices, lens off) and every voice takes the fast voice's colour (color-mix on one root custom property), holds, then lets go; a pure function of loop time, identical every cycle",
+        "the unison, once per loop: the stagger folds to zero, on the downbeat the stack snaps flat (equal voices, lens off) and every voice switches to the fast voice's colour in one hard step, holds, then lets go while the voices switch back one by one on the stagger (hard steps, never a colour mix); a pure function of loop time, identical every cycle",
         "opening (first ~1.4 s from first visibility): one stretched word splits into the voices one by one",
         "pointer: the lens follows the pointer through an underdamped spring chain (voice one springs to the pointer, each voice to the one above), so the stack whips and overshoots, and glides back to the score on leave",
         "button colour on hover"
@@ -407,13 +407,13 @@
       "longTaskMs": 50,
       "droppedPct": 5,
       "webgl": false,
-      "notes": "Measured after fix pass 2 at 4× CPU throttle, DPR 2, no GPU, on a shared machine, specs tools/budget.mjs: steady loop 1440 bloom 4% dropped (worst frame 50 ms, no long tasks), 390 swiss 2% (worst 33 ms); earlier swiss 1440 1.1%, pointer sweep 3.1%. The unison downbeat writes one root custom property (--kp-hit) only while it changes (about 1.5 s per loop), which repaints the glyph colours; otherwise per frame: one transform per voice and per letter (≤ 50 writes) plus a font-stretch write only when a letter changes width step; bounded allocation is a few dozen arithmetic passes; no layout reads except the stage box while the pointer is active. No pictures; fonts from Fontshare and Google Fonts are extra."
+      "notes": "Measured after fix pass 2 at 4× CPU throttle, DPR 2, no GPU, on a shared machine, specs tools/budget.mjs: steady loop 1440 bloom 0% dropped after fix pass 3 (worst frame 17 ms, no long tasks), 390 swiss 2% (worst 33 ms); earlier swiss 1440 1.1%, pointer sweep 3.1%. The unison writes a 0/1 custom property (--kp-hit) on the root and per voice only when it flips (a handful of writes per loop), each a one-off repaint of that voice's colour; otherwise per frame: one transform per voice and per letter (≤ 50 writes) plus a font-stretch write only when a letter changes width step; bounded allocation is a few dozen arithmetic passes; no layout reads except the stage box while the pointer is active. No pictures; fonts from Fontshare and Google Fonts are extra."
     },
     "globals": {
       "css": [],
       "scroll": "native (takes no scroll)",
       "js": [
-        "window.initKineticPoster(opts) → { destroy(), play(), pause(), seek(s), loopSeconds() }; writes --kp-hit on the root (removed by destroy)",
+        "window.initKineticPoster(opts) → { destroy(), play(), pause(), seek(s), loopSeconds() }; writes a 0/1 --kp-hit on the root and on each voice (removed by destroy / rebuild)",
         "one IntersectionObserver and one ResizeObserver (stage + root)",
         "document visibilitychange and document.fonts loadingdone listeners (removed by destroy via AbortController)",
         "matchMedia(prefers-reduced-motion) change listener"
@@ -433,17 +433,17 @@
   "judge": {
     "score": 4,
     "raw": 4,
-    "note": "swiss is a strong poster, steps on the beat and the snap into red is the cool part. bloom washes out: wide caps barely move and the yellow fades back through dirty olive every loop. on the way, fix the colour release and bloom.",
+    "note": "the phase drift and the snap into one colour are really cool and run from the first second. but the wide letters are just stretched, fat stems and hairline bars, and the pointer whip barely whips. bloom isnt riso, just flat pink. on the way.",
     "presets": {
-      "swiss": 5,
+      "swiss": 4,
       "bloom": 4
     },
     "flaws": [
-      "the colour release after every unison goes through mud: in bloom the yellow stack fades back to blue through a khaki/olive grey that sits on the pink for most of a second each loop (desktop burst frames 235-275, loop frames 028 and 058); in swiss the red goes back to black through a brown-maroon (loop frame 027). it lands on the signature beat, so it is seen every loop",
-      "bloom is the weaker preset: the wide heavy caps leave little width range, so the lens walking letters barely reads and the move becomes gentle row-height breathing; holding the pointer low hardly moves the stack, the yellow voice stays dominant (B-ptr1 frames 015-029). swiss carries the idea, bloom only decorates it",
-      "the base move, one word stacked and stretched along a variable width axis, is a familiar kinetic-type trope; what lifts it is the phase/unison idea, not the stretch itself"
+      "the type itself is faked at the extremes: past the face's widest and narrowest steps the letters are scaled by transform, so a wide P or H gets fat stems over hairline crossbars and a slit for a counter, a wide S or E goes thin across, and real-width ASE sit next to stretched PH in the same word; it shows in almost every frame and makes the poster read as stretched rather than set (heavy-ish: it is the central material of the move)",
+      "the pointer whip is mild: it mostly slides the wide lens to the pointer and the lower voices trail a little; there is no real throw or overshoot down the chain, so the 'whip' reads as hover-follow rather than a spring you can crack (works the same on every repeat, mouse and touch)",
+      "bloom does not deliver its riso: a flat digital hot pink with flat navy and yellow, no grain, no overprint, no misregistration, so it reads as a pink web page; the right-aligned tiny caps note is clunky; weaker preset of the two"
     ],
-    "surprise": "the loop wrap is a visible musical event: one voice runs a beat fast, drifts out of step, and the whole stack folds back and snaps flat into the fast voice's colour on the downbeat, with a live countdown to the next unison, so the poster performs the phase piece it advertises",
+    "surprise": "the stack is a phase piece: one marked voice runs a beat fast, drifts out of step and the whole poster snaps flat into unison in the fast voice's colour exactly when the loop wraps, so the poster performs the music it advertises",
     "generic": "clear",
     "date": "2026-12-05"
   },

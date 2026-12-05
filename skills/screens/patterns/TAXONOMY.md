@@ -14,8 +14,8 @@ library from one house look: every family needs light, mid and dark slots and mo
 | 3D and objects | 4/11 | 7 open |
 | Type-led moves | 2/10 | 8 open |
 | Image and photo treatments | 3/11 | 8 open |
-| Product imagery without per-variant photos | 0/6 | 6 open |
-| Sections between hero moves | 2/26 | 24 open |
+| Product imagery without per-variant photos | 1/6 | 5 open |
+| Sections between hero moves | 1/26 | 25 open |
 | Product UI | 1/15 | 14 open |
 | Posters and editorial layouts | 1/10 | 9 open |
 | Micro-interactions and state feedback | 1/11 | 10 open |
@@ -121,7 +121,7 @@ _Pages stall at 3 on unbelievable product pictures; recoloured stock photos are 
 |---|---|---|---|
 | `pbr-product-3d` | 3D product with realistic materials (studio environment, clearcoat, roughness variation, contact shadow); variants are material swaps | light, dark, studio | batch 1 |
 | `studio-cutout` | Real studio-lit cut-outs on a sweep, light that moves, variants shown honestly without recolouring | light, mid, studio | batch 1 |
-| `illustrated-product` | The product as a precise illustration (line or flat print), variants recolour the drawing, parts open | light, dark, handmade | batch 1 |
+| `illustrated-product` | The product as a precise illustration (line or flat print), variants recolour the drawing, parts open | light, dark, handmade | filled: illustrated-product |
 | `type-led-product` | The product shown through type: name, figures and variant names as the image | light, dark, swiss | batch 1 |
 | `product-in-scene` | A product composited into a real CC0 scene with matched light and shadow | mid, warm | gap |
 | `material-macro` | Macro material swatches (weave, glaze, grain) that carry the variant choice | light, dark | gap |
@@ -135,7 +135,7 @@ _pages stall at 3 on the stretches below the hero: these carry them to the same 
 | `feature-ledger` | Features as a numbered ledger; one row opens into its picture | light, dark, editorial | batch 1 |
 | `feature-callouts` | One photographed product with features drawn to the spot | light, technical | batch 1 |
 | `pricing-plans` | Plans with a period toggle, rolling prices and a usage slider | light, dark, technical | batch 1 |
-| `quote-wall` | Testimonials typeset editorially with portraits | light, mid, editorial | filled: quote-wall |
+| `quote-wall` | Testimonials typeset editorially with portraits | light, mid, editorial | batch 1 |
 | `faq-index` | FAQ with search, categories and smooth answers | light, dark | batch 1 |
 | `booking-strip` | Date, party and time picked inline in one strip | light, warm, dark | batch 1 |
 | `shop-grid` | Product grid with real photos, swatches and quick add | light, mid | batch 1 |

@@ -31,7 +31,10 @@ export const OVERSIZE = { share: 0.15, peers: 6 };
 // round 5 the rater on a well-rated air-quality dashboard: "still some stuff too verbose". Three or more
 // is a note; five in the first screen, or eight on the page, fails.
 export const VERBOSE = { note: 3, fold: 5, page: 8 };
-const ALIASES = { 'app-home': 'dashboard', 'dense-dashboard': 'dashboard', 'mobile': 'app', 'mobile-screen': 'app', 'phone': 'app', 'event': 'poster', 'blog': 'editorial', 'onboarding': 'settings', 'site': 'landing', 'home': 'landing' };
+const ALIASES = { 'app-home': 'dashboard', 'dense-dashboard': 'dashboard', 'mobile': 'app', 'mobile-screen': 'app', 'phone': 'app', 'event': 'poster', 'blog': 'editorial', 'onboarding': 'settings', 'site': 'landing', 'home': 'landing',
+  // the skeleton-first page kinds (timebudget.mjs PAGE_KINDS): a brand landing or a long read gets its kind's budget
+  'brand': 'landing', 'brand-landing': 'landing', 'product-landing': 'landing', 'landing-page': 'landing', 'launch': 'landing', 'marketing': 'landing',
+  'story': 'editorial', 'scroll-story': 'editorial', 'longread': 'editorial', 'long-read': 'editorial', 'magazine': 'editorial', 'journal': 'editorial' };
 export const resolveType = (t) => (t && (LIMITS[t] ? t : ALIASES[t])) || null;
 
 export const HUE_FAMILIES = [['red', 345, 15], ['orange', 15, 45], ['yellow', 45, 70], ['green', 70, 170], ['teal', 170, 200], ['blue', 200, 260], ['purple', 260, 345]];

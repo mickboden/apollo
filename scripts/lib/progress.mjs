@@ -1,7 +1,7 @@
 // Run checkpoints: a small state file in the project so an interrupted run resumes in minutes
 // instead of starting over. Source of truth is .design/progress.json; progress.md is a readable copy.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, isAbsolute } from 'node:path';
 import { budgetFor, timeCheck, pageKind } from './timebudget.mjs';
 import { readPolish, loopFindings } from './polish.mjs';
 import { capCheapCore } from './caps.mjs';
@@ -346,7 +346,10 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
   const stop = judged ? polishStop(projectDir, s, { now }) : null;
   const stopWhy = { 'flat-score': 'the polish loop stopped on a flat score', 'target-met': 'the judge reached the target', time: 'the time budget is spent' }[stop];
   const overridden = (g) => s.overrides.some((o) => o.gate === g);
-  const base = (REQUIRED_GATES[s.lane] || []).filter((g) => !(s.kind && g === 'joins'));
+  // A landing or editorial page (s.kind): the fresh Stretches-mode judge scores the whole page stretch by stretch at three
+  // sizes, so it stands in for both the joins and the solo self-judge (proof v4 control: verify asked for a self-judge
+  // the skeleton-first flow never runs).
+  const base = (REQUIRED_GATES[s.lane] || []).filter((g) => !(s.kind && (g === 'joins' || g === 'self-judge')));
   const required = [...new Set([...base, ...(s.kind ? KIND_GATES : []), ...extra])];
   const how = { move: '`move start` then `move record` (the signature move built first and judged alone; a page with no core move: `progress override --gate move`)', joins: '`joins record --stretch "name=score: flaw"` (every stretch below the first screen, judged on its own)', skeleton: '`skeleton start --from <skeleton>` (the best-fitting rated skeleton: `patterns pick --skeleton`)', stretches: '`stretches record --stretch "name (source)=1440/1024/390: flaw"` (every stretch, the first screen included, from a fresh judge in Stretches mode)' };
   for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; ${how[g] ? `record it with ${how[g]}` : `run it and record it (\`progress add --gate ${g}=<result>\`)`}`);
@@ -360,7 +363,7 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
     add(g === 'bar' ? 'bar-failed' : 'gate-failed', `${g}: "${r.result}". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override`);
   }
   let newest = 0; let newestFile = null;
-  for (const f of files) { let t; try { t = mtime(f); } catch { add('file-missing', `${f} not found`); continue; } if (t > newest) { newest = t; newestFile = f; } }
+  for (const f of files) { let t; try { t = mtime(f); } catch { try { if (isAbsolute(f)) throw 0; t = mtime(join(projectDir, f)); } catch { add('file-missing', `${f} not found (looked in the working directory and the project folder)`); continue; } } if (t > newest) { newest = t; newestFile = f; } }
   if (newest) for (const [g, r] of Object.entries(s.gates)) {
     if (g === 'move') continue; // judged on its own demo, before the page existed
     if (g === 'bar' && judged && (SKIPPED.test(r.result) || stop)) continue;

@@ -106,7 +106,7 @@ The person asking for "thorough", "full review" or similar gets the full panel i
 
 ## Stretches (landing and editorial pages)
 
-On a landing or editorial page (`progress start --type`), the done rule is per stretch: a fresh-context judge in Stretches mode scores every stretch, the first screen included, at 1440, 1024 and 390 (`cli.mjs judge-brief --mode stretches`, then `cli.mjs stretches record`). `progress verify` requires `skeleton` and `stretches` there (in place of `joins`) and fails `stretch-under-5` until every stretch is 5+ at every size. **Never overridable**: a stretch under 5 is rebuilt from stock (the skeleton's own section or a rated section pattern) or cut, then judged again by a new fresh judge.
+On a landing or editorial page (`progress start --type`), the done rule is per stretch: a fresh-context judge in Stretches mode scores every stretch, the first screen included, at 1440, 1024 and 390 (`cli.mjs judge-brief --mode stretches`, then `cli.mjs stretches record`). `progress verify` requires `skeleton` and `stretches` there (in place of `joins` and the solo `self-judge`: the Stretches judge is the whole-page fresh judge; a density run on a `brand`, `story` or `longread` type uses its kind's budget) and fails `stretch-under-5` until every stretch is 5+ at every size. **Never overridable**: a stretch under 5 is rebuilt from stock (the skeleton's own section or a rated section pattern) or cut, then judged again by a new fresh judge.
 
 ## Self-judge (round 8)
 

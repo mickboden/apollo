@@ -132,3 +132,24 @@ test('docs: skeleton first, the done rule, 60-minute plan, Stretches mode', () =
   assert.match(read('skills/director/references/gates.md'), /## Stretches \(landing and editorial pages\)/);
   assert.match(read('skills/director/references/compose.md'), /start from a skeleton/);
 });
+
+test('proof v4 control fixes: density knows the skeleton-first kinds; verify finds build files relative to the project folder', async () => {
+  const { resolveType } = await import('../scripts/lib/density.mjs');
+  const { PAGE_KINDS } = await import('../scripts/lib/timebudget.mjs');
+  for (const [kind, types] of Object.entries(PAGE_KINDS)) for (const t of types) {
+    const r = resolveType(t);
+    assert.ok(r === kind || (kind === 'landing' && r === 'product') || (kind === 'editorial' && r === 'portfolio'), `${t} -> ${r}`);
+  }
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { startProgress, verifyProgress } = await import('../scripts/lib/progress.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'vfiles-'));
+  startProgress(dir, { lane: 'New', request: 'a brand page', type: 'brand' });
+  writeFileSync(join(dir, 'index.html'), '<p>x</p>');
+  const f = verifyProgress(dir, { files: ['index.html'] });
+  assert.ok(!f.some((x) => x.rule === 'file-missing'), JSON.stringify(f));
+  assert.ok(verifyProgress(dir, { files: ['nope.html'] }).some((x) => x.rule === 'file-missing'));
+  const missing = f.filter((x) => x.rule === 'gate-missing').map((x) => x.detail.split(' ')[0]);
+  assert.ok(!missing.includes('self-judge') && !missing.includes('joins') && missing.includes('stretches') && missing.includes('skeleton'), missing.join(','));
+});

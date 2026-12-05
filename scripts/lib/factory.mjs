@@ -17,7 +17,7 @@ export const LEDGER = join(ROOT, 'evals', 'ledger', 'patterns.jsonl');
 export const STAGING = join(ROOT, 'artifacts', 'pattern-factory', 'staging');
 export const NAME_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 // Factory budgets (stricter than the library's 600 KB so a 24-pattern gallery stays under the 16 MiB project-file cap).
-export const FACTORY = { assetsKB: 450, minPresets: 2, keepAt: 4 };
+export const FACTORY = { assetsKB: 450, skeletonAssetsKB: 600, minPresets: 2, keepAt: 4 };
 const readJson = (p, d = null) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return d; } };
 const pascal = (s) => s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 
@@ -103,7 +103,14 @@ export function factoryProblems(p, { taxonomy = readJson(TAXONOMY, { families: [
   if (!Array.isArray(m.slots) || !m.slots.length || m.slots.some((s) => !slots.has(s))) probs.push(`slots: name the taxonomy slot(s) it fills (${(m.slots || []).filter((s) => !slots.has(s)).join(', ') || 'none given'} not in taxonomy.json)`);
   const ad = join(p.dir, 'assets');
   const kb = existsSync(ad) ? readdirSync(ad).reduce((s, f) => s + statSync(join(ad, f)).size, 0) / 1024 : 0;
-  if (kb > FACTORY.assetsKB) probs.push(`assets ${Math.round(kb)} KB: the factory budget is ${FACTORY.assetsKB} KB (galleries carry every batch)`);
+  const cap = m.family === 'skeletons' ? FACTORY.skeletonAssetsKB : FACTORY.assetsKB;
+  if (kb > cap) probs.push(`assets ${Math.round(kb)} KB: the factory budget is ${cap} KB (galleries carry every batch)`);
+  if (m.family === 'skeletons' && !(m.skeleton && Array.isArray(m.skeleton.sections) && m.skeleton.sections.length >= 3 && m.skeleton.sections.every((x) => x.id && Array.isArray(x.swap)))) probs.push('skeleton: pattern.json needs skeleton.sections [{id, role, swap: [taxonomy slots], pattern}] (3+), so compose can swap moves in');
+  if (m.family === 'skeletons') {
+    const a = (m.skeleton && m.skeleton.adapt) || {};
+    const miss = ['type', 'palette', 'imagery', 'move'].filter((k) => !(a.changes && a.changes[k]));
+    if (miss.length || !Array.isArray(a.fixed) || !a.fixed.length) probs.push(`skeleton: pattern.json needs skeleton.adapt {changes: {type, palette, imagery, move}, fixed: [what must not change]} (missing ${[...miss, ...(Array.isArray(a.fixed) && a.fixed.length ? [] : ['fixed'])].join(', ')})`);
+  }
   if (/<[^>]+>/.test(m.summary || '') || /^</.test(m.summary || '')) probs.push('summary is still the template placeholder');
   const readme = p.readme || '';
   if (/<(?:site or work|briefs this serves|the mechanics|tokens and limits)/.test(readme)) probs.push('README still has template placeholders');
@@ -127,10 +134,18 @@ export function runtimeGates(p, { out, gates = ['mount', 'opening', 'scroll'], e
   for (const pr of presets) {
     const url = pathToFileURL(p.demo).href + (pr.id ? `?preset=${pr.id}` : '');
     for (const g of gates) {
-      const argv = g === 'mount' ? ['mount', url, '--motion', '--out', join(out, `${pr.id}-mount`)] : g === 'opening' ? ['motion', url, '--opening'] : g === 'scroll' ? ['scroll', url, '--samples', '10'] : [g, url];
+      // --motion (something must visibly move ~2 s after load) only for showcase patterns: on an interaction-led or
+      // calm pattern it pushed builders to add idle drift loops just to pass, which is motion that serves nothing.
+      const argv = g === 'mount' ? ['mount', url, ...(p.meta.motion === 'showcase' ? ['--motion'] : []), '--out', join(out, `${pr.id}-mount`)] : g === 'opening' ? ['motion', url, '--opening'] : g === 'scroll' ? ['scroll', url, '--samples', '10'] : [g, url];
       const t0 = Date.now();
-      const r = spawnSync(process.execPath, [cli, ...argv], { encoding: 'utf8', env, timeout: 240000 });
-      const text = `${r.stdout || ''}${r.stderr || ''}`;
+      // Chrome failing to start on a loaded machine is not a verdict on the page: retry up to twice after a pause.
+      let r, text;
+      for (let a = 0; a < 3; a++) {
+        r = spawnSync(process.execPath, [cli, ...argv], { encoding: 'utf8', env, timeout: 240000 });
+        text = `${r.stdout || ''}${r.stderr || ''}`;
+        if (r.status === 0 || !/Chrome did not start/i.test(text)) break;
+        spawnSync('sleep', [String(10 + a * 10)]);
+      }
       writeFileSync(join(out, `${pr.id || 'default'}-${g}.txt`), text);
       const fails = text.split('\n').filter((l) => /^\s*(FAIL|✗)|\bfail(ed)?\b:/i.test(l)).slice(0, 6);
       res.push({ preset: pr.id, gate: g, status: r.status, ok: r.status === 0, ms: Date.now() - t0, fails });
@@ -145,10 +160,16 @@ export function prepareJudge(p, { out, sheets = true, env = process.env } = {}) 
   mkdirSync(out, { recursive: true });
   const look = join(ROOT, 'evals', 'judge-look.mjs');
   const made = [];
+  const skel = p.meta.family === 'skeletons';
+  const stretchIds = skel ? ((p.meta.skeleton && p.meta.skeleton.sections) || []).map((x) => x.id) : [];
   if (sheets) for (const pr of p.meta.presets || []) {
     const url = pathToFileURL(p.demo).href + `?preset=${pr.id}`;
     const r = spawnSync(process.execPath, [look, url, '--out', out, '--tag', pr.id], { encoding: 'utf8', env, timeout: 600000 });
     made.push({ preset: pr.id, status: r.status, out: (r.stdout || '').trim().split('\n').slice(-4).join(' | '), err: (r.stderr || '').slice(-300) });
+    if (skel) {
+      const s2 = spawnSync(process.execPath, [look, url, '--out', out, '--tag', pr.id, '--stretches'], { encoding: 'utf8', env, timeout: 900000 });
+      made.push({ preset: pr.id, stretches: true, status: s2.status, out: (s2.stdout || '').trim().split('\n').slice(-3).join(' | '), err: (s2.stderr || '').slice(-300) });
+    }
   }
   const cal = readdirSync(join(ROOT, 'evals', 'judge-calibration')).filter((f) => /^patterns-.*\.json$/.test(f)).map((f) => `evals/judge-calibration/${f}`);
   const presets = (p.meta.presets || []).map((x) => `- \`${x.id}\` (${x.theme}): ${x.brief}. Open: \`${pathToFileURL(p.demo).href}?preset=${x.id}\``).join('\n');
@@ -176,6 +197,14 @@ decide admission besides the score (agents/judge.md, rule 6):
 - **Generic:** go down skills/director/references/ai-patterns.md and skills/director/references/slop-list.md. Any AI-look
   or template signal you can see goes in \`aiLook\` (empty list when clear). Any signal blocks admission.
 
+${skel ? `
+**Whole-page skeleton: judge every stretch as its own pattern.** The page is only as good as its weakest stretch, so
+score each stretch (\`data-stretch\` sections: ${stretchIds.join(', ') || 'see the demo'}) on its own at 1440, 1024 and 390, as
+if it were an isolated pattern demo: the in-between ones (intro, proof, index, about, footer) and the joins between
+stretches count as much as the hero. Stretch sheets: ${out}/<preset>-stretch-<id>.png (open every one). A stretch that
+is merely competent filler is a 3-4. The page \`score\` cannot exceed the lowest stretch; add
+\`"stretches": { "<id>": { "score": 5, "weakest": "<preset or both>", "note": "..." }, ... }\` and \`"joins": "..."\`.
+` : ''}
 Write \`${join(out, 'judge-solo.json')}\`:
 { "score": 4, "presets": { "<id>": 4, "<id>": 3 }, "flaws": ["heaviest first", "...", "..."], "good": ["..."], "note": "the rater's blunt voice, 1-3 sentences", "fineTuning": "what is left if 5", "surprise": "the non-default decision, or empty", "aiLook": [], "mount": "clean|<finding>", "looked": ["..."] }
 Final message: the score and the note, two lines.

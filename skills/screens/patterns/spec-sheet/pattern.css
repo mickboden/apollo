@@ -1,0 +1,353 @@
+/* Spec sheet: every rule hangs from .ss; tokens are declared on the root, per preset and theme.
+   Preset "catalogue" (default, light): a furniture catalogue — one warm text serif for everything, small caps,
+   ink drawing on near-neutral paper, red-pencil revisions, slow eased set-out.
+   Preset "diazo" (light): a dyeline print — ammonia-yellowed paper, blue-violet lines and type, a checker's green pencil
+   for revisions, condensed sans for words and mono for figures only, a pen-plotter set-out (linear, one stroke after
+   another), a boxed title block. Its dark theme is the cyanotype it descends from: Prussian blue ground, white lines. */
+.ss {
+  --p-ground: #f2f2ef;
+  --p-ink: #1c1b18;
+  --p-muted: #6c6963;
+  --p-faint: #a3a09a;
+  --p-hair: #d9d7d1;
+  --p-line: #22201c;
+  --p-dim: #4a4740;
+  --p-ghost: #7d7a73;
+  --p-lead: rgb(28 27 24 / .5);
+  --p-accent: #c63a1f;
+  --p-hot-bg: rgb(198 58 31 / .06);
+  --p-chip: transparent;
+  --p-font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --p-font-text: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --p-font-num: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --p-num-stretch: 100%;
+  --p-label-variant: all-small-caps;
+  --p-label-track: .06em;
+  --p-title-size: clamp(36px, 4.4vw, 62px);
+  --p-title-weight: 500;
+  --p-title-case: none;
+  --p-title-track: -.012em;
+  --p-size: 17px;
+  --p-num-size: 14px;
+  --p-row: 13px;
+  --p-colw: 7.2em;
+  --p-radius: 0px;
+  --p-stroke: 1.5px;
+  --p-stroke-dim: .8px;
+  --p-ease: cubic-bezier(.22, 1, .36, 1);
+  --p-draw: 1150ms;
+  --p-stagger: 95ms;
+  --p-draw-ease: cubic-bezier(.62, 0, .22, 1);
+  --p-open-dims: 950ms;
+  --p-count: 850ms;
+  --p-morph: 820ms;
+  --p-roll: 640ms;
+  --p-dur: 420ms;
+  --ss-panel: #d3d6d9;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "head ctrl" "body body";
+  align-items: end;
+  column-gap: clamp(24px, 4vw, 64px);
+  padding: clamp(26px, 3.4vw, 52px) clamp(18px, 4.4vw, 72px) clamp(32px, 4vw, 56px);
+  background: var(--p-ground);
+  color: var(--p-ink);
+  font: 400 var(--p-size)/1.45 var(--p-font-text);
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+.ss *, .ss *::before, .ss *::after { box-sizing: border-box; }
+html[data-theme="dark"] .ss {
+  --p-ground: #181715; --p-ink: #ecebe6; --p-muted: #a29f97; --p-faint: #6d6a64; --p-hair: #34322e;
+  --p-line: #e7e4dc; --p-dim: #c4c0b7; --p-ghost: #8f8b83; --p-lead: rgb(24 23 21 / .62);
+  --p-accent: #ff6b4c; --p-hot-bg: rgb(255 107 76 / .08);
+}
+html[data-preset="diazo"] .ss {
+  --p-ground: #e9e6d8;
+  --p-ink: #232a63;
+  --p-muted: #535a8c;
+  --p-faint: #8d90ad;
+  --p-hair: #c9c7c6;
+  --p-line: #2a3283;
+  --p-dim: #3f4791;
+  --p-ghost: #7e83b0;
+  --p-lead: rgb(42 50 131 / .45);
+  --p-accent: #1d7a4b;
+  --p-hot-bg: rgb(29 122 75 / .07);
+  --p-chip: transparent;
+  --p-font-display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --p-font-text: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  --p-font-num: "Martian Mono", ui-monospace, monospace;
+  --p-num-stretch: 75%;
+  --p-label-variant: normal;
+  --p-label-track: .02em;
+  --p-title-size: clamp(40px, 4.8vw, 68px);
+  --p-title-weight: 700;
+  --p-title-case: uppercase;
+  --p-title-track: .01em;
+  --p-size: 17px;
+  --p-num-size: 12.5px;
+  --p-row: 9px;
+  --p-colw: 7.4em;
+  --p-radius: 2px;
+  --p-stroke: 1.35px;
+  --p-stroke-dim: .7px;
+  --p-ease: cubic-bezier(.3, .7, .2, 1);
+  --p-draw: 480ms;
+  --p-stagger: 150ms;
+  --p-draw-ease: linear;
+  --p-open-dims: 1100ms;
+  --p-count: 600ms;
+  --p-morph: 640ms;
+  --p-roll: 520ms;
+}
+html[data-preset="diazo"][data-theme="dark"] .ss {
+  --p-ground: #1c3d6b; --p-ink: #f1f3f6; --p-muted: #b4c3d9; --p-faint: #7f97b9; --p-hair: #3a5a86;
+  --p-line: #f4f6f8; --p-dim: #d3dceb; --p-ghost: #a2b4ce; --p-lead: rgb(244 246 248 / .4);
+  --p-accent: #ffd45c; --p-hot-bg: rgb(255 212 92 / .1);
+}
+
+/* header -------------------------------------------------------------- */
+.ss-head { grid-area: head; min-width: 0; }
+.ss-title {
+  margin: 0; font: var(--p-title-weight) var(--p-title-size)/1.02 var(--p-font-display);
+  letter-spacing: var(--p-title-track); text-transform: var(--p-title-case);
+  display: flex; flex-wrap: wrap; column-gap: .28em;
+}
+.ss-title-no { font-style: italic; font-weight: 400; color: var(--p-muted); }
+html[data-preset="diazo"] .ss-title-no { font-style: normal; font-weight: 500; color: var(--p-muted); }
+.ss-lede { margin: 14px 0 0; max-width: 46ch; color: var(--p-muted); }
+
+/* controls ------------------------------------------------------------ */
+.ss-controls { grid-area: ctrl; display: flex; align-items: center; justify-content: flex-end; gap: 10px 26px; flex-wrap: wrap; padding-bottom: 4px; }
+.ss button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ss button:focus-visible, .ss .ss-row:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.ss-seg { position: relative; display: inline-flex; align-items: stretch; }
+.ss .ss-seg-btn {
+  position: relative; z-index: 1; min-height: 40px; padding: 6px 12px; color: var(--p-muted);
+  font-variant-numeric: lining-nums; white-space: nowrap; transition: color 160ms ease;
+}
+.ss-seg-btn[aria-checked="true"] { color: var(--p-ink); }
+.ss-seg-btn:active { transform: scale(.97); }
+.ss-seg-sub { font-variant-caps: var(--p-label-variant); letter-spacing: var(--p-label-track); color: var(--p-faint); margin-left: .2em; transition: color 160ms; }
+.ss-seg-btn[aria-checked="true"] .ss-seg-sub { color: var(--p-muted); }
+.ss-seg-mark {
+  position: absolute; left: 0; bottom: 4px; height: 1.5px; width: 0; background: var(--p-ink);
+  transition: transform 380ms var(--p-ease), width 380ms var(--p-ease);
+}
+/* diazo: the chosen option is boxed the way a draughtsman rules a box, sides overshooting the corners; options are
+   separated by short ruled strokes, not pills */
+html[data-preset="diazo"] .ss-seg-mark { top: 7px; bottom: 7px; height: auto; background: none; color: var(--p-line); }
+html[data-preset="diazo"] .ss-seg-mark::before, html[data-preset="diazo"] .ss-seg-mark::after { content: ""; position: absolute; }
+html[data-preset="diazo"] .ss-seg-mark::before { inset: -4px 0; border-left: 1.2px solid; border-right: 1.2px solid; }
+html[data-preset="diazo"] .ss-seg-mark::after { inset: 0 -5px; border-top: 1.2px solid; border-bottom: 1.2px solid; }
+html[data-preset="diazo"] .ss .ss-seg-btn { padding: 6px 15px; }
+html[data-preset="diazo"] .ss-seg-sub { color: var(--p-faint); }
+.ss .ss-compare { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; color: var(--p-muted); transition: color 160ms; }
+.ss-compare[aria-pressed="true"] { color: var(--p-ink); }
+.ss-compare-box { width: 18px; height: 16px; display: inline-grid; place-items: center; }
+.ss-compare-box svg { width: 18px; height: 16px; overflow: visible; }
+.ss-compare-box path { fill: transparent; stroke: var(--p-faint); stroke-width: 1.3; stroke-linejoin: round; transition: fill 200ms, stroke 200ms; }
+.ss-compare[aria-pressed="true"] .ss-compare-box path { stroke: var(--p-accent); fill: color-mix(in srgb, var(--p-accent) 22%, transparent); }
+.ss-compare:active { transform: scale(.98); }
+.ss-compare-short { display: none; }
+
+/* body ------------------------------------------------------------------ */
+.ss-body {
+  grid-area: body; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+  gap: clamp(28px, 3.4vw, 56px); align-items: start; margin-top: clamp(22px, 3vw, 40px);
+}
+.ss-stage { position: relative; margin: 0; padding-top: var(--ss-h, 460px); min-width: 0; }
+.ss-svg, .ss-labels, .ss-photo { position: absolute; left: 0; top: 0; }
+.ss-svg { overflow: visible; pointer-events: none; }
+.ss-labels { width: 100%; height: var(--ss-h, 460px); pointer-events: none; }
+.ss-photo { overflow: visible; }
+/* contact shadow where the cut-out chair meets the drawing's floor line */
+.ss-photo::after {
+  content: ""; position: absolute; left: 6%; right: 6%; top: calc(var(--ss-fy, 0px) - 7px); height: 12px;
+  background: radial-gradient(closest-side, rgb(20 18 30 / .2), transparent); opacity: 0; transition: opacity 900ms ease 500ms;
+}
+.ss.is-open .ss-photo::after { opacity: 1; }
+html[data-theme="dark"] .ss-photo::after { background: radial-gradient(closest-side, rgb(0 0 0 / .38), transparent); }
+.ss-photo-img { position: absolute; max-width: none; display: block; user-select: none; opacity: 0; will-change: transform; }
+.ss-photo-img.is-on { opacity: 1; }
+
+/* drawing */
+.ss-part {
+  fill: var(--p-ground); fill-opacity: 0; stroke: var(--p-line); stroke-width: var(--p-stroke); stroke-linejoin: round;
+  stroke-dasharray: 1.01 1.01; stroke-dashoffset: 1.01;
+  transition: stroke-dashoffset var(--p-draw) var(--p-draw-ease) calc(var(--i, 0) * var(--p-stagger)),
+              fill-opacity 500ms ease calc(var(--i, 0) * var(--p-stagger) + var(--p-draw) * .7), stroke 180ms ease, opacity 120ms;
+}
+.ss.is-open .ss-part { stroke-dashoffset: 0; fill-opacity: 1; }
+.ss-ghost .ss-part { fill: none; stroke: var(--p-ghost); stroke-width: .9px; stroke-dasharray: 3.5 2.6; stroke-dashoffset: 0; transition: none; }
+.ss-ghost .ss-hatch, .ss-ghost .ss-det, .ss-ghost .ss-axis { display: none; }
+/* pen weights: outline heavy, detail fine, centre line finest and dash-dot */
+.ss-part.ss-det { fill: none; stroke-width: calc(var(--p-stroke) * .42); stroke-linecap: round; }
+.ss-axis { fill: none; stroke: var(--p-dim); stroke-width: .6px; stroke-dasharray: 14 3 2 3; opacity: 0; transition: opacity 700ms ease calc(var(--p-draw) + 6 * var(--p-stagger)); }
+.ss.is-open .ss-axis { opacity: .55; }
+.ss-hatch { fill: none; stroke: var(--p-line); stroke-width: .55px; stroke-opacity: 0; transition: stroke-opacity 600ms ease calc(var(--p-draw) + 3 * var(--p-stagger)); }
+.ss.is-open .ss-hatch { stroke-opacity: .5; }
+.ss-ground { fill: none; stroke: var(--p-line); stroke-width: 1.3px; stroke-dasharray: 1.01 1.01; stroke-dashoffset: 1.01; transition: stroke-dashoffset 800ms var(--p-draw-ease); }
+.ss.is-open .ss-ground { stroke-dashoffset: 0; }
+.ss-lead {
+  fill: none; stroke: var(--p-lead); stroke-width: .8px; stroke-dasharray: 1.01 1.01; stroke-dashoffset: 1.01;
+  transition: stroke-dashoffset 700ms var(--p-ease) calc(var(--p-open-dims) + var(--d, 0) * 110ms), stroke 180ms, stroke-width 180ms;
+}
+.ss-leads > .ss-lead:first-child { transition-delay: 300ms; }
+.ss.is-open .ss-lead { stroke-dashoffset: 0; }
+.ss-dl, .ss-ext {
+  fill: none; stroke: var(--p-dim); stroke-width: var(--p-stroke-dim); stroke-dasharray: 1.01 1.01; stroke-dashoffset: 1.01;
+  transition: stroke-dashoffset 620ms var(--p-ease) calc(var(--p-open-dims) - 420ms + var(--d, 0) * 110ms), stroke 180ms, stroke-width 180ms;
+}
+.ss.is-open .ss-dl, .ss.is-open .ss-ext { stroke-dashoffset: 0; }
+.ss-arr { fill: var(--p-dim); opacity: 0; transition: opacity 300ms ease calc(var(--p-open-dims) + var(--d, 0) * 110ms), fill 180ms; }
+.ss-tick { fill: none; stroke: var(--p-dim); stroke-width: 1.2px; display: none; opacity: 0; transition: opacity 200ms linear calc(var(--p-open-dims) + var(--d, 0) * 110ms), stroke 180ms; }
+html[data-preset="diazo"] .ss-arr { display: none; }
+html[data-preset="diazo"] .ss-tick { display: inline; }
+.ss.is-open .ss-arr, .ss.is-open .ss-tick { opacity: 1; }
+.ss-hit { fill: none; stroke: transparent; stroke-width: 18px; pointer-events: stroke; }
+.ss-dim { transition: opacity 200ms ease; }
+.ss-dlabel, .ss-view {
+  position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0;
+  font: 500 var(--p-num-size)/1 var(--p-font-num); font-variant-numeric: lining-nums tabular-nums;
+  transition: opacity 360ms ease calc(var(--p-open-dims) - 120ms), color 180ms;
+}
+.ss-dlabel { background: var(--p-ground); padding: 3px 5px; color: var(--p-ink); }
+.ss-view { color: var(--p-muted); font-weight: 400; font-variant-caps: var(--p-label-variant); letter-spacing: var(--p-label-track); font-size: calc(var(--p-num-size) + 1px); }
+html[data-preset="diazo"] .ss-view { text-transform: uppercase; font: 600 13px/1 var(--p-font-text); letter-spacing: .14em; }
+.ss.is-open .ss-dlabel, .ss.is-open .ss-view { opacity: 1; }
+.ss.is-drawn .ss-part, .ss.is-drawn .ss-dl, .ss.is-drawn .ss-ext, .ss.is-drawn .ss-lead, .ss.is-drawn .ss-arr, .ss.is-drawn .ss-tick,
+.ss.is-drawn .ss-dlabel, .ss.is-drawn .ss-hatch, .ss.is-drawn .ss-ground { transition-delay: 0s; }
+
+/* linking: a dimension, its row and its part light together; the rest step back */
+.ss-dim.is-hot .ss-dl, .ss-dim.is-hot .ss-ext, .ss-lead.is-hot { stroke: var(--p-accent); stroke-width: 1.25px; }
+.ss-dim.is-hot .ss-arr { fill: var(--p-accent); }
+.ss-dim.is-hot .ss-tick { stroke: var(--p-accent); }
+.ss-dlabel.is-hot { color: var(--p-accent); }
+.ss-part.is-hot { stroke: var(--p-accent); }
+.ss.has-hot .ss-dim:not(.is-hot), .ss.has-hot .ss-dlabel:not(.is-hot) { opacity: .32; }
+
+/* revision clouds: the compared model's changes, marked up like a revised drawing */
+.ss-cloud-line { fill: none; stroke: var(--p-accent); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1.01 1.01; stroke-dashoffset: 1.01; }
+.ss-cloud-tri { opacity: 0; }
+.ss-cloud-tri path { fill: var(--p-ground); stroke: var(--p-accent); stroke-width: 1.2px; stroke-linejoin: round; }
+.ss-cloud-tri text, .ss-tri text { fill: var(--p-accent); font: 600 12px var(--p-font-num); text-anchor: middle; }
+.ss-clouds.is-on .ss-cloud-line { stroke-dashoffset: 0; transition: stroke-dashoffset 760ms cubic-bezier(.55, 0, .3, 1) calc(var(--cd, 0ms) + var(--c, 0) * 170ms); }
+.ss-clouds.is-on .ss-cloud-tri { opacity: 1; transition: opacity 260ms ease calc(var(--cd, 0ms) + var(--c, 0) * 170ms + 620ms); }
+.ss-clouds { transition: opacity 160ms ease; }
+.ss-clouds.is-off { opacity: 0; }
+.ss-clouds.is-now .ss-cloud-line, .ss-clouds.is-now .ss-cloud-tri { transition: none; }
+
+/* caption: title block + scale bar */
+.ss-block {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-top: 2px; padding-top: 12px;
+  border-top: 1px solid var(--p-hair); color: var(--p-muted); font-size: 14px; font-variant-numeric: lining-nums tabular-nums;
+}
+.ss-block-k { font-variant-caps: var(--p-label-variant); letter-spacing: var(--p-label-track); color: var(--p-faint); margin-right: .25em; }
+.ss-block-dim { color: var(--p-faint); }
+.ss-block-rev { color: var(--p-accent); }
+.ss-block-rev .ss-block-k { color: inherit; opacity: .75; }
+.ss:not(.is-compare) .ss-block-rev { color: var(--p-faint); }
+html[data-preset="diazo"] .ss-block {
+  display: grid; grid-template-columns: auto auto 1fr; gap: 0; border: 1px solid var(--p-hair); border-radius: var(--p-radius);
+  padding: 0; font-size: 12px;
+}
+html[data-preset="diazo"] .ss-block-row { padding: 7px 12px; border-right: 1px solid var(--p-hair); border-bottom: 1px solid var(--p-hair); }
+html[data-preset="diazo"] .ss-block-row:nth-child(3) { border-right: 0; }
+html[data-preset="diazo"] .ss-block-row:nth-child(n+4) { border-bottom: 0; }
+html[data-preset="diazo"] .ss-block-k { text-transform: uppercase; font-size: 10.5px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
+.ss-scalebar { position: relative; display: inline-block; height: 26px; margin-left: auto; align-self: center; }
+html[data-preset="diazo"] .ss-scalebar { margin: 8px 12px 0 12px; }
+.ss-sb-line { position: absolute; left: 0; top: 4px; height: 1px; background: var(--p-dim); transition: width 420ms var(--p-ease); }
+.ss-sb-tick { position: absolute; left: 0; top: 0; width: 1px; height: 9px; background: var(--p-dim); transition: transform 420ms var(--p-ease); }
+.ss-sb-num { position: absolute; top: 11px; left: 0; transform: translateX(-50%); font: 400 12px/1 var(--p-font-num); color: var(--p-muted); white-space: nowrap; }
+.ss-sb-tick:last-of-type .ss-sb-num { transform: translateX(-30%); }
+
+/* spec table ------------------------------------------------------------ */
+.ss-specs { min-width: 0; }
+.ss-table { display: grid; font-variant-numeric: lining-nums tabular-nums; }
+.ss-row {
+  position: relative; display: grid; grid-template-columns: minmax(6.6em, 1fr) var(--ss-w0, var(--p-colw)) var(--ss-w1, var(--p-colw)) 26px;
+  align-items: baseline; column-gap: 10px; padding: var(--p-row) 8px var(--p-row) 0; border-top: 1px solid var(--p-hair);
+  transition: grid-template-columns 460ms var(--p-ease), background-color 180ms ease;
+}
+.ss-row:last-child { border-bottom: 1px solid var(--p-hair); }
+.ss-row[tabindex] { cursor: default; }
+.ss-row-head { border-top: 0; padding-top: 0; padding-bottom: 8px; align-items: end; }
+.ss-c { min-width: 0; }
+.ss-c-label { color: var(--p-ink); transition: color 180ms; }
+.ss-unit { color: var(--p-faint); font-size: .8em; margin-left: .45em; font-variant-caps: var(--p-label-variant); letter-spacing: var(--p-label-track); }
+.ss-c-m { overflow: hidden; color: var(--p-muted); transition: color 220ms ease, opacity 300ms ease; }
+.ss-c-m.is-primary { color: var(--p-ink); }
+.ss-num { font-family: var(--p-font-num); display: inline-block; }
+.ss-txt { font-variant-numeric: lining-nums proportional-nums; display: block; font-size: .92em; line-height: 1.3; }
+.ss-delta { margin-left: .5em; color: var(--p-accent); font: 500 .78em/1 var(--p-font-num); white-space: nowrap; }
+.ss-c-m.is-primary .ss-delta, .ss:not(.is-compare) .ss-delta { display: none; }
+.ss-c-m.is-same > * { display: none; }
+.ss-c-m.is-same::before { content: "\201D"; color: var(--p-faint); padding-left: .6em; }
+.ss:not(.is-compare) .ss-c-m:not(.is-primary) { opacity: 0; }
+.ss-c-rev { align-self: center; justify-self: end; height: 20px; }
+.ss-tri { width: 22px; height: 20px; overflow: visible; opacity: 0; transform: scale(.8); transition: opacity 220ms ease, transform 300ms var(--p-ease); }
+.ss-tri path { fill: none; stroke: var(--p-accent); stroke-width: 1.2px; stroke-linejoin: round; }
+.ss-tri text { font-size: 11.5px; }
+.ss.is-compare .ss-row.is-diff .ss-tri { opacity: 1; transform: none; }
+.ss .ss-colbtn { color: var(--p-muted); font-variant-caps: var(--p-label-variant); letter-spacing: var(--p-label-track); padding: 6px 0; min-height: 32px; transition: color 180ms; }
+html[data-preset="diazo"] .ss-colbtn { text-transform: uppercase; font-size: 12px; letter-spacing: .06em; }
+.ss-c-m.is-primary .ss .ss-colbtn { color: var(--p-ink); }
+.ss-headmark { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--p-ink); transition: transform 460ms var(--p-ease), width 460ms var(--p-ease); }
+.ss-row.is-hot { background: var(--p-hot-bg); }
+.ss-row.is-hot .ss-c-label { color: var(--p-accent); }
+.ss-note { margin: 16px 0 0; color: var(--p-faint); font-size: 13.5px; line-height: 1.45; max-width: 44ch; }
+
+/* rolling figures */
+.ss-num, .ss-sb-num, .ss-delta { transition: color 700ms ease; }
+.ss .is-rolled { color: var(--p-accent); transition: none; }
+.ss-r { display: inline-block; height: 1.15em; line-height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.ss-r-in { display: flex; flex-direction: column; animation: ss-roll var(--p-roll) var(--p-ease) both; }
+.ss-r-in.is-down { animation-name: ss-roll-down; }
+.ss-r-in > span { display: block; height: 1.15em; white-space: pre; }
+@keyframes ss-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes ss-roll-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.ss-title .ss-r { height: 1.02em; line-height: 1.02em; }
+.ss-title .ss-r-in > span { height: 1.02em; }
+
+/* figures may use a narrower width of their face (diazo: a condensed mono) */
+.ss-dlabel, .ss-num, .ss-delta, .ss-sb-num, .ss-cloud-tri text, .ss-tri text { font-stretch: var(--p-num-stretch); }
+
+/* layout breakpoints ------------------------------------------------------ */
+@media (max-width: 1180px) {
+  .ss { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "ctrl" "body"; }
+  .ss-controls { justify-self: start; margin-top: 22px; }
+  .ss-body { grid-template-columns: minmax(0, 1fr); }
+  .ss-specs { max-width: 760px; }
+}
+@media (max-width: 760px) {
+  .ss { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body" "ctrl"; }
+  .ss-controls {
+    position: sticky; bottom: 0; z-index: 5; justify-self: stretch; justify-content: space-between; gap: 6px 10px; flex-wrap: nowrap;
+    margin: 18px calc(-1 * clamp(18px, 4.4vw, 72px)) calc(-1 * clamp(32px, 4vw, 64px)); padding: 8px clamp(18px, 4.4vw, 72px) calc(8px + env(safe-area-inset-bottom));
+    background: var(--p-ground); border-top: 1px solid var(--p-hair);
+  }
+  .ss-seg-btn { min-height: 44px; padding: 6px 10px; }
+  .ss-seg-sub, .ss-compare-long { display: none; }
+  .ss-compare-short { display: inline; }
+  .ss-compare { min-height: 44px; }
+  .ss-lede { font-size: 16px; }
+  .ss-block { font-size: 13px; gap: 4px 16px; }
+  html[data-preset="diazo"] .ss-block { grid-template-columns: 1fr 1fr; }
+  html[data-preset="diazo"] .ss-block-row { border-right: 1px solid var(--p-hair); border-bottom: 1px solid var(--p-hair); }
+  html[data-preset="diazo"] .ss-block-row:nth-child(2n) { border-right: 0; }
+  html[data-preset="diazo"] .ss-block-rev { grid-column: 1 / -1; border-right: 0; }
+  .ss { --p-colw: 6.2em; }
+  html[data-preset="diazo"] .ss { --p-colw: 7.6em; }
+  .ss-row { grid-template-columns: minmax(0, 1fr) var(--ss-w0, var(--p-colw)) var(--ss-w1, var(--p-colw)) 22px; column-gap: 6px; padding-right: 0; }
+  .ss-specs, .ss-body, .ss-stage-wrap { min-width: 0; max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss *, .ss *::before, .ss *::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation-duration: 1ms !important; }
+}
+.ss.is-now *, .ss.is-now *::before { transition: none !important; }
+

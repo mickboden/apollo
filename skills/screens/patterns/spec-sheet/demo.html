@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec sheet · demo</title>
+<!-- Presets: html[data-preset] picks a style preset (tokens only); each preset names its default theme. ?preset= and ?theme= override. -->
+<script>(()=>{const d=document.documentElement,q=new URLSearchParams(location.search),P={"catalogue":"light","diazo":"light"};if(!d.dataset.preset)d.dataset.preset=P[q.get('preset')]?q.get('preset'):Object.keys(P)[0];if(d.dataset.theme)return;const t=q.get('theme');d.dataset.theme=t==='dark'||t==='light'?t:(P[d.dataset.preset]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Sofia+Sans+Condensed:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@600;700&family=Martian+Mono:wdth,wght@75,400;75,500;75,600&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+<section class="ss" data-pattern="spec-sheet" aria-labelledby="ss-title">
+  <header class="ss-head">
+    <h2 class="ss-title" id="ss-title"><span class="ss-title-no" data-ss-title-no>No. 3</span> <span data-ss-title-name>Fireside chair</span></h2>
+    <p class="ss-lede" data-ss-lede>Three steam-bent slats over a low hearth-height seat, woven in cotton tape.</p>
+  </header>
+
+  <div class="ss-controls" role="group" aria-label="Drawing controls">
+    <div class="ss-seg" data-ss-seg="model" role="radiogroup" aria-label="Model">
+      <button type="button" class="ss-seg-btn" role="radio" data-value="no3" aria-checked="true">No. 3 <span class="ss-seg-sub">Fireside</span></button>
+      <button type="button" class="ss-seg-btn" role="radio" data-value="no2" aria-checked="false">No. 2 <span class="ss-seg-sub">Table</span></button>
+      <span class="ss-seg-mark" aria-hidden="true"></span>
+    </div>
+    <div class="ss-seg ss-seg-units" data-ss-seg="units" role="radiogroup" aria-label="Units">
+      <button type="button" class="ss-seg-btn" role="radio" data-value="cm" aria-checked="true">cm</button>
+      <button type="button" class="ss-seg-btn" role="radio" data-value="in" aria-checked="false">in</button>
+      <span class="ss-seg-mark" aria-hidden="true"></span>
+    </div>
+    <button type="button" class="ss-compare" data-ss-compare aria-pressed="true">
+      <span class="ss-compare-box" aria-hidden="true"><svg viewBox="0 0 16 14"><path d="M8 1.2 15 12.8H1Z"/></svg></span>
+      <span><span class="ss-compare-long">Mark changes from </span><span class="ss-compare-short">vs </span><span data-ss-other>No. 2</span></span>
+    </button>
+  </div>
+
+  <div class="ss-body">
+    <figure class="ss-stage" aria-label="Measured drawing: side and front elevations beside a photograph at the same scale">
+      <div class="ss-photo" aria-hidden="false">
+        <img class="ss-photo-img" data-model="no3" src="assets/fireside-chair-1831.webp" alt="The 1831–40 New Lebanon three-slat side chair the No. 3 follows, photographed from the front left" width="640" height="1169" decoding="async">
+        <img class="ss-photo-img" data-model="no2" src="assets/table-chair-1873.webp" alt="The c. 1873–83 New Lebanon two-slat side chair the No. 2 follows, photographed from the front left" width="640" height="1006" decoding="async">
+      </div>
+      <svg class="ss-svg" aria-hidden="true"></svg>
+      <div class="ss-labels" aria-hidden="true"></div>
+      <figcaption class="ss-block">
+        <span class="ss-block-row"><span class="ss-block-k">Drawn</span> <span data-ss-block-model>No. 3 Fireside chair</span></span>
+        <span class="ss-block-row"><span class="ss-block-k">Maker</span> Orrel Chair Works</span>
+        <span class="ss-block-row"><span class="ss-block-k">Place</span> Chatham, New York</span>
+        <span class="ss-block-row"><span class="ss-block-k">Scale</span> <span data-ss-scale>1 : 7</span> <span class="ss-block-dim">on this screen</span></span>
+        <span class="ss-block-row ss-block-rev"><span class="ss-block-k">Rev.</span> <span data-ss-rev>marked against No. 2</span></span>
+      </figcaption>
+    </figure>
+
+    <div class="ss-specs">
+      <div class="ss-table" role="table" aria-label="Specifications"></div>
+      <p class="ss-note">Drawn from our cutting list. The photographs are the New Lebanon chairs each model follows, from the Art Institute of Chicago.</p>
+    </div>
+  </div>
+
+  <script type="application/json" class="ss-data">
+  {
+    "units": "cm",
+    "primary": "no3",
+    "compare": true,
+    "models": [
+      {
+        "id": "no3", "no": "No. 3", "name": "Fireside chair",
+        "lede": "Three steam-bent slats over a low hearth-height seat, woven in cotton tape.",
+        "photo": { "top": 0.0632, "seat": 0.597, "floor": 0.9453, "cx": 0.5, "aspect": 0.5475 },
+        "geo": { "h": 96, "seat": 38.5, "w": 47, "d": 39.5, "backW": 37, "post": 3.4, "foot": 2.5, "slats": 3, "slatH": 6.2, "slatTop": 4, "slatBottom": 50, "finial": 6, "acorn": 1, "cap": 3.6, "band": 3.2, "rake": 2.6, "tape": 1, "side": [15, 27], "front": [13, 25] },
+        "rows": { "h": 96, "seat": 38.5, "w": 47, "d": 39.5, "slats": 3, "kg": 3.4, "wood": "Hard maple", "seatm": "Cotton tape, 22\u00a0mm", "finish": "Red-brown stain, oiled" }
+      },
+      {
+        "id": "no2", "no": "No. 2", "name": "Table chair",
+        "lede": "Two slats and a table-height seat of hand-twisted rush, ebonised and waxed.",
+        "photo": { "top": 0.0714, "seat": 0.4338, "floor": 0.9257, "cx": 0.5, "aspect": 0.6361 },
+        "geo": { "h": 75, "seat": 43, "w": 42, "d": 35.5, "backW": 34, "post": 3.6, "foot": 2.6, "slats": 2, "slatH": 6.2, "slatTop": 3.4, "slatBottom": 51, "finial": 2.4, "acorn": 0, "cap": 2.6, "band": 3.6, "rake": 1.6, "tape": 0, "side": [19, 32], "front": [17, 30] },
+        "rows": { "h": 75, "seat": 43, "w": 42, "d": 35.5, "slats": 2, "kg": 2.7, "wood": "Hard maple", "seatm": "Hand-twisted rush", "finish": "Ebonised, waxed" }
+      }
+    ],
+    "table": [
+      { "key": "h", "label": "Height", "kind": "len", "rev": 1 },
+      { "key": "seat", "label": "Seat height", "kind": "len", "rev": 2 },
+      { "key": "w", "label": "Width", "kind": "len", "rev": 3 },
+      { "key": "d", "label": "Depth", "kind": "len", "rev": 4 },
+      { "key": "slats", "label": "Back slats", "kind": "count", "rev": 1 },
+      { "key": "kg", "label": "Weight", "kind": "mass" },
+      { "key": "wood", "label": "Wood", "kind": "text" },
+      { "key": "seatm", "label": "Seat", "kind": "text" },
+      { "key": "finish", "label": "Finish", "kind": "text" }
+    ]
+  }
+  </script>
+</section>
+<script src="./pattern.js"></script>
+<script>
+  const api = window.initSpecSheet({ root: document.querySelector('.ss') });
+  // api.destroy() removes every listener, observer, timer and frame loop.
+</script>
+</body>
+</html>

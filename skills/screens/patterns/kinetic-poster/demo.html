@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Phase · kinetic poster demo</title>
+<!-- Presets: html[data-preset] picks a style preset (tokens only); each preset names its default theme. ?preset= and ?theme= override. -->
+<script>(()=>{const d=document.documentElement,q=new URLSearchParams(location.search),P={"swiss":"light","bloom":"light"};if(!d.dataset.preset)d.dataset.preset=P[q.get('preset')]?q.get('preset'):Object.keys(P)[0];if(d.dataset.theme)return;const t=q.get('theme');d.dataset.theme=t==='dark'||t==='light'?t:(P[d.dataset.preset]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,800&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Archivo:wdth,wght@62..125,100..900&family=Jost:wght@400;500&display=block">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+<section class="kp" data-pattern="kinetic-poster" aria-labelledby="kp-title">
+  <div class="kp-name kp-cell">
+    <h1 class="kp-title" id="kp-title">In Phase</h1>
+    <p>Four nights of music that repeats until it changes</p>
+  </div>
+  <p class="kp-note kp-cell">Every line plays the same word. <span class="kp-key">This one</span> runs a beat fast, drifts out of step and falls back into unison every <span data-kp-loop>16</span>&nbsp;seconds.</p>
+  <p class="kp-where kp-cell">Harwick Docks<br>14–17 May 2027</p>
+
+  <div class="kp-stage" data-word="PHASE" data-lead="3" aria-hidden="true"></div>
+
+  <ol class="kp-nights" aria-label="Programme">
+    <li class="kp-night"><b>Thu 14 May</b><span>Clapping, two players</span><span>Pier Hall, 20:00</span></li>
+    <li class="kp-night"><b>Fri 15 May</b><span>Six marimbas</span><span>Pier Hall, 20:00</span></li>
+    <li class="kp-night"><b>Sat 16 May</b><span>Organ, four hours</span><span>St Anne’s, 18:00</span></li>
+    <li class="kp-night"><b>Sun 17 May</b><span>Tape loops at dawn</span><span>Lido roof, 05:10</span></li>
+  </ol>
+
+  <div class="kp-control">
+    <button class="kp-play" type="button" aria-pressed="false"><span class="kp-icon" aria-hidden="true"></span><span class="kp-play-label">Pause</span></button>
+    <p class="kp-count" aria-live="off"><span class="kp-count-text">In unison</span><span class="kp-track" aria-hidden="true"><span class="kp-track-fill"></span></span></p>
+  </div>
+</section>
+<script src="./pattern.js"></script>
+<script>
+  const api = window.initKineticPoster({ root: document.querySelector('.kp') });
+  // api.destroy() removes every listener, observer, timer and frame loop.
+</script>
+</body>
+</html>

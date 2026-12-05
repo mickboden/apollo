@@ -1,6 +1,6 @@
 // `cli.mjs patterns new|verify|judge|promote|batch|coverage|gallery`: the pattern factory (scripts/lib/factory.mjs,
 // process and checklist in skills/screens/patterns/FACTORY.md).
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from '../args.mjs';
 import { loadPatterns, PATTERNS_DIR } from '../patterns.mjs';
@@ -91,9 +91,17 @@ export async function run(argv) {
     try {
       const l = recordJudge(p, { file: resolve(flags.record), batch: flags.batch || '', minutes: flags.minutes ? Number(flags.minutes) : undefined });
       let promoted = null;
+      let demoted = null;
       if (l.status !== 'dropped') promoted = promote(arg, { from: dir, batch: flags.batch || '' });
-      const docs = l.status !== 'dropped' ? refreshLibraryDocs() : null;
-      out({ ...l, promoted, docs }, `${arg}: judge ${l.score}${l.raw !== l.score ? ` (raw ${l.raw})` : ''} → ${l.admit.toUpperCase()}: ${l.reason}${promoted ? `\n  → ${promoted.dst}${promoted.problems.length ? `\n${promoted.problems.map((x) => `  FAIL ${x}`).join('\n')}` : ''}` : ''}${docs ? `\n  docs: coverage ${docs.coverage}, principles ${docs.principles}` : ''}`);
+      else if (resolve(dir) !== resolve(PATTERNS_DIR) && existsSync(join(PATTERNS_DIR, arg, 'pattern.json'))) {
+        // a re-judge dropped a pattern that an earlier round admitted: move the library copy out
+        demoted = join(ROOT, 'artifacts', 'pattern-factory', 'demoted', arg);
+        mkdirSync(join(demoted, '..'), { recursive: true });
+        if (existsSync(demoted)) rmSync(demoted, { recursive: true, force: true });
+        renameSync(join(PATTERNS_DIR, arg), demoted);
+      }
+      const docs = l.status !== 'dropped' || demoted ? refreshLibraryDocs() : null;
+      out({ ...l, promoted, docs }, `${arg}: judge ${l.score}${l.raw !== l.score ? ` (raw ${l.raw})` : ''} → ${l.admit.toUpperCase()}: ${l.reason}${promoted ? `\n  → ${promoted.dst}${promoted.problems.length ? `\n${promoted.problems.map((x) => `  FAIL ${x}`).join('\n')}` : ''}` : ''}${demoted ? `\n  removed from the library → ${demoted}` : ''}${docs ? `\n  docs: coverage ${docs.coverage}, principles ${docs.principles}` : ''}`);
       return promoted && promoted.problems.length ? 1 : 0;
     } catch (e) { console.error(`patterns admit: ${e.message}`); return 2; }
   }

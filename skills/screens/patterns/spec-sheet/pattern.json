@@ -1,0 +1,444 @@
+{
+  "name": "spec-sheet",
+  "title": "Spec sheet",
+  "summary": "A product spec sheet drawn like a maker's measured drawing: side and front elevations with real pen weights set out on one floor line beside the cut-out photograph standing at true scale, dimension lines that run on across the photo to the finial, seat and floor, a two-model compare marked up as a drawing revision (pencil clouds keyed to the table), and a cm/in toggle where every figure rolls.",
+  "family": "sections",
+  "slots": [
+    "spec-sheet"
+  ],
+  "covers": [
+    "spec-sheet"
+  ],
+  "tags": [
+    "spec sheet",
+    "specifications",
+    "product page",
+    "product detail",
+    "dimensions",
+    "measurements",
+    "technical drawing",
+    "measured drawing",
+    "elevation",
+    "dyeline",
+    "compare",
+    "compare models",
+    "model switcher",
+    "variants",
+    "units toggle",
+    "cm in",
+    "furniture",
+    "chair",
+    "craft",
+    "maker",
+    "shop",
+    "e-commerce",
+    "catalogue",
+    "hardware",
+    "industrial design",
+    "architecture",
+    "engineering",
+    "revision",
+    "table",
+    "blueprint",
+    "diazo"
+  ],
+  "types": [
+    "product",
+    "shop",
+    "brand"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Vitsoe",
+      "url": "https://www.vitsoe.com/"
+    },
+    {
+      "name": "Hay",
+      "url": "https://www.hay.com/"
+    }
+  ],
+  "libraries": [],
+  "motion": "calm",
+  "phone": "full",
+  "presets": [
+    {
+      "id": "catalogue",
+      "label": "Catalogue",
+      "theme": "light",
+      "brief": "a maker, furniture or homeware brand that sells on craft and provenance (workshops, heritage manufacturers, design shops): one warm text serif with small caps, ink lines on near-neutral paper, red-pencil revision marks and a slow eased set-out"
+    },
+    {
+      "id": "diazo",
+      "label": "Diazo",
+      "theme": "light",
+      "brief": "an engineering- or architecture-led product (tools, bikes, audio, lighting, building products) that wants the drafting-office print rather than a dark tech page: a dyeline on ammonia-yellowed paper, blue-violet lines, lettering in a condensed grotesk (title upper case, extra condensed) with figures in a condensed mono, a checker's green pencil for revisions, controls drawn as ruled boxes with overshooting corners, a linear pen-plotter draw and a ruled title block; its dark theme is the cyanotype it descends from (Prussian blue ground, white lines, yellow pencil)"
+    }
+  ],
+  "fingerprint": {
+    "copy": [
+      "Orrel Chair Works",
+      "Chatham, New York",
+      "Three steam-bent slats over a low hearth-height seat, woven in cotton tape.",
+      "Two slats and a table-height seat of hand-twisted rush, ebonised and waxed.",
+      "Drawn from our cutting list.",
+      "Mark changes from",
+      "marked against No. 2",
+      "on this screen",
+      "Fireside chair"
+    ],
+    "colors": [
+      "#f2f2ef",
+      "#1c1b18",
+      "#22201c",
+      "#6c6963",
+      "#a3a09a",
+      "#d9d7d1",
+      "#4a4740",
+      "#7d7a73",
+      "#c63a1f",
+      "#181715",
+      "#ecebe6",
+      "#e7e4dc",
+      "#ff6b4c",
+      "#e9e6d8",
+      "#232a63",
+      "#2a3283",
+      "#535a8c",
+      "#8d90ad",
+      "#3f4791",
+      "#7e83b0",
+      "#1d7a4b",
+      "#1c3d6b",
+      "#f4f6f8",
+      "#ffd45c"
+    ],
+    "fonts": [
+      "Source Serif 4",
+      "Sofia Sans Condensed",
+      "Sofia Sans Extra Condensed",
+      "Martian Mono"
+    ],
+    "assets": [
+      "fireside-chair-1831.webp",
+      "table-chair-1873.webp"
+    ]
+  },
+  "contract": {
+    "root": ".ss",
+    "slots": [
+      {
+        "name": "data",
+        "what": "<script type=\"application/json\" class=\"ss-data\"> inside .ss (or opts.data): units, primary, compare, models[] and table[]",
+        "required": true,
+        "limits": "exactly two models (the compare is a pair); 6–10 table rows; text values ≤ 28 characters"
+      },
+      {
+        "name": "models[].geo",
+        "what": "real measurements in cm the drawing is generated from: h, seat, w, d, backW, post, foot, slats, slat heights, finial, rake, stretcher heights (side/front)",
+        "required": true,
+        "limits": "the generator draws a slat-back chair; another object needs its own draw function with the same {h, seat, w, d} dimension keys"
+      },
+      {
+        "name": "models[].photo",
+        "what": "a cut-out product photo (alpha WebP, no background) plus its calibration as fractions of the image: top, seat, floor, cx, aspect",
+        "required": true,
+        "limits": "one photo per model, ≤ 60 KB WebP, shot square-on and cut out clean (no cast shadow; the sheet draws its own contact shadow on the floor line); the leads only land if top/seat/floor are measured on the photo"
+      },
+      {
+        "name": "table",
+        "what": "rows [{key,label,kind:'len'|'count'|'mass'|'text',rev?}] — rev numbers tie a row to a revision cloud on the drawing",
+        "required": true,
+        "limits": "≤ 4 revision numbers; labels ≤ 2 words"
+      },
+      {
+        "name": "header",
+        "what": "title (number + name) and one-line lede in the markup, no kicker above the title; maker and place live in the title block under the drawing (.ss-block rows Drawn / Maker / Place / Scale / Rev.); each model carries its own no, name and lede",
+        "required": true,
+        "limits": "name ≤ 3 words, lede ≤ 90 characters"
+      },
+      {
+        "name": "note",
+        "what": ".ss-note under the table: where the numbers and photos come from",
+        "required": false,
+        "limits": "≤ 2 sentences"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "paper / film ground",
+        "default": "#f2f2ef / diazo #e9e6d8 (dark: cyanotype #1c3d6b)"
+      },
+      {
+        "name": "--p-ink",
+        "role": "text",
+        "default": "#1c1b18 / diazo #232a63"
+      },
+      {
+        "name": "--p-muted",
+        "role": "secondary text, the other model's column",
+        "default": "#6c6963 / diazo #535a8c"
+      },
+      {
+        "name": "--p-faint",
+        "role": "units, quiet labels",
+        "default": "#a3a09a / diazo #8d90ad"
+      },
+      {
+        "name": "--p-hair",
+        "role": "row hairlines, scale bar",
+        "default": "#d9d7d1 / diazo #c9c7c6"
+      },
+      {
+        "name": "--p-line",
+        "role": "drawing lines",
+        "default": "#22201c / diazo #2a3283"
+      },
+      {
+        "name": "--p-dim",
+        "role": "dimension lines",
+        "default": "#4a4740 / diazo #3f4791"
+      },
+      {
+        "name": "--p-ghost",
+        "role": "the compared model drawn dashed",
+        "default": "#7d7a73 / diazo #7e83b0"
+      },
+      {
+        "name": "--p-lead",
+        "role": "leads crossing the photograph",
+        "default": "rgb(28 27 24 / .5) / diazo rgb(42 50 131 / .45)"
+      },
+      {
+        "name": "--p-accent",
+        "role": "revision clouds, delta triangles, signed deltas, highlight",
+        "default": "#c63a1f red pencil / diazo #1d7a4b checker's green pencil (cyanotype #ffd45c yellow)"
+      },
+      {
+        "name": "--p-hot-bg",
+        "role": "highlighted row",
+        "default": "accent at 6–8 %"
+      },
+      {
+        "name": "--p-chip",
+        "role": "control ground",
+        "default": "transparent (both presets; a brand may give the chosen control a ground)"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "title",
+        "default": "\"Source Serif 4\" / diazo \"Sofia Sans Extra Condensed\""
+      },
+      {
+        "name": "--p-font-text",
+        "role": "body, labels",
+        "default": "\"Source Serif 4\" / diazo \"Sofia Sans Condensed\""
+      },
+      {
+        "name": "--p-font-num",
+        "role": "figures in table and drawing",
+        "default": "\"Source Serif 4\" / diazo \"Martian Mono\" (figures only)"
+      },
+      {
+        "name": "--p-num-stretch",
+        "role": "width of the figure face (font-stretch)",
+        "default": "100% / diazo 75% (Martian Mono condensed)"
+      },
+      {
+        "name": "--p-label-variant",
+        "role": "label caps",
+        "default": "all-small-caps / diazo normal"
+      },
+      {
+        "name": "--p-label-track",
+        "role": "label tracking",
+        "default": ".06em / diazo .02em"
+      },
+      {
+        "name": "--p-title-size",
+        "role": "title size",
+        "default": "clamp(36px, 4.4vw, 62px) / diazo clamp(40px, 4.8vw, 68px)"
+      },
+      {
+        "name": "--p-title-weight",
+        "role": "title weight",
+        "default": "500 / diazo 700"
+      },
+      {
+        "name": "--p-title-case",
+        "role": "title case",
+        "default": "none / diazo uppercase"
+      },
+      {
+        "name": "--p-title-track",
+        "role": "title tracking",
+        "default": "-.012em / diazo .01em"
+      },
+      {
+        "name": "--p-size",
+        "role": "body size",
+        "default": "17px / diazo 17px"
+      },
+      {
+        "name": "--p-num-size",
+        "role": "drawing figure size",
+        "default": "14px / diazo 12.5px"
+      },
+      {
+        "name": "--p-row",
+        "role": "row padding (density)",
+        "default": "13px / diazo 9px"
+      },
+      {
+        "name": "--p-colw",
+        "role": "value column width",
+        "default": "7.2em / diazo 7.4em"
+      },
+      {
+        "name": "--p-radius",
+        "role": "control corners",
+        "default": "0px / diazo 2px"
+      },
+      {
+        "name": "--p-stroke",
+        "role": "drawing line weight",
+        "default": "1.5px / diazo 1.35px (detail pen 0.42 of it, centre line .6px dash-dot)"
+      },
+      {
+        "name": "--p-stroke-dim",
+        "role": "dimension line weight",
+        "default": ".8px / diazo .7px"
+      },
+      {
+        "name": "--p-ease",
+        "role": "UI easing",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      },
+      {
+        "name": "--p-draw",
+        "role": "one part's draw-in",
+        "default": "1150ms / diazo 480ms"
+      },
+      {
+        "name": "--p-stagger",
+        "role": "delay between parts",
+        "default": "95ms / diazo 150ms"
+      },
+      {
+        "name": "--p-draw-ease",
+        "role": "draw easing",
+        "default": "cubic-bezier(.62, 0, .22, 1) / diazo linear (plotter)"
+      },
+      {
+        "name": "--p-open-dims",
+        "role": "when dimensions start drawing",
+        "default": "950ms / diazo 1100ms"
+      },
+      {
+        "name": "--p-count",
+        "role": "dimension count-up",
+        "default": "850ms / diazo 600ms"
+      },
+      {
+        "name": "--p-morph",
+        "role": "model morph (read by JS)",
+        "default": "820ms / diazo 640ms"
+      },
+      {
+        "name": "--p-roll",
+        "role": "figure roll on unit or model change",
+        "default": "640ms / diazo 520ms (plus 34ms per changed character)"
+      }
+    ],
+    "perBrand": [
+      "the object's real measurements and the draw function for its silhouette and detail pen (the demo draws a slat-back chair)",
+      "the cut-out product photographs and their top/seat/floor calibration",
+      "the type: one serif with small caps, or a condensed grotesk with condensed mono figures, and their sizes",
+      "the paper and the pencil: ground, line colour and above all the revision colour (red pencil / checker's green / yellow) taken from the brand's own material",
+      "the drawing character: pen weights, arrowheads vs oblique ticks, draw easing and pace",
+      "density of the table and whether the title block is boxed",
+      "the table rows and which rows tie to a revision number"
+    ],
+    "motion": {
+      "allowed": [
+        "opening on first visibility: the cut-out photo rises out of the floor line while the parts draw in, staggered, outline pen first, detail pen last",
+        "dimension and lead lines draw, their figures count up",
+        "the compared model sweeps in dashed and the revision clouds draw",
+        "model switch: geometry morphs and the photo itself re-scales about its floor point to the new model's true size, never double-exposed: the outgoing chair fades out on the way to the half-way size, then the incoming chair takes over from that size; figures roll",
+        "unit switch: every figure rolls character by character and holds the pencil colour for a beat, the scale bar re-ticks",
+        "compare toggle: the other column collapses (the primary column widens to take its room) and the clouds undraw",
+        "hover/tap a row or dimension: the matching dimension, lead, row and part light, the rest dim"
+      ],
+      "reduced": "no draw-in, sweep, count, re-scale or roll: the drawing, photo, dimensions and clouds appear finished at once; model and unit switches swap values instantly; the highlight still works",
+      "owns": [
+        "pointer hover and tap on table rows and dimension labels inside .ss",
+        "keyboard inside .ss only: ←/→ inside a segmented control, Enter/Space on a focused row pins its highlight"
+      ]
+    },
+    "budget": {
+      "assetsKB": 93,
+      "longTaskMs": 0,
+      "droppedPct": 0,
+      "webgl": false,
+      "notes": "two cut-out alpha WebP photos (51 + 42 KB) plus Google Fonts; SVG drawing generated in JS; long tasks and dropped frames as measured by verify"
+    },
+    "globals": {
+      "css": [
+        "none outside .ss (the demo page sets body margin and color-scheme)"
+      ],
+      "scroll": "native",
+      "js": [
+        "window.initSpecSheet({root, data?}) → { set({units, primary, compare}), destroy() }",
+        "listeners on the root and its children plus one window resize (AbortController); one ResizeObserver and one IntersectionObserver on the root; one matchMedia for reduced motion",
+        "destroy() removes every listener, observer, timer, frame loop and WAAPI animation"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 0,
+      "signature": false,
+      "z": [
+        0,
+        5
+      ],
+      "productUi": false
+    }
+  },
+  "judge": {
+    "score": 5,
+    "raw": 5,
+    "note": "really strong, the chair photo standing on the drawing's floor line with the dimensions running across it is a great idea and it is carried out with care. the photo just fades between models and mashing the switches once left the wrong text and stuck red numbers. diazo a step weaker. fine tuning needed.",
+    "presets": {
+      "catalogue": 5,
+      "diazo": 4
+    },
+    "flaws": [
+      "the photograph swaps between models by a plain crossfade (a ghosted double chair for about half a second at 1440; on the phone it fades to almost nothing first) while the drawing beside it morphs properly",
+      "hammering the toggles (one sequence of ~60-120 ms clicks mixing models and units) left a broken state in both presets: the No. 2 description under the No. 3 title, figures stuck in the red / green 'changing' colour, a stale wide gap ('14   -1 1/2') and both old and new figures left in the table; it persisted through the compare toggle. Normal quick flips (150-250 ms) and a unit change mid-morph were clean every time",
+      "1024: the table drops below the drawing and stretches the full width, labels far from their figures, wide empty margins around the drawing; the least composed size"
+    ],
+    "surprise": "the real cut-out photograph stands on the measured drawing's floor line at true scale and the dimension lines run on across the photo, with the second model shown as a pencil-clouded drawing revision keyed to the table",
+    "generic": "clear",
+    "date": "2026-12-05"
+  },
+  "admit": {
+    "status": "kept",
+    "reason": "judge 5 ≥ 5, gates, generic clear, surprise: the real cut-out photograph stands on the measured drawing's floor line at true scale and the dimension lines run on across the photo, with the second model shown as a pencil-clouded drawing revision keyed to the table",
+    "nearest": {
+      "name": "micro-motion",
+      "structure": 0.827,
+      "motion": 0.5,
+      "look": 0.1
+    },
+    "thresholds": {
+      "kept": 5,
+      "candidate": 4
+    }
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "judge",
+    "status": "kept"
+  }
+}

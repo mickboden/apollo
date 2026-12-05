@@ -797,7 +797,7 @@
         },
         {
           "id": "process-steps",
-          "title": "How it works in 3–5 steps with one moving picture",
+          "title": "How it works in 3\u20135 steps with one moving picture",
           "style": [
             "light",
             "playful"
@@ -835,6 +835,60 @@
           ],
           "filledBy": [],
           "batch": "1"
+        },
+        {
+          "id": "intro-statement",
+          "title": "Intro statement after the hero: the one paragraph that sets the voice",
+          "style": [
+            "any"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "about-bio",
+          "title": "About / bio with portrait, facts and voice",
+          "style": [
+            "any"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "case-study-row",
+          "title": "Case-study row or work card that opens into the case",
+          "style": [
+            "any"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "section-join",
+          "title": "Join between two stretches (colour, image or type carries across)",
+          "style": [
+            "any"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "contact-block",
+          "title": "Contact / closing block for portfolios",
+          "style": [
+            "any"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "colophon-footer",
+          "title": "Colophon footer: credits, type, tools, links",
+          "style": [
+            "any"
+          ],
+          "filledBy": [],
+          "batch": "deep"
         }
       ]
     },
@@ -1176,8 +1230,68 @@
     {
       "id": "skeletons",
       "title": "Whole-page skeletons",
-      "why": "Pages built inside a 35-40 minute job score 3; a complete page that scores 5 alone, re-skinnable through tokens and copy slots, lets compose start from a whole page and swap in moves",
+      "why": "Pages built inside a 35-40 minute job score 3; a complete page that scores 5 alone, re-skinnable through tokens and copy slots, lets compose start from a whole page and swap in moves. Deep first (owner, Dec 5): 3 skeletons each for brand/product landing and editorial/portfolio, every stretch judged 5 on its own, with an adapt contract",
       "slots": [
+        {
+          "id": "skeleton-landing-bright",
+          "title": "Brand/product landing, bright: colour-confident, type-led, real product cutouts",
+          "style": [
+            "bright",
+            "colour"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "skeleton-landing-quiet",
+          "title": "Brand/product landing, restrained: print-catalogue calm, serif, large real photography",
+          "style": [
+            "light",
+            "editorial"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "skeleton-landing-tech",
+          "title": "Brand/product landing, technical: device launch, real CC0 model or photos, drawings and figures",
+          "style": [
+            "mid",
+            "technical"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "skeleton-portfolio-minimal",
+          "title": "Personal portfolio, minimal: small type, crafted interactive details, work and notes index",
+          "style": [
+            "light",
+            "minimal"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "skeleton-portfolio-bright",
+          "title": "Studio portfolio, bright: big type, colour, playful case gallery and motion",
+          "style": [
+            "bright",
+            "playful"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
+        {
+          "id": "skeleton-longread",
+          "title": "Editorial long-read: opener, chapters, archival photos, pull quotes, notes",
+          "style": [
+            "light",
+            "editorial"
+          ],
+          "filledBy": [],
+          "batch": "deep"
+        },
         {
           "id": "skeleton-scroll-story",
           "title": "Scroll story: opening, 4-6 paced scenes, closing",
@@ -1186,27 +1300,7 @@
             "cinematic"
           ],
           "filledBy": [],
-          "batch": "2"
-        },
-        {
-          "id": "skeleton-product-launch",
-          "title": "Product launch: hero object, features, specs, buy",
-          "style": [
-            "light",
-            "studio"
-          ],
-          "filledBy": [],
-          "batch": "2"
-        },
-        {
-          "id": "skeleton-editorial-longread",
-          "title": "Editorial long-read: opener, chapters, figures, notes",
-          "style": [
-            "light",
-            "editorial"
-          ],
-          "filledBy": [],
-          "batch": "2"
+          "batch": "later"
         },
         {
           "id": "skeleton-event-poster",
@@ -1216,7 +1310,7 @@
             "poster"
           ],
           "filledBy": [],
-          "batch": "2"
+          "batch": "later"
         },
         {
           "id": "skeleton-phone-app",
@@ -1226,7 +1320,7 @@
             "warm"
           ],
           "filledBy": [],
-          "batch": "2"
+          "batch": "later"
         },
         {
           "id": "skeleton-data-tool",
@@ -1236,17 +1330,7 @@
             "technical"
           ],
           "filledBy": [],
-          "batch": "2"
-        },
-        {
-          "id": "skeleton-portfolio",
-          "title": "Portfolio: statement, index, case pages, contact",
-          "style": [
-            "light",
-            "minimal"
-          ],
-          "filledBy": [],
-          "batch": "2"
+          "batch": "later"
         },
         {
           "id": "skeleton-shop",
@@ -1256,7 +1340,7 @@
             "warm"
           ],
           "filledBy": [],
-          "batch": "2"
+          "batch": "later"
         }
       ]
     }

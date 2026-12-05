@@ -72,6 +72,12 @@ export function admitDecision(p, j, { gates = { ok: true, problems: [] }, lib, c
   const aiLook = Array.isArray(j.aiLook) ? j.aiLook.filter(Boolean) : [];
   const generic = j.generic === undefined ? (aiLook.length ? aiLook.join('; ') : 'clear') : String(j.generic);
   const surprise = String(j.surprise || '').trim();
+  // Whole-page skeletons: the page is only as good as its weakest stretch (every stretch is judged as a pattern).
+  if (j.stretches && typeof j.stretches === 'object') {
+    const st = Object.entries(j.stretches).map(([id, v]) => [id, typeof v === 'number' ? v : Number(v && v.score)]).filter(([, v]) => Number.isFinite(v));
+    const low = st.length ? st.reduce((a, b) => (b[1] < a[1] ? b : a)) : null;
+    if (low && low[1] < score) { score = Math.max(1, low[1] | 0); reasons.push(`weakest stretch ${low[0]} ${low[1]}: the page score cannot exceed it`); }
+  } else if (p && p.meta && p.meta.family === 'skeletons' && score >= 5) { score = 4; reasons.push('skeleton: no per-stretch scores, capped at 4'); }
   if (score >= 5 && (!surprise || /^(none|no|-|n\/a)$/i.test(surprise))) { score = 4; reasons.push('surprise: judge named no memorable non-default decision, capped at 4'); }
   const base = { raw, score, generic, surprise, thresholds: { kept: config.keptMin, candidate: config.candidateMin } };
   if (!gates.ok) return { ...base, status: 'dropped', reason: `gates: ${(gates.problems || []).slice(0, 3).join('; ') || 'failed'}`, reasons };

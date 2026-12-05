@@ -1,0 +1,304 @@
+/* Kinetic poster: every rule hangs from .kp; tokens are declared on the root, per preset and theme.
+   The stage letters are laid out by pattern.js (transform only); everything else is plain CSS grid. */
+.kp {
+  /* palette */
+  --p-ground: #fbfbf9;
+  --p-ink: #111111;
+  --p-muted: #555552;
+  --p-lead: #e3241b;          /* the voice that runs a beat fast */
+  --p-lead-stroke: 0;         /* outline width of the lead voice (0 = filled) */
+  --p-rule: #111111;
+  --p-unison-type: var(--p-lead);    /* the colour every voice takes on the unison downbeat */
+  --p-unison-ground: var(--p-ground);/* the sheet on the downbeat (flat sheet: unchanged) */
+  /* type */
+  --p-font-display: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --p-display-weight: 800;
+  --p-display-stretch: 100%;
+  --p-wdth-min: 75;           /* the width axis the letters may step along (font-stretch %, keyword steps) */
+  --p-wdth-max: 125;
+  --p-font-text: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  --p-text-weight: 500;
+  --p-text-size: clamp(13px, 1.04vw, 16px);
+  --p-text-leading: 1.24;
+  --p-text-case: none;
+  --p-text-track: 0;
+  --p-title-font: var(--p-font-text);
+  --p-title-weight: 800;
+  --p-title-size: var(--p-text-size);
+  /* layout */
+  --p-margin: clamp(16px, 2.2vw, 36px);
+  --p-gap: clamp(12px, 1.4vw, 22px);
+  --p-row-gap: clamp(3px, .5vw, 8px);     /* space between voices on the stage */
+  --p-letter-gap: clamp(2px, .32vw, 6px); /* space between letters */
+  --p-radius: 0px;
+  --p-rule-width: 2px;
+  --p-rows: 4;
+  /* motion (read by pattern.js) */
+  --p-beat: 420;          /* ms per beat */
+  --p-bar: 4;             /* beats per vertical step */
+  --p-snap: 1;            /* 1 = the lens steps letter to letter on the beat; 0 = it flows */
+  --p-snap-dur: .42;      /* share of a beat a step takes */
+  --p-stagger: .5;        /* beats each voice trails the one above */
+  --p-lens-x: 3.4;        /* how much wider the letter under the lens gets */
+  --p-lens-y: 2.6;        /* how much taller the voice under the lens gets */
+  --p-lens-width: .55;    /* in letters */
+  --p-lens-height: .7;    /* in voices */
+  --p-loop-min: 14;       /* s; the loop is the shortest whole cycle above this */
+  --p-distort-wide: 2.3;  /* most a letter may be stretched past its own widest proportions */
+  --p-distort-narrow: 1.7;/* most it may be squeezed past its narrowest (no lozenges, no hairlines) */
+  --p-lead-swing: 1.25;   /* lens strength on the fast voice (x the lens) */
+  --p-lead-lift: 0;       /* extra height share for the fast voice */
+  --p-top-calm: .55;      /* 0..1: how still the first voice keeps, so the word reads on every beat */
+  --p-whip-hz: 2.3;       /* pointer spring chain: frequency */
+  --p-whip-damp: .55;     /* and damping (below 1 overshoots) */
+  --p-unison-in: 4;       /* beats over which the voices fold into step before the downbeat */
+  --p-unison-hold: 3;     /* beats the stack holds flat, all one colour, on the downbeat */
+  --p-unison-out: 4;      /* beats over which it lets go and the voices trail apart again */
+  --p-unison-snap: 90;    /* ms the snap into unison takes */
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  height: 100svh;
+  min-height: 34rem;
+  padding: var(--p-margin);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name note where control"
+    "stage stage stage stage"
+    "nights nights nights nights";
+  column-gap: var(--p-gap);
+  row-gap: calc(var(--p-gap) * 1.4);
+  background: color-mix(in srgb, var(--p-unison-ground) calc(var(--kp-hit, 0) * 100%), var(--p-ground));
+  color: var(--p-ink);
+  font-family: var(--p-font-text);
+  font-weight: var(--p-text-weight);
+  font-size: var(--p-text-size);
+  line-height: var(--p-text-leading);
+  text-transform: var(--p-text-case);
+  letter-spacing: var(--p-text-track);
+  -webkit-font-smoothing: antialiased;
+}
+:where(.kp) *, :where(.kp) *::before, :where(.kp) *::after { box-sizing: border-box; }
+:where(.kp) p, :where(.kp) h1, :where(.kp) ol { margin: 0; padding: 0; }
+
+html[data-theme="dark"] .kp {
+  --p-ground: #121212; --p-ink: #f1f1ee; --p-muted: #a3a39e; --p-lead: #ff3a2e; --p-rule: #f1f1ee;
+}
+
+/* Bloom: a two-drum riso flyer. One flat field of fluorescent pink ink, the voices in the blue-over-pink overprint,
+   the fast voice in riso yellow; on the unison downbeat the whole stack prints yellow. Wide heavy caps, fluid breathing. */
+html[data-preset="bloom"] .kp {
+  --p-ground: #ff48b0;
+  --p-ink: #1d1b6e;
+  --p-muted: #2b1765;
+  --p-lead: #ffe800;
+  --p-lead-stroke: 0;
+  --p-rule: #1d1b6e;
+  --p-font-display: "Archivo", "Arial Black", sans-serif;
+  --p-display-weight: 800;
+  --p-display-stretch: 125%;
+  --p-wdth-min: 100;
+  --p-wdth-max: 125;
+  --p-font-text: "Jost", "Futura", "Century Gothic", sans-serif;
+  --p-text-weight: 400;
+  --p-text-size: clamp(12px, .95vw, 15px);
+  --p-text-leading: 1.4;
+  --p-text-case: uppercase;
+  --p-text-track: .06em;
+  --p-title-font: "Archivo", "Arial Black", sans-serif;
+  --p-title-weight: 800;
+  --p-title-size: clamp(15px, 1.35vw, 21px);
+  --p-margin: clamp(18px, 3vw, 48px);
+  --p-gap: clamp(14px, 2vw, 32px);
+  --p-row-gap: clamp(5px, .8vw, 12px);
+  --p-letter-gap: clamp(3px, .5vw, 9px);
+  --p-radius: 999px;
+  --p-rule-width: 1px;
+  --p-rows: 4;
+  --p-beat: 900;
+  --p-bar: 4;
+  --p-snap: 0;
+  --p-stagger: .7;
+  --p-lens-x: 1.6;
+  --p-lens-y: 1.9;
+  --p-distort-wide: 2.2;
+  --p-distort-narrow: 1.45;
+  --p-lead-swing: 2;
+  --p-lead-lift: .55;
+  --p-top-calm: .5;
+  --p-lens-width: .95;
+  --p-lens-height: .95;
+  --p-loop-min: 18;
+  --p-unison-in: 3;
+  --p-unison-hold: 1.5;
+  --p-unison-out: 3;
+  --p-unison-snap: 140;
+}
+html[data-preset="bloom"][data-theme="dark"] .kp {
+  --p-ground: #1d1b6e;
+  --p-ink: #ff6cc0;
+  --p-muted: #f4b6dc;
+  --p-rule: #ff6cc0;
+  --p-lead: #ffe800;
+  --p-key-ink: #1d1b6e;      /* the note's key sits on a yellow highlight */
+}
+
+/* info cells on the four-column grid */
+.kp-cell { min-width: 0; }
+.kp-name { grid-area: name; }
+.kp-note { grid-area: note; max-width: 30ch; text-wrap: pretty; }
+.kp-where { grid-area: where; }
+.kp-title {
+  font-family: var(--p-title-font);
+  font-weight: var(--p-title-weight);
+  font-size: var(--p-title-size);
+  font-stretch: var(--p-display-stretch);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.kp-name p { color: var(--p-ink); }
+.kp-key { color: var(--p-lead); white-space: nowrap; }
+html[data-preset="bloom"] .kp .kp-key { color: var(--p-key-ink, var(--p-ink)); background: var(--p-lead); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .2em; }
+/* bloom hangs the info on two axes: name and place from the left, note and control from the right */
+html[data-preset="bloom"] .kp {
+  grid-template-areas:
+    "name where note control"
+    "stage stage stage stage"
+    "nights nights nights nights";
+}
+html[data-preset="bloom"] .kp .kp-note { justify-self: end; text-align: right; }
+
+/* the stage: rows and letters are absolutely placed by pattern.js */
+.kp-stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  row-gap: var(--p-row-gap);
+  column-gap: var(--p-letter-gap);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kp-stage:not(.kp-is-ready) { visibility: hidden; }
+.kp-row { position: absolute; left: 0; top: 0; transform-origin: 0 0; contain: layout style; }
+.kp-glyph, .kp-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  font-family: var(--p-font-display);
+  font-weight: var(--p-display-weight);
+  font-stretch: var(--p-display-stretch);
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: pre;
+  color: color-mix(in srgb, var(--p-unison-type) calc(var(--kp-hit, 0) * 100%), var(--p-ink));
+}
+.kp-probe { visibility: hidden; }
+.kp-probe i { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.kp-row--lead .kp-glyph { color: color-mix(in srgb, var(--p-unison-type) calc(var(--kp-hit, 0) * 100%), var(--p-lead)); -webkit-text-stroke: var(--p-lead-stroke) var(--p-ink); }
+
+/* programme */
+.kp-nights {
+  grid-area: nights;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--p-gap);
+}
+.kp-night {
+  display: grid;
+  align-content: start;
+  padding-top: .6em;
+  border-top: var(--p-rule-width) solid var(--p-rule);
+}
+.kp-night b { font-weight: inherit; font-family: var(--p-title-font); font-weight: var(--p-title-weight); font-stretch: var(--p-display-stretch); }
+.kp-night span:last-child { color: var(--p-muted); }
+html[data-preset="bloom"] .kp .kp-night b { font-size: .92em; letter-spacing: .02em; }
+
+/* play / pause and the unison count */
+.kp-control { grid-area: control; display: grid; justify-items: start; align-content: start; gap: .55em; }
+.kp-play {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  min-height: 40px;
+  padding: .5em 1em .5em .85em;
+  border: var(--p-rule-width) solid var(--p-ink);
+  border-radius: var(--p-radius);
+  background: transparent;
+  color: var(--p-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.kp-play:hover { background: var(--p-ink); color: var(--p-ground); }
+.kp-play:focus-visible { outline: 2px solid var(--p-ink); outline-offset: 3px; }
+.kp-play:active { transform: translateY(1px); }
+.kp-icon { position: relative; width: 10px; height: 12px; flex: none; }
+.kp-icon::before, .kp-icon::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; background: currentColor; }
+.kp-icon::before { left: 1px; }
+.kp-icon::after { right: 1px; }
+.kp-play[aria-pressed="true"] .kp-icon::before { left: 1px; width: 10px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.kp-play[aria-pressed="true"] .kp-icon::after { display: none; }
+.kp-count { display: grid; gap: .45em; width: min(100%, 15rem); color: var(--p-muted); font-variant-numeric: tabular-nums; }
+.kp-track { display: block; height: 2px; background: color-mix(in srgb, var(--p-ink) 18%, transparent); overflow: hidden; }
+.kp-track-fill { display: block; height: 100%; background: var(--p-ink); transform-origin: 0 50%; transform: scaleX(0); }
+html[data-preset="swiss"] .kp .kp-track-fill { background: var(--p-lead); }
+html[data-preset="bloom"] .kp .kp-control { justify-items: end; text-align: right; }
+html[data-preset="bloom"] .kp .kp-count { width: min(100%, 20rem); }
+
+/* laptop: the note needs the room */
+@media (max-width: 1100px) {
+  .kp { --p-text-size: clamp(12.5px, 1.3vw, 15px); }
+}
+
+/* phone: the sheet turns portrait, the stage keeps the measure, the programme goes two by two, the control sits in thumb reach */
+@media (max-width: 640px) {
+  .kp {
+    --p-rows: 6;
+    --p-margin: 16px;
+    --p-gap: 14px;
+    --p-text-size: 13px;
+    --p-row-gap: 3px;
+    --p-letter-gap: 3px;
+    min-height: 40rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "name where"
+      "note note"
+      "stage stage"
+      "nights nights"
+      "control control";
+    row-gap: 14px;
+  }
+  html[data-preset="bloom"] .kp {
+    --p-rows: 6; --p-margin: 18px; --p-text-size: 12px; --p-title-size: 15px; --p-row-gap: 5px;
+    grid-template-areas:
+      "name where"
+      "note note"
+      "stage stage"
+      "nights nights"
+      "control control";
+  }
+  .kp-where { text-align: right; }
+  .kp-note { max-width: 40ch; }
+  .kp-nights { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .kp-control { grid-template-columns: auto 1fr; align-items: center; justify-items: stretch; gap: 14px; }
+  html[data-preset="bloom"] .kp .kp-control { justify-items: stretch; text-align: left; }
+  .kp-play { min-height: 44px; }
+  .kp-count { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-play { transition: none; }
+}

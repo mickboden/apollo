@@ -1,0 +1,254 @@
+/* Route scroll: every rule hangs from .rs; tokens are declared on the root, per preset and theme.
+   Layout modes: .rs (static: reduced motion or no JS: whole route drawn, stops as a list) and .rs.rs-on (JS, motion:
+   a sticky chart scrubbed by scroll). Phone below 900px: the same scroll track; the chart fills the screen and each pier's
+   photograph unfolds as a sheet under the chart, joined to its pin by the leader. */
+.rs {
+  /* chart */
+  --p-sea: #f5f7f5;
+  --p-grat: #dde5e4;
+  --p-flat: #dcebf0;
+  --p-shoal-1: #bcd8e3;
+  --p-shoal-2: #e1eef2;
+  --p-land: #f1e4b3;
+  --p-coast: #4b4632;
+  --p-snd: #7b94a1;
+  --p-route: #b0136d;
+  --p-plan: #d58fb6;
+  --p-boat: #18212b;
+  --p-boat-deck: #f5f7f5;
+  --p-label-land: #3d3824;
+  --p-label-water: #2c6382;
+  --p-halo: #f5f7f5;
+  /* chrome */
+  --p-paper: #fbfbf8;
+  --p-ink: #18212b;
+  --p-muted: #5b6670;
+  --p-rule: #c9d0d2;
+  /* type */
+  --p-font-display: "Spectral", "Iowan Old Style", Georgia, serif;
+  --p-font-text: "Libre Franklin", "Franklin Gothic Book", system-ui, sans-serif;
+  --p-font-num: "Spectral", Georgia, serif;
+  --p-font-label: "Spectral", Georgia, serif;
+  --p-title-size: clamp(28px, 2.4vw, 38px);
+  --p-num-size: clamp(36px, 3.3vw, 50px);
+  --p-pin-case: none;
+  --p-pin-track: .02em;
+  /* shape, density, motion character */
+  --p-radius: 0px;
+  --p-rail: clamp(270px, 23vw, 340px);
+  --p-inset: clamp(270px, 23vw, 360px);
+  --p-pad: clamp(26px, 2.6vw, 40px);
+  --p-ease: cubic-bezier(.16, 1, .3, 1);
+  --p-reveal: 760ms;
+  --p-close: 300ms;
+  --p-photo: saturate(.86) sepia(.08) contrast(1.03);
+  --p-zoom: 1;
+  --p-breathe: 1;
+  position: relative;
+  background: var(--p-sea);
+  color: var(--p-ink);
+  font-family: var(--p-font-text);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme="dark"] .rs {
+  --p-sea: #0f171c; --p-grat: #18242b; --p-flat: #14232b; --p-shoal-1: #1c313b; --p-shoal-2: #15252d;
+  --p-land: #3e3b2e; --p-coast: #8f8865; --p-snd: #4e6774; --p-route: #e5489e; --p-plan: #5a2b47;
+  --p-boat: #f1eee4; --p-boat-deck: #0f171c; --p-label-land: #cfc7a2; --p-label-water: #7fb2cc; --p-halo: #0f171c;
+  --p-paper: #0b1216; --p-ink: #ece9df; --p-muted: #93a0a7; --p-rule: #23323a;
+}
+/* harbour: a harbour board's daylight chart. Mid-tone sea with paler shallows, bone land, one signal-red course;
+   a narrow grotesk throughout, flat plates with a red head bar, a quicker unfold. */
+html[data-preset="harbour"] .rs {
+  --p-sea: #a3bcc8; --p-grat: #95afbc; --p-flat: #bdd1d9; --p-shoal-1: #d3e2e7; --p-shoal-2: #bfd3db;
+  --p-land: #f3efe6; --p-coast: #24343e; --p-snd: #4d6774; --p-route: #d2301c; --p-plan: #f2a08f;
+  --p-boat: #14222b; --p-boat-deck: #f3efe6; --p-label-land: #24343e; --p-label-water: #1d4458; --p-halo: transparent;
+  --p-paper: #f3efe6; --p-ink: #14222b; --p-muted: #4c5b63; --p-rule: #c6c3b8;
+  --p-font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --p-font-text: "Archivo", system-ui, sans-serif;
+  --p-font-num: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --p-font-label: "Archivo", system-ui, sans-serif;
+  --p-title-size: clamp(30px, 2.6vw, 40px);
+  --p-num-size: clamp(38px, 3.4vw, 52px);
+  --p-pin-case: none;
+  --p-pin-track: 0;
+  --p-radius: 2px;
+  --p-rail: clamp(260px, 22vw, 320px);
+  --p-inset: clamp(270px, 23vw, 350px);
+  --p-pad: clamp(24px, 2.4vw, 36px);
+  --p-ease: cubic-bezier(.3, .9, .2, 1);
+  --p-reveal: 520ms;
+  --p-close: 240ms;
+  --p-photo: saturate(.9) contrast(1.06) brightness(1.02) hue-rotate(-4deg);
+  --p-zoom: 1.12;
+  --p-breathe: .86;
+}
+
+.rs *, .rs *::before, .rs *::after { box-sizing: border-box; }
+.rs-track { position: relative; }
+
+/* ---------- the chart ---------- */
+.rs-stage { position: relative; height: min(82vh, 780px); overflow: hidden; }
+.rs-map { position: absolute; inset: 0; overflow: hidden; background: var(--p-sea); }
+.rs-world { position: absolute; left: 0; top: 0; width: 1280px; height: 960px; transform-origin: 0 0; }
+.rs-world.is-moving, .rs-world.is-moving .rs-chart--route { will-change: transform; } /* the course on its own layer: drawing it re-rasters only the line */
+.rs-chart { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+/* the course lives in its own svg: drawing it never repaints the coastline */
+.rs-sea { fill: var(--p-sea); }
+.rs-grat { fill: none; stroke: var(--p-grat); stroke-width: .7; }
+.rs-flat { fill: var(--p-flat); }
+.rs-shoal-2 { fill: var(--p-shoal-2); fill-rule: evenodd; }
+.rs-shoal-1 { fill: var(--p-shoal-1); fill-rule: evenodd; }
+.rs-land { fill: var(--p-land); fill-rule: evenodd; stroke: var(--p-coast); stroke-width: 1.3; stroke-linejoin: round; }
+.rs-snd text { font-family: var(--p-font-label); font-style: italic; font-size: 5.5px; fill: var(--p-snd); }
+.rs-plan, .rs-course { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rs-plan { stroke: var(--p-plan); stroke-width: 1.1; }
+.rs-course { stroke: var(--p-route); stroke-width: 2.6; }
+
+/* labels, piers, boat, leader: HTML over the chart so they stay crisp at every zoom */
+.rs-pins { position: absolute; inset: 0; pointer-events: none; }
+.rs-place, .rs-pin, .rs-boat, .rs-leader { position: absolute; left: 0; top: 0; will-change: transform; }
+.rs-place { white-space: nowrap; font-family: var(--p-font-label); line-height: 1; text-shadow: 0 0 2px var(--p-halo), 0 0 2px var(--p-halo); }
+.rs-place--land { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--p-label-land); font-weight: 500; }
+.rs-place--water { font-size: 14px; font-style: italic; letter-spacing: .06em; color: var(--p-label-water); }
+.rs-pin { width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--p-ink); font: inherit; cursor: pointer; pointer-events: auto; }
+.rs-pin i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--p-route); background: var(--p-sea); transition: background-color .25s, transform .35s var(--p-ease); }
+.rs-pin i::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
+.rs-pin b { position: absolute; white-space: nowrap; font: 600 14px/1 var(--p-font-display); letter-spacing: var(--p-pin-track); text-transform: var(--p-pin-case); text-shadow: 0 0 3px var(--p-halo), 0 0 3px var(--p-halo), 0 0 3px var(--p-halo); }
+.rs-pin--r b { left: 14px; top: -7px; }
+.rs-pin--l b { right: 14px; top: -7px; }
+.rs-pin--t b { left: 0; bottom: 14px; transform: translateX(-50%); }
+.rs-pin--b b { left: 0; top: 14px; transform: translateX(-50%); }
+.rs-pin b { transition: opacity .3s; }
+.rs.rs-far .rs-pin:not(.is-here) b { opacity: 0; }
+.rs-pin--r.is-flip b { left: auto; right: 14px; }
+.rs-pin--l.is-flip b { right: auto; left: 14px; }
+.rs-pin.is-past i { background: var(--p-route); }
+.rs-pin.is-here i { transform: scale(1.35); background: var(--p-route); box-shadow: 0 0 0 4px var(--p-sea), 0 0 0 5.5px var(--p-route); }
+.rs-pin:focus-visible { outline: none; }
+.rs-pin:focus-visible i { outline: 2px solid var(--p-ink); outline-offset: 5px; }
+.rs-boat { width: 0; height: 0; z-index: 1; }
+.rs-pin { z-index: 2; } /* a moored boat never hides its pier's name */
+.rs-boat svg { position: absolute; left: -19px; top: -8px; width: 38px; height: 16px; overflow: visible; }
+.rs-boat path { fill: var(--p-boat); stroke: var(--p-sea); stroke-width: 1.2; paint-order: stroke; }
+.rs-boat .rs-boat-deck { fill: var(--p-boat-deck); stroke: none; }
+.rs-leader { width: 1px; height: 1px; background: var(--p-ink); transform-origin: 0 50%; opacity: 0; transition: opacity .2s; }
+.rs-leader.is-on { opacity: 1; transition-delay: .1s; }
+
+@keyframes rs-pop { from { transform: scale(0); } }
+.rs.rs-intro .rs-pin i { animation: rs-pop .6s var(--p-ease) both; animation-delay: calc(var(--i) * 140ms + 120ms); }
+
+/* ---------- the rail: the timetable is the route unrolled ---------- */
+.rs-rail {
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 5; width: var(--p-rail);
+  display: flex; flex-direction: column; gap: clamp(16px, 2.6vh, 28px); padding: var(--p-pad);
+  background: var(--p-paper); border-right: 1px solid var(--p-rule);
+}
+.rs-title { margin: 0; font: 500 var(--p-title-size)/1.04 var(--p-font-display); letter-spacing: -.01em; text-wrap: balance; }
+.rs-log { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(16px, 1.8vw, 28px); row-gap: 12px; padding: 16px 0; border-block: 1px solid var(--p-rule); }
+.rs-log p { margin: 0; display: grid; gap: 6px; }
+.rs-num { font: 500 var(--p-num-size)/.9 var(--p-font-num); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; color: var(--p-ink); }
+.rs-unit { font-size: 12px; line-height: 1.2; color: var(--p-muted); }
+.rs-table { --rs-fill: 1; position: relative; list-style: none; margin: 0; padding: 0; }
+.rs-table::before, .rs-table::after { content: ""; position: absolute; left: 6px; top: 19px; bottom: 19px; width: 2px; margin-left: -1px; background: var(--p-plan); }
+.rs-table::after { background: var(--p-route); transform-origin: 50% 0; transform: scaleY(var(--rs-fill)); }
+.rs-table button {
+  position: relative; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; width: 100%; height: 38px;
+  padding: 0 0 0 26px; border: 0; background: none; color: var(--p-ink); font: 400 15px/1 var(--p-font-text); text-align: left; cursor: pointer;
+}
+.rs-table button::before { content: ""; position: absolute; left: 1px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; border: 2px solid var(--p-route); background: var(--p-paper); z-index: 1; transition: background-color .25s; }
+.rs-table time, .rs-table em { font-variant-numeric: tabular-nums; color: var(--p-muted); font-style: normal; font-size: 13px; }
+.rs-table span { font-family: var(--p-font-display); font-size: 17px; }
+.rs-table li.is-past button::before { background: var(--p-route); }
+.rs-table li.is-here span { font-weight: 600; }
+.rs-table li.is-here time { color: var(--p-route); font-weight: 600; }
+.rs-table button:hover span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rs-table button:focus-visible { outline: 2px solid var(--p-route); outline-offset: 2px; }
+/* the index chart: the whole route small, with the camera's frame on it, as charts print their index of sheets */
+.rs-index { position: relative; display: none; flex: none; margin-top: auto; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--p-rule); background: var(--p-sea); }
+@media (min-width: 900px) and (min-height: 860px) { .rs-index { display: block; } .rs-index + .rs-foot { margin-top: 0; } }
+.rs-index svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; will-change: transform; }
+.rs-index .rs-land { stroke-width: 2; }
+.rs-index-route { fill: none; stroke: var(--p-route); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.rs-index-view, .rs-index-boat { position: absolute; left: 0; top: 0; display: none; }
+.rs.rs-on .rs-index-view, .rs.rs-on .rs-index-boat { display: block; }
+.rs-index-view { border: 1.5px solid var(--p-ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-sea) 70%, transparent); }
+.rs-index-boat { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--p-ink); box-shadow: 0 0 0 1.5px var(--p-sea); }
+.rs-foot { margin: auto 0 0; font-size: 13px; line-height: 1.45; color: var(--p-muted); max-width: 28ch; }
+
+/* ---------- stops: chart insets on desktop, cards on the phone and in the static list ---------- */
+.rs-stops { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px 28px; padding: 56px var(--p-pad) 72px calc(var(--p-rail) + var(--p-pad)); }
+.rs-stop { margin: 0; background: var(--p-paper); border: 1px solid var(--p-ink); border-radius: var(--p-radius); padding: 6px 6px 14px; overflow: hidden; }
+.rs-stop img { filter: var(--p-photo); display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--p-shoal-1); }
+.rs-stop figcaption { padding: 12px 8px 0; }
+.rs-stop h3 { margin: 0; font: 500 22px/1.1 var(--p-font-display); }
+.rs-when { margin: 6px 0 0; font-size: 12.5px; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+.rs-when time { color: var(--p-route); font-weight: 600; }
+.rs-say { margin: 8px 0 0; font: italic 400 16px/1.4 var(--p-font-display); text-wrap: pretty; }
+
+/* harbour: narrow grotesk weights, flat plates with a signal-red head bar, plain land names */
+html[data-preset="harbour"] .rs-place--land { letter-spacing: .01em; text-transform: none; font-size: 12.5px; font-weight: 600; font-stretch: 85%; }
+html[data-preset="harbour"] .rs-place--water { font-style: normal; font-weight: 500; font-stretch: 80%; letter-spacing: .02em; }
+html[data-preset="harbour"] .rs-pin b { font-weight: 650; font-stretch: 88%; font-size: 15px; }
+html[data-preset="harbour"] .rs-pin i { border-width: 2.5px; border-radius: 1px; transform: rotate(45deg); }
+html[data-preset="harbour"] .rs-pin.is-here i { transform: rotate(45deg) scale(1.35); }
+html[data-preset="harbour"] .rs-title { font-weight: 700; font-stretch: 78%; letter-spacing: -.01em; line-height: .98; }
+html[data-preset="harbour"] .rs-num { font-weight: 600; font-stretch: 75%; letter-spacing: -.01em; }
+html[data-preset="harbour"] .rs-table span { font-weight: 550; font-stretch: 88%; font-size: 17px; }
+html[data-preset="harbour"] .rs-table button::before { border-radius: 1px; transform: rotate(45deg) scale(.9); }
+html[data-preset="harbour"] .rs-stop { border: 0; border-top: 5px solid var(--p-route); padding: 0 0 14px; }
+html[data-preset="harbour"] .rs-stop figcaption { padding: 12px 14px 0; }
+html[data-preset="harbour"] .rs-stop h3 { font-weight: 700; font-stretch: 80%; font-size: 24px; }
+html[data-preset="harbour"] .rs-say { font: 400 15.5px/1.42 var(--p-font-text); }
+html[data-preset="harbour"] .rs-leader { height: 1.5px; background: var(--p-ink); }
+
+/* ---------- motion mode, desktop and laptop ---------- */
+@media (min-width: 900px) {
+  .rs.rs-on .rs-track { height: calc(var(--rs-screens, 7) * 100vh); }
+  .rs.rs-on .rs-stage { position: sticky; top: 0; height: 100vh; }
+  .rs.rs-on .rs-stops { position: sticky; top: 0; z-index: 4; display: block; height: 100vh; margin-top: -100vh; padding: 0; overflow: hidden; pointer-events: none; }
+  .rs.rs-on .rs-stop { position: absolute; left: 0; top: 0; width: var(--p-inset); }
+  .rs.rs-on .rs-stop .rs-say { font-size: 15.5px; }
+}
+/* the unfold, both widths: from the edge the leader joins (--rs-from, set per pier by the script); the fold back is short
+   and accelerating and fades with it, and visibility drops only once it is shut */
+.rs.rs-on .rs-stop { visibility: hidden; opacity: 0; clip-path: var(--rs-from, inset(0 100% 0 0)); pointer-events: none;
+  transition: clip-path var(--p-close) cubic-bezier(.55, 0, .8, .2), opacity var(--p-close) linear, visibility 0s linear var(--p-close); }
+.rs.rs-on .rs-stop.is-on { visibility: visible; opacity: 1; clip-path: inset(0 0 0 0 round var(--p-radius)); pointer-events: auto;
+  transition: clip-path var(--p-reveal) var(--p-ease), opacity 120ms linear, visibility 0s; }
+.rs.rs-on .rs-stop img { transform: scale(1.08); transition: transform calc(var(--p-reveal) * 1.6) var(--p-ease); }
+.rs.rs-on .rs-stop.is-on img { transform: none; }
+
+/* ---------- phone ---------- */
+@media (max-width: 899.98px) {
+  .rs { --p-rail: 0px; }
+  .rs-stage { height: 62svh; }
+  .rs-rail { right: auto; bottom: auto; left: 10px; top: 10px; width: auto; padding: 9px 14px 10px; gap: 0; border: 1px solid var(--p-rule); border-radius: max(4px, var(--p-radius)); }
+  .rs-title, .rs-table, .rs-foot { display: none; }
+  .rs-log { border: 0; padding: 0; gap: 18px; }
+  .rs-log p { gap: 3px; }
+  .rs-num { font-size: 28px; }
+  .rs-unit { font-size: 11px; }
+  .rs-pin b { font-size: 13px; }
+  .rs-place--water { font-size: 12px; }
+  .rs-leader { display: none; }
+  .rs-stops { display: flex; flex-direction: column; gap: 28px; padding: 22px 16px 48px; }
+  /* motion: one pinned chart, the photograph as a sheet at the bottom of it */
+  .rs.rs-on .rs-track { height: calc(var(--rs-screens, 7) * 100svh); }
+  .rs.rs-on .rs-stage { position: sticky; top: 0; height: 100svh; }
+  .rs.rs-on .rs-leader { display: block; }
+  .rs.rs-on .rs-stops { position: sticky; top: 0; z-index: 4; display: block; height: 100svh; margin-top: -100svh; padding: 0; overflow: hidden; pointer-events: none; }
+  .rs.rs-on .rs-stop { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: 1fr; padding: 5px 5px 12px; }
+  .rs.rs-on .rs-stop img { aspect-ratio: 2.1 / 1; }
+  .rs.rs-on .rs-stop figcaption { padding: 10px 7px 0; }
+  .rs.rs-on .rs-stop h3 { display: inline; font-size: 20px; margin-right: 8px; }
+  .rs.rs-on .rs-when { display: inline; margin: 0; }
+  .rs.rs-on .rs-say { margin-top: 5px; font-size: 15px; line-height: 1.36; }
+  html[data-preset="harbour"] .rs.rs-on .rs-stop { padding: 0 0 12px; }
+  html[data-preset="harbour"] .rs.rs-on .rs-stop figcaption { padding: 10px 12px 0; }
+  .rs-stop h3 { font-size: 21px; }
+  .rs-say { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

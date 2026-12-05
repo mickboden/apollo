@@ -3,6 +3,7 @@
 //
 //   node evals/judge-look.mjs <file|url> --out <dir> [--sizes desktop,laptop,phone] [--steps 10] [--no-opening]
 //   node evals/judge-look.mjs <file|url> --out <dir> --do <steps.json> [--sizes phone] [--tag task]
+//   node evals/judge-look.mjs <file|url> --out <dir> --stretches [--tag t]   one sheet per [data-stretch] section (skeletons)
 //   add --fast to force fast mode, --no-fast to keep full detail on a WebGL page
 //
 // Per size (desktop 1440×900, laptop 1024×768, phone 390×844):
@@ -184,10 +185,53 @@ export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone']
   return done;
 }
 
+// Stretch sheets for whole-page skeletons: one sheet per [data-stretch] section with its frames at 1440, 1024 and 390,
+// scrolled into place gently from above (so scroll reveals fire), up to 3 viewport frames per stretch and size, so a
+// judge scores every stretch of the page on its own, not only the hero. Writes <out>/<tag>-stretch-<id>.png.
+export async function stretchLook(target, { out, tag = 'look', sizes = ['desktop', 'laptop', 'phone'], maxFrames = 3 } = {}) {
+  mkdirSync(out, { recursive: true });
+  const url = toUrl(target); const browser = await launch(); const per = new Map(); const order = [];
+  try {
+    for (const size of sizes) {
+      const vp = SIZES[size]; const { page } = await open(browser, url, vp, 1);
+      try {
+        await sleep(1800);
+        const list = await page.eval(`[...document.querySelectorAll('[data-stretch]')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.stretch, top: Math.round(r.top + scrollY), h: Math.round(r.height) }; })`);
+        let prev = 0;
+        for (const st of list) {
+          if (!order.includes(st.id)) order.push(st.id);
+          const items = []; const n = Math.max(1, Math.min(maxFrames, Math.ceil(st.h / vp.height)));
+          for (let i = 0; i < n; i++) {
+            const y = Math.max(0, st.top + Math.round(i * Math.max(0, st.h - vp.height) / Math.max(1, n - 1)));
+            for (let k = 1; k <= 6; k++) { await page.eval(`window.scrollTo({top:${Math.round(prev + ((y - prev) * k) / 6)},behavior:'instant'})`); await sleep(90); }
+            prev = y; await sleep(850);
+            items.push({ src: await shot(page), cap: `${size} ${vp.width} · ${st.id} ${i + 1}/${n} (y ${y}, stretch ${st.h}px)` });
+          }
+          if (!per.has(st.id)) per.set(st.id, []);
+          per.get(st.id).push({ label: `${size} ${vp.width}×${vp.height}`, items, vp });
+        }
+      } finally { await page.close?.().catch(() => {}); }
+    }
+    const done = [];
+    for (const id of order) {
+      const groups = per.get(id); const p = join(out, `${tag}-stretch-${id}.png`);
+      // one sheet, the three sizes as rows; frame widths fixed per size so a phone frame stays readable
+      const w = { 1440: 520, 1024: 420, 390: 220 };
+      const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#2a2a28;color:#eee;font:13px system-ui;padding:12px}h1{font-size:15px;margin:0 0 10px}h2{font-size:12px;margin:14px 0 6px;color:#bbb;font-weight:500}.g{display:flex;gap:8px;align-items:flex-start}figure{margin:0}img{display:block;border:1px solid #555}figcaption{font-size:11px;color:#aaa;padding:2px 0}</style><h1>${tag} · stretch ${id}</h1>${groups.map((g) => `<h2>${g.label}</h2><div class=g>${g.items.map((f) => `<figure><img src="${f.src}" style="width:${w[g.vp.width]}px"><figcaption>${f.cap}</figcaption></figure>`).join('')}</div>`).join('')}`;
+      const tmp = join(tmpdir(), `stretch-look-${process.pid}-${Date.now()}.html`); writeFileSync(tmp, html);
+      await composeSheet(browser, tmp, p, { width: 24 + 3 * 528 }); done.push(p); console.log(p);
+    }
+    if (!order.length) console.log('no [data-stretch] sections found');
+    return done;
+  } finally { await browser.close(); }
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { flags, positionals: [target] } = parseArgs(process.argv.slice(2), { string: ['out', 'sizes', 'steps', 'do', 'tag'], boolean: ['no-opening', 'fast', 'no-fast'] });
+  const { flags, positionals: [target] } = parseArgs(process.argv.slice(2), { string: ['out', 'sizes', 'steps', 'do', 'tag'], boolean: ['no-opening', 'fast', 'no-fast', 'stretches'] });
+  if (target && flags.out && flags.stretches) { stretchLook(target, { out: resolve(flags.out), tag: flags.tag || 'look' }).catch((e) => { console.error(e.message); process.exit(1); }); } else {
   if (!target || !flags.out) { console.error('Usage: node evals/judge-look.mjs <file|url> --out <dir> [--sizes desktop,laptop,phone] [--steps 10] [--no-opening] [--do steps.json] [--tag t] [--fast | --no-fast]'); process.exit(2); }
   const task = flags.do ? JSON.parse(readFileSync(resolve(flags.do), 'utf8')) : null;
   look(target, { out: resolve(flags.out), sizes: (flags.sizes || (task ? 'phone,desktop' : 'desktop,laptop,phone')).split(','), steps: Number(flags.steps || 10), opening: !flags['no-opening'], task, tag: flags.tag || (task ? 'task' : 'look'), fast: flags.fast ? true : flags['no-fast'] ? false : 'auto' })
     .catch((e) => { console.error(e.message); process.exit(1); });
+}
 }

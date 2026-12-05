@@ -5,21 +5,21 @@ A slot is **filled** when a library pattern names it in its `pattern.json` `slot
 pattern is being built or judged in the factory; **batch N** when it is planned; **gap** otherwise. Style tags keep the
 library from one house look: every family needs light, mid and dark slots and more than one character.
 
-**20 of 127 slots filled (16%).**
+**24 of 136 slots filled (18%).**
 
 | Family | Filled | Slots |
 |---|---|---|
 | Openings / first screens | 4/12 | 8 open |
-| Scroll storytelling and transitions | 5/13 | 8 open |
+| Scroll storytelling and transitions | 6/13 | 7 open |
 | 3D and objects | 4/11 | 7 open |
-| Type-led moves | 1/10 | 9 open |
+| Type-led moves | 2/10 | 8 open |
 | Image and photo treatments | 3/11 | 8 open |
 | Product imagery without per-variant photos | 0/6 | 6 open |
-| Sections between hero moves | 0/20 | 20 open |
+| Sections between hero moves | 2/26 | 24 open |
 | Product UI | 1/15 | 14 open |
 | Posters and editorial layouts | 1/10 | 9 open |
 | Micro-interactions and state feedback | 1/11 | 10 open |
-| Whole-page skeletons | 0/8 | 8 open |
+| Whole-page skeletons | 0/11 | 11 open |
 
 ## Openings / first screens
 
@@ -51,7 +51,7 @@ _pages need designed scene changes, not fades._
 | `pinned-scrub-stage` | One stage pinned and scrubbed through beats | mid, technical | filled: pinned-scrub |
 | `text-match-cut` | Word morphs, camera flies through a letter | dark, cinematic | filled: text-match-cut |
 | `shared-element-wipe` | Index-to-detail morph, colour flood, shape wipe | light, playful | filled: section-transitions |
-| `route-scroll` | A route or map draws itself as you scroll, stops light up | light, mid, editorial, technical | batch 1 |
+| `route-scroll` | A route or map draws itself as you scroll, stops light up | light, mid, editorial, technical | filled: route-scroll |
 | `image-sequence-scrub` | A frame sequence scrubbed by scroll (a turn, a pour, a build) | dark, light, product | batch 1 |
 | `sticky-index-swap` | Sticky index whose huge type swaps as each chapter passes | light, dark, editorial | batch 1 |
 | `horizontal-pin` | Vertical scroll drives a horizontal track of scenes | mid, playful | gap |
@@ -85,7 +85,7 @@ _type as the image when there is no photo._
 | Slot | What | Style | State |
 |---|---|---|---|
 | `word-match-cut` | Letters morph into the next word | dark | filled: text-match-cut |
-| `kinetic-poster` | A poster whose type moves as a system (stretch, stack, repeat) | light, dark, playful, swiss | batch 1 |
+| `kinetic-poster` | A poster whose type moves as a system (stretch, stack, repeat) | light, dark, playful, swiss | filled: kinetic-poster |
 | `weight-on-scroll` | Variable weight and width respond to scroll or pressure | light, editorial | gap |
 | `ticker-band` | A marquee band done right (speed by scroll, pauses on hover) | dark, playful | gap |
 | `letter-spring` | Letters spring away from the pointer and settle | light, playful | gap |
@@ -135,13 +135,13 @@ _pages stall at 3 on the stretches below the hero: these carry them to the same 
 | `feature-ledger` | Features as a numbered ledger; one row opens into its picture | light, dark, editorial | batch 1 |
 | `feature-callouts` | One photographed product with features drawn to the spot | light, technical | batch 1 |
 | `pricing-plans` | Plans with a period toggle, rolling prices and a usage slider | light, dark, technical | batch 1 |
-| `quote-wall` | Testimonials typeset editorially with portraits | light, mid, editorial | batch 1 |
+| `quote-wall` | Testimonials typeset editorially with portraits | light, mid, editorial | filled: quote-wall |
 | `faq-index` | FAQ with search, categories and smooth answers | light, dark | batch 1 |
 | `booking-strip` | Date, party and time picked inline in one strip | light, warm, dark | batch 1 |
 | `shop-grid` | Product grid with real photos, swatches and quick add | light, mid | batch 1 |
 | `footer-wordmark` | Big footer: width-fitted wordmark, sitemap, newsletter, local time | light, dark | batch 1 |
 | `nav-overlay` | Header that hides on scroll; full-screen menu with previews | light, dark | batch 1 |
-| `spec-sheet` | Product specs with a dimension drawing and compare | light, technical | batch 1 |
+| `spec-sheet` | Product specs with a dimension drawing and compare | light, technical | filled: spec-sheet |
 | `photo-grid-lightbox` | Editorial gallery grid, shared-element lightbox | light, dark | gap |
 | `stats-band` | A band of figures that matter, with sources | light, technical | gap |
 | `logo-press-strip` | Press and client strip that is not a logo soup | light, mid | gap |
@@ -152,6 +152,12 @@ _pages stall at 3 on the stretches below the hero: these carry them to the same 
 | `timetable` | A timetable or schedule that reads like a printed programme, with a now-line | dark, light, poster | batch 1 |
 | `buy-box` | Buy box with variants, quantity, delivery and honest stock | light, dark, warm | batch 1 |
 | `index-list` | A sortable index or list (catalogue, menu, archive) with a letter rail and inline detail | light, dark, editorial | batch 1 |
+| `intro-statement` | Intro statement after the hero: the one paragraph that sets the voice | any | batch deep |
+| `about-bio` | About / bio with portrait, facts and voice | any | batch deep |
+| `case-study-row` | Case-study row or work card that opens into the case | any | batch deep |
+| `section-join` | Join between two stretches (colour, image or type carries across) | any | batch deep |
+| `contact-block` | Contact / closing block for portfolios | any | batch deep |
+| `colophon-footer` | Colophon footer: credits, type, tools, links | any | batch deep |
 
 ## Product UI
 
@@ -212,16 +218,19 @@ _one consistent physics; motion only where it serves._
 
 ## Whole-page skeletons
 
-_Pages built inside a 35-40 minute job score 3; a complete page that scores 5 alone, re-skinnable through tokens and copy slots, lets compose start from a whole page and swap in moves._
+_Pages built inside a 35-40 minute job score 3; a complete page that scores 5 alone, re-skinnable through tokens and copy slots, lets compose start from a whole page and swap in moves. Deep first (owner, Dec 5): 3 skeletons each for brand/product landing and editorial/portfolio, every stretch judged 5 on its own, with an adapt contract._
 
 | Slot | What | Style | State |
 |---|---|---|---|
-| `skeleton-scroll-story` | Scroll story: opening, 4-6 paced scenes, closing | dark, cinematic | batch 2 |
-| `skeleton-product-launch` | Product launch: hero object, features, specs, buy | light, studio | batch 2 |
-| `skeleton-editorial-longread` | Editorial long-read: opener, chapters, figures, notes | light, editorial | batch 2 |
-| `skeleton-event-poster` | Event or poster site: lineup, timetable, tickets | dark, poster | batch 2 |
-| `skeleton-phone-app` | Phone app: home, list, detail, core task, done | light, warm | batch 2 |
-| `skeleton-data-tool` | Data tool: overview, table, detail, settings | light, technical | batch 2 |
-| `skeleton-portfolio` | Portfolio: statement, index, case pages, contact | light, minimal | batch 2 |
-| `skeleton-shop` | Shop: collection, product with variants, bag, checkout | mid, warm | batch 2 |
+| `skeleton-landing-bright` | Brand/product landing, bright: colour-confident, type-led, real product cutouts | bright, colour | batch deep |
+| `skeleton-landing-quiet` | Brand/product landing, restrained: print-catalogue calm, serif, large real photography | light, editorial | batch deep |
+| `skeleton-landing-tech` | Brand/product landing, technical: device launch, real CC0 model or photos, drawings and figures | mid, technical | batch deep |
+| `skeleton-portfolio-minimal` | Personal portfolio, minimal: small type, crafted interactive details, work and notes index | light, minimal | batch deep |
+| `skeleton-portfolio-bright` | Studio portfolio, bright: big type, colour, playful case gallery and motion | bright, playful | batch deep |
+| `skeleton-longread` | Editorial long-read: opener, chapters, archival photos, pull quotes, notes | light, editorial | batch deep |
+| `skeleton-scroll-story` | Scroll story: opening, 4-6 paced scenes, closing | dark, cinematic | batch later |
+| `skeleton-event-poster` | Event or poster site: lineup, timetable, tickets | dark, poster | batch later |
+| `skeleton-phone-app` | Phone app: home, list, detail, core task, done | light, warm | batch later |
+| `skeleton-data-tool` | Data tool: overview, table, detail, settings | light, technical | batch later |
+| `skeleton-shop` | Shop: collection, product with variants, bag, checkout | mid, warm | batch later |
 

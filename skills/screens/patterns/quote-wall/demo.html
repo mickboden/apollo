@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote wall · demo</title>
+<!-- Presets: html[data-preset] picks a style preset (tokens only); each preset names its default theme. ?preset= and ?theme= override. -->
+<script>(()=>{const d=document.documentElement,q=new URLSearchParams(location.search),P={"press":"light","harbour":"dark"};if(!d.dataset.preset)d.dataset.preset=P[q.get('preset')]?q.get('preset'):Object.keys(P)[0];if(d.dataset.theme)return;const t=q.get('theme');d.dataset.theme=t==='dark'||t==='light'?t:(P[d.dataset.preset]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=Libre+Franklin:wght@400;500;600&family=Archivo:wdth,wght@100..125,400..600&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; }
+  .qw { min-height: 100vh; } /* demo only: the section fills the frame */
+</style>
+</head>
+<body>
+<section class="qw" data-pattern="quote-wall" aria-labelledby="qw-title">
+  <header class="qw-folio">
+    <p class="qw-folio-name">The Net Loft <span class="qw-folio-place">Porthwenna harbour</span></p>
+    <h2 class="qw-folio-title" id="qw-title">Notices &amp; the guestbook</h2>
+    <p class="qw-folio-meta"><span class="qw-count" aria-hidden="true">Proof <b class="qw-count-n">1</b> of 6</span><button class="qw-next" type="button">Next proof <span aria-hidden="true">→</span></button></p>
+  </header>
+
+  <div class="qw-body">
+    <div class="qw-bed" aria-live="off">
+      <div class="qw-sheet" id="qw-q1" role="group" aria-roledescription="proof" aria-label="Proof 1 of 6">
+        <figure class="qw-photo"><img src="assets/mackerel-on-ice.webp" width="760" height="760" alt="Fresh mackerel laid on crushed ice, blue-black backs and silver bellies." decoding="async"><figcaption>Mackerel on ice at the quay steps, 6.40 a.m.</figcaption></figure>
+        <blockquote class="qw-quote"><p class="qw-text">The mackerel arrives <mark>an hour off the boat</mark>, blistered over driftwood and dressed with nothing but salt and lemon. I have not stopped thinking about it.</p><p class="qw-by">Ines Carrow in <cite>The Western Ledger</cite>, <time datetime="2026-03-14">14 March 2026</time></p></blockquote>
+      </div>
+      <div class="qw-sheet" id="qw-q2" role="group" aria-roledescription="proof" aria-label="Proof 2 of 6">
+        <figure class="qw-photo"><img src="assets/boats-on-the-sand.webp" width="800" height="1000" alt="Two small fishing boats, blue and red, resting on the harbour sand at low water." decoding="async"><figcaption>Low water: the boats sit on the sand till the tide turns.</figcaption></figure>
+        <blockquote class="qw-quote"><p class="qw-text">Twelve tables in an old net loft, <mark>a chalkboard that changes when the weather does</mark>, and the best crab on this stretch of coast.</p><p class="qw-by"><cite>Coast &amp; Table</cite>, twenty places to eat by the sea, <time datetime="2025-06">June 2025</time></p></blockquote>
+      </div>
+      <div class="qw-sheet" id="qw-q3" role="group" aria-roledescription="proof" aria-label="Proof 3 of 6">
+        <figure class="qw-photo"><img src="assets/boat-in-at-low-tide.webp" width="800" height="1000" alt="A man wading beside a small white fishing boat in shallow water, bringing it in at low tide." decoding="async"><figcaption>Bringing the boat in at low tide, seen from the window table.</figcaption></figure>
+        <blockquote class="qw-quote"><p class="qw-text">Ask for the window table at low tide and you will watch <mark>the man who caught your lunch</mark> bring his boat in while you eat it.</p><p class="qw-by">Tom Arden in <cite>The Sunday Gazette</cite>, <time datetime="2024-11-02">2 November 2024</time></p></blockquote>
+      </div>
+      <div class="qw-sheet" id="qw-q4" role="group" aria-roledescription="proof" aria-label="Proof 4 of 6">
+        <figure class="qw-photo"><img src="assets/boats-in-harbour.webp" width="800" height="1000" alt="Trawlers tied up three deep along the quay on a grey morning, nets stowed." decoding="async"><figcaption>A morning the boats stayed tied up.</figcaption></figure>
+        <blockquote class="qw-quote"><p class="qw-text">It is the kind of place that <mark>closes when the boats don’t go out</mark>. That tells you everything about what is on the plate.</p><p class="qw-by"><cite>Harbour Radio</cite>, the morning show live from the quay, <time datetime="2023-05-12">12 May 2023</time></p></blockquote>
+      </div>
+      <div class="qw-sheet" id="qw-q5" role="group" aria-roledescription="proof" aria-label="Proof 5 of 6">
+        <figure class="qw-photo"><img src="assets/the-stove.webp" width="800" height="1000" alt="Logs burning bright orange inside a brick oven." decoding="async"><figcaption>The oven, lit at four whatever the season.</figcaption></figure>
+        <blockquote class="qw-quote"><p class="qw-text">We came in soaked from the coast path and <mark>they lit the stove for us</mark> before we had even sat down. The fish stew fixed everything.</p><p class="qw-by">Marion, walking from Bristol, in the guestbook at table 4, <time datetime="2025-08-09">9 August 2025</time></p></blockquote>
+      </div>
+      <div class="qw-sheet" id="qw-q6" role="group" aria-roledescription="proof" aria-label="Proof 6 of 6">
+        <figure class="qw-photo"><img src="assets/fish-stew-table.webp" width="760" height="760" alt="A bowl of fish stew in tomato broth with grilled bread, on an oak table." decoding="async"><figcaption>Fish stew with grilled bread, table nine.</figcaption></figure>
+        <blockquote class="qw-quote"><p class="qw-text">Our third New Year’s Eve here. The children now ask for <mark>‘the boat soup’</mark> by name, and nobody minds that we stay until the last ferry.</p><p class="qw-by">Ade and Rosa, from Leeds, in the guestbook at table 9, <time datetime="2024-12-31">31 December 2024</time></p></blockquote>
+      </div>
+      <div class="qw-roller" aria-hidden="true"></div>
+    </div>
+
+    <nav class="qw-proofs" aria-label="The proofs">
+      <ol class="qw-stack">
+        <li><button class="qw-proof" type="button" aria-controls="qw-q1"><span class="qw-proof-no">1</span><span class="qw-proof-pull">“an hour off the boat”</span><span class="qw-proof-src">The Western Ledger, March 2026</span></button></li>
+        <li><button class="qw-proof" type="button" aria-controls="qw-q2"><span class="qw-proof-no">2</span><span class="qw-proof-pull">“a chalkboard that changes when the weather does”</span><span class="qw-proof-src">Coast &amp; Table, June 2025</span></button></li>
+        <li><button class="qw-proof" type="button" aria-controls="qw-q3"><span class="qw-proof-no">3</span><span class="qw-proof-pull">“the man who caught your lunch”</span><span class="qw-proof-src">The Sunday Gazette, November 2024</span></button></li>
+        <li><button class="qw-proof" type="button" aria-controls="qw-q4"><span class="qw-proof-no">4</span><span class="qw-proof-pull">“closes when the boats don’t go out”</span><span class="qw-proof-src">Harbour Radio, May 2023</span></button></li>
+        <li><button class="qw-proof" type="button" aria-controls="qw-q5"><span class="qw-proof-no">5</span><span class="qw-proof-pull">“they lit the stove for us”</span><span class="qw-proof-src">Guestbook, table 4, August 2025</span></button></li>
+        <li><button class="qw-proof" type="button" aria-controls="qw-q6"><span class="qw-proof-no">6</span><span class="qw-proof-pull">“the boat soup”</span><span class="qw-proof-src">Guestbook, table 9, December 2024</span></button></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+<script src="./pattern.js"></script>
+<script>
+  const api = window.initQuoteWall({ root: document.querySelector('.qw') });
+  // api.select(i) pulls proof i; api.destroy() removes every listener, observer, timer and animation.
+</script>
+</body>
+</html>

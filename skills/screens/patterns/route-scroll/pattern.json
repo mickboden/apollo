@@ -1,0 +1,436 @@
+{
+  "name": "route-scroll",
+  "title": "Route scroll",
+  "summary": "A scroll-scrubbed sea chart: the course draws itself pier by pier while a small boat travels it, the camera leans in at each stop and pulls back over each crossing, the stop's photograph unfolds from its pin on a leader line (placed where it hides none of the course), and the rail's log (distance, ship's clock) and timetable run with the boat. On the phone the chart stays the whole screen and the photograph rises as a sheet under it.",
+  "family": "scroll",
+  "slots": [
+    "route-scroll"
+  ],
+  "covers": [
+    "route-scroll"
+  ],
+  "tags": [
+    "route",
+    "journey",
+    "map",
+    "chart",
+    "itinerary",
+    "scroll story",
+    "scrollytelling",
+    "timeline",
+    "stops",
+    "travel",
+    "ferry",
+    "tour",
+    "delivery route",
+    "expedition",
+    "race course",
+    "logistics",
+    "camera",
+    "sticky",
+    "nautical",
+    "timetable"
+  ],
+  "types": [
+    "editorial",
+    "story",
+    "landing",
+    "travel",
+    "event"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Atlas Motion",
+      "url": "https://atlasmotion.com/"
+    },
+    {
+      "name": "The New York Times route and map stories",
+      "url": "https://www.nytimes.com/interactive/"
+    },
+    {
+      "name": "Admiralty / INT1 nautical chart symbols",
+      "url": "https://iho.int/"
+    }
+  ],
+  "libraries": [],
+  "motion": "calm",
+  "phone": "full",
+  "presets": [
+    {
+      "id": "atlas",
+      "label": "Atlas",
+      "theme": "light",
+      "brief": "Considered travel and place stories: island ferries, walking tours, a wine or cycling route, a heritage trail, a print-magazine feature; near-white chart paper, buff land, one magenta course, a book serif with a plain grotesk, square framed insets that wipe in from the leader side."
+    },
+    {
+      "id": "harbour",
+      "label": "Harbour board",
+      "theme": "light",
+      "brief": "Working and civic routes: a harbour or port authority, a city ferry or water-bus line, a pilot or ferry operator, sailing schools, regatta courses, coastal infrastructure and logistics stories; a mid-tone daylight chart (grey-blue sea, paler shallows, bone land), one signal-red course with diamond marks, a narrow grotesk throughout, flat plates with a red head bar that unfold quickly from the leader side."
+    }
+  ],
+  "fingerprint": {
+    "copy": [
+      "Saltvarp to Ytterboda",
+      "Six piers, one boat, mail and bread both ways. June timetable, 11 knots.",
+      "Twelve households and a red fishing hut. The skipper keeps the engine running.",
+      "ship’s clock",
+      "nautical miles",
+      "Saltvarp, Ormskär, Lillvind, Kobbhamn, Västerlöt, Ytterboda",
+      "Varpfjärden · Norra Löten · Storlandet · Ytterlandet"
+    ],
+    "colors": [
+      "#f5f7f5",
+      "#f1e4b3",
+      "#4b4632",
+      "#bcd8e3",
+      "#dcebf0",
+      "#b0136d",
+      "#d58fb6",
+      "#18212b",
+      "#2c6382",
+      "#fbfbf8",
+      "#a3bcc8",
+      "#d3e2e7",
+      "#f3efe6",
+      "#24343e",
+      "#d2301c",
+      "#f2a08f",
+      "#14222b",
+      "#1d4458"
+    ],
+    "fonts": [
+      "Spectral",
+      "Libre Franklin",
+      "Archivo"
+    ],
+    "assets": [
+      "assets/harbour.webp",
+      "assets/hut.webp",
+      "assets/steps.webp",
+      "assets/granite.webp",
+      "assets/fog.webp",
+      "assets/lastlight.webp",
+      "coastline traced from NASA ASTER 'Aaland Archipelago, Finland'"
+    ]
+  },
+  "contract": {
+    "root": ".rs",
+    "slots": [
+      {
+        "name": "chart",
+        "what": "inline SVG in .rs-world on a fixed coordinate frame (default 1280×960): sea, graticule, shoal bands, land paths, soundings, .rs-plan (the full planned course) and .rs-course (the same path, drawn by scroll)",
+        "required": true,
+        "limits": "one course path through every stop in order; land as a few filled paths (≤ 120 KB inline); trace a real coastline (public-domain satellite, OSM) and rename places rather than drawing blobs"
+      },
+      {
+        "name": "stops",
+        "what": ".rs-stop figures in order: photo, h3 name, times (data-arr / data-dep HH:MM), distance, one or two sentences; data-side l|r is the preferred side of the inset (the script picks the final framing and position so the card covers none of the course, the piers or their names)",
+        "required": true,
+        "limits": "3–8 stops; text ≤ 160 characters; photos 3:2, ≤ 70 KB each"
+      },
+      {
+        "name": "pins",
+        "what": ".rs-pin buttons, one per stop, with data-x/data-y in chart coordinates, data-stop index and a label side class (rs-pin--r/l/t/b)",
+        "required": true,
+        "limits": "names one or two short words; pick label sides so no label crosses the course"
+      },
+      {
+        "name": "places",
+        "what": ".rs-place labels (land or water) with data-x/data-y in chart coordinates",
+        "required": false,
+        "limits": "≤ 8; atlas: land names in caps tracking, water names italic (chart convention); harbour: plain case"
+      },
+      {
+        "name": "rail",
+        "what": "title, log (data-rs=nm and data-rs=clock), timetable list mirroring the stops, optional .rs-index chart (svg with <use href=\"#rs-land\"> + the course, .rs-index-view, .rs-index-boat), one foot line (no kicker above the title)",
+        "required": true,
+        "limits": "title ≤ 2 lines at 1440; the timetable is the stops in the same order"
+      },
+      {
+        "name": "scale",
+        "what": "data-nm-per-unit on .rs (or opts.nmPerUnit): distance per chart unit for the log",
+        "required": false,
+        "limits": "any unit; swap the unit label for km or miles"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-sea",
+        "role": "sea ground",
+        "default": "#f5f7f5 / harbour #a3bcc8"
+      },
+      {
+        "name": "--p-grat",
+        "role": "graticule lines",
+        "default": "#dde5e4"
+      },
+      {
+        "name": "--p-flat",
+        "role": "shallow area fill",
+        "default": "#dcebf0"
+      },
+      {
+        "name": "--p-shoal-1",
+        "role": "inner shoal band at the coast",
+        "default": "#bcd8e3"
+      },
+      {
+        "name": "--p-shoal-2",
+        "role": "outer shoal band",
+        "default": "#e1eef2"
+      },
+      {
+        "name": "--p-land",
+        "role": "land fill",
+        "default": "#f1e4b3 / harbour #f3efe6"
+      },
+      {
+        "name": "--p-coast",
+        "role": "coastline stroke",
+        "default": "#4b4632"
+      },
+      {
+        "name": "--p-snd",
+        "role": "soundings",
+        "default": "#7b94a1"
+      },
+      {
+        "name": "--p-route",
+        "role": "the course, pins, log figures (the one accent)",
+        "default": "#b0136d / harbour #d2301c"
+      },
+      {
+        "name": "--p-plan",
+        "role": "planned course ahead of the boat",
+        "default": "#d58fb6"
+      },
+      {
+        "name": "--p-boat",
+        "role": "boat hull",
+        "default": "#18212b"
+      },
+      {
+        "name": "--p-boat-deck",
+        "role": "boat deck",
+        "default": "#f5f7f5"
+      },
+      {
+        "name": "--p-label-land",
+        "role": "land names",
+        "default": "#3d3824"
+      },
+      {
+        "name": "--p-label-water",
+        "role": "water names",
+        "default": "#2c6382"
+      },
+      {
+        "name": "--p-halo",
+        "role": "label halo over the chart",
+        "default": "#f5f7f5 / harbour transparent"
+      },
+      {
+        "name": "--p-paper",
+        "role": "rail and inset ground",
+        "default": "#fbfbf8"
+      },
+      {
+        "name": "--p-ink",
+        "role": "text",
+        "default": "#18212b"
+      },
+      {
+        "name": "--p-muted",
+        "role": "secondary text",
+        "default": "#5b6670"
+      },
+      {
+        "name": "--p-rule",
+        "role": "rules",
+        "default": "#c9d0d2"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "title, stop names",
+        "default": "Spectral / harbour Archivo"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "body text",
+        "default": "Libre Franklin"
+      },
+      {
+        "name": "--p-font-num",
+        "role": "log figures (tabular)",
+        "default": "Spectral / harbour Archivo"
+      },
+      {
+        "name": "--p-font-label",
+        "role": "chart labels, soundings",
+        "default": "Spectral"
+      },
+      {
+        "name": "--p-title-size",
+        "role": "rail title",
+        "default": "clamp(28px, 2.4vw, 38px)"
+      },
+      {
+        "name": "--p-num-size",
+        "role": "log figures",
+        "default": "clamp(36px, 3.3vw, 50px)"
+      },
+      {
+        "name": "--p-pin-case",
+        "role": "pin label case",
+        "default": "none / harbour none"
+      },
+      {
+        "name": "--p-pin-track",
+        "role": "pin label tracking",
+        "default": ".02em / harbour 0"
+      },
+      {
+        "name": "--p-radius",
+        "role": "inset and frame radius",
+        "default": "0 / harbour 2px"
+      },
+      {
+        "name": "--p-rail",
+        "role": "rail width",
+        "default": "clamp(270px, 23vw, 340px)"
+      },
+      {
+        "name": "--p-inset",
+        "role": "inset width",
+        "default": "clamp(270px, 23vw, 360px)"
+      },
+      {
+        "name": "--p-pad",
+        "role": "rail padding",
+        "default": "clamp(26px, 2.6vw, 40px)"
+      },
+      {
+        "name": "--p-ease",
+        "role": "reveal and pin easing",
+        "default": "cubic-bezier(.16, 1, .3, 1)"
+      },
+      {
+        "name": "--p-reveal",
+        "role": "inset reveal time",
+        "default": "760ms / harbour 520ms"
+      },
+      {
+        "name": "--p-close",
+        "role": "fold-back time of a pier inset (short and accelerating, fades with it; visibility drops when shut)",
+        "default": "300ms / harbour 240ms"
+      },
+      {
+        "name": "--p-photo",
+        "role": "one shared photo grade (CSS filter) so the pier photographs sit in the preset's light",
+        "default": "saturate(.86) sepia(.08) contrast(1.03) / harbour saturate(.9) contrast(1.06) brightness(1.02) hue-rotate(-4deg)"
+      },
+      {
+        "name": "--p-zoom",
+        "role": "stop zoom multiplier (read by JS)",
+        "default": "1 / harbour 1.12"
+      },
+      {
+        "name": "--p-breathe",
+        "role": "how far the camera pulls back over a crossing, 0–1 (read by JS)",
+        "default": "1 / harbour .86"
+      }
+    ],
+    "perBrand": [
+      "the chart itself: a real coastline or street plan for the brand's route, its own place names, soundings or none",
+      "the course colour (one accent) and the land/sea pair, from the subject's own world (chart magenta, a transit line colour, a trail blaze)",
+      "the type pair and figure face for the log",
+      "inset shape, unfold and fold-back (--p-radius, --p-reveal, --p-close), the photo grade (--p-photo) and camera character (--p-zoom, --p-breathe)",
+      "all copy, stops, photographs, the log's unit and the clock (drop the clock if times are meaningless)"
+    ],
+    "motion": {
+      "allowed": [
+        "opening on first visibility (3.4 s): overview, planned course draws in, pins pop in with a 140 ms stagger, camera eases to the first stop",
+        "scroll-scrubbed: course draws, boat travels and turns along the tangent, camera dwells at each stop (0.24 of each stretch either side) and pulls back over each crossing",
+        "stop inset unfolds from its pin on a leader line (clip-path from the edge the leader joins, 760 ms; harbour 520 ms) with a slight image settle; it folds back in 300 ms (harbour 240 ms), accelerating and fading, then is hidden",
+        "phone: the same scroll track; the chart is the whole pinned screen and the photograph rises as a sheet at its foot, joined to the pin by the leader",
+        "log figures and timetable rule fill with distance and time",
+        "pin click scrolls to that stop"
+      ],
+      "reduced": "no camera, no opening, no scrub: the whole chart at overview with the full course drawn and every pin marked, the stops as a readable grid (desktop) or list under the chart (phone); the log shows totals",
+      "owns": [
+        "the page's vertical scroll inside the track (reads window scroll; sticky stage)",
+        "click on pins (scrolls to the stop)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 356,
+      "longTaskMs": 110,
+      "droppedPct": 7,
+      "webgl": false,
+      "notes": "Measured on a shared 4-CPU sandbox at load ≈1.5–3 per CPU, so numbers run pessimistic. Opening passes the verify gate (CPU 4×, DPR 2) for both presets. Scripted scroll through the track at CPU 4×, DPR 1: atlas 6.4% dropped frames, longest task 109 ms; harbour 3.9%, no long task. Photos 356 KB (six WebP, 760×507); demo.html ≈183 KB with the inline chart (the rail's index chart reuses the land path with <use>). Paint strategy: shoal bands are filled outlines (no wide strokes), the course has its own svg, the chart and course become composited layers only while the camera moves (re-rastered crisp at rest), the index chart is its own layer and only its frame and dot move."
+    },
+    "globals": {
+      "css": [
+        "nothing outside .rs except the demo's html[data-theme] color-scheme",
+        "the stage and the inset layer are position: sticky; do not put .rs inside an overflow: hidden or transformed ancestor"
+      ],
+      "scroll": "native",
+      "js": [
+        "window.initRouteScroll(opts) → { destroy() }",
+        "opts: { root, nmPerUnit, dwell = 0.24, introMs = 3400, static }",
+        "window scroll and resize, document visibilitychange (one AbortController)",
+        "ResizeObserver and IntersectionObserver on the root",
+        "matchMedia for reduced motion and min-width: 900px",
+        "one requestAnimationFrame loop, only while the chart is on screen and the tab is visible"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 595,
+      "signature": true,
+      "z": [
+        0,
+        5
+      ],
+      "productUi": false
+    }
+  },
+  "judge": {
+    "score": 4,
+    "raw": 4,
+    "note": "nice quiet idea and it actually works, the boat, clock and timetable all run with the scroll. but scroll a bit faster and old photos hang around half faded in the middle of the map, and the islands look generated and busy. on the way, needs the exit fixed and a calmer chart.",
+    "presets": {
+      "atlas": 4,
+      "harbour": 4
+    },
+    "flaws": [
+      "the photo leaves with a plain fade that lags the scroll: on a quick scroll or a timetable jump the last stop's picture hangs ghosted in mid-chart, away from its pin (desktop: Lillvind's photo half-faded while the boat is at 7.3 nm, Ytterboda's grey ghost mid-map on the jump back to Lillvind; phone: Ytterboda's sheet ghosted over Västerlöt). Slow scrolling is clean, normal flicks are not",
+      "the chart reads procedural: evenly sized blob islets with the same halo scattered like noise over the whole sea, so at 1440 the map is busy and the thin course and boat get lost in it; it looks generated more than surveyed",
+      "the camera lean-in at stops and pull-back over crossings is so slight it reads as a pan, so the 'camera' part of the move barely registers"
+    ],
+    "surprise": "the scroll is the ship's log: distance and ship's clock tick with the boat on a real nautical chart (soundings, buff land, magenta course) rather than a tile map, and the timetable rows light as it docks. A design-literate viewer has seen scroll story maps before, so this is a modest surprise, not a 'woah'.",
+    "generic": "clear",
+    "date": "2026-12-05"
+  },
+  "admit": {
+    "status": "candidate",
+    "reason": "judge 4: candidate (kept needs 5)",
+    "nearest": {
+      "name": "spec-sheet",
+      "structure": 0.809,
+      "motion": 0.545,
+      "look": 0
+    },
+    "thresholds": {
+      "kept": 5,
+      "candidate": 4
+    }
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "judge",
+    "status": "candidate"
+  }
+}

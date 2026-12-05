@@ -86,6 +86,9 @@ function hostFor(target, { width, height }) {
     let html = readFileSync(path, 'utf8');
     const base = `<base href="${pathToFileURL(dirname(path)).href}/">`;
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + base) : base + html;
+    // srcdoc drops the URL query: carry ?preset= / ?theme= over as <html data-*> (demos honour an existing data-preset).
+    const q = new URL(url).searchParams; const attrs = ['preset', 'theme'].filter((k) => q.get(k) && /^[\w-]+$/.test(q.get(k))).map((k) => ` data-${k}="${q.get(k)}"`).join('');
+    if (attrs) html = /<html[^>]*>/i.test(html) ? html.replace(/<html([^>]*)>/i, (m, a) => `<html${a.replace(/\sdata-(preset|theme)="[^"]*"/g, '')}${attrs}>`) : html;
     frame = `<iframe id="f" srcdoc="${html.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>`;
   } else frame = `<iframe id="f" src="${url.replace(/"/g, '&quot;')}"></iframe>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}iframe{border:0;display:block;width:0;height:0}</style></head><body>${frame}</body></html>`;

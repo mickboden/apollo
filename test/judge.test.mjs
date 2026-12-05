@@ -153,7 +153,7 @@ test('rater CLI: agree measures a judge run against a plain export; score on a p
 test('judge agent and look tool: blind, 1–7, three sizes, opening frames', () => {
   const md = readFileSync(join(here, '../agents/judge.md'), 'utf8');
   assert.match(md, /^---\nname: judge\n/);
-  for (const s of ['Stay blind', 'at most one 5 per round', 'judge.json', 'judge-look.mjs', '--do', 'ISSUE_GROUPS', 'rater-issues.json']) assert.ok(md.includes(s), s);
+  for (const s of ['Stay blind', 'not a quota', 'judge.json', 'judge-look.mjs', '--do', 'ISSUE_GROUPS', 'rater-issues.json']) assert.ok(md.includes(s), s);
   assert.deepEqual(Object.values(SIZES).map((s) => s.width), [1440, 1024, 390]);
   assert.ok(OPENING_MS.includes(0) && OPENING_MS.at(-1) >= 3000);
 });

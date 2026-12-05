@@ -1,0 +1,108 @@
+{
+  "set": "pattern-demos-2026-12-04",
+  "scale": 7,
+  "kind": "isolated pattern demos: one move each on sample content, rated by the rater on their own (no A/B, no winner)",
+  "source": "the rater's gallery verdicts; a note left empty means the rater gave the score without a comment",
+  "use": "the high end of the scale for one move carried out with care on real material; whole pages are scored by their weakest stretch (agents/judge.md, hard rules 3 and 6)",
+  "mean": 4.5,
+  "patterns": [
+    {
+      "id": "atlas-pacing",
+      "title": "Grid-paced scroll scenes",
+      "what": "One statement per screen on full-bleed pictures under a paired hairline grid, where scroll (never a timer) hands each scene to the next through the grid itself.",
+      "score": 5,
+      "note": "it actually is strong already. were getting there. fine tuning needed."
+    },
+    {
+      "id": "construction-reveal",
+      "title": "Construction reveal",
+      "what": "A pinned scroll story in which one object is built in front of the reader, from a line drawing to lit material, with a few small readouts in the corner.",
+      "score": 5,
+      "note": "already looks really good. fine tuning but great approach."
+    },
+    {
+      "id": "cutout-headline",
+      "title": "Cutout headline",
+      "what": "A huge two-line headline woven through a cut-out photograph: one line behind the subject, one in front of it, with a pointer-driven light that casts the subject's soft shadow onto the wall and the type, then a pinned scroll story: one continuous push-in with annotations, and the material rising over the subject into the closing.",
+      "score": 4,
+      "note": "its getting there. still a little laggy and can improve o quality a tiny bit but definitely on the way"
+    },
+    {
+      "id": "hero-3d-objects",
+      "title": "Hero 3D objects",
+      "what": "A studio opening: a few real 3D objects fly in, settle over a huge two-line name and keep floating, pushed by the pointer, casting a soft shadow on the page; the same objects return to stand on a lit shelf in a closing band.",
+      "score": 5,
+      "note": "getting there. the 3d objects need a little fine tuning but the overall look is great."
+    },
+    {
+      "id": "micro-motion",
+      "title": "Designed micro-motion for a shop",
+      "what": "A small, real piece of shop UI where every interaction is designed: press, hover, list focus, menus, numbers and add-to-bag all move with one consistent physics.",
+      "score": 4,
+      "note": "sometimes laggy, quality impovement"
+    },
+    {
+      "id": "object-morph",
+      "title": "Folding Object",
+      "what": "One physical object, a concertina book of panels, holds the whole section and changes shape as you scroll: closed, unfolded into a standing zig-zag, read page by page, folded shut onto its back cover.",
+      "score": 5,
+      "note": "the unfolding could take a little longer. rest looks great."
+    },
+    {
+      "id": "opening-2s",
+      "title": "Step-back opening",
+      "what": "A 2.6-second page opening: the screen opens filled edge to edge with an extreme close-up of the hero picture (a face that is only dots). The camera steps back, footstep by footstep, still full-screen; on the last step the whole picture arrives full-screen and then settles into its frame on the page while the page appears around it. The title, the distance readout and Skip stay on top of the picture in white and turn to ink as the frame leaves them.",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "id": "painted-canvas-ui",
+      "title": "Painted canvas UI",
+      "what": "A real painting is the whole ground and the product metaphor of a screen; a chrome-free UI sits on its open sky, and the painting's weather follows the product's state.",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "id": "panel-stack",
+      "title": "Panel stack",
+      "what": "Full-viewport panels that slide up over the previous one on a shared hairline grid; the covered panel recedes, photos move inside their frames.",
+      "score": 4,
+      "note": ""
+    },
+    {
+      "id": "pen-line-photo",
+      "title": "Pen line on a photograph",
+      "what": "One red grease-pencil line traces each person in an archival group photograph as you scroll, numbers land on them and their names ink into a register beside the print.",
+      "score": 4,
+      "note": "could be one connected line looking a little more realistic"
+    },
+    {
+      "id": "pinned-scrub",
+      "title": "Pinned Scrub",
+      "what": "One stage pinned for four beats and scrubbed by scroll: the subject stays whole in frame while lines, photo and camera carry the story, captions step on a hairline rail, and the last pinned frame is the closing composition.",
+      "score": 4,
+      "note": ""
+    },
+    {
+      "id": "product-shelf",
+      "title": "Object Shelf",
+      "what": "A run of real cut-out objects on one oak shelf, each under its own picture lamp, true to scale: drag the shelf, objects rock on their bases, hover lifts one into its light, and picking it carries it forward off the shelf while the house lights go down, with a loupe for a closer look.",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "id": "section-transitions",
+      "title": "Section transitions",
+      "what": "Three page and section transitions that aren't crossfades, in one small multi-view site: a shared-element morph from index to detail, a colour flood from the clicked element, and a scroll handover that uses the arch from the photo as the wipe.",
+      "score": 3,
+      "note": ""
+    },
+    {
+      "id": "text-match-cut",
+      "title": "Text match cut",
+      "what": "A giant word turns into another letter by letter; scroll then flies the camera through the counter of one letter into a photograph, flies through the letters of the caption title into a second scene, and lands back inside the counters of a closing word.",
+      "score": 5,
+      "note": ""
+    }
+  ]
+}

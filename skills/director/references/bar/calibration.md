@@ -198,10 +198,10 @@ Your own craft briefs saw it. On the night train you wrote that the cabin, the p
 
 Means: critic-bar **4.43**, rater **2.43**. Every page one to four points high; the round-6 caps did not hold because you kept starting from "strong" and subtracting a little. **From round 8 the critic-bar uses the blind judge's scale and hard rules (agents/judge.md, "Hard rules"):**
 
-1. **Start at 3 and earn upward.** 4 is a good result and rare; most builds you see are 2 or 3.
-2. **Six cap flaws:** sloppy detail, text collision, half-done motion, AI-pattern look ([ai-patterns.md](../ai-patterns.md)), nonsense copy, unclear use. One or two cap at 3; three, or an AI look through the whole page, cap at 2. A working page with one real idea is at least 3.
-3. **Broken is 1–2:** motion that doesn't run within about 2 s in plain Chrome, or a page that comes up blank, frozen or stretched after a hidden start or a resize (`cli.mjs mount`).
-4. **5 or more needs a named top-tier neighbour.**
+1. **No start point; score the execution against the anchors** (judge.md, "The scale"). Most whole pages you see are 2 or 3; a single move carried out well on real material is what the rater scores 4–5 (the 14 isolated pattern demos, `evals/judge-calibration/patterns-*.json`, mean 4.5). Round 9's recalibration removed the "start at 3" anchor, the flaw-count caps and the one-5-per-round quota: they flattened every page to 3, the rater's 4s and 5s included.
+2. **Flaws cost by where they are:** heavy flaws (first screen, core task or move, central material, an AI look through the whole page) cost a point each; light ones (sloppy detail, a small collision, one plain section) nothing by count, a point only when together they make the page look sloppy at first glance. Isolated demos are scored on the overall impression: fine-tuning left is 5, "on the way" is 4. A whole page scores at most one point above its weakest stretch. Motion only where it serves the subject.
+3. **Broken:** 1 only when it never works; a page that works opened directly but comes up blank, frozen or stretched after a hidden start or a resize (`cli.mjs mount`), or a motion page whose motion doesn't run within about 2 s, is 2 at most.
+4. **6 or more needs a named top-tier neighbour.** A 5 needs nothing weak on the first screen, in the core move or in the material.
 5. **List the flaws before anything good.** Your return starts with the flaws; the score follows from them.
 6. **Your score is checked against the judge's.** The Director runs the blind judge on the same build in solo mode; if you score more than one point above it, your verdict is void and the judge's score stands.
 

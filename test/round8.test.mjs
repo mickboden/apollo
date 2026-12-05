@@ -42,12 +42,22 @@ test('mount in Chrome: the measure-once canvas fails after a hidden start, the R
   assert.deepEqual(good.findings, [], JSON.stringify(good, null, 1));
 });
 
-test('judge and critic-bar share the strict scale: start at 3, caps, broken motion, both weak at 2 or less, a neighbour for 5', () => {
+test('judge and critic-bar share the anchored scale: no start point, flaw costs by place, weakest stretch, broken 1 vs 2, both weak at 2 or less, a neighbour for 6', () => {
   const j = doc('agents/judge.md');
-  for (const re of [/Start every side at 3/, /One or two of them cap the side at 3\. Three or more cap it at 2/, /\*\*Floor:\*\*/, /both sides score 2 or less/, /5 or more needs a named neighbour/, /cli\.mjs mount/, /ai-patterns\.md/, /Round 7/]) assert.match(j, re);
+  for (const re of [/There is no starting score/, /\*\*Heavy\*\*/, /\*\*Light\*\*/, /at most one point above its weakest stretch/, /1 only when it never works/, /2 at most when it works opened directly but breaks after a hidden start/, /Motion only where it serves the subject/, /Isolated demos/, /both sides score 2 or less/, /6 or more needs a named neighbour/, /cli\.mjs mount/, /ai-patterns\.md/, /Round 7/, /patterns-\*\.json/]) assert.match(j, re);
+  for (const re of [/Start every side at 3/, /One or two of them cap the side at 3/, /at most one 5 per round/, /When you hesitate between 3 and 4, take 3/]) assert.doesNotMatch(j, re);
   const c = doc('agents/critic-bar.md');
-  for (const re of [/two points too kind/, /Start at 3 and earn upward/, /one or two cap the score at 3; three/, /List the flaws first/, /flaws:/, /cli\.mjs mount/]) assert.match(c, re);
+  for (const re of [/two points too kind/, /There is no starting score/, /weakest stretch/, /List the flaws first/, /flaws:/, /cli\.mjs mount/, /micromotion everywhere/]) assert.match(c, re);
+  assert.doesNotMatch(c, /Start at 3 and earn upward/);
   assert.match(doc('skills/director/references/bar/calibration.md'), /Round 7: verdicts/);
+});
+
+test('pattern calibration: the rater\'s 14 pattern-demo scores, scale 7, mean 4.5', () => {
+  const p = JSON.parse(doc('evals/judge-calibration/patterns-2026-12-04.json'));
+  assert.equal(p.scale, 7); assert.equal(p.patterns.length, 14);
+  const mean = p.patterns.reduce((a, x) => a + x.score, 0) / 14;
+  assert.equal(Math.round(mean * 10) / 10, 4.5); assert.equal(p.mean, 4.5);
+  for (const x of p.patterns) { assert.ok(x.id && x.what && Number.isInteger(x.score), x.id); }
 });
 
 test('the AI-patterns checklist exists and the Refine rule removes patterns instead of tidying them', () => {

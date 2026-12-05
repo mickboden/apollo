@@ -1,0 +1,214 @@
+{
+  "round": 9,
+  "scale": 7,
+  "source": "the rater's confirmations and corrections of the blind judge's pre-filled values; null = the rater left the judge's value unconfirmed",
+  "cases": [
+    {
+      "id": "r9-01-glass-furnace",
+      "winner": "tie",
+      "bothWeak": true,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details",
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a catches you, the furnace door slides open on a real hot photo and booking and gift are easy. but the glowing blob is a flat drawn shape, the mint part below looks plain and on the phone the total bar covers the dates. b has a nicer fire and glass render, but the first screen is a still ring, typical ai italic serif, text runs under the header everywhere.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Sloppy details",
+            "Typical AI look / generic"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "both-weak",
+        "note",
+        "score-a"
+      ]
+    },
+    {
+      "id": "r9-02-watch-3d",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "a looks way more high quality. why would you have the micromotion everywhere and not just on the watch?",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a shows the take apart best, twelve clean layers and reserving with the watch changing dial and strap is easy. but the first screen just sits there, black with mono labels is a typical ai look and on the phone text runs under the header. b has the nicer loupe idea and feels quieter, but text runs into the parts, labels get cut off on laptop and the strap looks odd.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "note",
+        "score-b"
+      ]
+    },
+    {
+      "id": "r9-03-flour-mill",
+      "winner": "B",
+      "bothWeak": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Broken / bugs"
+        ]
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b feels real, the photos carry it from field to bread and ordering is easy. but its mostly reveals and panels sliding over each other, the red line looks random and the shop is a plain list. a breaks after a hidden start, every scene piles up and freezes. opened directly its clipart drawings with crossfades.",
+      "judge": {
+        "winner": "B",
+        "bothWeak": false,
+        "note": "b feels real, the photos carry it from field to bread and ordering is easy. but its mostly reveals and panels sliding over each other, the red line looks random and the shop is a plain list. a breaks after a hidden start, every scene piles up and freezes. opened directly its clipart drawings with crossfades.",
+        "A": {
+          "score": 1,
+          "ship": false,
+          "issues": [
+            "Broken / bugs"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "score-a"
+      ]
+    },
+    {
+      "id": "r9-04-record-reissue",
+      "winner": "tie",
+      "bothWeak": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Animation half-working"
+        ]
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Boring, doesn't catch you"
+        ]
+      },
+      "note": "",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a is loud and actually swings, the cover spelling itself and the big 1964, 400 dots and 2023 feel like a sleeve come alive. but the zoom into the cover leaves a blank blue screen, big letters run over the text and stuff slides under the header. b is cleaner but boring, small cover, random photos, opening lags.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Animation half-working"
+          ]
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Boring, doesn't catch you"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-a"
+      ]
+    },
+    {
+      "id": "r9-05-migration-exhibit",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "a is airy and the cutout godwit and real photos carry it, booking is easy.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a is airy and the cutout godwit and real photos carry it, booking is easy. but the flight barely happens, a few tiny birds and lots of empty screens, first screen just sits there. b flies the route literally but the drawn landscape looks generic, the arctic is orange desert, glass cards and mono labels, typical ai look.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        }
+      },
+      "edited": [
+        "note",
+        "score-a"
+      ]
+    }
+  ]
+}

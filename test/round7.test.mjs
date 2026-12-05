@@ -225,10 +225,10 @@ test('cli signature: a thumbnail signature fails, a hero one passes, nothing mar
 });
 
 // --- critic-bar recalibration ----------------------------------------------------------------
-test('critic-bar: round-6 caps, the top-tier neighbour above 4, and a gap kind from the progress list', async () => {
+test('critic-bar: flaw costs, the top-tier neighbour at 6, and a gap kind from the progress list', async () => {
   const { GAP_KINDS } = await import('../scripts/lib/progress.mjs');
   const b = doc('agents/critic-bar.md'); const cal = doc('skills/director/references/bar/calibration.md');
-  for (const s of ['0b. **Apply the caps**', 'top-tier neighbour', 'caps applied:', 'weak-product-photo', 'repeat-gap', 'timid-signature', 'default-palette', 'story-motion-missing']) assert.ok(b.includes(s), `critic-bar: ${s}`);
+  for (const s of ['0b. **Apply the flaw costs**', 'top-tier neighbour', 'flaw costs:', 'weak-product-photo', 'repeat-gap', 'timid-signature', 'default-palette', 'story-motion-missing']) assert.ok(b.includes(s), `critic-bar: ${s}`);
   const kinds = b.match(/gap kind: <([^>]+)>/)[1].split('|').map((k) => k.trim());
   assert.deepEqual(kinds, GAP_KINDS, 'the Return format lists exactly the progress gap kinds');
   assert.match(cal, /## Round 6: verdicts[\s\S]*critic-bar 4\.86, rater 3\.29/);

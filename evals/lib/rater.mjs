@@ -127,9 +127,15 @@ export function raterHtml(data, template = readFileSync(TEMPLATE, 'utf8')) {
 
 // "6 (ships) · weak on: Sloppy details; Looks cheap" → { score: 6, ship: true, issues: [...] }.
 // Issues are separated by "; " (labels may hold commas); an export from before round 6 used ", ".
+// "; " separates chips. Old exports used ", ": split on commas only when there is no ";" and the whole text
+// is not one known chip (a single "Boring, doesn't catch you" used to become two made-up issues).
 export function splitIssues(s) {
-  const t = String(s || '');
-  return t.split(t.includes(';') ? ';' : ',').map((x) => x.trim()).filter(Boolean);
+  const t = String(s || '').trim();
+  if (!t) return [];
+  if (t.includes(';') || ISSUES.includes(t)) return t.split(';').map((x) => x.trim()).filter(Boolean);
+  const parts = t.split(',').map((x) => x.trim()).filter(Boolean); const out = [];
+  for (let i = 0; i < parts.length; i++) { const two = i + 1 < parts.length ? `${parts[i]}, ${parts[i + 1]}` : null; if (two && ISSUES.includes(two)) { out.push(two); i++; } else out.push(parts[i]); }
+  return out;
 }
 export function parseSide(s) {
   const t = String(s || '').trim();

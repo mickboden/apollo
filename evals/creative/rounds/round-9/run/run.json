@@ -1,0 +1,25 @@
+{
+  "track": "creative",
+  "round": "round9",
+  "label": "round9-abilities",
+  "casesDir": "evals/creative/rounds/round-9",
+  "cases": [
+    "r9-01-glass-furnace",
+    "r9-02-watch-3d",
+    "r9-03-flour-mill",
+    "r9-04-record-reissue",
+    "r9-05-migration-exhibit"
+  ],
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "dc743b8",
+    "branch": "langdock/apollo-abilities",
+    "dirty": false
+  },
+  "arms": {
+    "new": "apollo (langdock/apollo-abilities @ dc743b8: real materials, best-of-3 + polish loop, pruned gates)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "startedAt": "2026-12-04T17:38:40Z",
+  "note": "Pages frozen at dc743b8, before the fixes1 pipeline fixes (false alarms, timing, photo search, fast WebGL judging)."
+}

@@ -105,7 +105,7 @@ The person asking for "thorough", "full review" or similar gets the full panel i
 
 ## Self-judge (round 8)
 
-critic-bar scored round 7's Apollo pages 4.43 on average; the rater gave 2.43. From round 8 the build's last check before hand-over is the **blind judge in solo mode** (agents/judge.md, "Solo mode"): a fresh judge that never saw the build being made scores it on the rater's scale with the hard rules (start at 3; one or two cap flaws cap at 3, three or a whole-page AI look at 2, a working page with a real idea is at least 3; broken motion 1–2) and lists its flaws first.
+critic-bar scored round 7's Apollo pages 4.43 on average; the rater gave 2.43. From round 8 the build's last check before hand-over is the **blind judge in solo mode** (agents/judge.md, "Solo mode"): a fresh judge that never saw the build being made scores it on the rater's scale with the hard rules (no start point: the anchor the execution matches; heavy flaws on the first screen, the core move or the material cost a point each, light ones only when they pile up; a whole page at most one point above its weakest stretch; never works 1, breaks after a hidden start or a resize 2 at most; motion only where it serves the subject) and lists its flaws first.
 
 - Record it: `cli.mjs progress add --phase gates --gate "self-judge=score <n>; flaws: <top three>"`. `progress verify` requires it in New and Refine and fails `self-judge-low` at 3 or less.
 - **The polish loop** (lanes/new.md, 7b): record every judged version with `cli.mjs polish record --file <page> --score <n> --flaws "a|b|c"`; each loop fixes the judge's top three flaws (execution, below the fold too) until the judge gives 5 or the budget is spent; a score that fell is restored, never handed over (`polish verify`).

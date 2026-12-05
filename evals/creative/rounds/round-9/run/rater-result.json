@@ -1,0 +1,193 @@
+{
+  "run": "run@2026-12-04T17:38:40Z",
+  "date": "2026-12-05T16:44:15.714Z",
+  "track": "creative",
+  "source": "rater",
+  "label": "round9",
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "dc743b8",
+    "branch": "langdock/apollo-abilities",
+    "dirty": false
+  },
+  "armLabels": {
+    "new": "apollo (langdock/apollo-abilities @ dc743b8: real materials, best-of-3 + polish loop, pruned gates)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "focus": "new",
+  "arms": [
+    "new",
+    "old"
+  ],
+  "cases": [
+    {
+      "case": "r9-01-glass-furnace",
+      "A": "new",
+      "B": "old",
+      "pick": "tie",
+      "winner": "tie",
+      "bothWeak": true,
+      "ship": false,
+      "scores": {
+        "new": 2,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": [
+          "Sloppy details",
+          "Typical AI look / generic"
+        ]
+      }
+    },
+    {
+      "case": "r9-02-watch-3d",
+      "A": "old",
+      "B": "new",
+      "pick": "A",
+      "winner": "old",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a looks way more high quality. why would you have the micromotion everywhere and not just on the watch?",
+      "scores": {
+        "old": 3,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [
+          "Typical AI look / generic"
+        ],
+        "new": [
+          "Sloppy details"
+        ]
+      }
+    },
+    {
+      "case": "r9-03-flour-mill",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b feels real, the photos carry it from field to bread and ordering is easy. but its mostly reveals and panels sliding over each other, the red line looks random and the shop is a plain list. a breaks after a hidden start, every scene piles up and freezes. opened directly its clipart drawings with crossfades.",
+      "scores": {
+        "old": 2,
+        "new": 3
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [
+          "Broken / bugs"
+        ],
+        "new": []
+      }
+    },
+    {
+      "case": "r9-04-record-reissue",
+      "A": "old",
+      "B": "new",
+      "pick": "tie",
+      "winner": "tie",
+      "bothWeak": false,
+      "ship": false,
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [
+          "Animation half-working"
+        ],
+        "new": [
+          "Boring, doesn't catch you"
+        ]
+      }
+    },
+    {
+      "case": "r9-05-migration-exhibit",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a is airy and the cutout godwit and real photos carry it, booking is easy.",
+      "scores": {
+        "new": 4,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": [
+          "Typical AI look / generic"
+        ]
+      }
+    }
+  ],
+  "unscored": [],
+  "totals": {
+    "scored": 5,
+    "wins": {
+      "new": 2,
+      "old": 1
+    },
+    "ties": 2,
+    "bothWeak": 1,
+    "ship": {
+      "yes": 0,
+      "no": 5,
+      "unanswered": 0
+    },
+    "shipWhenWon": {
+      "new": 0,
+      "old": 0
+    },
+    "focusShippable": 0,
+    "meanScore": {
+      "new": 2.6,
+      "old": 2.2
+    },
+    "meanNorm": {
+      "new": 0.27,
+      "old": 0.2
+    },
+    "wouldShip": {
+      "new": 0,
+      "old": 0
+    },
+    "issues": {
+      "new": {
+        "Sloppy details": 1,
+        "Boring, doesn't catch you": 1
+      },
+      "old": {
+        "Sloppy details": 1,
+        "Typical AI look / generic": 3,
+        "Broken / bugs": 1,
+        "Animation half-working": 1
+      }
+    }
+  },
+  "scale": 7,
+  "conflicts": []
+}

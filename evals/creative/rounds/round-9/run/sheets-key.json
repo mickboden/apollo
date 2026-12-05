@@ -1,0 +1,29 @@
+{
+ "seed": 2003231627,
+ "arms": [
+  "new",
+  "old"
+ ],
+ "sides": {
+  "r9-01-glass-furnace": {
+   "A": "new",
+   "B": "old"
+  },
+  "r9-02-watch-3d": {
+   "A": "old",
+   "B": "new"
+  },
+  "r9-03-flour-mill": {
+   "A": "old",
+   "B": "new"
+  },
+  "r9-04-record-reissue": {
+   "A": "old",
+   "B": "new"
+  },
+  "r9-05-migration-exhibit": {
+   "A": "new",
+   "B": "old"
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "r9-01-glass-furnace": {
+  "new": {
+   "minutesActive": 78
+  },
+  "old": {
+   "minutesActive": 27
+  }
+ },
+ "r9-02-watch-3d": {
+  "new": {
+   "minutesActive": 66
+  },
+  "old": {
+   "minutesActive": 41
+  }
+ },
+ "r9-03-flour-mill": {
+  "new": {
+   "minutesActive": 79
+  },
+  "old": {
+   "minutesActive": 14
+  }
+ },
+ "r9-04-record-reissue": {
+  "new": {
+   "minutesActive": 58
+  },
+  "old": {
+   "minutesActive": 20
+  }
+ },
+ "r9-05-migration-exhibit": {
+  "new": {
+   "minutesActive": 62
+  },
+  "old": {
+   "minutesActive": 25
+  }
+ }
+}

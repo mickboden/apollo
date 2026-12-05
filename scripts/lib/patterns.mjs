@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageKind } from './timebudget.mjs';
 
 export const PATTERNS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'skills', 'screens', 'patterns');
 export const README_SECTIONS = ['Adapt it', 'Phone, reduced motion, hidden mount', 'PALETTE-SOURCE', 'Credits'];
@@ -103,7 +104,7 @@ export function validatePattern(p) {
     need(['kept', 'candidate', 'offered', 'admitted'].includes(r.status), 'rating.status is "kept", "candidate", "offered" or "admitted"');
     if (r.by === 'judge') {
       need(r.status !== 'kept' || r.score >= 5, 'a judge-rated pattern is "kept" only at 5 or more');
-      need(r.status !== 'candidate' || r.score === 4, 'a judge-rated "candidate" is a 4');
+      need(r.status !== 'candidate' || r.score >= 4, 'a judge-rated "candidate" is a 4 or more (more when spot checks tightened the admit thresholds, admit.json)');
       need(!/^(offered|admitted)$/.test(r.status) || r.score >= 5, 'an "offered" or "admitted" pattern scored 5 or more alone (judge, pattern anchors)');
     }
   }
@@ -175,11 +176,15 @@ export function adaptable(m = {}) {
   const n = Number(m.rating && m.rating.score) || 0;
   return (admitted(m) && n >= 5) || (statusOf(m) === 'kept' && n >= 4);
 }
-// A pattern's role on a page: contract.layout.role when the pattern names it ("move", "section", "first-screen"),
-// otherwise from its footprint: a signature motion is a move, a quiet pattern is a section.
+// A pattern's role on a page: contract.layout.role when the pattern names it ("move", "section", "first-screen",
+// "skeleton"), else its factory family (skeletons: a whole page; sections: a section), else its footprint: a
+// signature motion is a move, a quiet pattern is a section.
 export function roleOf(p) {
   const l = (p.meta && p.meta.contract && p.meta.contract.layout) || {};
   if (typeof l.role === 'string' && l.role) return l.role;
+  const fam = p.meta && p.meta.family;
+  if (fam === 'skeletons') return 'skeleton';
+  if (fam === 'sections') return 'section';
   return l.signature === false ? 'section' : 'move';
 }
 // Library-first: the patterns a page's core move (role move or first-screen) or a weak stretch (role section) can
@@ -189,7 +194,8 @@ export function pickSource(brief, { role = 'move', type, dir } = {}) {
   const { words, text } = briefWords(brief);
   const lib = loadPatterns(dir);
   const productUi = PRODUCT_UI_TYPES.has(String(type || '').toLowerCase());
-  const want = role === 'section' ? (r) => r === 'section' : (r) => r === 'move' || r === 'first-screen';
+  const want = role === 'section' ? (r) => r === 'section' : role === 'skeleton' ? (r) => r === 'skeleton' : (r) => r === 'move' || r === 'first-screen';
+  const kind = role === 'skeleton' ? pageKind(type) : null;
   const skipped = [];
   const out = [];
   for (const p of lib) {
@@ -197,12 +203,23 @@ export function pickSource(brief, { role = 'move', type, dir } = {}) {
     if (!want(f.role)) continue;
     if (!adaptable(p.meta)) { if (f.score) skipped.push({ name: p.name, why: `${statusLabel(p.meta) || 'unrated'}: a source is rated 5 or kept at 4` }); continue; }
     if (productUi && !layoutOf(p).productUi) { if (f.score) skipped.push({ name: p.name, why: `${type} is product UI: quiet patterns only` }); continue; }
+    if (kind && skeletonKind(p) && skeletonKind(p) !== kind) { skipped.push({ name: p.name, why: `a ${skeletonKind(p)} skeleton, not ${kind}` }); continue; }
     const { p: _p, ...rest } = f;
     out.push(rest);
   }
   out.sort((a, b) => b.score - a.score || b.rating - a.rating || rank(a.status) - rank(b.status) || a.name.localeCompare(b.name));
   Object.defineProperty(out, 'skipped', { value: skipped, enumerable: false });
   return out;
+}
+
+// Which of the two skeleton kinds (landing, editorial) a skeleton serves: from its types, then its slots and tags.
+export function skeletonKind(p) {
+  const m = p.meta || {};
+  for (const t of m.types || []) { const k = pageKind(t); if (k) return k; }
+  const words = norm([...(m.slots || []), ...(m.tags || []), m.name || ''].join(' '));
+  if (/editorial|portfolio|longread|long-read|story|magazine|journal/.test(words)) return 'editorial';
+  if (/landing|product|launch|brand|shop/.test(words)) return 'landing';
+  return null;
 }
 
 // Patterns that fit a brief: words of the brief against each pattern's tags, covers, types and title.
@@ -223,6 +240,7 @@ export function pickPatterns(brief, { type, limit = COMPOSE.maxPatterns, dir, al
     if (r.score < floor) { skipped.push({ name: r.name, why: `weak fit (${r.why.join(', ')})` }); continue; }
     const m = r.p.meta;
     if (!admitted(m) && /^(offered|admitted)$/.test(statusOf(m)) && !all) { skipped.push({ name: r.name, why: `offered at ${m.rating.score}: a judge admits a pattern only at 5+` }); continue; }
+    if (roleOf(r.p) === 'skeleton') { skipped.push({ name: r.name, why: 'a whole-page skeleton: a landing or editorial page starts from it (patterns pick --skeleton)' }); continue; }
     if (m.noAutoPick && !all) { skipped.push({ name: r.name, why: `never auto-picked: ${typeof m.noAutoPick === 'string' ? m.noAutoPick : 'noAutoPick'}` }); continue; }
     if (productUi && !layoutOf(r.p).productUi) { skipped.push({ name: r.name, why: `${type} is product UI: only quiet patterns (${quietNames(lib)}) or none` }); continue; }
     const over = budgetProblems([...chosen.map((c) => c.p), r.p]);

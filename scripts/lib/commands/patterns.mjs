@@ -16,6 +16,8 @@ const USAGE = `Usage:
   patterns pick --section "<what the stretch does>" [--type t] [--json]
                                                  library-first: the patterns a core move (or a weak stretch, rebuilt) starts
                                                  from: rated 5 or kept at 4, best fit first, every one of that role listed
+  patterns pick --skeleton --brief "<request>" --type <landing|editorial type> [--json]
+                                                 the rated whole-page skeletons a landing or editorial page starts from
   patterns check <file|dir> [--json]             fails pattern-unadapted when a page ships a pattern with its demo look
                                                  (demo copy, assets, or demo type plus palette)
   patterns compose <a,b,...> | --all [--json]    what breaks when these patterns share one page: shared class names, roots,
@@ -35,10 +37,13 @@ const USAGE = `Usage:
                                                  validate still needs
   patterns add <folder>                          validate an offered folder (no TODO left) and copy it into the library
   patterns index [--write]                       the library's index table (--write puts it into its README.md)
-  (--dir <library> on any of them points at another library folder)`;
+  (--dir <library> on any of them points at another library folder)
+  new | verify | judge | promote | batch | coverage | gallery: the pattern factory (patterns help-factory)`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'move', 'section', 'type', 'limit', 'dir', 'name', 'score', 'out', 'title'], boolean: ['json', 'write', 'all', 'static'] });
+  const factory = await import('./patterns-factory.mjs');
+  if (factory.FACTORY_SUBS.has(argv[0])) return factory.run(argv);
+  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'move', 'section', 'type', 'limit', 'dir', 'name', 'score', 'out', 'title'], boolean: ['json', 'write', 'all', 'static', 'skeleton'] });
   const [sub, arg] = positionals;
   const dir = flags.dir || PATTERNS_DIR;
   const out = (o, text) => console.log(flags.json ? JSON.stringify(o, null, 2) : text);
@@ -53,6 +58,14 @@ export async function run(argv) {
     const c = p.meta.contract;
     const contract = c ? `\nContract: root ${c.root}; slots ${(c.slots || []).map((x) => x.name).join(', ')}; tokens ${(c.tokens || []).map((x) => x.name).join(', ')}\n  scroll ${c.globals?.scroll || '?'}; global CSS ${(c.globals?.css || []).join(', ') || 'none'}; window/document ${(c.globals?.js || []).join(', ') || 'none'}\n  budget ${c.budget?.assetsKB} KB assets, long tasks ≤ ${c.budget?.longTaskMs} ms, ≤ ${c.budget?.droppedPct}% dropped at 4× CPU${c.budget?.webgl ? ', WebGL' : ''}\n  (the full contract is in pattern.json; patterns compose a,b checks two patterns on one page)` : '\nContract: none yet';
     out({ ...p.meta, dir: p.dir, readme: p.readme }, `${p.readme}\n---\nFolder: ${p.dir}\nDemo: ${p.demo}\nCore: ${join(p.dir, 'pattern.css')}, ${join(p.dir, 'pattern.js')}${contract}`);
+    return 0;
+  }
+  if (sub === 'pick' && flags.skeleton) {
+    const list = pickSource(flags.brief || '', { role: 'skeleton', type: flags.type, dir });
+    const left = list.skipped.map((x) => `  not ${x.name}: ${x.why}`);
+    out(list, list.length
+      ? `${list.map((p) => `${p.name.padEnd(28)} ${String(`${p.status} ${p.rating}`).padEnd(10)} ${p.title}${p.score ? ` — fits: ${p.why.join(', ')}` : ''}`).join('\n')}${left.length ? `\n\nLeft out:\n${left.join('\n')}` : ''}\n\nStart the page from the best fit (patterns show <name>): \`skeleton start --from <name>\`, copy its demo, pattern.css and pattern.js, and adapt it to the brand: type, palette from its own pictures, its copy, real pictures per slot, the brief's core move in the skeleton's move section. Keep its sections, proportions and motion mechanics; replace a section only with another rated section (\`patterns pick --section\`). Every stretch must score ${5}+ at 1440, 1024 and 390 on a fresh judge (\`stretches record\`).`
+      : `No rated skeleton for ${flags.type || 'this type'} in the library yet${left.length ? `\n\nLeft out:\n${left.join('\n')}` : ''}. \`skeleton start --none "<why>"\`, compose from rated patterns and sections (patterns pick --brief, --section); every stretch must still score 5+ at three sizes.`);
     return 0;
   }
   if (sub === 'pick' && (flags.move || flags.section)) {
@@ -150,6 +163,7 @@ export async function run(argv) {
     console.log(`wrote the index of ${loadPatterns(dir).length} patterns into ${f}`);
     return 0;
   }
+  if (sub === 'help-factory') { console.log(factory.FACTORY_USAGE); return 0; }
   console.error(USAGE);
   return 2;
 }

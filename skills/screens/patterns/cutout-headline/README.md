@@ -8,6 +8,11 @@ A huge two-line headline woven through a cut-out photograph: one line behind the
 - **Libraries:** none
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** Put the subject and the type in the same physical space so one passes in front of the other; depth makes a headline an object.
+- **Surprise:** One headline line runs behind the cut-out photo and one in front, with light casting real shadows on both.
+- **Generic version it avoids:** A big headline set over a darkened full-bleed photo.
+
 ## How it works
 Layers on a sticky stage: wall + light pool / back line / the back line's shadow / the subject's pre-blurred cast shadow / the cut-out / the front line and its shadow / (optional) a recoloured copy of the front line clipped to the subject outline / notes / material layer with its own lamp / closing / header.
 - Opening (< 2.2 s): the light swings in (2.6 s cubic-out); each letter unfolds from an accordion pleat (`perspective rotateY`, alternate letters opposite, 1000 ms expo-out, 45 ms stagger; back line at 90 ms, front at 320 ms, after the font loads and the subject image has decoded, so the first frames do not stutter). The shadows land last (from 1.6 s, 900 ms), so nothing heavy is composited during the opening.

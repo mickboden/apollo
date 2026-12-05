@@ -60,8 +60,15 @@ function demoHash(dir) {
 
 // `before`: a folder of earlier versions (<before>/<name>/demo.html, as the rater last saw them). A pattern whose
 // demo changed gets `before` (its old demo) and `changed: true`; unchanged ones show only the current demo.
-export function galleryData({ dir, id = new Date().toISOString().slice(0, 10), only, before, notes = {} } = {}) {
-  const lib = loadPatterns(dir).filter((p) => !only || only.includes(p.name));
+// `dirs`: more folders to look in (the factory gallery shows a batch from the library and staging; first wins).
+// `spot`: the batch's spot checks (shown first, marked). Presets (pattern.json "presets") become the views; the judge's
+// score and admission come along as the blue pre-fill.
+export function galleryData({ dir, dirs = [], id = new Date().toISOString().slice(0, 10), only, before, notes = {}, spot = [] } = {}) {
+  const seen = new Set();
+  let lib = [dir, ...dirs].filter(Boolean).flatMap((d) => loadPatterns(d)).filter((p) => (seen.has(p.name) ? false : seen.add(p.name)));
+  lib = lib.filter((p) => !only || only.includes(p.name));
+  if (only) lib.sort((a, b) => only.indexOf(a.name) - only.indexOf(b.name));
+  if (spot.length) lib.sort((a, b) => (spot.includes(b.name) - spot.includes(a.name)));
   const store = new Map();
   const patterns = lib.map((p) => {
     const m = p.meta;
@@ -84,9 +91,13 @@ export function galleryData({ dir, id = new Date().toISOString().slice(0, 10), o
       note: notes[p.name] || '',
       html: inlineDemo(p.dir, file, store),
       before: changed ? inlineDemo(bdir, 'demo.html', store) : '',
+      presets: (m.presets || []).filter((x) => x && x.id).map((x) => ({ id: x.id, label: x.label || x.id, theme: x.theme === 'dark' ? 'dark' : 'light', brief: x.brief || '' })),
+      judge: m.judge && Number.isFinite(m.judge.score) ? { score: m.judge.score, note: m.judge.note || '', surprise: m.judge.surprise || '' } : null,
+      admit: m.admit ? { status: m.admit.status, reason: m.admit.reason || '' } : null,
+      spot: spot.includes(p.name),
     };
   });
-  return { id, scale: 7, assets: Object.fromEntries(store), patterns };
+  return { id, scale: 7, assets: Object.fromEntries(store), spot, patterns };
 }
 
 // Inline the data into the template. `<` is escaped so a demo's </script> cannot end the data block.
@@ -96,7 +107,8 @@ export function galleryHtml(data, template = readFileSync(TEMPLATE, 'utf8')) {
   return template.replace('/*__DATA__*/null', () => json);
 }
 
-// The export the rater pastes back → { name: { score, verdict, comment } }.
+// The export the rater pastes back → { name: { score, verdict, comment, judge?, confirmed } }. A score still on the
+// judge's blue pre-fill is exported as "5 (judge, not confirmed)": confirmed is false and calibration skips it.
 export function parseGalleryExport(text) {
   const out = {};
   let cur = null;
@@ -105,11 +117,12 @@ export function parseGalleryExport(text) {
     const head = /^##\s+([\w-]+)\s*$/.exec(line);
     if (head) { cur = out[head[1]] = { score: 0, verdict: '', comment: '' }; continue; }
     if (!cur) continue;
-    const kv = /^(score|verdict|comment):\s*(.*)$/i.exec(line);
+    const kv = /^(score|verdict|comment|judge):\s*(.*)$/i.exec(line);
     if (!kv) continue;
     const [k, v] = [kv[1].toLowerCase(), kv[2].trim()];
-    if (k === 'score') cur.score = Math.max(0, Math.min(7, parseInt(v, 10) || 0));
-    else if (k === 'verdict') cur.verdict = /^(keep|drop)$/i.test(v) ? v.toLowerCase() : '';
+    if (k === 'judge') { const n = parseInt(v, 10); if (n) cur.judge = n; }
+    else if (k === 'score') { cur.score = Math.max(0, Math.min(7, parseInt(v, 10) || 0)); if (/not confirmed/i.test(v)) cur.confirmed = false; }
+    else if (k === 'verdict') cur.verdict = /^(keep|drop)\b/i.test(v) ? v.slice(0, 4).toLowerCase() : '';
     else cur.comment = v;
   }
   return out;

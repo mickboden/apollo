@@ -39,9 +39,17 @@ For each, take a screenshot (`cli.mjs render <url> --widths 1440 --themes light 
 
 Skip this step only when the person says so, or when the project already has a rated reference round for this surface. Either way, `cli.mjs bar <type> --project <root> --ground <the Direction's ground>` lists the bar for this kind of artifact (the person's own typed references first, then the top tier, then the public library, [bar/README.md](../bar/README.md)); put two or three of its references on the deck next to the category ones, so the person rates against the best, not only the competitors. Save the rated deck with `"type"` so ♥ references feed the bar next time.
 
+## 3a. Skeleton first (landing and editorial pages)
+
+A **brand or product landing page** and an **editorial or portfolio page** (`progress start --lane new --type <type>`: landing, product, brand / editorial, portfolio, story) are not assembled section by section. They **start from the best-fitting rated whole-page skeleton** and adapt it to the brand (owner direction, 2026-12-05: round 10 came back at 2–4, so narrow and deep):
+- `cli.mjs patterns pick --skeleton --brief "<request>" --type <type>` lists the rated skeletons of that kind (rated 5, or kept at 4), best fit first. Read the top two (`patterns show <name>`), pick the one whose structure carries the brief, record it: `cli.mjs skeleton start --from <skeleton>` (`--none "<why>"` only when the library has no skeleton of that kind; the command refuses it otherwise).
+- Copy its demo, `pattern.css` and `pattern.js` and adapt: the brand's type, palette from its own pictures, its copy, a real picture in every slot, the brief's core move in the skeleton's move section (§4b `--from <skeleton>` or a move pattern). Keep its sections, proportions, spacing and motion mechanics.
+- **Every section comes from rated stock** (the skeleton's own, or a rated section pattern: `patterns pick --section "<what it does>"`) **or is judged 5+ before hand-over**. A section the skeleton lacks is taken from stock first; built new only when no stock section fits.
+- **Done rule** (§7d): the page passes only when its weakest stretch scores **5+ at 1440, 1024 and 390** on a fresh-context judge. The plan is 60 minutes ([time.md](../time.md)): more time where it buys quality, real minutes reported.
+
 ## 3b. Patterns (composition first)
 
-Right after the Direction, the specialist picks the page's patterns ([compose.md](../compose.md)): `cli.mjs patterns pick --brief "<request>" --type <type>`, then 2–4 that serve the subject, each with a one-line reason (none when none fits; product UI and phone apps only the quiet patterns (`contract.layout.productUi`; `patterns pick` names them), or none). The concepts and the build start from them: one first-screen owner, one or two signature motions, the joining sections to the same bar, never the demo look. They go on the contract's **Patterns** line. Time: inside the direction step, done by minute 7 ([time.md](../time.md)); read only the kept patterns' Compose sections. Adapting them is the build, which composing makes shorter, not longer.
+Right after the Direction, the specialist reads [principles.md](../../../screens/patterns/principles.md) (always, pattern or not) and picks the page's patterns ([compose.md](../compose.md)); when none fits, the move is invented from the principles, never a generic layout: `cli.mjs patterns pick --brief "<request>" --type <type>`, then 2–4 that serve the subject, each with a one-line reason (none when none fits; product UI and phone apps only the quiet patterns (`contract.layout.productUi`; `patterns pick` names them), or none). The concepts and the build start from them: one first-screen owner, one or two signature motions, the joining sections to the same bar, never the demo look. They go on the contract's **Patterns** line. Time: inside the direction step, done by minute 7 ([time.md](../time.md)); read only the kept patterns' Compose sections. Adapting them is the build, which composing makes shorter, not longer.
 
 ## 3c. Imagery secured before the build
 
@@ -99,6 +107,13 @@ After the gates pass, a **fresh-context** blind `judge` in solo mode scores the 
 ## 7c. Joins pass
 
 With the first self-judge (in parallel), a second fresh-context `judge` in **Joins mode** (`cli.mjs judge-brief --mode joins ...`) scores **every stretch below the first screen on its own** (the sections between and below the patterns: the intro band, the list, the shop, the timetable, the specs, the footer) from the 1440 and 390 sheets; record it: `cli.mjs joins record --file <page> --stretch "timetable=3: a stock table under a dark band" --stretch ...`. A stretch under **4** fails (`joins` gate): the page scores at most one above its weakest stretch, so a stock-template section caps the page however good the hero is. Rebuild it from a library section pattern (`cli.mjs patterns pick --section "<what the stretch does>"`), adapted to the page's own material and type, or cut it, inside the polish loop (it counts as one of the loop's three flaws), then record the joins again. A stretch under **3** is never overridden (`progress override` refuses it): rebuilt from a section pattern, or cut. `progress verify` needs a joins result.
+
+## 7d. Stretches: the done rule (landing and editorial pages)
+
+After the gates, a fresh-context `judge` in **Stretches mode** (`cli.mjs judge-brief --mode stretches --page <page> --request "..." --task "..." --out <dir outside the build>`) scores **every stretch, the first screen included, at 1440, 1024 and 390 separately**. Record it: `cli.mjs stretches record --file <page> --stretch "hero (skeleton-x)=5/5/4: the phone crop cuts the object" --stretch ...` (the source in brackets: the skeleton, the section pattern, or `own`). It replaces the joins pass on these pages.
+- **The page passes only when every stretch is 5+ at every size.** `progress verify` fails `stretch-under-5` until then, and a polish stop does not soften it.
+- **A stretch under 5 is rebuilt from stock, never overridden** (`progress override` refuses it): the skeleton's own version of that section done properly, or another rated section (`patterns pick --section`), adapted to the brand; or cut. Then a **new** fresh judge scores the stretches again. Rebuild loops run while `progress time` allows (the plan has two); a rebuilt stretch that scores lower is restored.
+- Out of time: hand over as **not passing**, the per-stretch scores first (name, 1440/1024/390, flaw), and the real minutes.
 
 ## 8. Hand over
 

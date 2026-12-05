@@ -50,15 +50,18 @@ export function recordFirst(dir, { candidates, scores, bar = [], motion = [], ma
 // One polish loop: snapshot the page with its judge score and top flaws.
 // hardFail: the hard gates (flow, mount, scroll, render, imagery) this snapshot fails; such a snapshot is never
 // the one handed over, whatever the judge scored it.
-export function recordVersion(dir, { file, score: sc, flaws, note, hardFail = [], now = Date.now() }) {
+// page: the deliverable the hand-over ships (default: file). Round 10 arms judged a copy (judge2/index.html) and
+// worked on out/index.html; restore wrote the snapshot back over the copy and left the page unrestored.
+export function recordVersion(dir, { file, page, score: sc, flaws, note, hardFail = [], now = Date.now() }) {
   if (!file || !existsSync(file)) throw new PolishError(`--file ${file} not found`);
+  if (page && !existsSync(page)) throw new PolishError(`--page ${page} not found`);
   const n = score(sc); const fl = flawList(flaws);
   if (fl.length < 3 && n < TARGET) throw new PolishError('give the judge\'s top three flaws (--flaws "a|b|c"): the next loop targets them');
   const s = readPolish(dir); s.started ??= now;
   const v = s.versions.length + 1; mkdirSync(snapDir(dir), { recursive: true });
   const snap = join(snapDir(dir), `v${v}-${basename(file)}`); copyFileSync(file, snap);
   const hf = (Array.isArray(hardFail) ? hardFail : String(hardFail || '').split(',')).map((x) => String(x).trim()).filter((x) => x && x !== 'none');
-  s.versions.push({ v, at: now, file: resolve(file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null, hardFail: hf });
+  s.versions.push({ v, at: now, file: resolve(file), page: resolve(page || file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null, hardFail: hf });
   save(dir, s);
   return { state: s, findings: loopFindings(s) };
 }
@@ -90,9 +93,20 @@ export function loopFindings(s) {
   return out;
 }
 
+// The page to restore or verify: --file when given, else the deliverable of the latest record (its --page, or
+// the most common judged path when copies were judged under changing names).
+export function pagePath(s) {
+  const vs = s.versions || []; if (!vs.length) return null;
+  const last = vs[vs.length - 1];
+  if (last.page && last.page !== last.file) return last.page;
+  // judged copies under changing names (judge1/, judge2/): an out/ path among the records is the deliverable
+  const out = [...new Set(vs.map((v) => v.page || v.file))].find((p) => /(^|[\\/])out[\\/]/.test(p));
+  return out || last.page || last.file;
+}
 export function restoreBest(dir, { file }) {
   const s = readPolish(dir); const b = bestVersion(s); if (!b) throw new PolishError('no versions recorded');
-  copyFileSync(b.snap, file || b.file); return b;
+  const target = file || pagePath(s) || b.file;
+  copyFileSync(b.snap, target); return { ...b, target };
 }
 
 // Before hand-over: the file is the best snapshot (or an equal-scoring one), never a fallen version and never one
@@ -100,7 +114,7 @@ export function restoreBest(dir, { file }) {
 export function verifyPolish(dir, { file }) {
   const s = readPolish(dir); const out = [];
   if (!s.versions.length) return [{ rule: 'no-polish-record', detail: 'no judged versions recorded: run the self-judge and `cli.mjs polish record` before hand-over' }];
-  const best = bestVersion(s); const target = file || s.versions[s.versions.length - 1].file;
+  const best = bestVersion(s); const target = file || pagePath(s);
   if (!existsSync(target)) return [{ rule: 'missing-file', detail: `${target} not found` }];
   const h = hashOf(target); const match = s.versions.filter((v) => v.hash === h);
   if (!match.length) out.push({ rule: 'unjudged-changes', detail: `${basename(target)} differs from every judged snapshot: judge it and record it, or restore v${best.v}` });

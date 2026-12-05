@@ -140,6 +140,8 @@ The rules above catch what is wrong. They don't catch work that is correct and s
 | Fix | only when the start page was below the bar and was lifted | 1 |
 | Tweak, Replicate | none | none |
 
+Round 10: the New and Refine time plans have no `critic-bar` step, so `progress verify` no longer requires a bar result there; the self-judge stands in. A bar that ran and failed still fails verify until the polish loop has stopped by its own rule (flat score, target met, budget spent); then it is a note the hand-over opens with.
+
 In lean mode the bar check stays (it is one agent), but it may run in this thread after stepping back from the build. Record it with `cli.mjs progress bar --score <n> --gap "<gap>" --kind <kind>` (it sets the bar gate) and the craft loop with `--phase craft`.
 
 ## Before hand-over

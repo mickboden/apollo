@@ -26,7 +26,7 @@ const GATES = {
   style: [(f, o) => ['style', f, ...(o.project ? ['--project', o.project] : [])], 'direction'],
   palette: [(f, o) => ['palette', f, ...(o.type ? ['--type', o.type] : []), ...(o.project ? ['--project', o.project] : [])]],
   patterns: [(f, o) => ['patterns', 'gate', f, ...(o.type ? ['--type', o.type] : [])]],
-  mount: [(f, o) => ['mount', f, '--motion', '--out', join(o.out, 'mount')], null, 'serial'],
+  mount: [(f, o) => ['mount', f, '--motion', ...(o.type ? ['--type', o.type] : []), ...(o.app ? ['--app'] : []), '--out', join(o.out, 'mount')], null, 'serial'],
   opening: [(f) => ['motion', f, '--opening'], null, 'serial'],
 };
 export const LANE_GATES = {
@@ -89,6 +89,10 @@ export async function run(argv) {
   const file = positionals[0];
   if (!file || !flags.lane || !LANE_GATES[flags.lane.toLowerCase()]) { console.error(USAGE); return 2; }
   if (!/^https?:/.test(file) && !existsSync(file)) { console.error(`gates: ${file} not found`); return 2; }
+  // Round 10: without --type the density gate was skipped and easy to miss in the list. A lane that runs density
+  // now stops before running anything; --skip density (or --only) runs without it on purpose.
+  const wanted = String(flags.only || '').trim() ? String(flags.only).split(',').map((x) => x.trim()) : LANE_GATES[flags.lane.toLowerCase()];
+  if (!flags.type && wanted.includes('density') && !String(flags.skip || '').split(',').map((x) => x.trim()).includes('density')) { console.error('gates: the density gate needs --type <artifact type> (landing, editorial, poster, app, dashboard…); pass it, or --skip density to run without it'); return 2; }
   const project = flags.project || (existsSync('.design') ? process.cwd() : null);
   const out = flags.out || join(project || '.', '.design', 'gates');
   mkdirSync(out, { recursive: true });

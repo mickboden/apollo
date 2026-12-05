@@ -97,7 +97,7 @@ export async function download(c, dir, { fetchFn = fetch, timeoutMs = 45000, tri
 // The size a slot needs: the width for landscape and portrait slots; for slots without an orientation (a
 // product, a texture, a detail shown in a column) the long side, so a 1536×2048 product shot covers 1600.
 export const covers = (plan, w, h) => (plan.orientation ? w : Math.max(w, h));
-export async function fillSlot({ subject, slot, id, root = '.', sources, policy = 'open', count = 10, minWidth, fetchFn = fetch, log = () => {}, browser, not = [] } = {}) {
+export async function fillSlot({ subject, slot, id, root = '.', sources, policy = 'open', count = 10, minWidth, fetchFn = fetch, log = () => {}, browser, not = [], world = null } = {}) {
   const plan = slotPlan(slot, subject, { sources });
   if (minWidth) plan.minWidth = minWidth;
   const g = await gather(plan, { fetchFn, policy, log, not });
@@ -132,7 +132,7 @@ export async function fillSlot({ subject, slot, id, root = '.', sources, policy 
       }
     }
   } finally { await lab.close(); }
-  const out = { version: 1, slot, id: id || slot, subject, plan: { sources: plan.sources, minWidth: plan.minWidth, orientation: plan.orientation, shot: plan.shot }, policy, at: new Date().toISOString(), searched: g.searched, candidates, rejected, errors: g.errors };
+  const out = { version: 1, slot, id: id || slot, subject, ...(world ? { world } : {}), plan: { sources: plan.sources, minWidth: plan.minWidth, orientation: plan.orientation, shot: plan.shot }, policy, at: new Date().toISOString(), searched: g.searched, candidates, rejected, errors: g.errors };
   const p = fillPath(resolve(root), slot, id); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, JSON.stringify(out, null, 2));
   return { ...out, path: p };
 }
@@ -147,7 +147,10 @@ look art-directed and real: the owner punishes "cheap", "generic", "unrealistic"
 gives above 4 of 7. Be harsh: execution over idea.
 
 The slot: ${fill.slot}. What it needs: ${fill.plan.shot}. Subject: ${fill.subject}.
-
+${fill.world ? `The page's world: ${fill.world}. Every picture on the page must look like one shoot in this world: a photo from
+another region, era or kind of place (a street market for a small studio, a Pacific beach in a North Sea set)
+contradicts the page; mark it onSubject false.
+` : ''}
 Contact sheet (numbered): ${sheet || '(none)'}
 Open each file before you pass it (the 1200px viewing copy; crop the original to zoom into faces, hands, edges, corners, any lettering):
 ${list}
@@ -155,14 +158,17 @@ ${list}
 For each number answer:
 - onSubject: is it clearly the subject, framed for this slot (not a near miss, not a different object)?
 - watermark: any watermark, logo, burnt-in caption, signature, border or frame?
-- artefacts: generated or composited look, wrong hands, melted geometry, HDR halos, heavy noise or JPEG blocks?
+- artefacts: generated or composited look, wrong hands, melted geometry, HDR halos, heavy noise or JPEG blocks, or soft,
+  smeary or over-sharpened at 100% (an enlarged phone snapshot, a museum photo through glass)? Judge at 100% inside your crop.
 - dated: 2000s-stock look, period phones/cars that are not the point, washed colour, heavy vignette?
 - cheap: would a good art director put it on a premium page? (posed stock, clutter, flat light, tourist snap)
 - score 1-7 for this slot (4 = usable, 5 = good, 6 = would ship on a studio page)
 - focus: x,y,w,h in percent of the photo: the box that must stay in frame (faces, hands, the product)
 - alt: one plain sentence for the alt text
+- crop: x,y,w,h in percent of the photo: the tightest crop that makes it an art-directed picture for this slot (keep a
+  landscape wide; crop a detail or texture tight), or "" for none. Score the photo as cropped. assets pick uses it.
 
-Reply with JSON only, an array: [{"n":1,"onSubject":true,"watermark":false,"artefacts":false,"dated":false,"cheap":false,"score":5,"focus":"30,10,40,60","alt":"...","note":"..."}]
+Reply with JSON only, an array: [{"n":1,"onSubject":true,"watermark":false,"artefacts":false,"dated":false,"cheap":false,"score":5,"focus":"30,10,40,60","crop":"","alt":"...","note":"..."}]
 Record it with: node scripts/cli.mjs assets vision ${fill.id} --record <file.json>
 `;
 }

@@ -90,6 +90,9 @@ test('lab verdict: small, enlarged, soft, framed, grey and dim are named; a good
 test('vision: only on-subject, unflagged, 4+ candidates pass; the brief names the record command', () => {
   const fill = { id: 'hands', slot: 'detail', subject: 'potter hands', plan: { shot: 'tight' }, candidates: [1, 2, 3].map((n) => ({ n, status: 'pending-vision', file: `/x/${n}.jpg`, licence: 'CC0', title: 't', lab: { width: 2000, height: 1500 } })) };
   assert.match(visionBrief(fill), /assets vision hands --record/);
+  assert.doesNotMatch(visionBrief(fill), /world/i);
+  assert.match(visionBrief({ ...fill, world: 'North Sea coast, overcast' }), /The page's world: North Sea coast/);
+  assert.match(visionBrief(fill), /"crop":""/);
   applyVision(fill, [{ n: 1, onSubject: true, score: 5 }, { n: 2, onSubject: true, watermark: true, score: 6 }, { n: 3, onSubject: false, score: 4 }]);
   const by = Object.fromEntries(fill.candidates.map((c) => [c.n, c]));
   assert.equal(by[1].status, 'passed');

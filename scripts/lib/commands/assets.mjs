@@ -21,9 +21,9 @@ const USAGE = () => `Usage:
   assets add <n | id> [--as <role>] [--focus x,y,w,h] [--alt "text"] [--project dir]   (n = number from the last search)
   assets list [--project dir] [--html]
   The pipeline (assets.md): fill a slot, vision-check, pick, build (one grade), apply to the page.
-  assets fill "<subject>" --slot ${slotNames.join('|')} [--id hero] [--count 10] [--sources a,b] [--licence open|free] [--min 1600] [--not "harry potter,theme park"] [--sheet jpg|png]
+  assets fill "<subject>" --slot ${slotNames.join('|')} [--id hero] [--count 10] [--sources a,b] [--licence open|free] [--min 1600] [--not "harry potter,theme park"] [--world "northern European coast, overcast"] [--sheet jpg|png]
   assets vision <id> --record verdicts.json [--min 4]       the fresh-context vision verdicts (JSON) for a fill
-  assets pick <id> <n> [--as role] [--focus x,y,w,h] [--crop x,y,w,h] [--alt "text"] [--no-vision "reason"]
+  assets pick <id> <n> [--as role] [--focus x,y,w,h] [--crop x,y,w,h|none] [--alt "text"] [--no-vision "reason"]   (crop defaults to the vision verdict's)
   assets build [--look ${Object.keys(LOOKS).join('|')}] [--out assets/img] [--only hero,detail] [--strength 0.65]
   assets slots <page.html>                                   the slots a skeleton marks (data-slot, data-slot-id, data-subject)
   assets apply <page.html> [--out page.html] [--credits]      put the built <picture>s into the marked slots
@@ -55,7 +55,7 @@ async function sheet(candidates, out) {
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags, positionals;
-  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out', 'slot', 'id', 'count', 'licence', 'record', 'crop', 'no-vision', 'look', 'only', 'strength', 'subject', 'hdri', 'ground', 'not'], boolean: ['json', 'html', 'italic', 'no-cache', 'credits'] })); }
+  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out', 'slot', 'id', 'count', 'licence', 'record', 'crop', 'no-vision', 'look', 'only', 'strength', 'subject', 'hdri', 'ground', 'not', 'world'], boolean: ['json', 'html', 'italic', 'no-cache', 'credits'] })); }
   catch (e) { console.error(`${e.message}\n${USAGE()}`); return 2; }
   const root = resolve(flags.project || '.');
   const fetchFn = cachingFetch(fetch, { off: flags['no-cache'] || process.env.APOLLO_NO_CACHE === '1' });
@@ -129,7 +129,7 @@ const PIPELINE = {
     const bad = (sources || []).filter((s) => !SOURCE_NAMES.includes(s)); if (bad.length) { console.error(`unknown source ${bad.join(', ')} (${SOURCE_NAMES.join(', ')})`); return 2; }
     const policy = flags.licence || 'open'; if (!['open', 'free'].includes(policy)) { console.error('--licence is open (CC0/PD + CC BY/BY-SA with credit) or free (CC0/PD only)'); return 2; }
     console.log(`fill ${id}: ${slot} for "${subject}" (licence ${policy})`);
-    const f = await fillSlot({ subject, slot, id, root, sources, policy, count: Number(flags.count || 10), not: flags.not ? flags.not.split(',') : [], minWidth: flags.min ? Number(flags.min) : undefined, fetchFn, log: (l) => console.log(l) });
+    const f = await fillSlot({ subject, slot, id, root, sources, policy, count: Number(flags.count || 10), not: flags.not ? flags.not.split(',') : [], world: flags.world || null, minWidth: flags.min ? Number(flags.min) : undefined, fetchFn, log: (l) => console.log(l) });
     const sheetPath = resolve(flags.sheet || join(root, '.apollo', 'assets', `sheet-${id}.jpg`));
     if (f.candidates.length) { try { await contactSheet(f, sheetPath); } catch (e) { f.errors.push(`sheet: ${e.message}`); } }
     const brief = join(root, '.apollo', 'assets', `vision-brief-${id}.md`);
@@ -159,7 +159,11 @@ const PIPELINE = {
     if (!c) { console.error(`no candidate ${n} in fill ${id}`); return 2; }
     if (c.status !== 'passed' && !flags['no-vision']) { console.error(`candidate ${n} is ${c.status}: record a vision verdict first (assets vision ${id} --record …), or pass --no-vision "why" to take it unchecked`); return 2; }
     let focus = null, crop = null;
-    try { if (flags.focus) focus = pct(flags.focus, '--focus'); if (flags.crop) crop = pct(flags.crop, '--crop'); } catch (e) { console.error(e.message); return 2; }
+    // the vision verdict's crop is the default; --crop overrides it, --crop none drops it
+    const vcrop = c.vision?.crop && String(c.vision.crop).trim();
+    const cropArg = flags.crop === 'none' ? null : flags.crop || vcrop || null;
+    try { if (flags.focus) focus = pct(flags.focus, '--focus'); if (cropArg) crop = pct(cropArg, '--crop'); } catch (e) { console.error(e.message); return 2; }
+    if (crop && !flags.crop && vcrop) console.log(`crop ${vcrop} from the vision verdict (--crop none to drop it)`);
     const e = entryFromCandidate(root, { ...c, slot: f.slot, subject: f.subject }, { role: flags.as || f.id, alt: flags.alt, focus, crop });
     if (flags['no-vision']) e.vision = { skipped: flags['no-vision'] };
     if (crop) { // the crop must still be big enough for its slot

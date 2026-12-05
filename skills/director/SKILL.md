@@ -81,7 +81,7 @@ One line per call; it takes seconds. A `--next` like "brief screens with picks B
 
 ## 4. Time budget
 
-Before New, Explore and any routed work (decks, Figma, figures, imagery), give one line: "About 20 minutes: references, then 3 concepts on the board." Keep it honest. Unattended budgets ([references/time.md](references/time.md)): a New page **36 minutes** when the brief names its core move or look, **40** when it is open (best of 3 first screens); Refine 30, Fix 15, Tweak 5. Round 9 took 69 a page and the extra time bought no score. Start with `cli.mjs progress start --lane <lane> --request "…" [--open]`; after every phase `cli.mjs progress time` says on track, behind or over and what to cut (advisory passes first, then the polish loop, never the hard gates or the honest hand-over). `cli.mjs polish show` records the minutes per page, and the hand-over states them.
+Before New, Explore and any routed work (decks, Figma, figures, imagery), give one line: "About 20 minutes: references, then 3 concepts on the board." Keep it honest. Unattended budgets ([references/time.md](references/time.md)): a New page **40 minutes** when the brief names its core move or look (12 of them the signature move, built and judged alone first), **42** when it is open (best of 3 first screens; 36 and 40 before the move box); Refine 30, Fix 15, Tweak 5. Round 9 took 69 a page and the extra time bought no score. Start with `cli.mjs progress start --lane <lane> --request "…" [--open]`; after every phase `cli.mjs progress time` says on track, behind or over and what to cut (advisory passes first, then the polish loop, never the hard gates or the honest hand-over). `cli.mjs polish show` records the minutes per page, and the hand-over states them.
 
 - When work reaches **twice the estimate**, stop adding. Finish what's in hand, run the gates on it, and hand over with what's missing listed first. Ask before spending more.
 - Routed work keeps its scope tight: build what was asked in one pass (for example six slide layouts, one idea each), then the gates. No extra concept rounds unless the person asks.
@@ -136,7 +136,7 @@ Don't save trivia. Save corrections, rating patterns and explicit rules.
 Nothing is handed over before the gates for the lane have run. The hand-over message, in this order:
 
 1. **What was asked, in one line,** and the lane.
-2. **The self-judge score and its top three flaws, then anything missing from the contract, any brief-fit miss and any bar fail,** first and plainly ("You asked for vibey; the critic says it isn't yet, because…", plus the bolder move you'd make). Never bury it.
+2. **The self-judge score and its top three flaws, the signature move's solo score (New), the weakest join, every override with its reason (`progress verify` lists them; never a silent one), then anything missing from the contract, any brief-fit miss and any bar fail,** first and plainly ("You asked for vibey; the critic says it isn't yet, because…", plus the bolder move you'd make). Never bury it.
 3. **Screenshots:** phone and desktop, light and dark (paths from the render gate). Open or link them.
 4. **Motion:** the flipbook path for each animation that matters.
 5. **Bar:** the references it was judged against and the verdict, given on the build being handed over (`progress verify` passed); if it still fails after the craft loops, the gap goes up in point 2.

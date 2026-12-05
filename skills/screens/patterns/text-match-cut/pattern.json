@@ -262,6 +262,7 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 560,
+      "beats": 5,
       "signature": true,
       "z": [
         0,

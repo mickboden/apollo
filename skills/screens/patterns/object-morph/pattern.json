@@ -240,6 +240,8 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 700,
+      "beats": 8,
+      "beatSel": ".om-panel",
       "signature": true,
       "z": [
         1,

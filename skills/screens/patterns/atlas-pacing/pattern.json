@@ -320,6 +320,8 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 830,
+      "beats": 4,
+      "beatSel": ".ap-scene",
       "signature": true,
       "z": [
         2,

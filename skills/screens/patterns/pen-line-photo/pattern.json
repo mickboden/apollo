@@ -241,6 +241,7 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 486,
+      "beats": 4,
       "signature": true,
       "z": [
         1,

@@ -18,7 +18,9 @@ New and Refine build pages **composition-first**. The rater scores the library's
 - **One skeleton**: which pattern owns which section, in order, and the joining sections between them.
 - **First screen has one owner.** `opening-2s`, `hero-3d-objects` and `painted-canvas-ui` own it; the others sit lower.
 - **Motion budget: one or two signature motions per page** (`contract.layout.signature`); everything else stays quiet (reveals, hovers, micro-motion). Motion only where it serves the subject.
-- **Pin budget**: at most two pinned sections and no more than 1000vh of pinned scroll together at 1440 (`contract.layout.pinVh`; each pattern's pacing knob shortens its pin).
+- **Pin budget, per beat**: a pinned section earns one screen of scroll (100vh) per story beat it shows (`contract.layout.beats`; on a page, the count of its `beatSel` elements or `data-beats` on its root), so a six-island panel stack is six screens of content, not dwell. Only the scroll **held** beyond that counts: at most two sections hold the scroll, and the held scroll together stays within **600vh** at 1440 (`pin-budget`); no section holds more than **260vh per beat** (`pin-slow`: a beat that drags). Each pattern's pacing knob shortens its pin.
+- **Overrides are never silent.** A page budget (`pin-budget`, `pin-slow`, `motion-budget`, `first-screen-owners`, `too-many-patterns`) is overridden only with a full reason (8+ words: what the brief needs that the budget blocks), recorded with `progress override`; `progress verify` prints every override and the hand-over lists each with its reason. `duplicate-id`, `library-twice` and `two-lenis` are refused.
+- **The signature move first** ([lanes/new.md](lanes/new.md) §4b): the brief's own core move is built as a standalone demo and judged alone to 5 before it joins the patterns on the page; at 5 it is offered to the library (`patterns offer`).
 - `cli.mjs patterns compose a,b,c` before writing code: library conflicts and these budgets.
 
 ## 3. Adapt deeply
@@ -38,8 +40,8 @@ Per pattern, everything but the mechanics changes: **type** (the page's one type
 
 ## 5. The sections between
 
-The joining sections are built to the same bar as the patterns: the same type system, palette and spacing scale; each with its own picture, idea or detail, down to the footer. A page that reads as a gallery of demos, or that goes plain below the patterns, fails the brief. Fill-in card grids are not joining sections.
+The joining sections are built to the same bar as the patterns: the same type system, palette and spacing scale; each with its own picture, idea or detail, down to the footer. A page that reads as a gallery of demos, or that goes plain below the patterns, fails the brief. Fill-in card grids are not joining sections. **The joins are judged**: a fresh judge in Joins mode scores every stretch below the first screen on its own (`cli.mjs joins record`, [lanes/new.md](lanes/new.md) §7c); a stretch under 4 fails, because the page scores at most one above its weakest stretch.
 
 ## 6. Gate
 
-`cli.mjs patterns gate <page> --type <type>` (run by `cli.mjs gates`; hard): `pattern-unadapted` (demo copy, assets, or type plus palette) and the page compose check, which reads the `data-pattern` markers and fails `too-many-patterns`, `first-screen-owners`, `motion-budget`, `pin-budget` (pins measured at 1440), `product-ui-pattern`, library conflicts, `duplicate-id`, `library-twice`, `library-versions`, `import-maps` and `two-lenis`. Fix it, or override in writing (gates.md, "Overrides"); a duplicate id, a library loaded twice and two Lenis break the page and are never overridden.
+`cli.mjs patterns gate <page> --type <type>` (run by `cli.mjs gates`; hard): `pattern-unadapted` (demo copy, assets, or type plus palette) and the page compose check, which reads the `data-pattern` markers and fails `too-many-patterns`, `first-screen-owners`, `motion-budget`, `pin-budget` and `pin-slow` (pins measured at 1440, per beat), `product-ui-pattern`, library conflicts, `duplicate-id`, `library-twice`, `library-versions`, `import-maps` and `two-lenis`. Fix it, or override in writing (gates.md, "Overrides"); a duplicate id, a library loaded twice and two Lenis break the page and are never overridden.

@@ -52,17 +52,22 @@ test('pick: 2-4 composable patterns, never section-transitions, product UI gets 
 });
 
 test('budgets: pins, first-screen owners and signature motions', () => {
-  assert.match(budgetProblems(byName('object-morph', 'cutout-headline')).join('\n'), /pin-budget: 1030vh/);
+  // pins are counted per beat: a pinned section earns 100vh per beat it shows; only held scroll counts
+  assert.deepEqual(budgetProblems(byName('object-morph', 'cutout-headline')), [], '8 + 3 beats earn most of their pins');
+  assert.match(budgetProblems(byName('atlas-pacing', 'pinned-scrub')).join('\n'), /pin-budget: 630vh of scroll held/);
+  assert.match(budgetProblems(byName('atlas-pacing'), { pins: [{ name: 'atlas-pacing', vh: 830 }], beats: { 'atlas-pacing': 3 } }).join('\n'), /pin-slow: atlas-pacing holds 277vh per beat/);
+  assert.deepEqual(budgetProblems(byName('panel-stack'), { pins: [{ name: 'panel-stack', vh: 600 }], beats: { 'panel-stack': 6 } }), [], 'six panels in six screens hold nothing');
   assert.match(budgetProblems(byName('opening-2s', 'hero-3d-objects')).join('\n'), /first-screen-owners/);
   assert.match(budgetProblems(byName('cutout-headline', 'text-match-cut', 'panel-stack')).join('\n'), /motion-budget: 3/);
   assert.match(budgetProblems(byName('cutout-headline', 'micro-motion', 'pinned-scrub', 'section-transitions')).join('\n'), /pin-budget: 3 pinned sections|motion-budget/);
   assert.deepEqual(budgetProblems(byName('cutout-headline', 'micro-motion', 'product-shelf')), []);
   assert.deepEqual(budgetProblems(byName('object-morph', 'cutout-headline'), { pins: [{ name: 'object-morph', vh: 400 }] }), [], 'measured pins replace declared ones');
+  assert.match(budgetProblems(byName('object-morph'), { pins: [{ name: 'object-morph', vh: 2400 }] }).join('\n'), /pin-slow: object-morph holds 300vh per beat/);
 });
 
-test('page compose (static): a bad page lists every conflict, a product page with a loud pattern fails, ok.html only trips the declared pin budget', () => {
+test('page compose (static): a bad page lists every conflict, a product page with a loud pattern fails, ok.html passes (its declared pin fits its beats)', () => {
   const bad = composePage(join(FIX, 'bad.html'));
-  for (const r of ['too-many-patterns', 'first-screen-owners', 'motion-budget', 'pin-budget', 'duplicate-id', 'import-maps', 'library-twice', 'library-versions', 'two-lenis']) assert.ok(rules(bad).includes(r), `bad.html: ${r}`);
+  for (const r of ['too-many-patterns', 'first-screen-owners', 'motion-budget', 'duplicate-id', 'import-maps', 'library-twice', 'library-versions', 'two-lenis']) assert.ok(rules(bad).includes(r), `bad.html: ${r}`);
   assert.match(bad.conflicts.join('\n'), /gsap files at 3\.15\.1 and 3\.12\.0/);
   assert.match(bad.conflicts.join('\n'), /three files at 0\.187\.0 and 0\.160\.0/);
   assert.match(bad.notes.join('\n'), /refresh/);
@@ -72,7 +77,7 @@ test('page compose (static): a bad page lists every conflict, a product page wit
   assert.deepEqual(rules(composePage(join(FIX, 'dashboard.html'), { type: 'editorial' })), [], 'the same pair is fine off product UI');
   const ok = composePage(join(FIX, 'ok.html'));
   assert.deepEqual([...ok.used].map((p) => p.name || p).sort(), ['cutout-headline', 'object-morph']);
-  assert.deepEqual(rules(ok), ['pin-budget']);
+  assert.deepEqual(rules(ok), []);
   assert.deepEqual(rules(composePage(join(FIX, 'ok.html'), { measured: { pins: [{ name: 'object-morph', vh: 400 }], dupIds: [], lenis: 1, errors: [] } })), []);
   assert.deepEqual(rules(composePage(join(FIX, 'ok.html'), { measured: { pins: [{ name: 'object-morph', vh: 400 }], dupIds: ['x'], lenis: 2, errors: [] } })).sort(), ['duplicate-id', 'two-lenis']);
 });
@@ -81,7 +86,7 @@ test('CLI: compose and gate exit codes', () => {
   assert.equal(cli('patterns', 'compose', join(FIX, 'bad.html'), '--static').status, 1);
   assert.equal(cli('patterns', 'compose', join(FIX, 'dashboard.html'), '--static', '--type', 'dashboard').status, 1);
   assert.equal(cli('patterns', 'gate', join(FIX, 'bad.html'), '--static').status, 1);
-  const pair = cli('patterns', 'compose', 'object-morph,cutout-headline');
+  const pair = cli('patterns', 'compose', 'atlas-pacing,pinned-scrub');
   assert.equal(pair.status, 1); assert.match(pair.stdout, /pin-budget/);
   assert.equal(cli('patterns', 'compose', 'cutout-headline,micro-motion').status, 0);
   assert.equal(cli('patterns', 'compose', '--all').status, 0, '--all is the library check: notes only');
@@ -106,7 +111,7 @@ test('lanes: New and Refine run the patterns gate (with --type); docs wire compo
   }
   assert.ok(existsSync(join(root, 'skills/director/references/compose.md')));
   const compose = read('skills/director/references/compose.md');
-  for (const re of [/\*\*2.4\*\*/, /section-transitions/, /micro-motion/, /1000\s?vh/, /patterns gate/, /--structure/]) assert.match(compose, re);
+  for (const re of [/\*\*2.4\*\*/, /section-transitions/, /micro-motion/, /600\s?vh/, /per beat/, /pin-slow/, /patterns gate/, /--structure/]) assert.match(compose, re);
   for (const f of ['skills/director/references/lanes/new.md', 'skills/director/references/lanes/refine.md', 'skills/director/references/gates.md', 'skills/director/references/contract.md']) assert.match(read(f), /patterns gate/, f);
   assert.match(read('skills/director/references/contract.md'), /^10\. /m);
   assert.match(read('skills/director/references/lanes/new.md'), /compose\.md/);

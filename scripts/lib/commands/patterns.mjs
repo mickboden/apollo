@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from '../args.mjs';
 import { existsSync as exists, statSync } from 'node:fs';
-import { budgetProblems, checkPage, COMPOSE, composePage, composeProblems, describe, indexTable, loadPatterns, measurePage, pickPatterns, PATTERNS_DIR, validatePattern } from '../patterns.mjs';
+import { addPattern, budgetProblems, checkPage, offerPattern, COMPOSE, composePage, composeProblems, describe, indexTable, loadPatterns, measurePage, pickPatterns, PATTERNS_DIR, validatePattern } from '../patterns.mjs';
 import { findChrome } from '../cdp.mjs';
 
 const USAGE = `Usage:
@@ -10,7 +10,7 @@ const USAGE = `Usage:
   patterns show <name>                           a pattern's README (what, when, when not, knobs) and its files
   patterns pick --brief "<request>" [--type t] [--limit 4] [--all] [--json]
                                                  up to 4 patterns that fit the brief and fit on one page together (one
-                                                 first-screen owner, ≤ 2 signature motions, pins ≤ ${COMPOSE.pinBudgetVh}vh; product UI
+                                                 first-screen owner, ≤ 2 signature motions, held pin scroll ≤ ${COMPOSE.heldBudgetVh}vh beyond a screen per beat; product UI
                                                  and phone apps: quiet patterns only; never a noAutoPick pattern unless --all)
   patterns check <file|dir> [--json]             fails pattern-unadapted when a page ships a pattern with its demo look
                                                  (demo copy, assets, or demo type plus palette)
@@ -25,11 +25,16 @@ const USAGE = `Usage:
   patterns gate <page.html|dir> [--type t] [--static] [--json]
                                                  check + compose on a page in one go (the gates command runs this)
   patterns validate [--json]                     every pattern has a demo, README sections, knobs, fingerprint, pinned CDNs
+  patterns offer <move-demo.html> --name <slug> --score <5-7> --out <dir> [--title "..."]
+                                                 scaffold a judged signature move (5+ alone) as a library-format folder,
+                                                 rating offered (kept out of pick until the rater scores it); prints what
+                                                 validate still needs
+  patterns add <folder>                          validate an offered folder (no TODO left) and copy it into the library
   patterns index [--write]                       the library's index table (--write puts it into its README.md)
   (--dir <library> on any of them points at another library folder)`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'type', 'limit', 'dir'], boolean: ['json', 'write', 'all', 'static'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'type', 'limit', 'dir', 'name', 'score', 'out', 'title'], boolean: ['json', 'write', 'all', 'static'] });
   const [sub, arg] = positionals;
   const dir = flags.dir || PATTERNS_DIR;
   const out = (o, text) => console.log(flags.json ? JSON.stringify(o, null, 2) : text);
@@ -105,6 +110,18 @@ export async function run(argv) {
     const res = lib.map((p) => ({ name: p.name, problems: validatePattern(p) }));
     out(res, res.length ? res.map((r) => r.problems.length ? `FAIL ${r.name}\n${r.problems.map((x) => `  - ${x}`).join('\n')}` : `ok   ${r.name}`).join('\n') : '(no patterns yet)');
     return res.some((r) => r.problems.length) ? 1 : 0;
+  }
+  if (sub === 'offer') {
+    if (!arg) { console.error(USAGE); return 2; }
+    let r; try { r = offerPattern(arg, { name: flags.name, score: flags.score, out: flags.out, title: flags.title }); } catch (e) { console.error(`patterns offer: ${e.message}`); return 2; }
+    out(r, [`patterns offer: scaffolded ${r.dir} (rating: judge ${flags.score}, offered; out of auto-pick until the rater scores it)`, ...(r.problems.length ? ['Before `patterns add`, fill in:', ...r.problems.map((x) => `  - ${x}`)] : ['validate passes'])].join('\n'));
+    return 0;
+  }
+  if (sub === 'add') {
+    if (!arg) { console.error(USAGE); return 2; }
+    const r = addPattern(arg, { dir });
+    out(r, r.added ? `patterns add: ${r.dest}` : `patterns add: not added\n${r.problems.map((x) => `  - ${x}`).join('\n')}`);
+    return r.added ? 0 : 1;
   }
   if (sub === 'index') {
     const table = indexTable(loadPatterns(dir));

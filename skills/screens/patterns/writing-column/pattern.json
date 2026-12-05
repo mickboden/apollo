@@ -310,6 +310,7 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 0,
+      "beats": 0,
       "signature": false,
       "z": [
         20,

@@ -327,7 +327,9 @@
     },
     "layout": {
       "firstScreen": false,
-      "pinVh": 0,
+      "pinVh": 400,
+      "beats": 4,
+      "beatSel": ".ps-panel",
       "signature": true,
       "z": [
         0,

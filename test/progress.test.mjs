@@ -88,13 +88,14 @@ test('cli: repeatable --gate/--finding flags, show --json, and "no run" output',
 test('verify: a New run needs lint, render, first-screen, density, finish, mount, bar and self-judge; missing bar is its own finding', () => {
   const d = tmp();
   startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'signature=passed', 'density=within budget', 'finish=passed', 'mount=passed', 'self-judge=score 4; flaws: small type'], now: '2026-01-01T10:20:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'signature=passed', 'density=within budget', 'finish=passed', 'mount=passed', 'self-judge=score 4; flaws: small type', 'move=passed (score 5)', 'joins=passed (weakest 4)'], now: '2026-01-01T10:20:00.000Z' });
   const f = verifyProgress(d);
   assert.deepEqual(f.map((x) => x.rule), ['gate-missing', 'bar-missing']);
   assert.match(f[0].detail, /first-screen has no recorded result/);
   addProgress(d, { phase: 'gates', gates: ['first-screen=passed'], now: '2026-01-01T10:21:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule), ['bar-missing']);
-  assert.deepEqual(REQUIRED_GATES.New, ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge']);
+  assert.deepEqual(REQUIRED_GATES.New, ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge', 'move', 'joins']);
+  assert.ok(REQUIRED_GATES.Refine.includes('joins') && !REQUIRED_GATES.Refine.includes('move'));
   assert.ok(REQUIRED_GATES.Refine.includes('change'));
   for (const lane of ['New', 'Refine', 'Explore']) assert.ok(REQUIRED_GATES[lane].includes('first-screen'), lane);
   assert.ok(!REQUIRED_GATES.Fix.includes('first-screen') && !REQUIRED_GATES.Tweak.includes('first-screen'));
@@ -103,7 +104,7 @@ test('verify: a New run needs lint, render, first-screen, density, finish, mount
 test('verify: a failed bar fails until fixed or overridden; a clean run passes', () => {
   const d = tmp();
   startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=failed: shadow-mix @390', 'mount=passed', 'self-judge=score 5', 'bar=fail: half-working motion'], now: '2026-01-01T10:20:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=failed: shadow-mix @390', 'mount=passed', 'self-judge=score 5', 'move=passed (score 5)', 'joins=passed (weakest 4)', 'bar=fail: half-working motion'], now: '2026-01-01T10:20:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule).sort(), ['bar-failed', 'gate-failed']);
   addOverride(d, { gate: 'finish', finding: 'shadow-mix @390', reason: 'third shadow is the focus ring of the input, a state not a surface', now: '2026-01-01T10:21:00.000Z' });
   assert.deepEqual(verifyProgress(d).map((x) => x.rule), ['bar-failed']);
@@ -155,7 +156,7 @@ test('verify: self-judge passes at 4 or more; at 3 or less it needs another loop
   assert.equal(selfJudgeScore('looks fine'), null);
   const d = tmp();
   startProgress(d, { lane: 'new', request: 'Poster site', now: '2026-01-01T10:00:00.000Z' });
-  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=passed', 'mount=passed', 'bar=pass', 'self-judge=score 3; flaws: crossfades'], now: '2026-01-01T10:20:00.000Z' });
+  addProgress(d, { phase: 'gates', gates: ['lint=passed', 'render=passed', 'first-screen=passed', 'signature=passed', 'density=passed', 'finish=passed', 'mount=passed', 'bar=pass', 'move=passed (score 5)', 'joins=passed (weakest 4)', 'self-judge=score 3; flaws: crossfades'], now: '2026-01-01T10:20:00.000Z' });
   const f = verifyProgress(d);
   assert.deepEqual(f.map((x) => x.rule), ['self-judge-low']);
   assert.match(f[0].detail, /top three flaws/);

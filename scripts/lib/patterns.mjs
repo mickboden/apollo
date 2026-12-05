@@ -2,7 +2,7 @@
 // instead of inventing every transition from scratch. This module lists and validates the library, picks the
 // patterns that fit a brief, and checks a page for a pattern shipped with its demo look unadapted.
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +14,10 @@ export const ASSET_BUDGET = 600 * 1024;
 // Pinned CDN versions the library uses; a demo that loads a library unpinned or at another version fails validate.
 export const PINNED = { gsap: '3.15.1', lenis: '1.3.30', three: '0.187.0' };
 // Composition budgets for one page (composition-first builds: 2-4 patterns, one or two signature motions).
-export const COMPOSE = { maxPatterns: 4, maxSignature: 2, pinBudgetVh: 1000, maxPins: 2 };
+// Pins are counted per story beat: a pinned section earns one screen of scroll per beat it shows (a six-island
+// panel stack is six screens of content, not dwell); only the scroll held beyond that counts against the page
+// (heldBudgetVh), at most maxPins sections may hold the scroll, and none may hold more than slowVhPerBeat per beat.
+export const COMPOSE = { maxPatterns: 4, maxSignature: 2, heldBudgetVh: 600, maxPins: 2, vhPerBeat: 100, slowVhPerBeat: 260 };
 // Product UI and phone apps: only quiet patterns (contract.layout.productUi) or none.
 export const PRODUCT_UI_TYPES = new Set(['app', 'phone-app', 'mobile-app', 'dashboard', 'data', 'settings', 'admin', 'product-ui', 'form', 'saas-app', 'tool']);
 // Colours too common to say anything about where a page came from.
@@ -97,10 +100,11 @@ export function validatePattern(p) {
     const r = m.rating || {};
     need(Number.isInteger(r.score) && r.score >= 1 && r.score <= 7, 'rating.score is 1–7');
     need(['rater', 'judge'].includes(r.by), 'rating.by is "rater" (the owner\'s gallery score, which wins) or "judge" (blind judge)');
-    need(['kept', 'candidate'].includes(r.status), 'rating.status is "kept" or "candidate"');
+    need(['kept', 'candidate', 'offered'].includes(r.status), 'rating.status is "kept", "candidate" or "offered"');
     if (r.by === 'judge') {
       need(r.status !== 'kept' || r.score >= 5, 'a judge-rated pattern is "kept" only at 5 or more');
       need(r.status !== 'candidate' || r.score === 4, 'a judge-rated "candidate" is a 4');
+      need(r.status !== 'offered' || r.score >= 5, 'an "offered" move scored 5 or more alone (judge, pattern anchors)');
     }
   }
   if (m.contract !== undefined) for (const pr of contractProblems(m.contract, p)) probs.push(pr);
@@ -143,7 +147,7 @@ export function validatePattern(p) {
 // Patterns that fit a brief: words of the brief against each pattern's tags, covers, types and title.
 // Composition-aware: never a pattern marked noAutoPick (unless all), only productUi patterns for product UI and phone
 // apps, and the picks together stay inside the page budgets (one first-screen owner, at most two signature motions,
-// pinned scroll within COMPOSE.pinBudgetVh, no library-level conflict). The result carries .skipped [{name, why}].
+// held pin scroll within COMPOSE.heldBudgetVh (per beat), no library-level conflict). The result carries .skipped [{name, why}].
 export function pickPatterns(brief, { type, limit = COMPOSE.maxPatterns, dir, all = false } = {}) {
   const words = new Set(norm(brief).split(/[^a-z0-9-]+/).filter((w) => w.length > 2));
   const text = norm(brief);
@@ -168,6 +172,7 @@ export function pickPatterns(brief, { type, limit = COMPOSE.maxPatterns, dir, al
     if (chosen.length >= limit) break;
     if (r.score < floor) { skipped.push({ name: r.name, why: `weak fit (${r.why.join(', ')})` }); continue; }
     const m = r.p.meta;
+    if (statusOf(m) === 'offered' && !all) { skipped.push({ name: r.name, why: 'offered by a judge, awaiting the rater\'s gallery score' }); continue; }
     if (m.noAutoPick && !all) { skipped.push({ name: r.name, why: `never auto-picked: ${typeof m.noAutoPick === 'string' ? m.noAutoPick : 'noAutoPick'}` }); continue; }
     if (productUi && !layoutOf(r.p).productUi) { skipped.push({ name: r.name, why: `${type} is product UI: only quiet patterns (micro-motion, panel-stack) or none` }); continue; }
     const over = budgetProblems([...chosen.map((c) => c.p), r.p]);
@@ -185,21 +190,29 @@ export function pickPatterns(brief, { type, limit = COMPOSE.maxPatterns, dir, al
 // motion or a quiet one, its z-index range, fit for product UI.
 export function layoutOf(p) {
   const l = (p.meta && p.meta.contract && p.meta.contract.layout) || {};
-  return { firstScreen: !!l.firstScreen, pinVh: Number(l.pinVh) || 0, signature: l.signature !== false, z: Array.isArray(l.z) ? l.z : [0, 0], productUi: !!l.productUi };
+  return { firstScreen: !!l.firstScreen, pinVh: Number(l.pinVh) || 0, beats: Number(l.beats) || 0, beatSel: l.beatSel || null, signature: l.signature !== false, z: Array.isArray(l.z) ? l.z : [0, 0], productUi: !!l.productUi };
 }
 
 // The page budgets for a set of patterns on one page (from their contracts; a page check may pass measured pins).
-export function budgetProblems(list, { pins } = {}) {
+export const heldVh = (x) => Math.max(0, Math.round(x.vh - COMPOSE.vhPerBeat * (x.beats || 0)));
+export function budgetProblems(list, { pins, beats = {} } = {}) {
   const probs = [];
   const ls = list.map((p) => ({ name: p.name, ...layoutOf(p) }));
   const owners = ls.filter((l) => l.firstScreen);
   if (owners.length > 1) probs.push(`first-screen-owners: ${owners.map((l) => l.name).join(' + ')} each own the first screen; keep one, put the others lower or drop them`);
   const sig = ls.filter((l) => l.signature);
   if (sig.length > COMPOSE.maxSignature) probs.push(`motion-budget: ${sig.length} signature motions (${sig.map((l) => l.name).join(', ')}); one or two per page, motion only where it serves the subject`);
-  const pinList = pins || ls.filter((l) => l.pinVh > 0).map((l) => ({ name: l.name, vh: l.pinVh }));
-  const total = pinList.reduce((a, x) => a + x.vh, 0);
-  if (pinList.length > COMPOSE.maxPins) probs.push(`pin-budget: ${pinList.length} pinned sections (${pinList.map((x) => `${x.name} ${x.vh}vh`).join(', ')}); at most ${COMPOSE.maxPins}`);
-  else if (total > COMPOSE.pinBudgetVh) probs.push(`pin-budget: ${total}vh of pinned scroll (${pinList.map((x) => `${x.name} ${x.vh}vh`).join(' + ')}), over ${COMPOSE.pinBudgetVh}vh; shorten a pin (its pacing knob) or drop one`);
+  // declared pins scale with the beats the page gives a pattern (beats[name]); measured pins carry their own vh
+  const pinList = (pins || ls.filter((l) => l.pinVh > 0).map((l) => {
+    const b = beats[l.name] || l.beats;
+    return { name: l.name, vh: l.beats && b !== l.beats ? Math.round(l.pinVh * b / l.beats) : l.pinVh, beats: b };
+  })).map((x) => ({ ...x, beats: x.beats ?? beats[x.name] ?? (ls.find((l) => l.name === x.name) || {}).beats ?? 0 }));
+  const desc = (x) => `${x.name} ${x.vh}vh${x.beats ? ` for ${x.beats} beats, ${heldVh(x)}vh held` : ''}`;
+  const holding = pinList.filter((x) => heldVh(x) > 0);
+  const total = holding.reduce((a, x) => a + heldVh(x), 0);
+  if (holding.length > COMPOSE.maxPins) probs.push(`pin-budget: ${holding.length} pinned sections hold the scroll (${holding.map(desc).join(', ')}); at most ${COMPOSE.maxPins}`);
+  else if (total > COMPOSE.heldBudgetVh) probs.push(`pin-budget: ${total}vh of scroll held beyond one screen per beat (${holding.map(desc).join(' + ')}), over ${COMPOSE.heldBudgetVh}vh; shorten a pin (its pacing knob) or drop one`);
+  for (const x of pinList) if (x.beats && x.vh / x.beats > COMPOSE.slowVhPerBeat) probs.push(`pin-slow: ${x.name} holds ${Math.round(x.vh / x.beats)}vh per beat (${x.vh}vh for ${x.beats} beats), over ${COMPOSE.slowVhPerBeat}vh; each beat should arrive within about two screens (its pacing knob)`);
   return probs;
 }
 
@@ -263,7 +276,7 @@ export function checkPage(target, { dir } = {}) {
 // The library's index: one row per pattern, for skills/screens/patterns/README.md.
 // A pattern's standing: "kept" or "candidate", from the rater's gallery score (which wins) or, before the rater has looked, the blind judge (kept 5+, candidate 4).
 export function statusOf(m = {}) { return m.rating && m.rating.status ? m.rating.status : ''; }
-const rank = (s) => ({ kept: 0, '': 1, candidate: 2 }[s] ?? 1);
+const rank = (s) => ({ kept: 0, '': 1, candidate: 2, offered: 3 }[s] ?? 1);
 export function statusLabel(m = {}) { return m.rating && m.rating.status ? `${m.rating.status} (${m.rating.by} ${m.rating.score})` : ''; }
 
 // The composition contract: what a composer needs to drop the pattern into another brand's page.
@@ -286,6 +299,7 @@ export function contractProblems(c, p) {
   const g = c.globals || {};
   need(Array.isArray(g.css) && typeof g.scroll === 'string' && Array.isArray(g.js), 'globals: {css: [rules outside the root: html, body, :root, *], scroll: "native|lenis|scrolltrigger|…", js: [window/document listeners, globals]}');
   const l = c.layout || {};
+  need((l.beats === undefined || typeof l.beats === 'number') && (l.beatSel === undefined || /^\.[\w-]+$/.test(l.beatSel)), 'layout: beats is the demo\'s beat count (a number), beatSel one class selector for a beat element');
   need(typeof l.firstScreen === 'boolean' && typeof l.pinVh === 'number' && typeof l.signature === 'boolean' && typeof l.productUi === 'boolean' && Array.isArray(l.z) && l.z.length === 2, 'layout: {firstScreen: owns the first screen, pinVh: pinned track at 1440 (0 = none), signature: a signature motion, z: [lowest, highest z-index], productUi: fit for product UI and phone apps}');
   return probs;
 }
@@ -374,6 +388,24 @@ export function composeProblems(list) {
 // ScrollTrigger.refresh after everything mounts, one Lenis passed in, per-pattern asset folders, z-index layers.
 // measured (from measurePage) replaces declared pins with the page's real pinned tracks and adds runtime facts.
 const LIB_FILES = [['gsap', /gsap(?:@([\d.]+))?\/(?:dist\/)?gsap(?:\.min)?\.js/i], ['ScrollTrigger', /gsap(?:@([\d.]+))?\/(?:dist\/)?ScrollTrigger(?:\.min)?\.js/i], ['lenis', /lenis(?:@([\d.]+))?\/(?:dist\/)?lenis(?:\.min)?\.(?:m?js)/i], ['three', /three(?:@([\d.]+))?\/build\/three(?:\.module)?(?:\.min)?\.js/i]];
+// The beats a page gives each pinned pattern: data-beats="n" on its root, else its beat elements (contract.layout.beatSel)
+// in the markup, else the demo's count.
+export function beatsOnPage(html, used) {
+  const out = {};
+  for (const p of used) {
+    const l = layoutOf(p);
+    const root = new RegExp(`<[^>]*data-pattern=["']${p.name}["'][^>]*>`, 'i').exec(html);
+    const attr = root && /data-beats=["'](\d+)["']/.exec(root[0]);
+    if (attr) { out[p.name] = Number(attr[1]); continue; }
+    if (l.beatSel && /^\.[\w-]+$/.test(l.beatSel)) {
+      const cls = l.beatSel.slice(1);
+      const n = [...html.replace(/<script[\s\S]*?<\/script>/gi, '').matchAll(/\sclass=["']([^"']*)["']/gi)].filter((m) => m[1].split(/\s+/).includes(cls)).length;
+      if (n) { out[p.name] = n; continue; }
+    }
+    if (l.beats) out[p.name] = l.beats;
+  }
+  return out;
+}
 export function composePage(target, { dir, type, measured } = {}) {
   const page = readPage(target);
   if (!page) return null;
@@ -388,7 +420,8 @@ export function composePage(target, { dir, type, measured } = {}) {
     const loud = used.filter((p) => !layoutOf(p).productUi);
     if (loud.length) conflicts.push(`product-ui-pattern: ${loud.map((p) => p.name).join(', ')} on a ${type}; product UI and phone apps use only quiet patterns (micro-motion, panel-stack) or none`);
   }
-  for (const b of budgetProblems(used, { pins: measured && measured.pins ? measured.pins : undefined })) conflicts.push(b);
+  const beats = beatsOnPage(page.html, used);
+  for (const b of budgetProblems(used, { pins: measured && measured.pins ? measured.pins.map((x) => ({ ...x, beats: beats[x.name] ?? undefined })) : undefined, beats })) conflicts.push(b);
   if (used.length > 1) for (const c of composeProblems(used).conflicts) if (!/each starts Lenis/.test(c)) conflicts.push(`library: ${c}`);
   // duplicate ids in the markup (and, measured, in the live DOM after every script ran)
   const ids = {};
@@ -479,3 +512,83 @@ export function describe(p) {
   return `${p.name.padEnd(22)} ${m.title || ''} — ${m.summary || ''}${m.inspiredBy?.length ? ` (from ${m.inspiredBy.map((r) => r.name).join(', ')})` : ''}`;
 }
 export const extOf = (f) => extname(f).slice(1).toLowerCase();
+
+// --- Offering a judged signature move to the library (lanes/new.md §4b) --------------------------------
+// A move that reached 5 on its own (judge, pattern anchors) is scaffolded into a library-format folder with
+// rating { by: 'judge', status: 'offered' }. It stays out of auto-pick until the rater scores it in a gallery;
+// `patterns add <dir>` copies it into the library once validate passes.
+export function offerPattern(demoFile, { name, score, out, title, now = new Date().toISOString() } = {}) {
+  const n = Number(score);
+  if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error('--name <slug> is required (lowercase, digits, hyphens)');
+  if (!(Number.isInteger(n) && n >= 5 && n <= 7)) throw new Error('--score is the judge\'s score of the move alone; a move is offered only at 5 or more');
+  if (!existsSync(demoFile)) throw new Error(`${demoFile} not found`);
+  if (!out) throw new Error('--out <dir> is required (the folder is created as <dir>/<name>)');
+  const dest = join(out, name);
+  if (existsSync(dest)) throw new Error(`${dest} already exists`);
+  mkdirSync(join(dest, 'assets'), { recursive: true });
+  const src = dirname(resolve(demoFile));
+  let html = readFileSync(demoFile, 'utf8');
+  if (!/data-pattern=/.test(html)) html = html.replace(/<body([^>]*)>/i, `<body$1 data-pattern="${name}">`);
+  else html = html.replace(/data-pattern=["'][^"']*["']/, `data-pattern="${name}"`);
+  writeFileSync(join(dest, 'demo.html'), html);
+  const assets = [];
+  for (const a of html.matchAll(/(?<![\w/.-])\.?\/?assets\/([\w.-]+\.\w+)/g)) {
+    const f = join(src, 'assets', a[1]);
+    if (existsSync(f) && !assets.includes(a[1])) { copyFileSync(f, join(dest, 'assets', a[1])); assets.push(a[1]); }
+  }
+  for (const f of ['pattern.css', 'pattern.js']) {
+    if (existsSync(join(src, f))) copyFileSync(join(src, f), join(dest, f));
+    else writeFileSync(join(dest, f), f.endsWith('css') ? `/* ${name}: the core styles are still inline in demo.html. Move them here, scoped to the pattern root, with tokens (--p-*) on the root. */\n` : `// ${name}: the core script is still inline in demo.html. Move it here (no globals beyond what pattern.json declares).\n`);
+  }
+  const visible = String(html).replace(/<script[\s\S]*?<\/script>/gi, '\n').replace(/<style[\s\S]*?<\/style>/gi, '\n').split(/<[^>]+>/).map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => t.length >= 16);
+  const meta = {
+    name, title: title || 'TODO: the move in a few words', summary: 'TODO: what the move does, in one or two sentences',
+    covers: ['TODO'], tags: ['TODO'], types: ['TODO'], inspiredBy: ['TODO: what it draws on (or "own move")'], libraries: [], motion: 'expressive', phone: 'full',
+    fingerprint: { copy: [...new Set(visible)].slice(0, 6), colors: [...colorsIn(html)].filter((c) => !TRIVIAL.has(c)).slice(0, 12), fonts: [...fontsIn(html)], assets },
+    rating: { by: 'judge', score: n, status: 'offered', at: now.slice(0, 10), note: 'awaiting the rater\'s gallery score' },
+  };
+  writeFileSync(join(dest, 'pattern.json'), `${JSON.stringify(meta, null, 2)}\n`);
+  writeFileSync(join(dest, 'README.md'), `# TODO: ${name}
+TODO: one paragraph, what the move is and why it holds up on its own.
+
+- **Inspired by:** TODO
+- **Use when:** TODO
+- **Don't use when:** TODO
+- **Covers:** TODO
+- **Libraries:** TODO (none, or the pinned versions)
+- **Ground:** TODO (light, dark or both)
+
+## How it works
+TODO
+
+## Adapt it (knobs)
+- **Type:** TODO
+- **Colour:** TODO
+- **Pacing:** TODO
+- **Never ship the demo look:** TODO (the copy, pictures, type and palette to replace; what to keep)
+
+## Phone, reduced motion, hidden mount
+TODO
+
+## PALETTE-SOURCE
+TODO
+
+## Credits
+TODO
+`);
+  const p = { name, dir: dest, meta, readme: readFileSync(join(dest, 'README.md'), 'utf8'), demo: join(dest, 'demo.html') };
+  return { dir: dest, problems: validatePattern(p) };
+}
+
+// Copy an offered (or any) pattern folder into the library once it validates.
+export function addPattern(folder, { dir = PATTERNS_DIR } = {}) {
+  const name = basename(resolve(folder));
+  const p = { name, dir: folder, meta: readJson(join(folder, 'pattern.json')) || {}, readme: existsSync(join(folder, 'README.md')) ? readFileSync(join(folder, 'README.md'), 'utf8') : '', demo: join(folder, 'demo.html') };
+  const problems = validatePattern(p);
+  if (/TODO/.test(p.readme) || /TODO/.test(JSON.stringify(p.meta))) problems.push('README.md or pattern.json still has TODO fields');
+  if (problems.length) return { added: false, problems };
+  const dest = join(dir, name);
+  if (existsSync(dest)) return { added: false, problems: [`${dest} already exists`] };
+  cpSync(folder, dest, { recursive: true });
+  return { added: true, dest, problems: [] };
+}

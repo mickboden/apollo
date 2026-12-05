@@ -18,8 +18,8 @@ The build itself, the part the rater sees, was about a sixth of the time. So the
 
 | Lane | Plan (each step done by minute) | Budget |
 |---|---|---|
-| New, closed brief | load 2 · direction 7 · first screen 11 · build 22 · gates 27 · polish 32 · hand-over 36 | **36** |
-| New, open brief | load 2 · direction 7 · three first screens 14 · build 25 · gates 30 · polish 35 · hand-over 40 | **40** |
+| New, closed brief | load 2 · direction 7 · signature move 19 · build 28 · gates 32 · polish 36 · hand-over 40 | **40** |
+| New, open brief | load 2 · direction 6 · three first screens 10 · signature move 20 · build 28 · gates 33 · polish 38 · hand-over 42 | **42** |
 | Refine | load 3 · direction 6 · build 16 · gates 21 · polish 26 · hand-over 30 | **30** |
 | Explore | load 2 · direction 6 · first screens 20 · hand-over 25 | 25 |
 | Fix | load 1 · diagnose 4 · build 9 · gates 12 · hand-over 15 | 15 |
@@ -28,6 +28,8 @@ The build itself, the part the rater sees, was about a sixth of the time. So the
 | Tweak | build 3 · hand-over 5 | 5 |
 
 **Composition first** ([compose.md](compose.md)) fits inside these steps: picking 2–4 patterns and planning the page belong to the direction step (`progress add --phase patterns`, about 3 minutes); adapting them and building the joining sections is the build. Starting from patterns that already run should shorten the build and the polish, not add a phase.
+
+**The signature move** ([lanes/new.md](lanes/new.md) §4b) has a 12-minute box inside the plan (`progress add --phase move`): the move built alone as a demo and judged alone to 5, before the page. It replaced the closed brief's first-screen proof and raised New from 36/40 to 40/42 (compose proof, 2026-12-05: both pages scored 3 in 28–29 minutes because the page's own move was built in passing). The joins pass runs with the self-judge, inside the gates step.
 
 A brief is **closed** when the request names its core move, scene or look ("the watch comes apart on scroll", "a risograph poster"): one direction is built. It is **open** when it names none of them: best of 3 first screens. Every round-9 brief was closed. A person who asks for "thorough" or sets a budget (`--budget`) stretches the plan in proportion.
 
@@ -52,4 +54,4 @@ A brief is **closed** when the request names its core move, scene or look ("the 
 - **Assets and fonts.** Searches, size probes and font files are cached on disk for 7 days (`APOLLO_CACHE_DIR`, `APOLLO_NO_CACHE=1` to turn it off; `assets search --no-cache`). `cli.mjs assets font "<Family>" --source fontshare|google [--weights 400,700] [--italic] --out fonts` downloads a family and writes a local CSS file and the link tag, so the page works under file:// and offline. Cap the photo search at about 5 minutes, then use the best found.
 - **Read less.** Load the lane file and only the references the brief needs (imagery for a photo page, three-d for a 3D page), not every reference.
 
-**Expected:** about 36 minutes for a closed New page and 40 for an open one; at round 9's mix (all closed) about 36 against 69. Refine about 30, Fix about 15. Round 10 measures it from `progress show` and `polish show`.
+**Expected:** about 40 minutes for a closed New page and 42 for an open one (36/40 before the signature-move box); at round 9's mix (all closed) about 40 against 69. Refine about 30, Fix about 15. Round 10 measures it from `progress show` and `polish show`.

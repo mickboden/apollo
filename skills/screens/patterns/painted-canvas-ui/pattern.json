@@ -318,6 +318,7 @@
     "layout": {
       "firstScreen": true,
       "pinVh": 0,
+      "beats": 0,
       "signature": true,
       "z": [
         0,

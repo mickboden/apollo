@@ -255,6 +255,8 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 620,
+      "beats": 6,
+      "beatSel": ".cr__beat",
       "signature": true,
       "z": [
         2,

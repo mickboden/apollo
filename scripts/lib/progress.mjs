@@ -101,11 +101,81 @@ export function addBar(projectDir, { score, gap, kind, method, now = new Date().
   return save(projectDir, s);
 }
 
+// --- The signature move, built first and judged alone (lanes/new.md §4b) ------------------------------
+// Compose proof run (2026-12-05): both pages scored 3. The library's patterns reached 4–5 because each got
+// focused work on one move, judged alone; the page's own core move (the route and the light, the glaze
+// change) was built in passing and stayed weak. So the move the brief names is built first as a standalone
+// demo, judged with the pattern anchors ("fine tuning needed" is 5), and goes onto the page only at 5,
+// inside a time box. At 5 it is offered to the library (`patterns offer`).
+export const MOVE = { pass: 5, boxMin: 12 };
+export function startMove(projectDir, { name, what, now = new Date().toISOString() }) {
+  const s = need(readProgress(projectDir));
+  if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new ProgressError('--name <slug> is required (lowercase, digits, hyphens): the move, e.g. route-light');
+  if (!what) throw new ProgressError('--what "<the core move in one line, as the brief names it>" is required');
+  s.move = { name, what, startedAt: now, tries: [] };
+  s.phase = 'move'; s.updatedAt = now;
+  s.log.push({ at: now, phase: 'move', elapsedMin: minutes(s.startedAt, now), note: `signature move: ${what}` });
+  return save(projectDir, s);
+}
+export function moveVerdict(m, { now = new Date().toISOString(), limits = MOVE } = {}) {
+  if (!m || !m.tries.length) return { status: 'open', advice: 'build the move as a standalone demo, then judge it alone (agents/judge.md, Move mode) and `move record`' };
+  const best = m.tries.reduce((a, t) => (t.score >= a.score ? t : a));
+  const used = minutes(m.startedAt, now);
+  if (best.score >= limits.pass) return { status: 'ready', best, used, advice: `the move is at ${best.score}: put ${best.file} onto the page as it is (adapt nothing that made it work), and offer it to the library (\`patterns offer ${best.file} --name ${m.name} --score ${best.score}\`)` };
+  if (used >= limits.boxMin) return { status: 'time-box', best, used, advice: `${used} of ${limits.boxMin} min on the move and the best try is ${best.score}: change method once more only if the fix is concrete; otherwise put the best try on the page, record \`progress override --gate move\` with why, and hand over its score and flaws first` };
+  const last = m.tries[m.tries.length - 1];
+  const prev = m.tries[m.tries.length - 2];
+  const same = prev && prev.flaws[0] && last.flaws[0] && gapOverlap(prev.flaws[0], last.flaws[0]) >= REPEAT.gapOverlap;
+  return { status: 'iterate', best, used, advice: `${best.score} of ${limits.pass}: iterate on the move only (not the page), fixing "${last.flaws[0] || 'its top flaw'}"${same ? '; the same top flaw twice, so change method (another medium, a real photo or model, a simpler move), not another tweak' : ''}; ${limits.boxMin - used} min left in the box` };
+}
+export function recordMove(projectDir, { file, score, flaws, now = new Date().toISOString() }) {
+  const s = need(readProgress(projectDir));
+  if (!s.move) throw new ProgressError('no signature move started: `move start --name <slug> --what "<the move>"` first');
+  const n = Number(score);
+  if (!(Number.isInteger(n) && n >= 1 && n <= 7)) throw new ProgressError('--score is the judge\'s 1–7 score of the move alone (pattern anchors)');
+  if (!file) throw new ProgressError('--file <the move demo> is required');
+  const fl = String(flaws || '').split('|').map((x) => x.trim()).filter(Boolean);
+  if (n < MOVE.pass && !fl.length) throw new ProgressError('--flaws "first|second|third" is required under 5: the next try fixes them');
+  s.move.tries.push({ file, score: n, flaws: fl, at: now });
+  const v = moveVerdict(s.move, { now });
+  s.gates.move = { result: v.status === 'ready' ? `passed (score ${v.best.score})` : `failed: score ${v.best.score}: ${v.best.flaws[0] || ''}`.trim(), at: now };
+  s.updatedAt = now;
+  s.log.push({ at: now, phase: 'move', elapsedMin: minutes(s.startedAt, now), note: `move try ${s.move.tries.length}: ${n}${fl[0] ? ` (${fl[0]})` : ''}` });
+  save(projectDir, s);
+  return v;
+}
+
+// --- The joins, judged (lanes/new.md §7c) -----------------------------------------------------------
+// The sections between and below the patterns (lists, shop, timetable, footer) get their own quick judge
+// pass on the page anchors; the page scores at most one above its weakest stretch (judge.md, hard rule 3),
+// so a stock-template stretch fails the hand-over until it is rebuilt or cut.
+export const JOIN_PASS = 4;
+export function recordJoins(projectDir, { file, stretches = [], now = new Date().toISOString() }) {
+  const s = need(readProgress(projectDir));
+  const list = stretches.map((x) => {
+    const m = /^\s*([^=]+?)\s*=\s*([1-7])\s*(?::\s*(.*))?$/.exec(x);
+    if (!m) throw new ProgressError(`--stretch expects "name=score: flaw", e.g. "timetable=3: a stock table under a dark band" (got ${x})`);
+    return { name: m[1], score: Number(m[2]), flaw: (m[3] || '').trim() };
+  });
+  if (!list.length) throw new ProgressError('at least one --stretch "name=score: flaw" (every stretch below the first screen)');
+  for (const x of list) if (x.score < JOIN_PASS && !x.flaw) throw new ProgressError(`${x.name} is under ${JOIN_PASS}: give its flaw ("name=score: flaw")`);
+  const weak = list.filter((x) => x.score < JOIN_PASS);
+  const weakest = Math.min(...list.map((x) => x.score));
+  s.joins = { file: file || null, stretches: list, weakest, cap: weakest + 1, at: now };
+  s.gates.joins = { result: weak.length ? `failed: ${weak.map((x) => `${x.name} ${x.score} (${x.flaw})`).join('; ')}` : `passed (weakest ${weakest})`, at: now };
+  s.updatedAt = now;
+  s.log.push({ at: now, phase: s.phase, elapsedMin: minutes(s.startedAt, now), note: `joins: weakest ${weakest}${weak.length ? `, under ${JOIN_PASS}: ${weak.map((x) => x.name).join(', ')}` : ''}` });
+  save(projectDir, s);
+  return { weak, weakest, cap: weakest + 1 };
+}
+
 // A written, specific exception to one gate finding. Recorded here and repeated in the hand-over.
 export function addOverride(projectDir, { gate, finding, reason, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
   if (!gate || !finding || !reason) throw new ProgressError('override needs --gate <gate> --finding "<the exact finding>" --reason "<why it is not a real problem>"');
   if (reason.trim().split(/\s+/).length < 4) throw new ProgressError('--reason must say why in a sentence, not a word');
+  if (/^(patterns|compose)$/.test(gate) && /duplicate-id|library-twice|two-lenis/.test(finding)) throw new ProgressError(`${finding.split(':')[0]} breaks the page and is never overridden (compose.md, "Gate"): fix it`);
+  if (/^(patterns|compose)$/.test(gate) && /pin-budget|pin-slow|motion-budget|first-screen-owners|too-many-patterns/.test(finding) && reason.trim().split(/\s+/).length < 8) throw new ProgressError('a page budget is overridden only with a full reason (8+ words: what the brief needs that the budget blocks); it goes in the hand-over');
   s.overrides.push({ gate, finding, reason, at: now });
   s.findings = s.findings.filter((f) => f !== finding);
   s.updatedAt = now;
@@ -142,6 +212,8 @@ export function formatProgress(s, now = new Date().toISOString()) {
   if (gates.length) { L.push('', '## Gates'); for (const [g, r] of gates) L.push(`- ${g}: ${r.result}`); }
   if (s.findings.length) { L.push('', '## Open findings'); for (const f of s.findings) L.push(`- ${f}`); }
   if (s.bars?.length) { L.push('', '## Bar verdicts'); s.bars.forEach((b, i) => L.push(`- loop ${i + 1}: ${b.score}${b.kind ? ` (${b.kind})` : ''}${b.gap ? `: ${b.gap}` : ''}${b.method ? ` [method: ${b.method}]` : ''}`)); }
+  if (s.move) { L.push('', `## Signature move: ${s.move.what}`); s.move.tries.forEach((t, i) => L.push(`- try ${i + 1}: ${t.score}${t.flaws.length ? `: ${t.flaws.join('; ')}` : ''} (${t.file})`)); }
+  if (s.joins) { L.push('', `## Joins (weakest ${s.joins.weakest}; the page scores at most ${s.joins.cap})`); for (const x of s.joins.stretches) L.push(`- ${x.name}: ${x.score}${x.flaw ? `: ${x.flaw}` : ''}`); }
   if (s.overrides.length) { L.push('', '## Overrides (state each in the hand-over)'); for (const o of s.overrides) L.push(`- ${o.gate}: "${o.finding}" overridden because ${o.reason}`); }
   L.push('', '## Log');
   for (const e of s.log) L.push(`- ${e.at.slice(11, 16)} +${e.elapsedMin ?? 0}m ${e.phase}${e.note ? `: ${e.note}` : ''}${e.gates ? ` [${e.gates.join(', ')}]` : ''}`);
@@ -162,8 +234,8 @@ export function formatProgress(s, now = new Date().toISOString()) {
 // rater's scores. `cli.mjs signature` stays as an optional tool.
 // Returns findings ({ rule, detail }); empty passes.
 export const REQUIRED_GATES = {
-  New: ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge'],
-  Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'mount', 'bar', 'self-judge'],
+  New: ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge', 'move', 'joins'],
+  Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'mount', 'bar', 'self-judge', 'joins'],
   Explore: ['lint', 'render', 'first-screen', 'bar'],
   Fix: ['lint', 'render', 'change', 'mount'],
   Replicate: ['lint', 'render'],
@@ -181,7 +253,8 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
   const add = (rule, detail) => findings.push({ rule, detail });
   const overridden = (g) => s.overrides.some((o) => o.gate === g);
   const required = [...new Set([...(REQUIRED_GATES[s.lane] || []), ...extra])];
-  for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; run it and record it (\`progress add --gate ${g}=<result>\`)`);
+  const how = { move: '`move start` then `move record` (the signature move built first and judged alone; a page with no core move: `progress override --gate move`)', joins: '`joins record --stretch "name=score: flaw"` (every stretch below the first screen, judged on its own)' };
+  for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; ${how[g] ? `record it with ${how[g]}` : `run it and record it (\`progress add --gate ${g}=<result>\`)`}`);
   for (const f of judgeRepeats(s.bars || [])) if (!f.pending || !PASSED.test(s.gates.bar?.result || '')) add(f.rule, f.detail);
   for (const [g, r] of Object.entries(s.gates)) {
     if (g === 'self-judge') { const n = selfJudgeScore(r.result); if ((n !== null && n >= SELF_JUDGE_PASS) || overridden(g)) continue; add('self-judge-low', `self-judge: "${r.result}". The blind judge scores this build ${n ?? '(no score)'}; at ${SELF_JUDGE_PASS - 1} or less run another craft loop on its top flaw, or, with no loop left, record an override and hand over with the score and the top three flaws first`); continue; }
@@ -191,6 +264,7 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
   let newest = 0; let newestFile = null;
   for (const f of files) { let t; try { t = mtime(f); } catch { add('file-missing', `${f} not found`); continue; } if (t > newest) { newest = t; newestFile = f; } }
   if (newest) for (const [g, r] of Object.entries(s.gates)) {
+    if (g === 'move') continue; // judged on its own demo, before the page existed
     if (new Date(r.at).getTime() + 1000 >= newest) continue;
     add(g === 'bar' ? 'stale-bar' : 'stale-gate', `${g} was recorded at ${r.at.slice(11, 19)} but ${newestFile} changed after it (${new Date(newest).toISOString().slice(11, 19)}); re-run ${g === 'bar' ? 'critic-bar on the current build. Never hand over on a verdict about an older version' : 'it on the current build'}`);
   }

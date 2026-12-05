@@ -11,19 +11,21 @@ export const PHASE_ALIASES = {
   load: 'load', start: 'load', context: 'load',
   brief: 'direction', direction: 'direction', dials: 'direction', references: 'direction', assets: 'direction', refs: 'direction',
   patterns: 'direction', compose: 'direction', 'pick-patterns': 'direction', plan: 'direction',
+  move: 'move', signature: 'move', 'signature-move': 'move',
   concepts: 'first-screen', 'first-screen': 'first-screen', first: 'first-screen', pick: 'first-screen', diagnose: 'diagnose', capture: 'capture',
   contract: 'build', build: 'build', fix: 'build', edit: 'build', adapt: 'build', join: 'build',
-  gates: 'gates', gate: 'gates', 'self-judge': 'gates', judge: 'gates', compare: 'gates', render: 'gates', review: 'gates',
+  gates: 'gates', gate: 'gates', joins: 'gates', 'self-judge': 'gates', judge: 'gates', compare: 'gates', render: 'gates', review: 'gates',
   polish: 'polish', 'fix-loop': 'polish', 'craft-loop': 'polish', 'polish-loop': 'polish', loop: 'polish',
   handover: 'handover', 'hand-over': 'handover', 'handed-over': 'handover', board: 'handover',
 };
 
 // [step, done by minute]. New is split by the brief: open (no core move, scene or style named: best of 3 first
 // screens, built in parallel, picked by a fast judge) or closed (the request names its core move or look: one
-// direction, its first screen and core-motion proof built first, then the page).
+// direction, its signature move built first as a standalone demo and judged alone, then the page). The 12-minute
+// move box (lanes/new.md §4b) raised New to 40 (closed) and 42 (open) after the compose proof, 2026-12-05.
 export const LANE_PLANS = {
-  'New:closed': [['load', 2], ['direction', 7], ['first-screen', 11], ['build', 22], ['gates', 27], ['polish', 32], ['handover', 36]],
-  'New:open': [['load', 2], ['direction', 7], ['first-screen', 14], ['build', 25], ['gates', 30], ['polish', 35], ['handover', 40]],
+  'New:closed': [['load', 2], ['direction', 7], ['move', 19], ['build', 28], ['gates', 32], ['polish', 36], ['handover', 40]],
+  'New:open': [['load', 2], ['direction', 6], ['first-screen', 10], ['move', 20], ['build', 28], ['gates', 33], ['polish', 38], ['handover', 42]],
   Refine: [['load', 3], ['direction', 6], ['build', 16], ['gates', 21], ['polish', 26], ['handover', 30]],
   Explore: [['load', 2], ['direction', 6], ['first-screen', 20], ['handover', 25]],
   Fix: [['load', 1], ['diagnose', 4], ['build', 9], ['gates', 12], ['handover', 15]],

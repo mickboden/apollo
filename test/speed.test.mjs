@@ -18,53 +18,56 @@ const tmp = (p = 'apollo-speed-') => mkdtempSync(join(tmpdir(), p));
 const cli = (cwd, ...a) => spawnSync(process.execPath, [join(root, 'scripts/cli.mjs'), ...a], { encoding: 'utf8', cwd });
 const at = (min) => new Date(Date.parse('2026-01-01T10:00:00.000Z') + min * 60000).toISOString();
 
-test('lane budgets: New 36 (40 with an open brief), Refine 30, Fix 15, Tweak 5; plans end at the budget and only go forward', () => {
-  assert.equal(budgetFor('New'), 36);
-  assert.equal(budgetFor('New', { open: true }), 40);
+test('lane budgets: New 40 (42 with an open brief), Refine 30, Fix 15, Tweak 5; plans end at the budget and only go forward', () => {
+  assert.equal(budgetFor('New'), 40);
+  assert.equal(budgetFor('New', { open: true }), 42);
   assert.equal(budgetFor('Refine'), 30);
   assert.equal(budgetFor('Fix'), 15);
   assert.equal(budgetFor('Tweak'), 5);
   assert.equal(budgetFor('Nope'), null);
   for (const [k, plan] of Object.entries(LANE_PLANS)) for (let i = 1; i < plan.length; i++) assert.ok(plan[i][1] > plan[i - 1][1], k);
-  assert.deepEqual(planFor('New').map(([s]) => s), ['load', 'direction', 'first-screen', 'build', 'gates', 'polish', 'handover']);
+  assert.deepEqual(planFor('New').map(([s]) => s), ['load', 'direction', 'move', 'build', 'gates', 'polish', 'handover']);
+  assert.deepEqual(planFor('New', { open: true }).map(([s]) => s), ['load', 'direction', 'first-screen', 'move', 'build', 'gates', 'polish', 'handover']);
   assert.ok(CUT_ORDER.length >= 3 && /polish/.test(CUT_ORDER.join(' ')));
 });
 
 test('time check: on track, behind (more than 2 min past the due minute), over the budget', () => {
-  const base = { lane: 'New', startedAt: at(0), budgetMin: 36 };
+  const base = { lane: 'New', startedAt: at(0), budgetMin: 40 };
   let t = timeCheck({ ...base, phase: 'brief' }, { now: at(6) });
-  assert.equal(t.status, 'on-track'); assert.equal(t.step, 'direction'); assert.match(t.advice, /next: first-screen by minute 11/);
-  t = timeCheck({ ...base, phase: 'build' }, { now: at(23) });
+  assert.equal(t.status, 'on-track'); assert.equal(t.step, 'direction'); assert.match(t.advice, /next: move by minute 19/);
+  t = timeCheck({ ...base, phase: 'build' }, { now: at(29) });
   assert.equal(t.status, 'on-track', 'one minute late is on track');
-  t = timeCheck({ ...base, phase: 'build' }, { now: at(30) });
-  assert.equal(t.status, 'behind'); assert.equal(t.due, 22); assert.match(t.advice, /8 min behind/); assert.match(t.advice, /no polish loop/);
-  t = timeCheck({ ...base, phase: 'polish' }, { now: at(41) });
-  assert.equal(t.status, 'over'); assert.match(t.advice, /over the 36 min budget/);
-  assert.match(formatTime(t), /^time: 41 of 36 min \(over\)/);
+  t = timeCheck({ ...base, phase: 'build' }, { now: at(36) });
+  assert.equal(t.status, 'behind'); assert.equal(t.due, 28); assert.match(t.advice, /8 min behind/); assert.match(t.advice, /no polish loop/);
+  t = timeCheck({ ...base, phase: 'polish' }, { now: at(45) });
+  assert.equal(t.status, 'over'); assert.match(t.advice, /over the 40 min budget/);
+  assert.match(formatTime(t), /^time: 45 of 40 min \(over\)/);
+  assert.equal(timeCheck({ ...base, phase: 'signature' }, { now: at(15) }).step, 'move');
+  assert.equal(timeCheck({ ...base, phase: 'joins' }, { now: at(31) }).step, 'gates');
   assert.equal(formatTime(null), 'time: no run in progress');
-  // A custom budget stretches the plan: 72 min doubles every due minute.
-  t = timeCheck({ ...base, budgetMin: 72, phase: 'build' }, { now: at(40) });
-  assert.equal(t.due, 44); assert.equal(t.status, 'on-track');
+  // A custom budget stretches the plan: 80 min doubles every due minute.
+  t = timeCheck({ ...base, budgetMin: 80, phase: 'build' }, { now: at(50) });
+  assert.equal(t.due, 56); assert.equal(t.status, 'on-track');
   // An open brief has more time for the three first screens.
-  t = timeCheck({ lane: 'New', open: true, startedAt: at(0), phase: 'concepts' }, { now: at(15) });
-  assert.equal(t.budget, 40); assert.equal(t.due, 14); assert.equal(t.status, 'on-track');
+  t = timeCheck({ lane: 'New', open: true, startedAt: at(0), phase: 'concepts' }, { now: at(11) });
+  assert.equal(t.budget, 42); assert.equal(t.due, 10); assert.equal(t.status, 'on-track');
 });
 
 test('progress start defaults the budget to the lane plan; progress time and add print the time check', () => {
   const d = tmp();
-  assert.equal(startProgress(d, { lane: 'new', request: 'a page' }).budgetMin, 36);
-  assert.equal(startProgress(d, { lane: 'new', request: 'a page', open: true }).budgetMin, 40);
+  assert.equal(startProgress(d, { lane: 'new', request: 'a page' }).budgetMin, 40);
+  assert.equal(startProgress(d, { lane: 'new', request: 'a page', open: true }).budgetMin, 42);
   assert.equal(startProgress(d, { lane: 'refine', request: 'a page', budget: 50 }).budgetMin, 50);
   const d2 = tmp();
   let r = cli(d2, 'progress', 'time');
   assert.equal(r.status, 2); assert.match(r.stdout, /no run in progress/);
   r = cli(d2, 'progress', 'start', '--lane', 'new', '--request', 'a watch page', '--open');
-  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /budget 40 min/);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /budget 42 min/);
   r = cli(d2, 'progress', 'add', '--phase', 'brief');
-  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /time: 0 of 40 min \(on-track\)/);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /time: 0 of 42 min \(on-track\)/);
   r = cli(d2, 'progress', 'time', '--json');
   assert.equal(r.status, 0); const t = JSON.parse(r.stdout);
-  assert.equal(t.budget, 40); assert.equal(t.open, true); assert.equal(t.step, 'direction');
+  assert.equal(t.budget, 42); assert.equal(t.open, true); assert.equal(t.step, 'direction');
   addProgress(d2, { phase: 'handover' }); assert.equal(readProgress(d2).open, true);
 });
 
@@ -162,7 +165,7 @@ test('docs: the time budget is in the skill, the lane and its own reference', ()
   assert.match(time, /69/); assert.match(time, /progress time/); assert.match(time, /cli\.mjs gates/); assert.match(time, /flat-score/);
   const skill = readFileSync(join(root, 'skills/director/SKILL.md'), 'utf8');
   const s4 = skill.slice(skill.indexOf('## 4. Time budget'), skill.indexOf('## 5.'));
-  assert.match(s4, /progress time/); assert.match(s4, /36/); assert.match(s4, /40/); assert.match(s4, /references\/time\.md/);
+  assert.match(s4, /progress time/); assert.match(s4, /40/); assert.match(s4, /42/); assert.match(s4, /references\/time\.md/);
   const lane = readFileSync(join(root, 'skills/director/references/lanes/new.md'), 'utf8');
   assert.match(lane, /cli\.mjs gates <page> --lane new/); assert.match(lane, /flat-score/); assert.match(lane, /open brief/);
 });

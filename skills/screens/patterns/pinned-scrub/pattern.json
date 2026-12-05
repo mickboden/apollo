@@ -273,6 +273,8 @@
     "layout": {
       "firstScreen": false,
       "pinVh": 600,
+      "beats": 4,
+      "beatSel": ".psc-step",
       "signature": true,
       "z": [
         0,

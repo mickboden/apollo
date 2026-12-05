@@ -1,0 +1,25 @@
+{
+ "track": "creative",
+ "round": "round10",
+ "label": "round10-compose",
+ "casesDir": "evals/creative/rounds/round-10",
+ "cases": [
+  "r10-01-berry-farm-app",
+  "r10-02-folding-kayak-3d",
+  "r10-03-kite-festival-poster",
+  "r10-04-seed-vault-longread",
+  "r10-05-marina-berth-board"
+ ],
+ "apollo": {
+  "version": "0.1.0",
+  "commit": "0a18b12",
+  "branch": "langdock/apollo-compose",
+  "dirty": false
+ },
+ "arms": {
+  "new": "apollo (langdock/apollo-compose @ 0a18b12: composition first from the pattern library, time budgets, one polish loop, best of 3 on open briefs, parallel gates)",
+  "old": "baseline (no Apollo, no design skills)"
+ },
+ "startedAt": "2026-12-05T18:07:00Z",
+ "note": "Baseline arms ran 18:07-18:35; Apollo arms pinned to snapshot artifacts/round10/snap = 0a18b12."
+}

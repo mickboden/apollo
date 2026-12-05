@@ -1,0 +1,196 @@
+{
+  "round": 10,
+  "scale": 7,
+  "source": "the rater's confirmations and corrections of the blind judge's pre-filled values; null = the rater left the judge's value unconfirmed",
+  "cases": [
+    {
+      "id": "r10-01-berry-farm-app",
+      "winner": "B",
+      "bothWeak": false,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b reads at a glance, the real photos and the ripe today list with field numbers and paying is quick. but under the photo its plain white cards and a red button, close to the supermarket app they didnt want, desktop pay page half empty. a has the sunny tone but clipart fruit, cream with red italic serif is typical ai, and the closing warning sits over the headline the whole time.",
+      "judge": {
+        "winner": "B",
+        "bothWeak": false,
+        "note": "b reads at a glance, the real photos and the ripe today list with field numbers and paying is quick. but under the photo its plain white cards and a red button, close to the supermarket app they didnt want, desktop pay page half empty. a has the sunny tone but clipart fruit, cream with red italic serif is typical ai, and the closing warning sits over the headline the whole time.",
+        "A": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": []
+    },
+    {
+      "id": "r10-02-folding-kayak-3d",
+      "winner": "tie",
+      "bothWeak": true,
+      "A": {
+        "score": 2,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Model not realistic"
+        ]
+      },
+      "note": "a actually unfolds it, bag to sheet to pleats to hull with ribs and onto the water, and the boat turns green when you pick it. but the first screen just sits there and below the water it's mono labels and plain line drawings. b's bag is a box and the boat a plastic banana, looks cheap. both look unrealistic and cheap",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a actually unfolds it, bag to sheet to pleats to hull with ribs and onto the water, and the boat turns green when you pick it. but the first screen just sits there and below the water it's mono labels and plain line drawings. b's bag is a box and the boat a plastic banana, looks cheap.",
+        "A": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Model not realistic"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "both-weak",
+        "note",
+        "score-a"
+      ]
+    },
+    {
+      "id": "r10-03-kite-festival-poster",
+      "winner": "A",
+      "bothWeak": false,
+      "A": {
+        "score": 4,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 2,
+        "ship": false,
+        "issues": [
+          "Typical AI look / generic"
+        ]
+      },
+      "note": "a is a real poster: bold, one tight palette, the octopus and kites pull on their lines and buying actually works. the type barely gets tugged and the lower part goes plain. b is loud but the kites are cartoon clipart with faces, below it's typical ai cards and a ticker, and the buy buttons go nowhere.",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a is a real poster: bold, one tight palette, the octopus and kites pull on their lines and buying actually works. the type barely gets tugged and the lower part goes plain. b is loud but the kites are cartoon clipart with faces, below it's typical ai cards and a ticker, and the buy buttons go nowhere.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 2,
+          "ship": false,
+          "issues": [
+            "Typical AI look / generic"
+          ]
+        }
+      },
+      "edited": []
+    },
+    {
+      "id": "r10-04-seed-vault-longread",
+      "winner": "B",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "note": "b is a little more clean and smooth",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a reads like a real magazine, the tunnel arch and the photos carry it all the way down and the counter in the header is a nice touch. but the opening just sits there, italic words in every heading and the dot grid looks empty. b has a nice photo sequence at the start but the jumps between pictures look messy and after that its a plain text column with a few small photos.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": []
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-a"
+      ]
+    },
+    {
+      "id": "r10-05-marina-berth-board",
+      "winner": "B",
+      "bothWeak": false,
+      "A": {
+        "score": 3,
+        "ship": false,
+        "issues": []
+      },
+      "B": {
+        "score": 3,
+        "ship": false,
+        "issues": [
+          "Sloppy details"
+        ]
+      },
+      "note": "b has better illustrated it and looks cleaner",
+      "judge": {
+        "winner": "A",
+        "bothWeak": false,
+        "note": "a actually reads like a chart, the drying e pontoon on the sand and the tide strip with every eta make it exact, and dragging works with a clear warning. labels collide under the tide and the map is tiny on the phone. b works and the phone tabs are good but its rows of grey icons, and text gets cut off in the confirm panel and the queue.",
+        "A": {
+          "score": 4,
+          "ship": false,
+          "issues": []
+        },
+        "B": {
+          "score": 3,
+          "ship": false,
+          "issues": [
+            "Sloppy details"
+          ]
+        }
+      },
+      "edited": [
+        "winner",
+        "note",
+        "score-a"
+      ]
+    }
+  ]
+}

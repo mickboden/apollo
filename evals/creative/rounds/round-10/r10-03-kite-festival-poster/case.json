@@ -1,0 +1,30 @@
+{
+  "id": "r10-03-kite-festival-poster",
+  "seed": "round-10-hand",
+  "index": 3,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "animated-poster",
+    "domain": "kite-festival",
+    "brand": {
+      "name": "Gullhaven Kite Festival",
+      "premise": "The Gullhaven Kite Festival is a two-day kite festival on the dunes of a small seaside town, now in its 31st year."
+    },
+    "audience": "families, kite fliers and photographers; mostly shared on a phone",
+    "tone": "loud, joyful and windswept",
+    "constraint": null
+  },
+  "brief": "closed",
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "bright, bold colour, windy",
+  "rater": {
+    "brand": "Gullhaven Kite Festival",
+    "kind": "Animated event poster"
+  },
+  "summary": "[New] animated event poster \u00b7 Gullhaven Kite Festival (kite festival) \u00b7 for families, kite fliers and photographers; mostly shared on a phone \u00b7 loud, joyful and windswept"
+}

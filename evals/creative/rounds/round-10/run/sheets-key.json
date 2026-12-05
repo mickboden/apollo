@@ -1,0 +1,29 @@
+{
+  "seed": 1796499028314,
+  "arms": [
+    "new",
+    "old"
+  ],
+  "sides": {
+    "r10-01-berry-farm-app": {
+      "A": "old",
+      "B": "new"
+    },
+    "r10-02-folding-kayak-3d": {
+      "A": "old",
+      "B": "new"
+    },
+    "r10-03-kite-festival-poster": {
+      "A": "new",
+      "B": "old"
+    },
+    "r10-04-seed-vault-longread": {
+      "A": "old",
+      "B": "new"
+    },
+    "r10-05-marina-berth-board": {
+      "A": "old",
+      "B": "new"
+    }
+  }
+}

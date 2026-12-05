@@ -1,0 +1,30 @@
+{
+  "id": "r10-01-berry-farm-app",
+  "seed": "round-10-hand",
+  "index": 1,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "phone-app",
+    "domain": "pick-your-own-fruit-farm",
+    "brand": {
+      "name": "Berrywick Farm",
+      "premise": "Berrywick Farm is a family pick-your-own fruit farm on 40 acres, open June to October."
+    },
+    "audience": "families, weekend couples and jam makers; all on a phone, often one-handed",
+    "tone": "sunny, generous and a bit muddy",
+    "constraint": null
+  },
+  "brief": "open",
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "bright, sunny daylight",
+  "rater": {
+    "brand": "Berrywick Farm",
+    "kind": "Phone app"
+  },
+  "summary": "[New] phone app \u00b7 Berrywick Farm (pick your own fruit farm) \u00b7 for families, weekend couples and jam makers; all on a phone, often one-handed \u00b7 sunny, generous and a bit muddy"
+}

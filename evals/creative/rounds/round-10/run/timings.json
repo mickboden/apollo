@@ -1,0 +1,130 @@
+{
+ "r10-01-berry-farm-app": {
+  "new": {
+   "minutesActive": 25,
+   "brief": "closed",
+   "phaseMinutes": {
+    "load": 1,
+    "direction+contract+patterns": 2,
+    "build": 6,
+    "gates": 5,
+    "self-judge+critic": 4,
+    "polish-loop-1": 7
+   },
+   "judgeScores": [
+    3,
+    3
+   ]
+  },
+  "old": {
+   "minutesActive": 17
+  }
+ },
+ "r10-02-folding-kayak-3d": {
+  "new": {
+   "minutesActive": 43,
+   "brief": "closed",
+   "phaseMinutes": {
+    "load+direction+patterns": 3,
+    "first-screen": 7,
+    "build": 7,
+    "gates+fix-batch-1": 12,
+    "self-judge-1+polish-loop-1+gates": 14
+   },
+   "judgeScores": [
+    {
+     "v": 1,
+     "score": 2,
+     "file": "judge1/index.html"
+    },
+    {
+     "v": 2,
+     "score": 3,
+     "file": "judge2/index.html"
+    }
+   ]
+  },
+  "old": {
+   "minutesActive": 27
+  }
+ },
+ "r10-03-kite-festival-poster": {
+  "new": {
+   "minutesActive": 33,
+   "brief": "closed",
+   "phaseMinutes": {
+    "load": 2,
+    "direction+patterns": 0,
+    "first-screen+build": 7,
+    "gates": 7,
+    "self-judge+critic": 3,
+    "polish": 14,
+    "handover": 0,
+    "_note": "from progress checkpoints (load 0, direction 2, first-screen 7, build 9, gates 10-17, judge 17-20, polish build 20-29, polish judge 29-33); the gates phase label ran until polish was added at 29"
+   },
+   "judgeScores": [
+    3,
+    3
+   ]
+  },
+  "old": {
+   "minutesActive": 8
+  }
+ },
+ "r10-04-seed-vault-longread": {
+  "new": {
+   "minutesActive": 42,
+   "brief": "open",
+   "phaseMinutes": {
+    "load": 5,
+    "direction": 0,
+    "patterns": 0,
+    "first-screen": 2,
+    "build": 5,
+    "gates": 21,
+    "polish": 9,
+    "handover": 0
+   },
+   "judgeScores": [
+    {
+     "pick": {
+      "a": 3,
+      "b": 3,
+      "c": 2,
+      "picked": "b"
+     }
+    },
+    3,
+    3,
+    3
+   ]
+  },
+  "old": {
+   "minutesActive": 12
+  }
+ },
+ "r10-05-marina-berth-board": {
+  "new": {
+   "minutesActive": 35,
+   "brief": "closed",
+   "phaseMinutes": {
+    "load": 0,
+    "direction": 2,
+    "patterns": 2,
+    "first-screen": 6,
+    "build": 1,
+    "gates": 3,
+    "self-judge+critic+polish-1": 14,
+    "polish-2+handover": 7
+   },
+   "judgeScores": [
+    4,
+    4,
+    4
+   ]
+  },
+  "old": {
+   "minutesActive": 15
+  }
+ }
+}

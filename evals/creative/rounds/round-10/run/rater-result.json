@@ -1,0 +1,185 @@
+{
+  "run": "run@2026-12-05T18:07:00Z",
+  "date": "2026-12-05T20:07:52.207Z",
+  "track": "creative",
+  "source": "rater",
+  "label": "round10",
+  "apollo": {
+    "version": "0.1.0",
+    "commit": "0a18b12",
+    "branch": "langdock/apollo-compose",
+    "dirty": false
+  },
+  "armLabels": {
+    "new": "apollo (langdock/apollo-compose @ 0a18b12: composition first from the pattern library, time budgets, one polish loop, best of 3 on open briefs, parallel gates)",
+    "old": "baseline (no Apollo, no design skills)"
+  },
+  "focus": "new",
+  "arms": [
+    "new",
+    "old"
+  ],
+  "cases": [
+    {
+      "case": "r10-01-berry-farm-app",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b reads at a glance, the real photos and the ripe today list with field numbers and paying is quick. but under the photo its plain white cards and a red button, close to the supermarket app they didnt want, desktop pay page half empty. a has the sunny tone but clipart fruit, cream with red italic serif is typical ai, and the closing warning sits over the headline the whole time.",
+      "scores": {
+        "old": 2,
+        "new": 3
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [
+          "Typical AI look / generic"
+        ],
+        "new": []
+      }
+    },
+    {
+      "case": "r10-02-folding-kayak-3d",
+      "A": "old",
+      "B": "new",
+      "pick": "tie",
+      "winner": "tie",
+      "bothWeak": true,
+      "ship": false,
+      "note": "a actually unfolds it, bag to sheet to pleats to hull with ribs and onto the water, and the boat turns green when you pick it. but the first screen just sits there and below the water it's mono labels and plain line drawings. b's bag is a box and the boat a plastic banana, looks cheap. both look unrealistic and cheap",
+      "scores": {
+        "old": 2,
+        "new": 2
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": [
+          "Model not realistic"
+        ]
+      }
+    },
+    {
+      "case": "r10-03-kite-festival-poster",
+      "A": "new",
+      "B": "old",
+      "pick": "A",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "a is a real poster: bold, one tight palette, the octopus and kites pull on their lines and buying actually works. the type barely gets tugged and the lower part goes plain. b is loud but the kites are cartoon clipart with faces, below it's typical ai cards and a ticker, and the buy buttons go nowhere.",
+      "scores": {
+        "new": 4,
+        "old": 2
+      },
+      "wouldShip": {
+        "new": false,
+        "old": false
+      },
+      "issues": {
+        "new": [],
+        "old": [
+          "Typical AI look / generic"
+        ]
+      }
+    },
+    {
+      "case": "r10-04-seed-vault-longread",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b is a little more clean and smooth",
+      "scores": {
+        "old": 3,
+        "new": 3
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": []
+      }
+    },
+    {
+      "case": "r10-05-marina-berth-board",
+      "A": "old",
+      "B": "new",
+      "pick": "B",
+      "winner": "new",
+      "bothWeak": false,
+      "ship": false,
+      "note": "b has better illustrated it and looks cleaner",
+      "scores": {
+        "old": 3,
+        "new": 3
+      },
+      "wouldShip": {
+        "old": false,
+        "new": false
+      },
+      "issues": {
+        "old": [],
+        "new": [
+          "Sloppy details"
+        ]
+      }
+    }
+  ],
+  "unscored": [],
+  "totals": {
+    "scored": 5,
+    "wins": {
+      "new": 4,
+      "old": 0
+    },
+    "ties": 1,
+    "bothWeak": 1,
+    "ship": {
+      "yes": 0,
+      "no": 5,
+      "unanswered": 0
+    },
+    "shipWhenWon": {
+      "new": 0,
+      "old": 0
+    },
+    "focusShippable": 0,
+    "meanScore": {
+      "new": 3,
+      "old": 2.4
+    },
+    "meanNorm": {
+      "new": 0.33,
+      "old": 0.23
+    },
+    "wouldShip": {
+      "new": 0,
+      "old": 0
+    },
+    "issues": {
+      "new": {
+        "Model not realistic": 1,
+        "Sloppy details": 1
+      },
+      "old": {
+        "Typical AI look / generic": 2
+      }
+    }
+  },
+  "scale": 7,
+  "conflicts": []
+}

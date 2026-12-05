@@ -1,0 +1,30 @@
+{
+  "id": "r10-02-folding-kayak-3d",
+  "seed": "round-10-hand",
+  "index": 2,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "product-scroll-3d",
+    "domain": "folding-kayak",
+    "brand": {
+      "name": "Pleatwater",
+      "premise": "Pleatwater makes one folding kayak, the Pleatwater One, cut from a single sheet of corrugated polypropylene that folds along 34 pleat lines."
+    },
+    "audience": "city people without a garage, travellers, first-time kayak buyers; phone and laptop",
+    "tone": "clever, light and outdoorsy",
+    "constraint": null
+  },
+  "brief": "closed",
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "light, outdoors, water",
+  "rater": {
+    "brand": "Pleatwater",
+    "kind": "3D product launch"
+  },
+  "summary": "[New] 3d product launch \u00b7 Pleatwater (folding kayak) \u00b7 for city people without a garage, travellers, first-time kayak buyers; phone and laptop \u00b7 clever, light and outdoorsy"
+}

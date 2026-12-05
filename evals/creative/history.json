@@ -659,6 +659,66 @@
       "brand": "Corvane Museum",
       "generator": 2,
       "handWritten": true
+    },
+    {
+      "seed": "round-10-hand",
+      "id": "r10-01-berry-farm-app",
+      "lane": "new",
+      "artifact": "phone-app",
+      "domain": "pick-your-own-fruit-farm",
+      "tone": "sunny, generous and a bit muddy",
+      "constraint": null,
+      "brand": "Berrywick Farm",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-10-hand",
+      "id": "r10-02-folding-kayak-3d",
+      "lane": "new",
+      "artifact": "product-scroll-3d",
+      "domain": "folding-kayak",
+      "tone": "clever, light and outdoorsy",
+      "constraint": null,
+      "brand": "Pleatwater",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-10-hand",
+      "id": "r10-03-kite-festival-poster",
+      "lane": "new",
+      "artifact": "animated-poster",
+      "domain": "kite-festival",
+      "tone": "loud, joyful and windswept",
+      "constraint": null,
+      "brand": "Gullhaven Kite Festival",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-10-hand",
+      "id": "r10-04-seed-vault-longread",
+      "lane": "new",
+      "artifact": "editorial-longread",
+      "domain": "seed-vault-magazine-feature",
+      "tone": "calm, curious and precise",
+      "constraint": null,
+      "brand": "Fieldnote Quarterly",
+      "generator": 2,
+      "handWritten": true
+    },
+    {
+      "seed": "round-10-hand",
+      "id": "r10-05-marina-berth-board",
+      "lane": "new",
+      "artifact": "product-ui-desktop",
+      "domain": "marina-harbour-office",
+      "tone": "calm, nautical and exact",
+      "constraint": null,
+      "brand": "Saltmark Marina",
+      "generator": 2,
+      "handWritten": true
     }
   ]
 }

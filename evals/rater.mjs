@@ -55,6 +55,8 @@ function build(root, flags) {
   if (flags.prefill) {
     const missing = applyPrefill(data, readJudges(resolve(flags.prefill)));
     console.log(`pre-filled ${data.prefill.cases} of ${data.cases.length} cases from ${flags.prefill}${missing.length ? `; no judge for ${missing.join(', ')}` : ''}`);
+    // Round 10: one reading order favours A (see mergeOrders). Say so when a case has no swapped-order judge.
+    if (data.prefill.orderChecked < data.prefill.cases) console.error(`warning: ${data.prefill.cases - data.prefill.orderChecked} of ${data.prefill.cases} pre-filled cases were judged in one order only; build judge folders with evals/judge-folders.mjs (both orders) and run a judge on each <case>.swap too`);
   }
   const html = raterHtml(data);
   const out = resolve(flags.out || join(root, 'rater', data.revealed ? `${data.round}.html` : `rate-${data.round}.html`));

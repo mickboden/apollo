@@ -50,7 +50,7 @@ Run them with `run-blind.mjs --cases-dir <dir>`; everything after that is the sa
 
 ## Blind rating (the real bar)
 
-Runs happen outside the eval sandbox so Chrome works and both arms can check their own visuals. Give each arm and each judge its own scratch: `TMPDIR=<runRoot>/tmp/<arm>` and `APOLLO_OUT_DIR=<runRoot>/scratch/<arm>` (gate frames and logs go there instead of `./.apollo` in the case folder; Chrome profiles and temp files follow `TMPDIR`). Arms that shared `/tmp` overwrote each other's files in round 10.
+Runs happen outside the eval sandbox so Chrome works and both arms can check their own visuals. Give each arm and each judge its own scratch: a short `TMPDIR` per arm (`/tmp/<arm>-<round>`; a deep path makes Chrome's socket path too long and Chrome will not start) and `APOLLO_OUT_DIR=<runRoot>/scratch/<arm>` (gate frames and logs go there instead of `./.apollo` in the case folder; Chrome profiles and temp files follow `TMPDIR`). Arms that shared `/tmp` overwrote each other's files in round 10.
 
 ```bash
 node evals/run-blind.mjs <runRoot> [--cases-dir <dir>] [--cases a,b] [--concurrency 4]   # no --cases-dir: the regression cases
@@ -77,7 +77,7 @@ One self-contained HTML page per round, built by `evals/rater.mjs` from `evals/r
 
 ### Pre-fill: the blind judge (rater confirms, does not start from scratch)
 
-`node evals/rater.mjs build <runRoot> --round roundN-selfeval --prefill <judgeDir>` builds the same rater with a blind judge's values ([`agents/judge.md`](../agents/judge.md), one `judge.json` per case) shown in blue: click to keep, Approve side or case (Y), or change it. The export carries only confirmed values, and `score` measures the judge against the rater (`evals/ledger/judge.jsonl`) and writes the round to `evals/judge-calibration/`. `rater.mjs agree <judgeDir> --paste <export>` measures a judge against a plain export. The cycle, the threshold for judge-only rounds and the current numbers are in [SELF-IMPROVING-LOOP.md](SELF-IMPROVING-LOOP.md).
+`node evals/rater.mjs build <runRoot> --round roundN-selfeval --prefill <judgeDir>` builds the same rater with a blind judge's values ([`agents/judge.md`](../agents/judge.md), one `judge.json` per case) shown in blue: click to keep, Approve side or case (Y), or change it. The export carries only confirmed values, and `score` measures the judge against the rater (`evals/ledger/judge.jsonl`) and writes the round to `evals/judge-calibration/`. `rater.mjs agree <judgeDir> --paste <export>` measures a judge against a plain export. **Both reading orders (from round 10):** `node evals/judge-folders.mjs <runRoot> --out <judgeDir>` writes each case twice, `<case>/` and `<case>.swap/` (A and B exchanged); spawn one fresh judge per folder, and `--prefill` merges each pair (the winner stands only when both orders pick the same page, else tie; scores are the mean rounded down). One order alone picked A in 18 of 24 cases over rounds 7–10 and never called a tie; `build` warns about cases judged in one order. List calibration files by name in the judge brief: `score` writes this round's answers into `evals/judge-calibration/`, so a judge that globs the folder during a re-judge sees them. The cycle, the threshold for judge-only rounds and the current numbers are in [SELF-IMPROVING-LOOP.md](SELF-IMPROVING-LOOP.md).
 
 ### Pattern gallery
 

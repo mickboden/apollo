@@ -1,0 +1,30 @@
+{
+  "id": "r10-05-marina-berth-board",
+  "seed": "round-10-hand",
+  "index": 5,
+  "track": "creative",
+  "lane": "new",
+  "handWritten": true,
+  "axes": {
+    "artifact": "product-ui-desktop",
+    "domain": "marina-harbour-office",
+    "brand": {
+      "name": "Saltmark Marina",
+      "premise": "Saltmark Marina is a 180-berth marina in a tidal estuary."
+    },
+    "audience": "the harbour master and two staff; desktop, sometimes a tablet",
+    "tone": "calm, nautical and exact",
+    "constraint": null
+  },
+  "brief": "closed",
+  "motion": null,
+  "output": "out/index.html",
+  "fixture": null,
+  "generator": 2,
+  "intendedStyle": "calm daylight chart",
+  "rater": {
+    "brand": "Saltmark Marina",
+    "kind": "Desktop product tool"
+  },
+  "summary": "[New] desktop product tool \u00b7 Saltmark Marina (marina harbour office) \u00b7 for the harbour master and two staff; desktop, sometimes a tablet \u00b7 calm, nautical and exact"
+}

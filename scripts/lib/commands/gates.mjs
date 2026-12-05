@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from '../args.mjs';
@@ -39,6 +39,17 @@ export const LANE_GATES = {
 };
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'cli.mjs');
 
+// A static look for WebGL (three.js, a webgl context) in a local file and the scripts it loads from disk.
+export function usesWebGL(file) {
+  if (/^https?:/.test(file) || !existsSync(file)) return false;
+  const RE = /getContext\(\s*['"`](webgl2?|experimental-webgl)|\bTHREE\.|from\s+['"][^'"]*three(\.module)?(\.min)?\.js|WebGLRenderer|regl\(|ogl['"]/;
+  try {
+    const html = readFileSync(file, 'utf8'); if (RE.test(html)) return true;
+    for (const m of html.matchAll(/<script[^>]+src=["']([^"':]+)["']/g)) { const p = join(dirname(file), m[1]); if (existsSync(p) && RE.test(readFileSync(p, 'utf8'))) return true; }
+  } catch { return false; }
+  return false;
+}
+
 export function planGates(lane, o) {
   const names = o.only?.length ? o.only : (LANE_GATES[String(lane || '').toLowerCase()] || []);
   const plan = [];
@@ -49,7 +60,9 @@ export function planGates(lane, o) {
     if (need === 'type' && !o.type) { plan.push({ name: n, skip: 'needs --type' }); continue; }
     if (need === 'steps' && !(o.steps && existsSync(o.steps))) { if (o.only?.includes(n)) plan.push({ name: n, skip: 'needs --steps <flow.json>' }); continue; }
     if (need === 'direction' && !o.project) { plan.push({ name: n, skip: 'needs --project (the Direction)' }); continue; }
-    plan.push({ name: n, argv: args(o.file, o), serial: mode === 'serial' });
+    // A 3D page's scroll scrub runs alone after the parallel gates: two Chromes rendering WebGL at once in
+    // software made it slow and flaky (round 10).
+    plan.push({ name: n, argv: args(o.file, o), serial: mode === 'serial' || (n === 'scroll' && !!o.gl) });
   }
   return plan;
 }
@@ -99,7 +112,7 @@ export async function run(argv) {
   const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
   const steps = flags.steps || (project && existsSync(join(project, '.design', 'flow.json')) ? join(project, '.design', 'flow.json') : null);
   const t0 = Date.now();
-  const results = await runGates({ file, lane: flags.lane, type: flags.type, steps, app: flags.app, project, only: list(flags.only), skip: list(flags.skip), jobs: flags.jobs, out });
+  const results = await runGates({ file, gl: usesWebGL(file), lane: flags.lane, type: flags.type, steps, app: flags.app, project, only: list(flags.only), skip: list(flags.skip), jobs: flags.jobs, out });
   for (const r of results) if (r.out) writeFileSync(join(out, `${r.name}.txt`), r.out);
   const lines = results.map((r) => ({ gate: r.name, result: resultLine(r), sec: r.sec, code: r.code }));
   if (flags.record && project && readProgress(project)) addProgress(project, { phase: 'gates', gates: lines.map((l) => `${l.gate}=${l.result}`), note: `cli.mjs gates (${Math.round((Date.now() - t0) / 1000)} s)` });

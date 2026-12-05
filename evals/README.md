@@ -50,7 +50,7 @@ Run them with `run-blind.mjs --cases-dir <dir>`; everything after that is the sa
 
 ## Blind rating (the real bar)
 
-Runs happen outside the eval sandbox so Chrome works and both arms can check their own visuals.
+Runs happen outside the eval sandbox so Chrome works and both arms can check their own visuals. Give each arm and each judge its own scratch: `TMPDIR=<runRoot>/tmp/<arm>` and `APOLLO_OUT_DIR=<runRoot>/scratch/<arm>` (gate frames and logs go there instead of `./.apollo` in the case folder; Chrome profiles and temp files follow `TMPDIR`). Arms that shared `/tmp` overwrote each other's files in round 10.
 
 ```bash
 node evals/run-blind.mjs <runRoot> [--cases-dir <dir>] [--cases a,b] [--concurrency 4]   # no --cases-dir: the regression cases

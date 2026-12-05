@@ -219,28 +219,50 @@ h1{font-size:15px;margin:16px 16px 0}figure{margin:0}img{display:block;width:100
 </style></head><body><h1>${title}</h1><main>${frames.map((f) => `<figure class="${f.off ? 'off' : ''}"><img src="${f.file}" alt="frame at ${f.pct}%"><figcaption>${f.pct}%${f.off ? ' · ' + f.off : ''}</figcaption></figure>`).join('')}</main></body></html>`;
 }
 
-export async function scrubScroll(target, { outDir, samples = 16, sizes = SIZES, settleMs = 450, openMs = 1800, navTimeoutMs = 30000, limits = LIMITS, browser } = {}) {
+// Round 10: on 3D pages (a WebGL canvas) every sample re-renders the scene several times (the frame, then each
+// layer alone) and software GL in a sandbox makes that slow and flaky at 3 sizes × 16 samples. A WebGL page, or
+// --fast, therefore runs 10 samples (8 with --fast) at desktop and phone; --full, --samples or --sizes keep the
+// whole scrub. Pure, so tests can check it.
+export const REDUCED = { gl: { samples: 10, sizes: ['desktop', 'phone'] }, fast: { samples: 8, sizes: ['desktop', 'phone'] } };
+export function scrubPlan({ samples = 16, sizes = SIZES, gl = false, fast = false, auto = true } = {}) {
+  const mode = fast ? 'fast' : (gl && auto ? 'gl' : null);
+  if (!mode) return { samples, sizes, reduced: null };
+  const r = REDUCED[mode]; const keep = sizes.filter((x) => r.sizes.includes(x.name));
+  return { samples: Math.min(samples, r.samples), sizes: keep.length ? keep : sizes, reduced: `${mode === 'gl' ? 'WebGL page' : '--fast'}: ${Math.min(samples, r.samples)} samples at ${(keep.length ? keep : sizes).map((x) => x.name).join(' and ')} (--full for the whole scrub)` };
+}
+// Marks the page when any canvas gets a WebGL context (set before the page's own scripts run).
+const GL_HOOK = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/i.test(String(t))) window.__apolloGL = true; return g.call(this, t, ...a); }; if (window.OffscreenCanvas) { const o = OffscreenCanvas.prototype.getContext; OffscreenCanvas.prototype.getContext = function (t, ...a) { if (/webgl/i.test(String(t))) window.__apolloGL = true; return o.call(this, t, ...a); }; } })()`;
+
+export async function scrubScroll(target, { outDir, samples = 16, sizes = SIZES, settleMs = 450, openMs = 1800, navTimeoutMs = 30000, limits = LIMITS, browser, fast = false, auto = true } = {}) {
   const url = toUrl(target);
   if (outDir) mkdirSync(outDir, { recursive: true });
   const own = !browser;
   const b = browser || await launch();
   const views = []; const findings = [];
+  let plan = scrubPlan({ samples, sizes, fast, auto }); let gl = null;
   try {
     // The analysis page opens first: the page under test must stay the front tab, or its
     // requestAnimationFrame loops (the very animation being checked) stop running.
     const lab = await b.newPage();
     const page = await b.newPage();
     await page.send('Page.bringToFront').catch(() => {});
-    for (const size of sizes) {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: GL_HOOK }).catch(() => {});
+    for (let si = 0; si < plan.sizes.length; si++) {
+      const size = plan.sizes[si];
       await page.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: !!size.mobile });
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
       await page.goto(url, { timeoutMs: navTimeoutMs });
       await sleep(openMs);
+      if (gl === null) {
+        gl = !!(await page.eval('!!window.__apolloGL').catch(() => false));
+        if (gl && !fast) { const next = scrubPlan({ samples, sizes, gl, auto }); if (next.reduced) { plan = next; if (!plan.sizes.includes(size)) { si = -1; gl = true; continue; } } }
+      }
+      const n0 = plan.samples;
       // Instant jumps: smooth scroll-behavior would leave every sample mid-flight.
       await page.eval(`(() => { const s = document.createElement('style'); s.textContent = 'html,body{scroll-behavior:auto !important}'; document.head.appendChild(s); return true; })()`);
       const layers = await page.eval(MARK);
       const maxScroll = await page.eval('Math.max(0, document.documentElement.scrollHeight - innerHeight)');
-      const n = maxScroll > 0 ? Math.max(2, samples) : 1;
+      const n = maxScroll > 0 ? Math.max(2, n0) : 1;
       const rows = []; const frames = [];
       let lastY = 0;
       for (let i = 0; i < n; i++) {
@@ -289,5 +311,5 @@ export async function scrubScroll(target, { outDir, samples = 16, sizes = SIZES,
     }
     await lab.close(); await page.close();
   } finally { if (own) await b.close(); }
-  return { target, views, findings };
+  return { target, views, findings, gl: !!gl, reduced: plan.reduced };
 }

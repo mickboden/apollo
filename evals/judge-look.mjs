@@ -16,6 +16,9 @@
 //   {"type": ["css:input[name=q]", "kayak"]}   type into a field
 //   {"scroll": 1200} or {"scroll": "Prices"}   scroll to a y or to the element with that text
 //   {"wait": 800}  {"shot": "after picking a night"}   {"key": "Enter"}
+//   {"drag": ["css:.knob", "css:.slot-3"]} or {"drag": ["Before", [300, 0]]}   press on the first, move in 12 steps to
+//            the second element's centre (or by [dx, dy] px), release: sliders, before/after handles, carousels,
+//            3D orbit. Mouse events at desktop sizes, touch events at phone (touch emulation is on there)
 // Prints a line per sheet; the judge opens the PNGs. Errors thrown by the page are listed in the controls file.
 // --fast (automatic when the page draws WebGL and Chrome renders it in software, SwiftShader: a 3D page then
 // took minutes per size): renders at half the pixels (same CSS layout, deviceScaleFactor 0.5), four opening
@@ -46,14 +49,14 @@ export function sheetFrameWidth({ w, cols, vp, groups, maxH = SHEET_MAX_H }) {
 const CLICKABLE = 'button,a[href],[role=button],[role=tab],[role=option],[role=radio],[role=checkbox],input,select,textarea,summary,label,[onclick],[tabindex]:not([tabindex="-1"])';
 
 // Find a visible element by "css:<selector>" or by its text (shortest visible match wins); returns its centre.
-const FIND = (q) => `(() => { const q = ${JSON.stringify(q)};
+const FIND = (q, { scroll = true } = {}) => `(() => { const q = ${JSON.stringify(q)};
   const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.opacity !== '0'; };
   let el = null;
   if (q.startsWith('css:')) el = [...document.querySelectorAll(q.slice(4))].find(vis) || document.querySelector(q.slice(4));
   else { const t = q.toLowerCase(); const all = [...document.querySelectorAll(${JSON.stringify(CLICKABLE)} + ',li,div,span,p,h1,h2,h3,h4')].filter((e) => vis(e) && (e.innerText || e.value || e.getAttribute('aria-label') || '').toLowerCase().includes(t));
     const txt = (e) => (e.innerText || e.value || e.getAttribute('aria-label') || '').trim().toLowerCase();
     all.sort((a, b) => (txt(a) === t ? 0 : 1) - (txt(b) === t ? 0 : 1) || (a.matches(${JSON.stringify(CLICKABLE)}) ? 0 : 1) - (b.matches(${JSON.stringify(CLICKABLE)}) ? 0 : 1) || (a.innerText || '').length - (b.innerText || '').length); el = all[0] || null; }
-  if (!el) return null; el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect();
+  if (!el) return null; if (${scroll}) el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, tag: el.tagName.toLowerCase(), text: (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().slice(0, 60) }; })()`;
 
 const CONTROLS = `(() => { const out = []; for (const e of document.querySelectorAll(${JSON.stringify(CLICKABLE)})) { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
@@ -69,6 +72,37 @@ async function setSize(page, vp, scale = 1) {
 async function shot(page) { const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }); return `data:image/jpeg;base64,${data}`; }
 async function click(page, x, y) {
   for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+}
+
+// Drag: the points from press to release (start, steps between, end), rounded to CSS px. Pure, for tests.
+export function dragPath(from, to, steps = 12) {
+  const out = []; for (let i = 0; i <= steps; i++) { const t = i / steps; out.push({ x: Math.round(from.x + (to.x - from.x) * t), y: Math.round(from.y + (to.y - from.y) * t) }); }
+  return out;
+}
+// Press, move, release, with mouse events or (touch: true) touch events. Pointer events follow from either.
+export async function drag(page, from, to, { touch = false, steps = 12, stepMs = 16 } = {}) {
+  const path = dragPath(from, to, steps);
+  if (touch) {
+    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [path[0]] });
+    for (const p of path.slice(1)) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] }); await sleep(stepMs); }
+    await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    return path;
+  }
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...path[0], button: 'none' });
+  await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...path[0], button: 'left', buttons: 1, clickCount: 1 });
+  for (const p of path.slice(1)) { await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...p, button: 'left', buttons: 1 }); await sleep(stepMs); }
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...path[path.length - 1], button: 'left', buttons: 0, clickCount: 1 });
+  return path;
+}
+// A drag step: find the start (scrolled into view), then the end without scrolling, or an offset.
+export async function dragStep(page, [fromQ, toQ], { touch = false } = {}) {
+  const f = await page.eval(FIND(fromQ)); if (!f) return `drag from "${fromQ}": NOT FOUND`;
+  await sleep(150);
+  let to;
+  if (Array.isArray(toQ)) to = { x: f.x + Number(toQ[0] || 0), y: f.y + Number(toQ[1] || 0) };
+  else { const t = await page.eval(FIND(toQ, { scroll: false })); if (!t) return `drag to "${toQ}": NOT FOUND`; to = t; }
+  await drag(page, f, to, { touch });
+  return `drag ${f.tag} "${f.text}" to ${Array.isArray(toQ) ? `${toQ[0]},${toQ[1]}` : `"${to.text || toQ}"`}`;
 }
 
 async function open(browser, url, vp, scale = 1) {
@@ -115,6 +149,7 @@ export async function look(target, { out, sizes = ['desktop', 'laptop', 'phone']
             else if (st.type) { const f = await page.eval(FIND(st.type[0])); if (f) { await click(page, f.x, f.y); await page.send('Input.insertText', { text: String(st.type[1]) }); cap = `type "${st.type[1]}"`; } else cap = `type into "${st.type[0]}": NOT FOUND`; await sleep(400); }
             else if (st.key) { for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: st.key, ...(st.key === 'Enter' && { code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : undefined }) }); cap = `key ${st.key}`; await sleep(500); }
             else if (st.scroll != null) { if (typeof st.scroll === 'number') await page.eval(`scrollTo({top:${st.scroll},behavior:'instant'})`); else await page.eval(FIND(st.scroll)); cap = `scroll ${st.scroll}`; await sleep(700); }
+            else if (st.drag) { cap = await dragStep(page, st.drag, { touch: !!vp.mobile }); await sleep(st.after ?? 600); }
             else if (st.wait) { await sleep(st.wait); cap = `wait ${st.wait}`; }
             if (!(st.wait && !st.shot)) items.push({ src: await shot(page), cap: `${n} · ${st.shot || cap}` });
           }

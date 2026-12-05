@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>WebGL scroll fixture</title>
+<style>body{margin:0;font:18px/1.5 Georgia,serif;color:#eee;background:#111}canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}
+section{position:relative;z-index:1;min-height:100vh;padding:20vh 10vw}h2{font-size:48px;margin:0 0 16px}</style></head>
+<body><canvas id="c"></canvas>
+<section><h2>One</h2><p>A clear-coloured WebGL backdrop that changes with scroll.</p></section>
+<section><h2>Two</h2><p>Second section of text over the canvas.</p></section>
+<section><h2>Three</h2><p>Last section.</p></section>
+<script>
+const c = document.getElementById('c'); const gl = c.getContext('webgl');
+function draw() { c.width = innerWidth; c.height = innerHeight; const t = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  gl.viewport(0, 0, c.width, c.height); gl.clearColor(0.1 + 0.3 * t, 0.15, 0.3 - 0.2 * t, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+addEventListener('scroll', draw); addEventListener('resize', draw); draw();
+</script></body></html>

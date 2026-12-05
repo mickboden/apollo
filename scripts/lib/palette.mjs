@@ -13,6 +13,7 @@ import { launch, toUrl, sleep, TargetError } from './cdp.mjs';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { wikimediaImageUrl, isWikimedia, fetchRetry, UA } from './assets.mjs';
 
 // --- colour maths ----------------------------------------------------------------------------
 export function hexToRgb(hex) {
@@ -128,7 +129,7 @@ const HIDE_MEDIA = `(() => { const s = document.createElement('style'); s.id = '
   for (const el of document.querySelectorAll('body *')) { const bg = getComputedStyle(el).backgroundImage; if (/url\\((?!["']?data:)/.test(bg)) el.style.setProperty('background-image', 'none', 'important'); } })()`;
 
 const HIST = (b64) => String.raw`(async () => {
-  const img = new Image(); img.src = 'data:image/jpeg;base64,${b64}'; await img.decode();
+  const img = new Image(); img.src = 'data:image/png;base64,${b64}'; await img.decode();
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
   const bins = new Map();
@@ -216,11 +217,13 @@ export function judgePalette(p, { guess = [], guessLabel = 'the blind guess', ex
 
 // --- sampling a source image -----------------------------------------------------------------
 const KMEANS = (b64, k) => String.raw`(async () => {
-  const img = new Image(); img.src = 'data:image/jpeg;base64,${b64}'; await img.decode();
+  const img = new Image(); img.src = 'data:image/png;base64,${b64}'; await img.decode();
   const W = Math.min(160, img.width), H = Math.round(img.height * W / img.width);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
   const d = x.getImageData(0, 0, W, H).data; const px = [];
-  for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+  // Transparent pixels (a logo or an SVG's empty ground) are not part of the palette.
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] >= 128) px.push([d[i], d[i + 1], d[i + 2]]);
+  if (!px.length) return [];
   let cent = []; for (let j = 0; j < ${k}; j++) cent.push(px[Math.floor((j + 0.5) * px.length / ${k})].slice());
   const lab = (p) => p; let asg = new Array(px.length).fill(0);
   for (let it = 0; it < 12; it++) {
@@ -233,24 +236,41 @@ const KMEANS = (b64, k) => String.raw`(async () => {
 })()`;
 
 // An image file or URL opens directly; a page URL is used as is (its first image is sampled).
+// A Wikimedia link is rewritten to a width Commons serves (it answers 400 to others, e.g. 240px) and an SVG
+// original to its PNG thumbnail (an SVG page has no <img> to sample).
 export function imageUrl(source) {
+  if (isWikimedia(source)) return wikimediaImageUrl(source);
   if (/^(https?|file|data):/i.test(source)) return source;
   const p = resolve(source);
   if (!existsSync(p)) throw new TargetError(`no such file: ${source}`);
   return /\.(png|jpe?g|webp|gif|avif)$/i.test(p) ? pathToFileURL(p).href : toUrl(source);
 }
 
-export async function samplePalette(source, { k = 6, browser } = {}) {
+// Wikimedia files are fetched here (our user agent, backoff on 429) and handed to Chrome as a data: URL:
+// upload.wikimedia.org throttles headless Chrome harder than a polite client. Falls back to the URL itself.
+export async function wikimediaDataUrl(url, { fetchFn = fetch, maxBytes = 1.5e6 } = {}) {
+  try {
+    const r = await fetchRetry(fetchFn, url, { headers: { 'user-agent': UA } });
+    const type = r.headers.get('content-type') || '';
+    if (!r.ok || !/^image\//.test(type)) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    return buf.length <= maxBytes ? `data:${type.split(';')[0]};base64,${buf.toString('base64')}` : null;
+  } catch { return null; }
+}
+
+export async function samplePalette(source, { k = 6, browser, fetchFn = fetch } = {}) {
   const own = !browser; const b = browser || await launch();
   try {
     const page = await b.newPage();
     try {
       await page.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 800, deviceScaleFactor: 1, mobile: false });
-      await page.goto(imageUrl(source), { until: 'load' });
+      const url = imageUrl(source);
+      await page.goto((isWikimedia(url) && await wikimediaDataUrl(url, { fetchFn })) || url, { until: 'load' });
       const ok = await page.eval(`(async () => { const i = document.images[0]; if (!i) return false; if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); document.body.style.margin = '0'; document.body.style.background = 'none'; i.removeAttribute('class'); i.style.cssText = 'display:block;position:static;margin:0;max-width:800px;max-height:800px;cursor:default'; return i.naturalWidth > 0; })()`);
       if (!ok) throw new TargetError(`could not load the image ${source}`);
       const box = await page.eval(`(() => { const r = document.images[0].getBoundingClientRect(); return { x: 0, y: 0, width: Math.max(1, Math.round(r.width)), height: Math.max(1, Math.round(r.height)) }; })()`);
-      const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 90, clip: { ...box, scale: 1 } });
+      await page.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+      const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } });
       const blank = await b.newPage();
       try {
         const out = await blank.eval(KMEANS(data, k));

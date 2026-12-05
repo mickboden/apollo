@@ -103,6 +103,21 @@ export function commonsThumb(url, width) {
   const m = u.match(/^https:\/\/upload\.wikimedia\.org(\/wikipedia\/[^/]+)(\/[0-9a-f]\/[0-9a-f]{2}\/)([^/]+\.(jpe?g|png|webp))$/i);
   return m ? `https://upload.wikimedia.org${m[1]}/thumb${m[2]}${m[3]}/${snapWidth(width)}px-${m[3]}` : u;
 }
+// Every width Commons renders a thumbnail at without a 400: other widths (240px) are refused for anonymous
+// requests. A non-standard thumbnail width snaps up to the next step; an SVG, TIFF or PDF original (which a
+// browser cannot open as an <img> page, or is huge) becomes its PNG/JPEG thumbnail.
+export const WM_STEPS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
+export function wikimediaImageUrl(url, width = 960) {
+  const u = normalizeWikimedia(String(url || '').split('?')[0]);
+  const step = (w) => WM_STEPS.find((s) => s >= w) || WM_STEPS[WM_STEPS.length - 1];
+  const t = u.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/[^/]+\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/)(\d+)(px-.+)$/i);
+  if (t) return WM_STEPS.includes(Number(t[2])) ? u : `${t[1]}${step(Number(t[2]))}${t[3]}`;
+  const o = u.match(/^https:\/\/upload\.wikimedia\.org(\/wikipedia\/[^/]+)(\/[0-9a-f]\/[0-9a-f]{2}\/)([^/]+\.(svg|tiff?|pdf))$/i);
+  if (o) { const ext = o[4].toLowerCase(); const suffix = ext === 'svg' ? '.png' : ext === 'pdf' ? '.jpg' : '.jpg'; return `https://upload.wikimedia.org${o[1]}/thumb${o[2]}${o[3]}/${ext === 'pdf' ? 'page1-' : ''}${step(width)}px-${o[3]}${suffix}`; }
+  return u;
+}
+export const isWikimedia = (url) => /^https?:\/\/(upload|thumb|commons)\.wikimedia\.org\//i.test(String(url || ''));
+
 // Above this many bytes an original is too heavy to hotlink; use a thumbnail at a standard step instead.
 export const HEAVY_BYTES = 800 * 1024;
 
@@ -132,8 +147,37 @@ const STOCK = /^(unsplash|pexels) license$/i;
 // Free for the page: CC0 / public domain, or a stock licence from a source the caller asked for.
 const allowed = (c) => isFree(c.licence) || (STOCK.test(c.licence || '') && (c.provider === 'unsplash' || c.provider === 'pexels'));
 
+// Commons and Openverse answer 429 (and now and then 503) to bursts. Retry those with backoff: Retry-After when
+// the host sends it (seconds or a date), else 1 s, 2 s, 4 s; never longer than 20 s a wait.
+export const RETRY_STATUS = new Set([429, 503]);
+export function retryDelay(r, attempt, baseMs = 1000) {
+  const ra = r?.headers?.get?.('retry-after');
+  if (ra) { const s = Number(ra); const ms = Number.isFinite(s) ? s * 1000 : Date.parse(ra) - Date.now(); if (ms >= 0) return Math.min(ms, 20000); }
+  return Math.min(baseMs * 2 ** attempt, 20000);
+}
+export async function fetchRetry(fetchFn, url, init = {}, { tries = 4, baseMs = 1000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let a = 0; ; a++) {
+    const r = await fetchFn(url, init);
+    if (!RETRY_STATUS.has(r.status) || a >= tries - 1) return r;
+    await sleep(retryDelay(r, a, baseMs));
+  }
+}
+
+// Hosts that serve image files to scripts (a plain fetch with our user agent): only these are suggested and
+// verified from Node. Their image CDNs (images.unsplash.com, images.pexels.com) serve files, but finding a photo
+// there does not work for a script: pexels.com pages answer 403 and both search APIs need a key (401 without).
+// So without UNSPLASH_ACCESS_KEY / PEXELS_API_KEY, search Commons and Openverse (assets search) instead.
+export const BOT_FRIENDLY_HOSTS = ['upload.wikimedia.org', 'api.openverse.org', 'live.staticflickr.com', 'farm.staticflickr.com', 'cdn.rawpixel.com', 'images.rawpixel.com', 'dl.polyhaven.org', 'cdn.polyhaven.com', 'api.polyhaven.com', 'raw.githubusercontent.com', 'images.metmuseum.org', 'collectionapi.metmuseum.org', 'www.artic.edu', 'images.nga.gov', 'tile.loc.gov', 'cdn.loc.gov', 'images.unsplash.com', 'images.pexels.com'];
+export const BOT_BLOCKED_HOSTS = ['www.pexels.com', 'pexels.com', 'api.unsplash.com', 'api.pexels.com'];
+export function hostFor(url) {
+  let h; try { h = new URL(url).host.toLowerCase(); } catch { return { host: null, ok: false, why: 'not a URL' }; }
+  if (BOT_BLOCKED_HOSTS.includes(h)) return { host: h, ok: false, blocked: true, why: `${h} answers 403/401 to scripts without an API key; use assets search (Commons, Openverse), or set ${/pexels/.test(h) ? 'PEXELS_API_KEY' : 'UNSPLASH_ACCESS_KEY'} and add it to --sources` };
+  const ok = BOT_FRIENDLY_HOSTS.some((b) => h === b || h.endsWith(`.${b}`));
+  return { host: h, ok, why: ok ? null : `${h} is not on the list of hosts known to serve scripts; check it loads in the browser` };
+}
+
 async function json(fetchFn, url, headers = {}) {
-  const r = await fetchFn(url, { headers: { 'user-agent': UA, accept: 'application/json', ...headers } });
+  const r = await fetchRetry(fetchFn, url, { headers: { 'user-agent': UA, accept: 'application/json', ...headers } });
   if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`);
   return r.json();
 }
@@ -155,7 +199,7 @@ export async function searchCommons(q, { limit = 20, width = 1920, fetchFn = fet
 }
 
 export async function searchUnsplash(q, { limit = 20, orientation, width = 1920, fetchFn = fetch, key = process.env.UNSPLASH_ACCESS_KEY } = {}) {
-  if (!key) throw new Error('UNSPLASH_ACCESS_KEY is not set');
+  if (!key) throw new Error('UNSPLASH_ACCESS_KEY is not set (the API answers 401 without it and the site blocks scripts); Openverse and Commons need no key');
   const u = new URL('https://api.unsplash.com/search/photos'); u.searchParams.set('query', q); u.searchParams.set('per_page', String(Math.min(30, limit))); u.searchParams.set('content_filter', 'high');
   if (orientation) u.searchParams.set('orientation', orientation === 'square' ? 'squarish' : orientation);
   const d = await json(fetchFn, u.href, { authorization: `Client-ID ${key}`, 'accept-version': 'v1' });
@@ -163,7 +207,7 @@ export async function searchUnsplash(q, { limit = 20, orientation, width = 1920,
 }
 
 export async function searchPexels(q, { limit = 20, orientation, width = 1920, fetchFn = fetch, key = process.env.PEXELS_API_KEY } = {}) {
-  if (!key) throw new Error('PEXELS_API_KEY is not set');
+  if (!key) throw new Error('PEXELS_API_KEY is not set (the API answers 401 without it and pexels.com answers 403 to scripts); Openverse and Commons need no key');
   const u = new URL('https://api.pexels.com/v1/search'); u.searchParams.set('query', q); u.searchParams.set('per_page', String(Math.min(40, limit)));
   if (orientation) u.searchParams.set('orientation', orientation);
   const d = await json(fetchFn, u.href, { authorization: key });
@@ -174,8 +218,8 @@ export async function searchPexels(q, { limit = 20, orientation, width = 1920, f
 export async function verify(c, { fetchFn = fetch, timeoutMs = 15000 } = {}) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetchFn(c.url, { headers: { 'user-agent': UA, range: 'bytes=0-131071' }, signal: ctl.signal, redirect: 'follow' });
-    if (!r.ok && r.status !== 206) return { ...c, ok: false, why: `HTTP ${r.status}` };
+    const r = await fetchRetry(fetchFn, c.url, { headers: { 'user-agent': UA, range: 'bytes=0-131071' }, signal: ctl.signal, redirect: 'follow' }, { tries: 3 });
+    if (!r.ok && r.status !== 206) { const h = hostFor(c.url); return { ...c, ok: false, why: r.status === 403 && h.blocked ? `HTTP 403: ${h.why}` : `HTTP ${r.status}` }; }
     const buf = new Uint8Array(await r.arrayBuffer());
     const size = imageSize(buf);
     if (!size) return { ...c, ok: false, why: 'not a readable image' };

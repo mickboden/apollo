@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Drag fixture</title>
+<style>body{margin:0;font:16px system-ui}#track{position:relative;margin:200px 40px;width:300px;height:40px;background:#ddd;touch-action:none}
+#knob{position:absolute;left:0;top:0;width:40px;height:40px;background:#c33}#out{margin:0 40px}</style></head>
+<body><div id="track"><div id="knob" role="slider" aria-label="Amount"></div></div><p id="out">0</p>
+<script>
+const knob = document.getElementById('knob'), track = document.getElementById('track'), out = document.getElementById('out'); let on = false, kind = '';
+knob.addEventListener('pointerdown', (e) => { on = true; kind = e.pointerType; });
+addEventListener('pointermove', (e) => { if (!on) return; const r = track.getBoundingClientRect(); const x = Math.max(0, Math.min(260, e.clientX - r.left - 20)); knob.style.left = x + 'px'; out.textContent = Math.round(x) + ' ' + kind; });
+addEventListener('pointerup', () => { on = false; });
+</script></body></html>

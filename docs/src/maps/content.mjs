@@ -25,13 +25,13 @@ export const m1 = {
       fan: 'quotes', next: 'restated in one line' },
     { id: 'r2', stage: 'Route', min: '2',
       node: { kind: 'decision', title: 'Pick exactly one lane', sub: '“Lane: New. Say if you meant something else.”', detail: ['Seven lanes, each with its own steps, rigor and time budget.', 'Small but vague (“make it nicer”) is Refine, not Tweak.', 'The run is checkpointed in .design/progress.json after every phase.'], src: 'skills/director/SKILL.md §2, §3a' },
-      fan: 'lanes', next: 'progress start' },
+      fan: 'lanes', next: 'lane + one-line brief' },
     { id: 'r3', stage: 'Read', min: '7',
       node: { kind: 'step', title: 'Taste and Direction', sub: 'Profile merged, style read from the brief', detail: ['cli.mjs context merges the taste layers into dials, a never-list, the top reference and lessons; every agent gets it.', 'The Direction: ground, colour, type, tools and one WHY line, checked by cli.mjs direction.', 'The palette comes from a named source and is sampled; an AI-default palette fails.'], src: 'skills/director/SKILL.md §1 · references/style.md' },
-      fan: 'taste', next: 'Direction + palette source' },
+      fan: 'taste', next: 'a written Direction' },
     { id: 'r4', stage: 'Compose', min: '19',
       node: { kind: 'step', title: 'Compose from the library', sub: 'Keep 2–4 patterns, plan one skeleton', detail: ['patterns pick ranks the library by fit and says why the rest can’t share the page.', 'Each kept pattern has one reason tied to the subject; none when none fits. Product UI gets only the quiet ones.', 'One first-screen owner, one or two signature motions, held scroll within 600vh.', 'Adapted deeply: type, palette, imagery, copy, proportions, timing. Never the demo look.'], src: 'skills/director/references/compose.md' },
-      fan: 'compose', next: 'Patterns line in the contract' },
+      fan: 'compose', next: 'patterns + skeleton' },
     { id: 'r5', stage: 'Build', min: '28',
       node: { kind: 'agent', title: 'Specialists build', sub: 'Briefed with taste, contract, Direction', detail: ['Every brief carries the context output, the request, the contract and core task, the Direction and the Patterns line.', 'Specialists never see critic briefs, only the findings to fix.', 'Independent agents run in parallel; lean mode does the work in-thread.', 'Routed to upstream skills when installed: decks → pptx, figures → anatomy, Figma → Figma MCP, images → imagery order, copy → humanizer.'], src: 'skills/director/SKILL.md §5 · references/upstream.md' },
       fan: 'build', next: 'build files' },
@@ -40,9 +40,9 @@ export const m1 = {
       fan: 'gates', next: 'passes, then judged' },
     { id: 'r7', stage: 'Judge', min: '36',
       node: { kind: 'judge', title: 'Critics and self-judge', sub: 'Fresh eyes, never the build history', detail: ['Critics get screenshots, paths, dials and the contract, never the conversation.', 'New: one combined critic on the final build, alongside the self-judge. “Thorough” or Review: the full panel.', 'The self-judge scores the whole page 1–7 with its top three flaws; one polish loop fixes them.'], src: 'skills/director/SKILL.md §3, §5 · references/gates.md' },
-      fan: 'judge', next: 'progress verify passes' },
+      fan: 'judge', next: 'score + top flaws' },
     { id: 'r8', stage: 'Hand over', min: '40',
-      node: { kind: 'human', title: 'An honest hand-over', sub: 'Score and flaws first, never buried', detail: ['progress verify fails a missing or failed gate without an override, and any result older than the files.', 'Order: the ask and lane; self-judge score and top three flaws, weakest join, every override; then screenshots, motion, gates, changes.', 'Push or publish only on an explicit go.'], src: 'skills/director/SKILL.md §8' },
+      node: { kind: 'step', title: 'An honest hand-over', sub: 'Score and flaws first, never buried', detail: ['progress verify fails a missing or failed gate without an override, and any result older than the files.', 'Order: the ask and lane; self-judge score and top three flaws, weakest join, every override; then screenshots, motion, gates, changes.', 'Push or publish only on an explicit go.'], src: 'skills/director/SKILL.md §8' },
       fan: 'handover' },
   ],
   // loops drawn in the left gutter. ch: 0 outer → 2 inner. at: y fraction on the from-node
@@ -100,7 +100,7 @@ export const m2 = {
 // ---------- View 3: minutes ----------
 export const time = {
   plan: [ // New, closed brief: step done by minute
-    ['load', 2], ['direction', 7], ['signature move', 19], ['build', 28], ['gates', 32], ['polish', 36], ['hand-over', 40],
+    ['route', 2], ['read', 7], ['compose', 19], ['build', 28], ['measure', 32], ['judge', 36], ['hand over', 40],
   ],
   rounds: [
     { label: 'Round 10', apollo: 36, range: [25, 43], base: 16, note: 'composition-first, one polish loop' },

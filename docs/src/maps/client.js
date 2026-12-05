@@ -118,18 +118,20 @@ function drawM1() {
   const lib = document.getElementById('st-library');
   if (self && lib) {
     const a = R(lib), b = R(self);
-    if (b.l > a.r) { const y = b.t + Math.min(30, b.h / 2); C.line([[a.r, y], [b.l, y]], 'ink'); C.label('rated 5', (a.r + b.l) / 2, y - 5, 'c', 'cb'); }
-    else if (b.t > a.b) { const x = b.l + 34; C.line([[x, a.b], [x, b.t]], 'ink'); C.label('rated 5', x + 10, (a.b + b.t) / 2, 'bg', 'lm'); }
+    if (b.l > a.r) { const y = b.t + Math.min(30, b.h / 2); C.line([[a.r, y], [b.l, y]], 'ink'); C.label('best fit', (a.r + b.l) / 2, y - 5, 'c', 'cb'); }
+    else if (b.t > a.b) { const x = b.l + 34; C.line([[x, a.b], [x, b.t]], 'ink'); C.label('best fit', x + 10, (a.b + b.t) / 2, 'bg', 'lm'); }
   }
   if (self) {
     const s = R(self); const x = s.r, y1 = s.t + 14, y2 = s.b - 14, o = phone ? 14 : 22;
     C.line([[x, y2], [x + o, y2], [x + o, y1], [x, y1]], 'auto', { trace: true, rad: 7 });
-    if (!phone) C.label('until 5', x + o + 6, (y1 + y2) / 2, 'auto', 'lm');
+    if (!phone) C.label('rebuilt until 5', x + o + 6, (y1 + y2) / 2, 'auto', 'lm');
   }
   // loops in the gutter
   const first = R(nodeOf(rows[0]));
   const gut = first.l; // spine column left edge
-  const chX = phone ? [6, 13, 20, 27] : [gut * 0.04, gut * 0.105, gut * 0.17, gut * 0.235];
+  if (phone) return; // phone: the inline loop notes carry the loops
+  const step = Math.min(20, gut * 0.085);
+  const chX = [0, 1, 2, 3].map((i) => gut * 0.05 + i * step);
   const byRow = Object.fromEntries(rows.map((r) => [r.dataset.row, R(nodeOf(r))]));
   const drawn = {};
   for (const L of LOOPS) {
@@ -138,6 +140,7 @@ function drawM1() {
     C.line([[f.l, yf], [x, yf], [x, yt], [t.l, yt]], L.tone, { trace: true, rad: phone ? 5 : 10 });
     const key = L.ch + ':' + L.to;
     if (drawn[key]) C.dot(x, yf, L.tone, 2.8); drawn[key] = 1;
+    C.dot(f.l, yf, L.tone, 2.4);
     if (!phone) C.label(`<b>${L.title}</b><span>${L.sub}</span>`, f.l - 12, L.below ? yf + 5 : yf - 5, 'loop ' + L.tone, L.below ? 'r' : 'rb', f.l - x - 22);
   }
 }
@@ -169,64 +172,64 @@ function drawM2() {
     C.line([[x, y1], [x, y2]], tone, o);
     if (lab) {
       const e = C.label(lab, x + 10, (y1 + y2) / 2, 'bg ' + (tone === 'ink' ? '' : tone), 'lm', o.maxw);
-      if (e.offsetLeft + e.offsetWidth > root.clientWidth + 8) e.style.left = (x - 10 - e.offsetWidth) + 'px'; // flip left at the panel edge
+      if (o.side === 'l' || e.offsetLeft + e.offsetWidth > root.clientWidth + (o.slack ?? 8)) e.style.left = (x - 10 - e.offsetWidth) + 'px'; // flip left at the panel edge
     }
   };
   if (!phone) {
-    H(n.cases, n.runs, 'both arms');
-    H(n.runs, n.prefill, 'blinded');
-    H(n.prefill, n.rate, 'blue values', 'ink');
-    V(n.rate, n.score, 'pasted back');
-    V(n.score, n.calib, 'judge vs owner');
+    // blue = runs unattended, orange = needs the owner
+    H(n.cases, n.runs, 'both arms', 'auto');
+    H(n.runs, n.prefill, 'blinded', 'auto');
+    H(n.prefill, n.rate, 'judge’s scores', 'auto');
+    V(n.rate, n.score, 'pasted back', 'human', { slack: 26 });
+    V(n.score, n.calib, 'judge vs owner', 'auto', { slack: 26 });
     const yb3 = n.calib.t + 44;
-    H(n.calib, n.fixes, 'misses', 'ink', { y: yb3 });
-    H(n.fixes, n.tests, 'on a branch', 'ink', { y: yb3 });
-    H(n.tests, n.merge, 'green', 'ink', { y: yb3 });
-    V(n.merge, n.next, 'merged');
-    V(n.next, n.cases, 'next round', 'ink', { x: n.next.cx });
+    H(n.calib, n.fixes, 'misses', 'auto', { y: yb3 });
+    H(n.fixes, n.tests, 'on a branch', 'auto', { y: yb3 });
+    H(n.tests, n.merge, 'green', 'auto', { y: yb3 });
+    V(n.merge, n.next, 'merged', 'human');
+    V(n.next, n.cases, 'next round', 'auto', { x: n.next.cx });
     // calibration feeds the next round's judges
-    const gx = (n.prefill.r + n.rate.l) / 2, gy = n.prefill.b + 26;
+    const gx = (Math.max(n.prefill.r, n.fac.r) + n.rate.l) / 2, gy = n.prefill.b + 26;
     const ys = n.calib.t + 12;
-    C.line([[n.calib.l, ys], [gx + 14, ys], [gx + 14, gy], [n.prefill.cx, gy], [n.prefill.cx, n.prefill.b]], 'auto', { trace: true, dash: true });
+    C.line([[n.calib.l, ys], [gx, ys], [gx, gy], [n.prefill.cx, gy], [n.prefill.cx, n.prefill.b]], 'auto', { trace: true });
     C.label('calibration files → next round’s judges', n.prefill.cx - 4, gy + 6, 'auto', 'r');
     // factory internals
-    H(n.scout, n.fbuild, '');
-    H(n.fbuild, n.fjudge, '');
-    V(n.fjudge, n.admit, 'scored 1–7', 'ink', { maxw: n.fac.r - n.fjudge.cx - 24 });
-    H(n.admit, n.lib, 'admitted', 'ink', { y: n.lib.t + 30 });
-    H(n.lib, n.princ, 'why it works', 'ink', { y: n.lib.t + 30 });
+    H(n.scout, n.fbuild, '', 'auto');
+    H(n.fbuild, n.fjudge, '', 'auto');
+    V(n.fjudge, n.admit, 'scored 1–7', 'auto', { maxw: n.fac.r - n.fjudge.cx - 24 });
+    H(n.admit, n.lib, 'admitted', 'auto', { y: n.lib.t + 30 });
+    H(n.lib, n.princ, 'why it works', 'auto', { y: n.lib.t + 30 });
     const xa = n.admit.cx - 22, xb = n.admit.cx + 22;
     C.line([[xa, n.admit.b], [xa, n.spot.t]], 'human');
     C.line([[xb, n.spot.t], [xb, n.admit.b]], 'human', { trace: true });
     const ym = (n.admit.b + n.spot.t) / 2;
-    C.label('↓ sample of 5<br>↑ thresholds, judge', xa - 10, ym, 'human stack', 'rm');
+    C.label('sample of 5', xa - 8, ym, 'human', 'rm');
+    const tl = C.label('new bars', xb + 8, ym, 'human', 'lm');
+    if (tl.offsetLeft + tl.offsetWidth > n.fac.r - 6) { tl.remove(); C.label('sample of 5<br>new bars', xa - 8, ym, 'human stack', 'rm'); }
     // next run → scout queue: straight across when the rows allow it
     const sy = n.scout.t + 30;
-    if (sy > n.next.t + 12 && sy < n.next.b - 12) C.line([[n.next.r, sy], [n.scout.l, sy]], 'ink');
-    else { const gx = (n.next.r + n.fac.l) / 2; C.line([[n.next.r, n.next.t + 26], [gx, n.next.t + 26], [gx, sy], [n.scout.l, sy]], 'ink'); }
+    if (sy > n.next.t + 12 && sy < n.next.b - 12) C.line([[n.next.r, sy], [n.scout.l, sy]], 'auto');
+    else { const gx = (n.next.r + n.fac.l) / 2; C.line([[n.next.r, n.next.t + 26], [gx, n.next.t + 26], [gx, sy], [n.scout.l, sy]], 'auto'); }
     // library and principles.md are read by the next run: one dashed return into its foot
     const rx = n.next.cx + Math.min(46, n.next.w / 4), yp = n.princ.t + 30;
     C.line([[n.princ.l, yp], [rx, yp], [rx, n.next.b]], 'feed');
-    const yy = Math.max(n.lib.b, n.princ.b) + 22;
-    C.line([[n.lib.cx, n.lib.b], [n.lib.cx, yy], [rx, yy], [rx, yp]], 'feed', { arrow: false });
-    C.dot(rx, yp, 'feed', 2.6);
     C.label('read by the next run', rx + 8, (n.next.b + yp) / 2, 'bg', 'lm');
   } else {
     const seq = ['cases', 'runs', 'prefill', 'rate', 'score', 'calib', 'fixes', 'tests', 'merge', 'next'];
-    const labs = ['both arms', 'blinded', 'blue values', 'export', 'judge vs owner', 'misses', 'branch', 'green', 'merged'];
-    seq.slice(0, -1).forEach((k, i) => V(n[k], n[seq[i + 1]], labs[i]));
-    V(n.next, n.scout, '', 'ink', { x: n.next.l + 22 });
-    ['scout', 'fbuild', 'fjudge', 'admit', 'spot'].forEach((k, i, a) => a[i + 1] && V(n[k], n[a[i + 1]], ['', '', 'scored 1–7', 'sample of 5'][i], k === 'admit' ? 'human' : 'ink'));
-    V(n.lib, n.princ, 'why it works');
+    const labs = ['both arms', 'blinded', 'judge’s scores', 'pasted back', 'judge vs owner', 'misses', 'on a branch', 'green', 'merged'];
+    seq.slice(0, -1).forEach((k, i) => V(n[k], n[seq[i + 1]], labs[i], ['rate', 'merge'].includes(k) ? 'human' : 'auto'));
+    V(n.next, n.scout, '', 'auto', { x: n.next.l + 22 });
+    ['scout', 'fbuild', 'fjudge', 'admit', 'spot'].forEach((k, i, a) => a[i + 1] && V(n[k], n[a[i + 1]], ['', '', 'scored 1–7', 'sample of 5'][i], k === 'admit' ? 'human' : 'auto'));
+    V(n.lib, n.princ, 'why it works', 'auto');
     const x0 = n.cases.l - 22, x1 = n.cases.l - 11;
     // next round: next → cases
-    C.line([[n.next.l, n.next.t + 18], [x0, n.next.t + 18], [x0, n.cases.t + 18], [n.cases.l, n.cases.t + 18]], 'ink', { rad: 5 });
-    C.line([[n.calib.l, n.calib.t + 18], [x1, n.calib.t + 18], [x1, n.prefill.t + 30], [n.prefill.l, n.prefill.t + 30]], 'auto', { rad: 5, dash: true, trace: true });
+    C.line([[n.next.l, n.next.t + 18], [x0, n.next.t + 18], [x0, n.cases.t + 18], [n.cases.l, n.cases.t + 18]], 'auto', { rad: 5 });
+    C.line([[n.calib.l, n.calib.t + 18], [x1, n.calib.t + 18], [x1, n.prefill.t + 30], [n.prefill.l, n.prefill.t + 30]], 'auto', { rad: 5, trace: true });
     // spot → admit, lib → principles, principles → next
     const fx = n.admit.l - 9;
     C.line([[n.spot.l, n.spot.cy], [fx, n.spot.cy], [fx, n.admit.t + 18], [n.admit.l, n.admit.t + 18]], 'human', { rad: 5, trace: true });
     const rx = n.admit.r + 8;
-    C.line([[n.admit.r, n.admit.cy], [rx, n.admit.cy], [rx, n.lib.t + 18], [n.lib.r, n.lib.t + 18]], 'ink', { rad: 5 });
+    C.line([[n.admit.r, n.admit.cy], [rx, n.admit.cy], [rx, n.lib.t + 18], [n.lib.r, n.lib.t + 18]], 'auto', { rad: 5 });
     C.label('admitted', rx - 6, (n.spot.b + n.lib.t) / 2, 'bg', 'r');
     C.line([[n.princ.l, n.princ.b - 16], [x0, n.princ.b - 16], [x0, n.next.b - 16], [n.next.l, n.next.b - 16]], 'feed', { rad: 5 });
   }
@@ -240,11 +243,13 @@ function trace(root) {
   root.querySelectorAll('path.trace').forEach((p, i) => {
     const L = p.getTotalLength(); const dash = p.classList.contains('dash');
     if (dash) { p.style.opacity = 0; p.style.transition = `opacity .6s ease ${0.25 + i * 0.12}s`; requestAnimationFrame(() => requestAnimationFrame(() => (p.style.opacity = 1))); return; }
+    const mk = p.getAttribute('marker-end'), ms = p.getAttribute('marker-start');
+    p.removeAttribute('marker-end'); p.removeAttribute('marker-start'); // arrowheads arrive with their line
     p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
     p.getBoundingClientRect();
     p.style.transition = `stroke-dashoffset 1.1s cubic-bezier(.45,.05,.2,1) ${0.2 + i * 0.14}s`;
     requestAnimationFrame(() => (p.style.strokeDashoffset = 0));
-    p.addEventListener('transitionend', () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; }, { once: true });
+    p.addEventListener('transitionend', () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; mk && p.setAttribute('marker-end', mk); ms && p.setAttribute('marker-start', ms); }, { once: true });
   });
 }
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { trace(e.target); io.unobserve(e.target); } }), { threshold: 0.25 }) : null;

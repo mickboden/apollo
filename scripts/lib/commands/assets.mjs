@@ -27,7 +27,7 @@ const USAGE = () => `Usage:
   assets build [--look ${Object.keys(LOOKS).join('|')}] [--out assets/img] [--only hero,detail] [--strength 0.65]
   assets slots <page.html>                                   the slots a skeleton marks (data-slot, data-slot-id, data-subject)
   assets apply <page.html> [--out page.html] [--credits]      put the built <picture>s into the marked slots
-  assets stage <n | id | glb-url> [--subject "the product"] [--hdri id|url] [--ground #hex] [--out stage/index.html]
+  assets stage <n | id | glb-url> [--subject "the product"] [--hdri id|url] [--ground #hex] [--options '{"rim":0.8,"material":{"tint":"#9c9a86","clearcoat":0.2}}'] [--out stage/index.html]
   assets generate "<subject>" --slot texture|landscape|detail --id <fill id>   optional (APOLLO_IMAGE_PROVIDER); adds a candidate
   assets font "<Family>" [--source fontshare|google] [--weights 400,700] [--italic] [--out fonts]   the font files saved next to the page, with a local fonts css
   Searches, size probes and fonts are cached on disk (APOLLO_CACHE_DIR, default ~/.cache/apollo/http; --no-cache or APOLLO_NO_CACHE=1 to skip).
@@ -55,7 +55,7 @@ async function sheet(candidates, out) {
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags, positionals;
-  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out', 'slot', 'id', 'count', 'licence', 'record', 'crop', 'no-vision', 'look', 'only', 'strength', 'subject', 'hdri', 'ground', 'not', 'world'], boolean: ['json', 'html', 'italic', 'no-cache', 'credits'] })); }
+  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out', 'slot', 'id', 'count', 'licence', 'record', 'crop', 'no-vision', 'look', 'only', 'strength', 'subject', 'hdri', 'ground', 'not', 'world', 'options'], boolean: ['json', 'html', 'italic', 'no-cache', 'credits'] })); }
   catch (e) { console.error(`${e.message}\n${USAGE()}`); return 2; }
   const root = resolve(flags.project || '.');
   const fetchFn = cachingFetch(fetch, { off: flags['no-cache'] || process.env.APOLLO_NO_CACHE === '1' });
@@ -218,9 +218,11 @@ const PIPELINE = {
     const glb = c.files?.glb || c.files?.gltf || c.glb; const urlMap = c.files?.urlMap || null;
     let hdri = DEFAULT_HDRI.url, hdriCredit = `${DEFAULT_HDRI.title} HDRI, ${DEFAULT_HDRI.creator}, CC0, via Poly Haven`;
     if (flags.hdri) { hdri = /^https?:/.test(flags.hdri) ? flags.hdri : `https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/${flags.hdri}_1k.hdr`; hdriCredit = `${flags.hdri.split('/').pop()} HDRI, CC0, via Poly Haven`; }
+    let extra = {};
+    if (flags.options) { try { extra = JSON.parse(flags.options); } catch { console.error('--options takes JSON, e.g. \'{"rim":0.8,"material":{"tint":"#9c9a86","roughness":0.6,"clearcoat":0.2}}\''); return 2; } }
     const out = resolve(flags.out || join(root, 'stage', 'index.html'));
     const credits = [`“${c.title}”, ${c.creator || 'unknown'}, ${c.licence}${c.provider ? `, via ${c.provider}` : ''}${fit.fit === 'closest' ? ' (stand-in: the closest real object)' : ''}`, hdriCredit];
-    writeStage(out, { model: glb, urlMap, hdri, ground: flags.ground || '#ece8e1', title: c.title, credits, options: c.draco ? { draco: true } : {} });
+    writeStage(out, { model: glb, urlMap, hdri, ground: flags.ground || '#ece8e1', title: c.title, credits, options: { ...(c.draco ? { draco: true } : {}), ...extra } });
     const m = readManifest(root);
     upsert(m, { id: c.id, kind: 'model', source: 'library', provider: c.provider || 'url', slot: 'hero-product', role: flags.as || 'stage', title: c.title, creator: c.creator, licence: c.licence, licenceClass: 'free', page: c.page || null, glb, urlMap, fit: fit.fit, added: new Date().toISOString() });
     writeManifest(root, m);

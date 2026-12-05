@@ -164,6 +164,10 @@ test('stage page: preset inlined (no exports left), importmap pinned, config pas
   assert.match(html, /function mountStage/);
   assert.match(html, /"model":"https:\/\/x\/v\.gltf"/);
   assert.match(html, /<!-- “Vase”, A, CC0 -->/);
+  // a scan's surface is art-directed through options (tint, roughness, clearcoat glaze, a rim light)
+  assert.match(presetInline(), /function restyle\(obj/);
+  const styled = stageHtml({ model: 'https://x/v.gltf', options: { rim: 0.8, material: { tint: '#9c9a86', clearcoat: 0.2 } } });
+  assert.match(styled, /"rim":0\.8,"material":\{"tint":"#9c9a86","clearcoat":0\.2\}/);
 });
 
 test('image generation: off by default, config per provider, refused slots, template quoting', async () => {

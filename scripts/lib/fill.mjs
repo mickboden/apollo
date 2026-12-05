@@ -157,7 +157,7 @@ ${list}
 
 For each number answer:
 - onSubject: is it clearly the subject, framed for this slot (not a near miss, not a different object)?
-- watermark: any watermark, logo, burnt-in caption, signature, border or frame?
+- watermark: any watermark, logo, burnt-in caption, signature, border or frame? (If your crop below removes it completely, answer false and say so in the note: the crop is what reaches the page.)
 - artefacts: generated or composited look, wrong hands, melted geometry, HDR halos, heavy noise or JPEG blocks, or soft,
   smeary or over-sharpened at 100% (an enlarged phone snapshot, a museum photo through glass)? Judge at 100% inside your crop.
 - dated: 2000s-stock look, period phones/cars that are not the point, washed colour, heavy vignette?

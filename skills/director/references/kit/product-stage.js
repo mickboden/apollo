@@ -11,7 +11,13 @@
 //     hdri: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr',
 //     angle: 25, elevation: 12, fov: 22, fill: 0.74, turn: 8, drag: true,
 //     exposure: 1, envRotation: 0, shadow: { darkness: 0.9, blur: 3.2, opacity: 0.7 }, node: null,
+//     rim: 0,                                  // a back light that draws the silhouette off a light ground (0.4-1)
+//     material: null,                          // a scan's surface, art-directed: { tint: '#c9bfae', roughness: 0.55,
+//                                              //   clearcoat: 0.35, clearcoatRoughness: 0.4, envIntensity: 1.2 }
 //   });
+// material: a scanned object reads as "an old museum scan" when its surface is flat and dry. Tint multiplies the
+// albedo (keep its texture, shift it to the brand's glaze or finish), roughness multiplies a roughness map,
+// clearcoat adds a thin glaze layer (stoneware, lacquer, varnish) on top of the scan's own maps.
 // Credit the model and the HDRI in a comment next to the element, like a photo.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -21,7 +27,29 @@ import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 
 const DRACO = 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/';
-export const STAGE_DEFAULTS = { angle: 25, elevation: 12, fov: 22, fill: 0.74, turn: 8, period: 16, drag: true, exposure: 1, envIntensity: 1, envRotation: 0, toneMapping: 'neutral', key: 0.6, shadow: { darkness: 0.95, blur: 3.2, opacity: 0.72, size: 2.6, res: 512 }, node: null, maxDpr: 2 };
+export const STAGE_DEFAULTS = { angle: 25, elevation: 12, fov: 22, fill: 0.74, turn: 8, period: 16, drag: true, exposure: 1, envIntensity: 1, envRotation: 0, toneMapping: 'neutral', key: 0.6, rim: 0, material: null, shadow: { darkness: 0.95, blur: 3.2, opacity: 0.72, size: 2.6, res: 512 }, node: null, maxDpr: 2 };
+
+// Art-direct a scan's surface without replacing its maps (see the header): tint, roughness, a clearcoat glaze.
+export function restyle(obj, { tint, roughness, clearcoat, clearcoatRoughness = 0.35, envIntensity } = {}) {
+  obj.traverse((m) => {
+    if (!m.isMesh) return;
+    m.material = [].concat(m.material).map((mat) => {
+      if (!mat.isMeshStandardMaterial) return mat;
+      let x = mat;
+      if (clearcoat && !mat.isMeshPhysicalMaterial) {
+        x = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(x, mat);
+        x.defines = { STANDARD: '', PHYSICAL: '' };
+      }
+      if (tint) x.color.multiply(new THREE.Color(tint));
+      if (roughness != null) x.roughness = roughness;
+      if (clearcoat) { x.clearcoat = clearcoat; x.clearcoatRoughness = clearcoatRoughness; }
+      if (envIntensity != null) x.envMapIntensity = envIntensity;
+      x.needsUpdate = true; return x;
+    });
+    if (m.material.length === 1) m.material = m.material[0];
+  });
+  return obj;
+}
 
 export function mountStage(el, options = {}) {
   const o = { ...STAGE_DEFAULTS, ...options, shadow: { ...STAGE_DEFAULTS.shadow, ...(options.shadow || {}) } };
@@ -40,6 +68,7 @@ export function mountStage(el, options = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(o.fov, 1, 0.01, 100);
   const key = new THREE.DirectionalLight(0xffffff, o.key); key.position.set(-2, 4, 3); scene.add(key);
+  if (o.rim) { const rim = new THREE.DirectionalLight(0xffffff, o.rim); rim.position.set(2.5, 2.2, -3.5); scene.add(rim); }
   const root = new THREE.Group(); scene.add(root);
 
   // ---- contact shadow (depth from below, blurred twice), rendered once: the object does not move ----
@@ -127,6 +156,7 @@ export function mountStage(el, options = {}) {
     if (o.node) { const n = obj.getObjectByName(o.node); if (n) { n.removeFromParent(); obj = new THREE.Group(); obj.add(n); n.position.set(0, 0, 0); } }
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     obj.traverse((m) => { if (m.isMesh) { for (const mat of [].concat(m.material)) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (mat[k]) mat[k].anisotropy = maxAniso; } } });
+    if (o.material) restyle(obj, o.material);
     // Fit: bottom on the floor, centred, tallest side = 1 unit.
     const box = new THREE.Box3().setFromObject(obj); const s = new THREE.Vector3(); box.getSize(s);
     const k = 1 / Math.max(s.x, s.y, s.z); obj.scale.setScalar(k);

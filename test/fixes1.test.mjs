@@ -83,10 +83,17 @@ test('lint: a Fontshare URL with two families or an "i" weight fails; one family
 
 test('photo search: query variants drop style words, then words from the end, then subject + setting', () => {
   assert.deepEqual(queryVariants('moody close-up of glassblower shaping molten glasses in furnace golden hour'),
-    ['glassblower shaping molten glasses furnace', 'glassblower shaping molten glass furnace', 'glassblower shaping molten glass', 'glassblower shaping molten', 'glassblower furnace', 'glassblower']);
+    ['glassblower shaping molten glasses furnace', 'glassblower shaping molten glass furnace', 'glassblower shaping molten glass', 'glassblower shaping molten', 'glassblower shaping', 'glassblower furnace']);
   assert.deepEqual(queryVariants('balloon flight'), ['balloon flight', 'balloon']);
   assert.ok(!queryVariants('hot air balloon envelope burner').includes('hot'), 'a short modifier is not searched alone');
   assert.ok(queryVariants('a b c d e f g h i j k l').length <= 6);
+  // A long description never falls back to one word or to subject + a generic word.
+  for (const q of ['potter hands clay wheel', 'sea kayak bow', 'ceramicist working studio', 'baker shaping dough', 'hands throwing pot wheel']) {
+    for (const v of queryVariants(q)) assert.ok(v.split(' ').length >= 2, `${q} -> "${v}" is one word`);
+  }
+  assert.ok(!queryVariants('potter hands clay wheel').includes('potter wheel'.replace('potter ', 'hand ')), 'no "hand wheel"');
+  assert.ok(!queryVariants('sea kayak bow').includes('sea bow'));
+  assert.ok(!queryVariants('potter apron').includes('potter'), 'an ambiguous word is not searched alone');
 });
 
 test('photo search: quality ranks colour over greyscale, today over a scan, light over heavy, the asked orientation', () => {

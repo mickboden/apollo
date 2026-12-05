@@ -244,8 +244,13 @@ export function usable(c, { minWidth = 1600 } = {}) {
 const STOP = new Set('a an the of and or with in on at for to from by into over under near its their this that is are very some few close up closeup close-up shot photo photograph image picture view detail details beautiful stunning moody dramatic cinematic editorial minimal minimalist aesthetic atmospheric warm cool soft hard light lit dark bright golden hour high quality hd 4k 8k background texture style vibe mood feel premium luxury elegant'.split(' '));
 const MODIFIER = new Set('hot cold warm old new big small tiny large huge red orange yellow green blue purple pink brown black white grey gray dark pale raw wet dry low high top long short young antique vintage modern traditional handmade wooden glass metal steel stone'.split(' '));
 const singular = (w) => /ies$/.test(w) && w.length > 4 ? `${w.slice(0, -3)}y` : /(ss|us|is)$/.test(w) ? w : /(ch|sh|x|z|ss)es$/.test(w) ? w.slice(0, -2) : /s$/.test(w) && w.length > 3 ? w.slice(0, -1) : w;
-// Search variants from most to least precise: the subject words, then dropping words from the end, then
-// subject + setting (first and last word), then the subject alone; each also in singular. Capped at max.
+// Words that match thousands of unrelated files when searched alone or as the only partner of the subject:
+// "hand" + "wheel" finds steering wheels, "sea" + "bow" finds ships, "potter" finds Harry Potter.
+const GENERIC = new Set('hand hands arm face body man woman men women person people child work worker working sea water wheel field coast shore beach sky light wood house home art artist studio table portrait boat car street city garden thing object potter baker maker farmer fisher ceramicist painter making made'.split(' '));
+// Search variants from most to least precise: the subject words, then dropping words from the end (never
+// below two words), then subject + setting (first and last word) when neither is a generic word. A word is
+// searched alone only for a two-word query whose first word is specific ("balloon flight" -> "balloon");
+// a longer description keeps at least two content words, so the results stay on its subject. Capped at max.
 export function queryVariants(q, { max = 6 } = {}) {
   const raw = String(q || '').toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/).filter(Boolean);
   const words = raw.filter((w) => !STOP.has(w));
@@ -255,12 +260,12 @@ export function queryVariants(q, { max = 6 } = {}) {
   add(base);
   const sing = base.map(singular); add(sing);
   const drops = []; for (let n = base.length - 1; n >= 2; n--) drops.push(sing.slice(0, n));
-  // The last two always make the cut: subject + setting, then the subject alone.
   const tail = [];
   // (A first word that is a modifier, "hot air balloon", "old mill", is not the subject: skip those.)
   const mod = MODIFIER.has(sing[0]);
-  if (base.length > 2 && !mod) tail.push([sing[0], sing[sing.length - 1]].join(' '));
-  if (base.length > 1 && !mod) tail.push(sing[0]);
+  const generic = (w) => GENERIC.has(w) || MODIFIER.has(w);
+  if (base.length > 2 && !mod && !generic(sing[0]) && !generic(sing[sing.length - 1])) tail.push([sing[0], sing[sing.length - 1]].join(' '));
+  if (base.length === 2 && !mod && !generic(sing[0])) tail.push(sing[0]);
   for (const d of drops) { if (out.length + tail.filter((t) => !out.includes(t)).length >= max) break; add(d); }
   for (const t of tail) add(t.split(' '));
   return out.slice(0, max);

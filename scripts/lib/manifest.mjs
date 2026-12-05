@@ -71,13 +71,25 @@ export function validateEntry(e) {
   return why;
 }
 
+// Focus and crop both come in percent of the original photo (the vision verdict and the contact sheet see the
+// whole photo); the manifest keeps focus in percent of the delivered (cropped) picture, which is what
+// object-position needs. A focus outside the crop is clamped into it.
+export function focusInCrop(focus, crop) {
+  if (!focus || !crop) return focus || null;
+  const [fx, fy, fw, fh] = focus, [cx, cy, cw, ch] = crop;
+  const c01 = (v) => Math.max(0, Math.min(100, v));
+  const x0 = c01(((fx - cx) / cw) * 100), y0 = c01(((fy - cy) / ch) * 100);
+  const x1 = c01(((fx + fw - cx) / cw) * 100), y1 = c01(((fy + fh - cy) / ch) * 100);
+  const r = (v) => Math.round(v * 10) / 10;
+  return [r(x0), r(y0), r(Math.max(0, x1 - x0)), r(Math.max(0, y1 - y0))];
+}
 const toRel = (root, p) => (p && !/^https?:/.test(p) ? relative(resolve(root), resolve(p)).split(sep).join('/') : p);
 export function entryFromCandidate(root, c, { role, alt, focus, crop } = {}) {
   const e = {
     id: c.id, kind: c.kind || 'photo', source: sourceType(c), provider: c.provider, slot: c.slot || null, role: role || c.slot || null,
     title: c.title || '', creator: c.creator || 'unknown', licence: c.licence, licenceClass: c.generated ? 'generated' : licenceClass(c.licence), licenceUrl: c.licenceUrl || null, page: c.page || null,
     attributionRequired: licenceClass(c.licence) === 'attribution' || !!c.attributionRequired, shareAlike: shareAlike(c.licence),
-    alt: alt || c.vision?.alt || '', focus: focus || (c.vision?.focus ? String(c.vision.focus).split(/[ ,]+/).map(Number) : null), crop: crop || null,
+    alt: alt || c.vision?.alt || '', focus: focusInCrop(focus || (c.vision?.focus ? String(c.vision.focus).split(/[ ,]+/).map(Number) : null), crop), crop: crop || null,
     url: c.url, raw: toRel(root, c.file), width: c.width, height: c.height, lab: c.lab || null, vision: c.vision || null, subject: c.subject || null,
     added: new Date().toISOString(),
   };

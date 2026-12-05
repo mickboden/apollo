@@ -42,17 +42,22 @@ export function rankFor(c, plan) {
   return { score: +score.toFixed(2), notes };
 }
 
-export async function gather(plan, { fetchFn = fetch, policy = 'open', perSource = 16, variants = 4, want = 24, log = () => {} } = {}) {
+// The rendition fetched: far above the slot's width, because the editorial crop (a third of the frame is
+// common) has to cover the slot on its own.
+export const FETCH_WIDTH = 3840;
+export async function gather(plan, { fetchFn = fetch, policy = 'open', perSource = 16, variants = 4, want = 24, log = () => {}, fetchWidth = FETCH_WIDTH, not = [] } = {}) {
+  const off = not.length ? new RegExp(`\\b(${not.map((w) => w.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean).join('|')})\\b`, 'i') : null;
   const found = []; const seen = new Set(); const series = new Map(); const rejected = []; const errors = []; const searched = [];
   for (const v of queryVariants(plan.subject, { max: variants })) {
     const lists = await Promise.all(plan.sources.map(async (s) => {
       const fn = SEARCHERS[s]; if (!fn) { errors.push(`${s}: unknown source`); return []; }
-      try { return (await fn(v, { limit: perSource, width: Math.round(plan.minWidth * 1.2), orientation: plan.orientation, fetchFn })).map((c) => ({ ...c, via: s, query: v })); }
+      try { return (await fn(v, { limit: perSource, width: fetchWidth, orientation: plan.orientation, fetchFn })).map((c) => ({ ...c, via: s, query: v })); }
       catch (e) { errors.push(`${s}: ${e.message}`); return []; }
     }));
     let added = 0;
     for (let i = 0; i < perSource; i++) for (const l of lists) {
       const c = l[i]; if (!c) continue; const k = urlKey(c.url); if (seen.has(k)) continue; seen.add(k);
+      if (off && off.test(`${c.title} ${c.description || ''} ${(c.categories || []).join(' ')}`)) { rejected.push({ id: c.id, title: c.title, why: [`off-subject word (--not): ${off.exec(`${c.title} ${c.description || ''} ${(c.categories || []).join(' ')}`)[0]}`] }); continue; }
       if (!licenceOk(c, policy)) { rejected.push({ id: c.id, title: c.title, why: [`licence "${c.licence}" not accepted under --licence ${policy}`] }); continue; }
       const flags = metadataFlags(c); if (flags.length) { rejected.push({ id: c.id, title: c.title, why: flags }); continue; }
       const sk = seriesKey(c); const n = series.get(sk) || 0; if (n >= 2) continue; series.set(sk, n + 1);
@@ -92,10 +97,10 @@ export async function download(c, dir, { fetchFn = fetch, timeoutMs = 45000, tri
 // The size a slot needs: the width for landscape and portrait slots; for slots without an orientation (a
 // product, a texture, a detail shown in a column) the long side, so a 1536×2048 product shot covers 1600.
 export const covers = (plan, w, h) => (plan.orientation ? w : Math.max(w, h));
-export async function fillSlot({ subject, slot, id, root = '.', sources, policy = 'open', count = 10, minWidth, fetchFn = fetch, log = () => {}, browser } = {}) {
+export async function fillSlot({ subject, slot, id, root = '.', sources, policy = 'open', count = 10, minWidth, fetchFn = fetch, log = () => {}, browser, not = [] } = {}) {
   const plan = slotPlan(slot, subject, { sources });
   if (minWidth) plan.minWidth = minWidth;
-  const g = await gather(plan, { fetchFn, policy, log });
+  const g = await gather(plan, { fetchFn, policy, log, not });
   // The index's size claims pre-filter (Commons, Cleveland and Smithsonian report the rendition we fetch);
   // the download is the real check: the lab measures the decoded pixels, so nothing is verified twice.
   const rejected = [...g.rejected];
@@ -121,8 +126,8 @@ export async function fillSlot({ subject, slot, id, root = '.', sources, policy 
         const entry = { ...c, width: m.width, height: m.height, file: d.file, bytes: d.bytes, lab: m, slot, subject, rank: rankFor({ ...c, width: m.width, height: m.height, bytes: d.bytes }, plan) };
         delete entry.claimed;
         if (!v.ok) { rejected.push({ id: c.id, title: c.title, file: d.file, why: v.why }); continue; }
-        // A viewing copy (1600px WebP): image viewers of agent hosts refuse large originals.
-        try { const vw = await processImage(lab, d.buf, { widths: [Math.min(1600, m.width)], quality: 0.86, outDir: join(resolve(root), '.apollo', 'assets', 'view'), name: safe(c.id), avif: null }); entry.view = vw.files[0].webp; } catch { /* the original still works */ }
+        // A viewing copy (1200px WebP, a few hundred KB): image viewers of agent hosts refuse large files.
+        try { const vw = await processImage(lab, d.buf, { widths: [Math.min(1200, m.width)], quality: 0.8, outDir: join(resolve(root), '.apollo', 'assets', 'view'), name: safe(c.id), avif: null }); entry.view = vw.files[0].webp; } catch { /* the original still works */ }
         candidates.push({ n: candidates.length + 1, status: 'pending-vision', ...entry });
       }
     }
@@ -144,7 +149,7 @@ gives above 4 of 7. Be harsh: execution over idea.
 The slot: ${fill.slot}. What it needs: ${fill.plan.shot}. Subject: ${fill.subject}.
 
 Contact sheet (numbered): ${sheet || '(none)'}
-Open each file before you pass it (the 1600px viewing copy; crop the original to zoom into faces, hands, edges, corners, any lettering):
+Open each file before you pass it (the 1200px viewing copy; crop the original to zoom into faces, hands, edges, corners, any lettering):
 ${list}
 
 For each number answer:

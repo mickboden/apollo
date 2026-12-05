@@ -10,7 +10,7 @@ import { licenceClass, licenceOk, shareAlike, metadataFlags, slotPlan, SLOTS } f
 import { seriesKey, applyVision, visionBrief } from '../scripts/lib/fill.mjs';
 import { gradeTarget, gradeParams, buildLut, spread, predict, MAX_SHIFT, LOOKS } from '../scripts/lib/grade.mjs';
 import { labVerdict, avifArgs, widthsFor, findAvifEncoder, openLab, analyse, processImage } from '../scripts/lib/imagelab.mjs';
-import { validateEntry, entryFromCandidate, upsert, picture, applyToHtml, listSlots, sourceType, readManifest, writeManifest, SOURCE_TYPES } from '../scripts/lib/manifest.mjs';
+import { validateEntry, entryFromCandidate, focusInCrop, upsert, picture, applyToHtml, listSlots, sourceType, readManifest, writeManifest, SOURCE_TYPES } from '../scripts/lib/manifest.mjs';
 import { modelFit, headNoun, stageHtml, presetInline } from '../scripts/lib/stage.mjs';
 import { genConfig, fillTemplate, generate, genPrompt, GEN_REFUSED_SLOTS } from '../scripts/lib/imagegen.mjs';
 import { findChrome } from '../scripts/lib/cdp.mjs';
@@ -118,6 +118,14 @@ test('manifest: entries from candidates validate; source types; upsert replaces 
 });
 
 const built = { id: 'wc:1', role: 'hero', slot: 'hero-product', provider: 'commons', title: 'Vase', creator: 'A', licence: 'CC0', alt: 'A grey vase', focus: [20, 10, 60, 80], files: [{ width: 1024, height: 683, webp: 'assets/img/hero-1024.webp', avif: 'assets/img/hero-1024.avif' }, { width: 1600, height: 1067, webp: 'assets/img/hero-1600.webp' }] };
+test('focus: given in percent of the original photo, kept in percent of the cropped picture', () => {
+  assert.deepEqual(focusInCrop([20, 28, 18, 55], null), [20, 28, 18, 55]);
+  assert.deepEqual(focusInCrop([50, 50, 10, 10], [50, 50, 50, 50]), [0, 0, 20, 20]);
+  assert.deepEqual(focusInCrop([0, 0, 100, 100], [25, 25, 50, 50]), [0, 0, 100, 100], 'clamped into the crop');
+  const e = entryFromCandidate('/tmp', { id: 'x', licence: 'CC0', url: 'u', file: '/tmp/x.jpg', vision: { focus: '40,40,20,20' } }, { crop: [20, 20, 60, 60] });
+  assert.deepEqual(e.focus, [33.3, 33.3, 33.3, 33.3]);
+});
+
 test('picture: avif and webp sources, focus, credit, product mark, paths relative to the page', () => {
   const html = picture(built, { pageDir: '/p/site', root: '/p' });
   assert.match(html, /<source type="image\/avif" srcset="\.\.\/assets\/img\/hero-1024\.avif 1024w"/);

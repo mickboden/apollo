@@ -47,7 +47,7 @@ A skeleton marks every picture it needs; `assets slots` lists them and `assets a
 | `slot`, `role` | the preset and the page's `data-slot-id` |
 | `title`, `creator`, `licence`, `licenceClass`, `licenceUrl`, `page` | the credit; `licenceClass` is `free`, `attribution`, `stock`, `generated` or `own` |
 | `attributionRequired`, `shareAlike`, `modified` | what the credit must say (`modified: "cropped, graded"`) |
-| `alt`, `focus`, `crop` | alt text; focus and crop as `[x, y, w, h]` in percent of the photo |
+| `alt`, `focus`, `crop` | alt text; crop as `[x, y, w, h]` in percent of the original photo; focus in percent of the delivered (cropped) picture, for `object-position` (`assets pick` takes `--focus` in percent of the original, like `--crop`, and converts it) |
 | `raw`, `width`, `height` | the downloaded original (project-relative) and its size after the crop |
 | `lab`, `vision` | the measurements and the verdict that let it in |
 | `files` | `[{ width, height, webp, avif? }]` responsive renditions (project-relative) |

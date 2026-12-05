@@ -104,6 +104,10 @@ The person asking for "thorough", "full review" or similar gets the full panel i
 
 **Never overridable:** a `flow` failure on a build with a core task (and always on a phone app at 390), and a `minimal-diff` from `change --weak`.
 
+## Stretches (landing and editorial pages)
+
+On a landing or editorial page (`progress start --type`), the done rule is per stretch: a fresh-context judge in Stretches mode scores every stretch, the first screen included, at 1440, 1024 and 390 (`cli.mjs judge-brief --mode stretches`, then `cli.mjs stretches record`). `progress verify` requires `skeleton` and `stretches` there (in place of `joins`) and fails `stretch-under-5` until every stretch is 5+ at every size. **Never overridable**: a stretch under 5 is rebuilt from stock (the skeleton's own section or a rated section pattern) or cut, then judged again by a new fresh judge.
+
 ## Self-judge (round 8)
 
 critic-bar scored round 7's Apollo pages 4.43 on average; the rater gave 2.43. From round 8 the build's last check before hand-over is the **blind judge in solo mode** (agents/judge.md, "Solo mode"): a fresh judge that never saw the build being made scores it on the rater's scale with the hard rules (no start point: the anchor the execution matches; heavy flaws on the first screen, the core move or the material cost a point each, light ones only when they pile up; a whole page at most one point above its weakest stretch; never works 1, breaks after a hidden start or a resize 2 at most; motion only where it serves the subject) and lists its flaws first.

@@ -20,12 +20,15 @@ The build itself, the part the rater sees, was about a sixth of the time. So the
 |---|---|---|
 | New, closed brief | load 2 · direction 7 · signature move 19 · build 28 · gates 32 · polish 36 · hand-over 40 | **40** |
 | New, open brief | load 2 · direction 6 · three first screens 10 · signature move 20 · build 28 · gates 33 · polish 38 · hand-over 42 | **42** |
+| New, landing or editorial page (`--type`) | load 2 · direction + skeleton 8 · move 20 · build (adapt the skeleton) 32 · gates 38 · stretches judged 46 · rebuild from stock 58 · hand-over 60 | **60** |
 | Refine | load 3 · direction 6 · build 16 · gates 21 · polish 26 · hand-over 30 | **30** |
 | Explore | load 2 · direction 6 · first screens 20 · hand-over 25 | 25 |
 | Fix | load 1 · diagnose 4 · build 9 · gates 12 · hand-over 15 | 15 |
 | Replicate | load 1 · capture 5 · build 20 · gates 27 · hand-over 30 | 30 |
 | Review | load 1 · gates 8 · hand-over 10 | 10 |
 | Tweak | build 3 · hand-over 5 | 5 |
+
+**Landing and editorial pages** (owner direction, 2026-12-05) get 60 minutes: starting from a rated skeleton saves the assembly, and the time goes where it buys quality: a stretch judge at three sizes and up to two rebuild loops from stock until every stretch is 5. Report the real minutes (`progress show`), over budget included; never cut the stretch judge to save time.
 
 **Composition first** ([compose.md](compose.md)) fits inside these steps: picking 2–4 patterns and planning the page belong to the direction step (`progress add --phase patterns`, about 3 minutes); adapting them and building the joining sections is the build. Starting from patterns that already run should shorten the build and the polish, not add a phase.
 

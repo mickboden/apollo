@@ -2,7 +2,7 @@
 // instead of starting over. Source of truth is .design/progress.json; progress.md is a readable copy.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { budgetFor, timeCheck } from './timebudget.mjs';
+import { budgetFor, timeCheck, pageKind } from './timebudget.mjs';
 import { readPolish, loopFindings } from './polish.mjs';
 
 const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -32,14 +32,15 @@ function save(projectDir, state) {
 
 const need = (state) => { if (!state) throw new ProgressError('no run in progress: start one with `progress start --lane <lane> --request "<one line>"`'); return state; };
 
-export function startProgress(projectDir, { lane, request, budget, open = false, now = new Date().toISOString() }) {
+export function startProgress(projectDir, { lane, request, budget, open = false, type, now = new Date().toISOString() }) {
   const canon = LANES.find((l) => l.toLowerCase() === String(lane || '').toLowerCase());
   if (!canon) throw new ProgressError(`--lane must be one of ${LANES.join(', ')}`);
   if (!request) throw new ProgressError('--request "<one-line restatement>" is required');
   const p = paths(projectDir);
   if (existsSync(p.json)) renameSync(p.json, p.prev);
   try { mkdirSync(join(projectDir, '.design', 'tmp'), { recursive: true }); } catch {}
-  return save(projectDir, { version: 1, status: 'running', lane: canon, request, budgetMin: budget ? Number(budget) : budgetFor(canon, { open }), open: !!open, startedAt: now, updatedAt: now, phase: 'start', pick: null, loop: 0, gates: {}, findings: [], overrides: [], next: null, log: [{ at: now, phase: 'start', note: request }] });
+  const kind = canon === 'New' ? pageKind(type) : null;
+  return save(projectDir, { version: 1, status: 'running', lane: canon, request, ...(type && { type: String(type) }), ...(kind && { kind }), budgetMin: budget ? Number(budget) : budgetFor(canon, { open, kind }), open: !!open, startedAt: now, updatedAt: now, phase: 'start', pick: null, loop: 0, gates: {}, findings: [], overrides: [], next: null, log: [{ at: now, phase: 'start', note: request }] });
 }
 
 export function addProgress(projectDir, { phase, pick, gates = [], findings = [], resolved = [], next, note, loop, now = new Date().toISOString() }) {
@@ -187,12 +188,54 @@ export function recordJoins(projectDir, { file, stretches = [], now = new Date()
   return { weak, weakest, cap: weakest + 1 };
 }
 
+// --- Skeleton first, every stretch at 5 (owner direction, 2026-12-05: narrow and deep) ------------------
+// Round 10 came back at 2–4 again. Landing and editorial pages now start from the best-fitting rated whole-page
+// skeleton, adapted to the brand (never assembled from scratch), and pass only when every stretch, the first screen
+// included, scores 5 or more on a fresh-context judge at 1440, 1024 and 390. A stretch under 5 is rebuilt from stock
+// (the skeleton's own section or a rated section pattern), never overridden.
+export const STRETCH_PASS = 5;
+export const STRETCH_SIZES = [1440, 1024, 390];
+export function startSkeleton(projectDir, { from, scratch, now = new Date().toISOString() }) {
+  const s = need(readProgress(projectDir));
+  if (!from && !scratch) throw new ProgressError('the page starts from a rated skeleton: --from <skeleton> (`patterns pick --skeleton --brief "<request>" --type <type>`), or --none "<why>" only when the library has none for this kind');
+  const src = from ? (typeof from === 'string' ? { name: from } : from) : null;
+  s.skeleton = src ? { ...src, at: now } : { none: String(scratch).trim(), at: now };
+  s.gates.skeleton = { result: src ? `passed (from ${src.name}${src.score ? ` ${src.score}` : ''})` : `passed (none in the library: ${String(scratch).trim()})`, at: now };
+  s.phase = 'skeleton'; s.updatedAt = now;
+  s.log.push({ at: now, phase: 'skeleton', elapsedMin: minutes(s.startedAt, now), note: src ? `skeleton: ${src.name}` : `no skeleton: ${scratch}` });
+  return save(projectDir, s);
+}
+// "hero (skeleton-product-launch)=5/5/4: the phone crop cuts the object" -> name, source, a score per size, flaw.
+export function parseStretch(x) {
+  const m = /^\s*([^=(]+?)\s*(?:\(([^)]*)\))?\s*=\s*([1-7])\s*\/\s*([1-7])\s*\/\s*([1-7])\s*(?::\s*(.*))?$/.exec(x);
+  if (!m) throw new ProgressError(`--stretch expects "name (source)=1440/1024/390: flaw", e.g. "hero (skeleton-product-launch)=5/5/4: the phone crop cuts the object" (got ${x})`);
+  const scores = { 1440: Number(m[3]), 1024: Number(m[4]), 390: Number(m[5]) };
+  return { name: m[1].trim(), from: (m[2] || '').trim() || null, scores, min: Math.min(...Object.values(scores)), flaw: (m[6] || '').trim() };
+}
+export function recordStretches(projectDir, { file, stretches = [], now = new Date().toISOString() }) {
+  const s = need(readProgress(projectDir));
+  const list = stretches.map(parseStretch);
+  if (!list.length) throw new ProgressError('at least one --stretch: every stretch of the page, the first screen included, at 1440/1024/390');
+  for (const x of list) if (x.min < STRETCH_PASS && !x.flaw) throw new ProgressError(`${x.name} is under ${STRETCH_PASS}: give its flaw ("name=5/5/4: flaw")`);
+  const weak = list.filter((x) => x.min < STRETCH_PASS);
+  const weakest = Math.min(...list.map((x) => x.min));
+  s.stretches = { file: file || null, list, weakest, at: now, round: ((s.stretches && s.stretches.round) || 0) + 1 };
+  s.gates.stretches = { result: weak.length ? `failed: ${weak.map((x) => `${x.name} ${x.scores[1440]}/${x.scores[1024]}/${x.scores[390]} (${x.flaw})`).join('; ')}` : `passed (weakest ${weakest} at 1440/1024/390)`, at: now };
+  s.updatedAt = now;
+  s.log.push({ at: now, phase: s.phase, elapsedMin: minutes(s.startedAt, now), note: `stretches round ${s.stretches.round}: weakest ${weakest}${weak.length ? `, under ${STRETCH_PASS}: ${weak.map((x) => x.name).join(', ')}` : ''}` });
+  save(projectDir, s);
+  return { weak, weakest, list, round: s.stretches.round };
+}
+
 // A written, specific exception to one gate finding. Recorded here and repeated in the hand-over.
 export function addOverride(projectDir, { gate, finding, reason, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
   if (!gate || !finding || !reason) throw new ProgressError('override needs --gate <gate> --finding "<the exact finding>" --reason "<why it is not a real problem>"');
   if (reason.trim().split(/\s+/).length < 4) throw new ProgressError('--reason must say why in a sentence, not a word');
   if (/^(patterns|compose)$/.test(gate) && /duplicate-id|library-twice|two-lenis/.test(finding)) throw new ProgressError(`${finding.split(':')[0]} breaks the page and is never overridden (compose.md, "Gate"): fix it`);
+  const under5 = ((s.stretches && s.stretches.list) || []).filter((x) => x.min < STRETCH_PASS);
+  if (under5.length && (gate === 'stretches' || /stretch/i.test(finding) || under5.some((x) => norm(finding).includes(norm(x.name)))))
+    throw new ProgressError(`${under5.map((x) => `${x.name} ${x.scores[1440]}/${x.scores[1024]}/${x.scores[390]}`).join(', ')}: a stretch under ${STRETCH_PASS} is never overridden. Rebuild it from stock (the skeleton's own section, or \`patterns pick --section "<what the stretch does>"\`), adapted to the brand, or cut it; then a fresh judge and \`stretches record\` again`);
   const sunk = ((s.joins && s.joins.stretches) || []).filter((x) => x.score < JOIN_FLOOR);
   if (sunk.length && (gate === 'joins' || /join-weak|\bjoins?\b/i.test(finding) || (gate === 'self-judge' && sunk.some((x) => norm(finding).includes(norm(x.name))))))
     throw new ProgressError(`${sunk.map((x) => `${x.name} ${x.score}`).join(', ')}: a stretch under ${JOIN_FLOOR} is never overridden. Rebuild it from a library section pattern (\`patterns pick --section "<what the stretch does>"\`), adapted to the brand, or cut it; then \`joins record\` again`);
@@ -235,6 +278,8 @@ export function formatProgress(s, now = new Date().toISOString()) {
   if (s.bars?.length) { L.push('', '## Bar verdicts'); s.bars.forEach((b, i) => L.push(`- loop ${i + 1}: ${b.score}${b.kind ? ` (${b.kind})` : ''}${b.gap ? `: ${b.gap}` : ''}${b.method ? ` [method: ${b.method}]` : ''}`)); }
   if (s.move) { L.push('', `## Signature move: ${s.move.what}`); s.move.tries.forEach((t, i) => L.push(`- try ${i + 1}: ${t.score}${t.flaws.length ? `: ${t.flaws.join('; ')}` : ''} (${t.file})`)); }
   if (s.joins) { L.push('', `## Joins (weakest ${s.joins.weakest}; the page scores at most ${s.joins.cap})`); for (const x of s.joins.stretches) L.push(`- ${x.name}: ${x.score}${x.flaw ? `: ${x.flaw}` : ''}`); }
+  if (s.skeleton) L.push('', `Skeleton: ${s.skeleton.name || `none (${s.skeleton.none})`}`);
+  if (s.stretches) { L.push('', `## Stretches (round ${s.stretches.round}, weakest ${s.stretches.weakest}; pass is ${STRETCH_PASS} at every size)`); for (const x of s.stretches.list) L.push(`- ${x.name}${x.from ? ` (${x.from})` : ''}: ${x.scores[1440]}/${x.scores[1024]}/${x.scores[390]}${x.flaw ? `: ${x.flaw}` : ''}`); }
   if (s.overrides.length) { L.push('', '## Overrides (state each in the hand-over)'); for (const o of s.overrides) L.push(`- ${o.gate}: "${o.finding}" overridden because ${o.reason}`); }
   L.push('', '## Log');
   for (const e of s.log) L.push(`- ${e.at.slice(11, 16)} +${e.elapsedMin ?? 0}m ${e.phase}${e.note ? `: ${e.note}` : ''}${e.gates ? ` [${e.gates.join(', ')}]` : ''}`);
@@ -260,6 +305,9 @@ export function formatProgress(s, now = new Date().toISOString()) {
 // met, or the time budget spent), and a bar recorded as "skipped" is no result at all.
 // The same stop makes a self-judge at 3 or less a hand-over note instead of a failure: polish says stop on a flat
 // score, so verify must not demand another loop (four of five round-10 arms needed an override or an extra loop).
+// Landing and editorial pages (progress start --type): the skeleton they start from and every stretch at 5 (they
+// replace the joins gate: the stretch judge scores every stretch, the first screen included, at three sizes).
+export const KIND_GATES = ['skeleton', 'stretches'];
 export const REQUIRED_GATES = {
   New: ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'self-judge', 'move', 'joins'],
   Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'mount', 'self-judge', 'joins'],
@@ -294,13 +342,15 @@ export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync
   const stop = judged ? polishStop(projectDir, s, { now }) : null;
   const stopWhy = { 'flat-score': 'the polish loop stopped on a flat score', 'target-met': 'the judge reached the target', time: 'the time budget is spent' }[stop];
   const overridden = (g) => s.overrides.some((o) => o.gate === g);
-  const required = [...new Set([...(REQUIRED_GATES[s.lane] || []), ...extra])];
-  const how = { move: '`move start` then `move record` (the signature move built first and judged alone; a page with no core move: `progress override --gate move`)', joins: '`joins record --stretch "name=score: flaw"` (every stretch below the first screen, judged on its own)' };
+  const base = (REQUIRED_GATES[s.lane] || []).filter((g) => !(s.kind && g === 'joins'));
+  const required = [...new Set([...base, ...(s.kind ? KIND_GATES : []), ...extra])];
+  const how = { move: '`move start` then `move record` (the signature move built first and judged alone; a page with no core move: `progress override --gate move`)', joins: '`joins record --stretch "name=score: flaw"` (every stretch below the first screen, judged on its own)', skeleton: '`skeleton start --from <skeleton>` (the best-fitting rated skeleton: `patterns pick --skeleton`)', stretches: '`stretches record --stretch "name (source)=1440/1024/390: flaw"` (every stretch, the first screen included, from a fresh judge in Stretches mode)' };
   for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; ${how[g] ? `record it with ${how[g]}` : `run it and record it (\`progress add --gate ${g}=<result>\`)`}`);
   for (const f of judgeRepeats(s.bars || [])) if (!f.pending || !PASSED.test(s.gates.bar?.result || '')) add(f.rule, f.detail);
   for (const [g, r] of Object.entries(s.gates)) {
     if (g === 'bar' && judged && SKIPPED.test(r.result)) continue;
     if (g === 'self-judge') { const n = selfJudgeScore(r.result); if ((n !== null && n >= SELF_JUDGE_PASS) || overridden(g)) continue; if (stop && n !== null) { add('self-judge-low', `self-judge ${n}: ${stopWhy}, so hand over the best snapshot and open the hand-over with the score and the judge's top three flaws`, true); continue; } add('self-judge-low', `self-judge: "${r.result}". The blind judge scores this build ${n ?? '(no score)'}; at ${SELF_JUDGE_PASS - 1} or less run another craft loop on its top flaw, or, with no loop left, record an override and hand over with the score and the top three flaws first`); continue; }
+    if (g === 'stretches' && !PASSED.test(r.result)) { add('stretch-under-5', `stretches: "${r.result}". The page passes only when every stretch scores ${STRETCH_PASS}+ at 1440, 1024 and 390: rebuild each from stock (the skeleton's own section or \`patterns pick --section\`), then a fresh judge; never overridden. Out of time: hand over as NOT passing, the stretch scores first`); continue; }
     if (PASSED.test(r.result) || overridden(g)) continue;
     if (g === 'bar' && stop) { add('bar-failed', `bar: "${r.result}". ${stopWhy}: state the bar gap plainly at the top of the hand-over`, true); continue; }
     add(g === 'bar' ? 'bar-failed' : 'gate-failed', `${g}: "${r.result}". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override`);

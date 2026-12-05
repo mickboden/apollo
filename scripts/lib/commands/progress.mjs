@@ -4,7 +4,7 @@ import { timeCheck, formatTime } from '../timebudget.mjs';
 import { startProgress, addProgress, addBar, judgeRepeats, addOverride, finishProgress, clearProgress, readProgress, formatProgress, verifyProgress, REQUIRED_GATES, ProgressError } from '../progress.mjs';
 
 const USAGE = `Usage:
-  progress start --lane <lane> --request "<one line>" [--open] [--budget <minutes>]   the budget defaults to the lane's plan (New: 40 min, 42 with --open: no core move or look named; from timebudget.mjs)
+  progress start --lane <lane> --request "<one line>" [--type <artifact type>] [--open] [--budget <minutes>]   the budget defaults to the lane's plan (New: 40 min, 42 with --open: no core move or look named; a landing or editorial page (--type): 60, skeleton first and every stretch at 5; from timebudget.mjs)
   progress time [--json]      the time check: elapsed against the lane's plan, and what to cut when behind
   progress add [--phase <phase>] [--pick "<pick>"] [--gate name=result]... [--finding "<text>"]... [--resolved "<text>"|all]... [--next "<step>"] [--loop <n>] [--note "<text>"]
   progress bar --score <1-7> --gap "<biggest gap>" [--kind <gap kind>] [--method "<what this loop changed in method>"]   records a critic-bar verdict; the same gap twice means the next loop changes method
@@ -18,7 +18,7 @@ All take [--project <dir>] (default: current folder). State lives in <project>/.
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags;
-  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require', 'score', 'gap', 'kind', 'method'], boolean: ['json', 'open', 'force'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
+  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'type', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require', 'score', 'gap', 'kind', 'method'], boolean: ['json', 'open', 'force'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
   catch (e) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
   const dir = flags.project || process.cwd();
   try {

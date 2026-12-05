@@ -11,7 +11,8 @@ export const PHASE_ALIASES = {
   load: 'load', start: 'load', context: 'load',
   brief: 'direction', direction: 'direction', dials: 'direction', references: 'direction', assets: 'direction', refs: 'direction',
   patterns: 'direction', compose: 'direction', 'pick-patterns': 'direction', plan: 'direction',
-  move: 'move', signature: 'move', 'signature-move': 'move',
+  move: 'move', signature: 'move', 'signature-move': 'move', skeleton: 'direction',
+  stretches: 'stretches', 'stretch-judge': 'stretches', rebuild: 'rebuild', restock: 'rebuild',
   concepts: 'first-screen', 'first-screen': 'first-screen', first: 'first-screen', pick: 'first-screen', diagnose: 'diagnose', capture: 'capture',
   contract: 'build', build: 'build', fix: 'build', edit: 'build', adapt: 'build', join: 'build',
   gates: 'gates', gate: 'gates', joins: 'gates', 'self-judge': 'gates', judge: 'gates', compare: 'gates', render: 'gates', review: 'gates',
@@ -26,6 +27,10 @@ export const PHASE_ALIASES = {
 export const LANE_PLANS = {
   'New:closed': [['load', 2], ['direction', 7], ['move', 19], ['build', 28], ['gates', 32], ['polish', 36], ['handover', 40]],
   'New:open': [['load', 2], ['direction', 6], ['first-screen', 10], ['move', 20], ['build', 28], ['gates', 33], ['polish', 38], ['handover', 42]],
+  // Landing and editorial pages start from a rated whole-page skeleton and pass only when every stretch scores 5 at
+  // 1440, 1024 and 390 on a fresh judge (owner direction, 2026-12-05: narrow and deep). More time where it buys
+  // quality: a stretch judge pass and rebuild loops from stock; the real minutes are reported, not hidden.
+  'New:skeleton': [['load', 2], ['direction', 8], ['move', 20], ['build', 32], ['gates', 38], ['stretches', 46], ['rebuild', 58], ['handover', 60]],
   Refine: [['load', 3], ['direction', 6], ['build', 16], ['gates', 21], ['polish', 26], ['handover', 30]],
   Explore: [['load', 2], ['direction', 6], ['first-screen', 20], ['handover', 25]],
   Fix: [['load', 1], ['diagnose', 4], ['build', 9], ['gates', 12], ['handover', 15]],
@@ -34,7 +39,18 @@ export const LANE_PLANS = {
   Review: [['load', 1], ['gates', 8], ['handover', 10]],
 };
 
-export function planFor(lane, { open = false } = {}) {
+// The two page kinds that start from a whole-page skeleton (owner direction, 2026-12-05), by artifact type.
+export const PAGE_KINDS = {
+  landing: ['landing', 'landing-page', 'brand', 'product', 'product-landing', 'launch', 'brand-landing', 'site', 'marketing'],
+  editorial: ['editorial', 'portfolio', 'story', 'scroll-story', 'longread', 'long-read', 'magazine', 'journal'],
+};
+export function pageKind(type) {
+  const t = String(type || '').toLowerCase();
+  return Object.keys(PAGE_KINDS).find((k) => PAGE_KINDS[k].includes(t)) || null;
+}
+
+export function planFor(lane, { open = false, kind = null } = {}) {
+  if (lane === 'New' && kind) return LANE_PLANS['New:skeleton'];
   if (lane === 'New') return LANE_PLANS[open ? 'New:open' : 'New:closed'];
   return LANE_PLANS[lane] || null;
 }
@@ -53,8 +69,8 @@ export const CUT_ORDER = [
 export function timeCheck(state, { now = new Date().toISOString() } = {}) {
   if (!state) return null;
   const elapsed = Math.max(0, (new Date(now) - new Date(state.startedAt)) / 60000);
-  const plan = planFor(state.lane, { open: !!state.open }) || [];
-  const budget = state.budgetMin ?? budgetFor(state.lane, { open: !!state.open });
+  const plan = planFor(state.lane, { open: !!state.open, kind: state.kind || null }) || [];
+  const budget = state.budgetMin ?? budgetFor(state.lane, { open: !!state.open, kind: state.kind || null });
   const step = PHASE_ALIASES[String(state.phase || '').toLowerCase()] || null;
   let idx = plan.findIndex(([s]) => s === step);
   // The phase just recorded is done; the next step is due by its own minute.

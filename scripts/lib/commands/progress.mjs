@@ -5,17 +5,19 @@ import { startProgress, addProgress, addBar, judgeRepeats, addOverride, finishPr
 const USAGE = `Usage:
   progress start --lane <lane> --request "<one line>" [--open] [--budget <minutes>]   the budget defaults to the lane's plan (New: 36 min, 40 with --open: no core move or look named)
   progress time [--json]      the time check: elapsed against the lane's plan, and what to cut when behind
-  progress add --phase <phase> [--pick "<pick>"] [--gate name=result]... [--finding "<text>"]... [--resolved "<text>"|all]... [--next "<step>"] [--loop <n>] [--note "<text>"]
+  progress add [--phase <phase>] [--pick "<pick>"] [--gate name=result]... [--finding "<text>"]... [--resolved "<text>"|all]... [--next "<step>"] [--loop <n>] [--note "<text>"]
   progress bar --score <1-7> --gap "<biggest gap>" [--kind <gap kind>] [--method "<what this loop changed in method>"]   records a critic-bar verdict; the same gap twice means the next loop changes method
   progress override --gate <gate> --finding "<exact finding>" --reason "<why it is not a real problem>"
   progress verify [--files <build files, comma-separated>] [--require scroll,flow]   before hand-over: every gate the lane needs passed (or has an override) and none is older than the build files
-  progress show [--json]      progress done [--note "<text>"]      progress clear
+  progress show [--json]      progress clear
+  progress done [--files <build files>] [--note "<text>"] [--force]   runs verify first; refuses on a failure unless --force --note "<why>"
+  verify and done print NOTE lines for hand-over notes (a self-judge at 3 after a flat-score stop, a bar gap): say them in the hand-over
 All take [--project <dir>] (default: current folder). State lives in <project>/.design/progress.json.`;
 
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags;
-  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require', 'score', 'gap', 'kind', 'method'], boolean: ['json', 'open'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
+  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require', 'score', 'gap', 'kind', 'method'], boolean: ['json', 'open', 'force'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
   catch (e) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
   const dir = flags.project || process.cwd();
   try {
@@ -32,12 +34,25 @@ export async function run(argv) {
     if (sub === 'verify') {
       const files = (flags.files || '').split(',').map((f) => f.trim()).filter(Boolean);
       const s = readProgress(dir);
-      const f = verifyProgress(dir, { files, require: (flags.require || '').split(',').map((g) => g.trim()).filter(Boolean) });
-      if (flags.json) console.log(JSON.stringify({ lane: s.lane, required: REQUIRED_GATES[s.lane], findings: f }, null, 2));
-      else console.log(f.length ? f.map((x) => `FAIL ${x.rule}: ${x.detail}`).join('\n') : `progress: ready to hand over (${s.lane}: ${Object.keys(s.gates).join(', ') || 'no gates needed'}${files.length ? `, all newer than ${files.length} build file(s)` : ''})${s.overrides.length ? `\nList each override in the hand-over:\n${s.overrides.map((o) => `- ${o.gate}: "${o.finding}" because ${o.reason}`).join('\n')}` : ''}`);
+      const all = verifyProgress(dir, { files, require: (flags.require || '').split(',').map((g) => g.trim()).filter(Boolean) });
+      const f = all.filter((x) => !x.note); const notes = all.filter((x) => x.note);
+      if (flags.json) console.log(JSON.stringify({ lane: s.lane, required: REQUIRED_GATES[s.lane], findings: f, notes }, null, 2));
+      else {
+        console.log(f.length ? f.map((x) => `FAIL ${x.rule}: ${x.detail}`).join('\n') : `progress: ready to hand over (${s.lane}: ${Object.keys(s.gates).join(', ') || 'no gates needed'}${files.length ? `, all newer than ${files.length} build file(s)` : ''})${s.overrides.length ? `\nList each override in the hand-over:\n${s.overrides.map((o) => `- ${o.gate}: "${o.finding}" because ${o.reason}`).join('\n')}` : ''}`);
+        for (const x of notes) console.log(`NOTE ${x.rule}: ${x.detail}`);
+      }
       return f.length ? 1 : 0;
     }
-    if (sub === 'done') { finishProgress(dir, flags); console.log('progress: run marked as handed over'); return 0; }
+    if (sub === 'done') {
+      // Round 10: done marked runs handed over while verify was failing. It now runs verify first and refuses on a
+      // failure unless --force, which records the failures in the log.
+      const files = (flags.files || '').split(',').map((f) => f.trim()).filter(Boolean);
+      const f = verifyProgress(dir, { files }).filter((x) => !x.note);
+      if (f.length && !flags.force) { console.log(`${f.map((x) => `FAIL ${x.rule}: ${x.detail}`).join('\n')}\nprogress: not marked as handed over: fix these, override them with a reason, or pass --force --note "<why>" (the failures are logged)`); return 1; }
+      if (f.length && !String(flags.note || '').trim()) { console.error('progress: --force needs --note "<why it is handed over with failing gates>"'); return 2; }
+      finishProgress(dir, { ...flags, note: f.length ? `${flags.note} [handed over with: ${f.map((x) => x.rule).join(', ')}]` : flags.note });
+      console.log(`progress: run marked as handed over${f.length ? ` with ${f.length} failing check(s) logged` : ''}`); return 0;
+    }
     if (sub === 'clear') { console.log(clearProgress(dir) ? 'progress: cleared' : 'progress: nothing to clear'); return 0; }
     if (sub === 'show') { const s = readProgress(dir); console.log(flags.json ? JSON.stringify(s, null, 2) : formatProgress(s).trimEnd()); return 0; }
     console.error(USAGE); return 2;

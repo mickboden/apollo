@@ -2,7 +2,8 @@
 // instead of starting over. Source of truth is .design/progress.json; progress.md is a readable copy.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { budgetFor } from './timebudget.mjs';
+import { budgetFor, timeCheck } from './timebudget.mjs';
+import { readPolish, loopFindings } from './polish.mjs';
 
 const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -42,7 +43,10 @@ export function startProgress(projectDir, { lane, request, budget, open = false,
 
 export function addProgress(projectDir, { phase, pick, gates = [], findings = [], resolved = [], next, note, loop, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
-  if (!phase) throw new ProgressError('--phase is required (for example brief, references, concepts, contract, build, gates, fix-loop, handover)');
+  // Round 10: \`progress add --gate x=passed\` alone failed for want of --phase. A gate or finding on its own
+  // keeps the current phase; a bare add with nothing to record still asks for one.
+  if (!phase && !gates.length && !findings.length && !resolved.length && !pick && next === undefined && !note) throw new ProgressError('--phase is required (for example brief, references, concepts, contract, build, gates, fix-loop, handover)');
+  phase = phase || s.phase;
   s.phase = phase;
   if (pick) s.pick = pick;
   if (loop !== undefined) s.loop = Number(loop);
@@ -249,9 +253,15 @@ export function formatProgress(s, now = new Date().toISOString()) {
 // (it had to be stripped from judged copies), and the timid/missing-signature checks did not track the
 // rater's scores. `cli.mjs signature` stays as an optional tool.
 // Returns findings ({ rule, detail }); empty passes.
+// Round 10: the New and Refine time plans have no critic-bar step (time.md) and the self-judge stands in for it
+// (gates.md: critic-bar more than a point above the judge is void). So bar is no longer required there; a bar
+// that did run and failed still counts, unless the polish loop has stopped by its own rule (flat score, target
+// met, or the time budget spent), and a bar recorded as "skipped" is no result at all.
+// The same stop makes a self-judge at 3 or less a hand-over note instead of a failure: polish says stop on a flat
+// score, so verify must not demand another loop (four of five round-10 arms needed an override or an extra loop).
 export const REQUIRED_GATES = {
-  New: ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'bar', 'self-judge', 'move', 'joins'],
-  Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'mount', 'bar', 'self-judge', 'joins'],
+  New: ['lint', 'render', 'first-screen', 'density', 'finish', 'mount', 'self-judge', 'move', 'joins'],
+  Refine: ['lint', 'render', 'first-screen', 'density', 'finish', 'change', 'mount', 'self-judge', 'joins'],
   Explore: ['lint', 'render', 'first-screen', 'bar'],
   Fix: ['lint', 'render', 'change', 'mount'],
   Replicate: ['lint', 'render'],
@@ -263,24 +273,42 @@ export const SELF_JUDGE_PASS = 4;
 // "score 3; flaws: …" or "3/7 …" → 3; null when no score is written.
 export function selfJudgeScore(result = '') { const m = String(result).match(/(?:score\s*[:=]?\s*)([1-7])\b/i) || String(result).match(/^\s*([1-7])\s*(?:\/\s*7)?\b/); return m ? Number(m[1]) : null; }
 
-export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync(f).mtimeMs, require: extra = [] } = {}) {
+const SKIPPED = /^(skip(ped)?|not run)\b/i;
+// Why polishing stopped, when it stopped by its own rule: 'flat-score', 'target-met' or 'time'; null otherwise.
+export function polishStop(projectDir, s, { now } = {}) {
+  const p = readPolish(projectDir);
+  if (!p.versions?.length) return null;
+  const f = loopFindings(p).find((x) => x.rule === 'flat-score' || x.rule === 'target-met');
+  if (f) return f.rule;
+  const t = timeCheck(s, now ? { now } : {});
+  return t && (t.status === 'over' || t.status === 'behind') ? 'time' : null;
+}
+
+// Findings with note: true are hand-over notes, not failures.
+export function verifyProgress(projectDir, { files = [], mtime = (f) => statSync(f).mtimeMs, require: extra = [], now } = {}) {
   const s = need(readProgress(projectDir));
   const findings = [];
-  const add = (rule, detail) => findings.push({ rule, detail });
+  const add = (rule, detail, note) => findings.push({ rule, detail, ...(note && { note: true }) });
+  const judged = (REQUIRED_GATES[s.lane] || []).includes('self-judge');
+  const stop = judged ? polishStop(projectDir, s, { now }) : null;
+  const stopWhy = { 'flat-score': 'the polish loop stopped on a flat score', 'target-met': 'the judge reached the target', time: 'the time budget is spent' }[stop];
   const overridden = (g) => s.overrides.some((o) => o.gate === g);
   const required = [...new Set([...(REQUIRED_GATES[s.lane] || []), ...extra])];
   const how = { move: '`move start` then `move record` (the signature move built first and judged alone; a page with no core move: `progress override --gate move`)', joins: '`joins record --stretch "name=score: flaw"` (every stretch below the first screen, judged on its own)' };
   for (const g of required) if (!s.gates[g]) add(g === 'bar' ? 'bar-missing' : 'gate-missing', `${g} has no recorded result; ${how[g] ? `record it with ${how[g]}` : `run it and record it (\`progress add --gate ${g}=<result>\`)`}`);
   for (const f of judgeRepeats(s.bars || [])) if (!f.pending || !PASSED.test(s.gates.bar?.result || '')) add(f.rule, f.detail);
   for (const [g, r] of Object.entries(s.gates)) {
-    if (g === 'self-judge') { const n = selfJudgeScore(r.result); if ((n !== null && n >= SELF_JUDGE_PASS) || overridden(g)) continue; add('self-judge-low', `self-judge: "${r.result}". The blind judge scores this build ${n ?? '(no score)'}; at ${SELF_JUDGE_PASS - 1} or less run another craft loop on its top flaw, or, with no loop left, record an override and hand over with the score and the top three flaws first`); continue; }
+    if (g === 'bar' && judged && SKIPPED.test(r.result)) continue;
+    if (g === 'self-judge') { const n = selfJudgeScore(r.result); if ((n !== null && n >= SELF_JUDGE_PASS) || overridden(g)) continue; if (stop && n !== null) { add('self-judge-low', `self-judge ${n}: ${stopWhy}, so hand over the best snapshot and open the hand-over with the score and the judge's top three flaws`, true); continue; } add('self-judge-low', `self-judge: "${r.result}". The blind judge scores this build ${n ?? '(no score)'}; at ${SELF_JUDGE_PASS - 1} or less run another craft loop on its top flaw, or, with no loop left, record an override and hand over with the score and the top three flaws first`); continue; }
     if (PASSED.test(r.result) || overridden(g)) continue;
+    if (g === 'bar' && stop) { add('bar-failed', `bar: "${r.result}". ${stopWhy}: state the bar gap plainly at the top of the hand-over`, true); continue; }
     add(g === 'bar' ? 'bar-failed' : 'gate-failed', `${g}: "${r.result}". Fix it (a second craft loop is allowed when the gap is concrete) and re-run, or record a written override`);
   }
   let newest = 0; let newestFile = null;
   for (const f of files) { let t; try { t = mtime(f); } catch { add('file-missing', `${f} not found`); continue; } if (t > newest) { newest = t; newestFile = f; } }
   if (newest) for (const [g, r] of Object.entries(s.gates)) {
     if (g === 'move') continue; // judged on its own demo, before the page existed
+    if (g === 'bar' && judged && (SKIPPED.test(r.result) || stop)) continue;
     if (new Date(r.at).getTime() + 1000 >= newest) continue;
     add(g === 'bar' ? 'stale-bar' : 'stale-gate', `${g} was recorded at ${r.at.slice(11, 19)} but ${newestFile} changed after it (${new Date(newest).toISOString().slice(11, 19)}); re-run ${g === 'bar' ? 'critic-bar on the current build. Never hand over on a verdict about an older version' : 'it on the current build'}`);
   }

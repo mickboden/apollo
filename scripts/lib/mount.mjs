@@ -16,6 +16,12 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { launch, sleep, toUrl } from './cdp.mjs';
+import { LIMITS, resolveType } from './density.mjs';
+import { PRODUCT_UI_TYPES } from './patterns.mjs';
+
+// Product UI and apps are calm by design: the density gate forbids motion there, so expecting the first screen
+// to move fought it and every round-10 app needed an override. These types skip no-early-motion.
+export const calmType = (type, { app = false } = {}) => !!app || (!!type && (PRODUCT_UI_TYPES.has(String(type).toLowerCase()) || !!LIMITS[resolveType(String(type).toLowerCase())]?.still));
 
 export const MOUNT = { settleMaxMs: 4000, retryMs: 2500, hiddenMs: 2000, shownMs: 2000, gapMs: 700, blankShare: 0.5, minInk: 0.04, moveLum: 0.6, frozenShare: 0.25, aspectTol: 0.12, minRes: 0.4 };
 

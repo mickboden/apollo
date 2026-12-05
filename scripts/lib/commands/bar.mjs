@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 import { BAR_TYPES, BAR_ALIASES, GROUNDS, resolveType, barFor, listBar, groundOf } from '../bar.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 
@@ -56,7 +57,7 @@ async function compare(target, flags) {
     refs.push({ name: hit.name, url: hit.url });
   }
   if (refs.length > 3) { console.error('bar compare: at most 3 references'); return 2; }
-  const outDir = flags.out || join('.apollo/bar', new Date().toISOString().replace(/[:.]/g, '-'));
+  const outDir = defaultOut('bar', { out: flags.out, project: flags.project });
   try {
     const { barCompare } = await import('../bar-compare.mjs');
     const settle = flags.settle === undefined ? undefined : Number(flags.settle);

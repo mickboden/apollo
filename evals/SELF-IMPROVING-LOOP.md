@@ -19,12 +19,12 @@ Every blind round costs the rater an hour or more of looking at fourteen pages. 
 
 ## When a round may skip the rater
 
-**Judge-only rounds are allowed when, in each of the last two rounds the rater rated, the judge agreed on the winner in at least 85% of cases (6 of 7) and its score MAE was at most 0.75 on the 1–7 scale** (`THRESHOLD` and `judgeOnlyAllowed()` in `lib/judge.mjs`). Both-weak agreement and bias are reported, and a bias above +0.5 in either round also blocks it (a judge that is close on average but systematically kind would pass weak work).
+**Judge-only rounds are allowed when, in each of the last two rounds the rater rated, the judge agreed on the winner in at least 85% of cases (6 of 7), its score MAE was at most 0.75 on the 1–7 scale and its signed bias at most +0.5** (`THRESHOLD` and `judgeOnlyAllowed()` in `lib/judge.mjs`; a judge that is close on average but systematically kind would pass weak work). Both-weak agreement is reported.
 
 Even then:
 - **Ship calls are never judge-only.** A page the judge would ship (6 or 7) goes to the rater before it is called shippable.
-- **Spot-checks:** in a judge-only round the rater still rates two cases chosen at random after the judge has finished (blind, without pre-fill). If either winner differs or a score is off by 2 or more, the round counts as rated by the rater only, and the next round needs the rater in full.
-- **Every third round is rated in full** by the rater regardless, so the calibration keeps up with the rater's taste.
+- **Spot-checks:** in a judge-only round the rater still rates two cases chosen at random after the judge has finished (blind, without pre-fill; `pickSpotCases()`). If either winner differs or a score is off by 2 or more (`spotCheck()`), the round counts as rated by the rater only, and the next round needs the rater in full: record the round with `spot: { ok }` and `judgeOnlyAllowed()` refuses the next one.
+- **Every third round is rated in full** by the rater regardless, so the calibration keeps up with the rater's taste: `judgeOnlyAllowed()` refuses a third judge-only round in a row.
 - A judge-only round is recorded with `source: judge` in the ledger and its means are never mixed with rater-rated rounds.
 
 ## Files
@@ -44,7 +44,14 @@ Even then:
 
 **Round 7** (first pre-filled round, judge calibrated on rounds 3–6; label `round7`): winner 4 of 7 (57%), both weak 6 of 7, score MAE 0.86 (A 0.71, B 1.0), bias +0.71, chip overlap 1.0 (the rater kept all seven judge chips and added none). Too kind on 11 of 14 sides. The rater confirmed every field and edited every note. Neither round clears the threshold. Next: re-anchor the judge on the rater's rounds 6–7 before round 8.
 
-**Round-8 re-anchor** (before round 8; leave-one-round-out reruns of rounds 6 and 7: the round-6 rerun calibrated on rounds 3, 4, 5 and 7, the round-7 rerun on rounds 3–6). The judge got a scale anchored on the rater's rounds 6–7 (mean 2.6; 4 is rare), hard rules (start at 3, six cap flaws, broken motion 1–2, both weak exactly when both sides are 2 or less, a named neighbour for 5) and the `cli.mjs mount` check. The calibration files were held out, but the rules were written from the rater's round-6 and round-7 notes, so these numbers are partly in-sample.
+**Round-8 re-anchor** (before round 8; leave-one-round-out reruns of rounds 6 and 7: the round-6 rerun calibrated on rounds 3, 4, 5 and 7, the round-7 rerun on rounds 3–6). The judge got a scale anchored on the rater's rounds 6–7 (mean 2.6; 4 is rare), hard rules (then: start at 3, six cap flaws, broken motion 1–2, both weak exactly when both sides are 2 or less, a named neighbour for 5) and the `cli.mjs mount` check. The calibration files were held out, but the rules were written from the rater's round-6 and round-7 notes, so these numbers are partly in-sample.
 - First strict version (label `strict-loro`): round 6 winner 4/7, both weak 5/7, MAE 0.69, bias −0.54; round 7 winner 4/7, both weak 1/7, MAE 0.57, bias −0.43. Over-corrected: two small flaws made almost every page a 2.
 - Softened once (label `strict-loro-v3`; one or two cap flaws cap at 3, three or a whole-page AI look at 2, a working page with a real idea is at least 3, a 4 allowed with one minor flaw). It reused the first rerun's screenshots. Round 6 winner 4/7, both weak 5/7, MAE 0.54, bias −0.08; round 7 winner 6/7, both weak 5/7, MAE 0.29, bias +0.14. That clears the MAE and bias targets (≤ 0.7, ≤ +0.3) in both rounds and the winner threshold in round 7 only, so judge-only rounds stay off until round 8 is rated with the pre-fill.
 - critic-bar now uses the same scale and rules, lists flaws first, and its score is void when it is more than one point above the blind judge's solo score on the same build (round 7: critic-bar 4.43 vs the rater's 2.43 on Apollo's pages).
+
+**Round 8** (first round judged with the re-anchored judge and its pre-fill; label `prefill`): winner 5 of 7 (71%), both weak 7 of 7, score MAE 0.50, bias +0.07. MAE and bias clear the threshold; the winner rate does not.
+
+**Round 9** (label `prefill`, 5 cases): winner 3 of 5 (60%), both weak 4 of 5, score MAE 0.50, bias +0.10. MAE and bias clear again; the winner rate is below 85% in both round 8 and round 9, so judge-only rounds stay off.
+
+**The judge now** (agents/judge.md, from round 9 on): **no starting score**. It looks at everything first (three sizes, opening frames, scroll, the core task walked, `cli.mjs mount`), lists every flaw and marks it heavy (first screen, core task or move, central material, or whole-page AI look: a point each) or light (only when they pile up), names the weakest stretch (a page scores at most one above it), then picks the anchor the execution matches. It is calibrated on the rater's rounds 6–9 (whole pages: mean 2.6) and on the rater's pattern-gallery scores (isolated demos: mean 4.5, `judge-calibration/patterns-2026-12-04.json`): the old judge gave every pattern 3, about 1.6 too harsh there, so demos are judged on the overall impression (a move that runs well on real material is 5). Round 10's agreement goes here after the reveal.
+

@@ -3,11 +3,12 @@ import { writeFileSync } from 'node:fs';
 import { scrubScroll, SIZES } from '../scroll.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 const USAGE = `Usage: scroll <url|file> [--samples 16] [--sizes ${SIZES.map((s) => s.name).join(',')}] [--out dir] [--json]`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['samples', 'sizes', 'out', 'settle'], boolean: ['json'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['samples', 'sizes', 'out', 'settle', 'project'], boolean: ['json'] });
   if (!positionals[0]) { console.error(USAGE); return 2; }
   const names = flags.sizes ? flags.sizes.split(',').map((s) => s.trim()) : SIZES.map((s) => s.name);
   const sizes = SIZES.filter((s) => names.includes(s.name));
@@ -15,7 +16,7 @@ export async function run(argv) {
   const samples = flags.samples ? Number(flags.samples) : 16;
   if (!(samples >= 2 && samples <= 60)) { console.error('scroll: --samples is a number from 2 to 60'); return 2; }
   try {
-    const outDir = flags.out || join('.apollo/scroll', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('scroll', { out: flags.out, project: flags.project });
     const r = await scrubScroll(positionals[0], { outDir, samples, sizes, ...(flags.settle && { settleMs: Number(flags.settle) }) });
     // Saved next to the frames and contact sheets so critic-motion and critic-bar reuse the scrub.
     writeFileSync(join(outDir, 'scroll.json'), JSON.stringify({ at: new Date().toISOString(), ...r }, null, 2));

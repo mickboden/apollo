@@ -11,7 +11,8 @@ An all-in-one design plugin for Claude Code. One user-facing skill (the Director
 | `skills/screens/` | Screens core, a modified fork of Impeccable 4.7.0 (Apache-2.0) |
 | `skills/screens/patterns/` | The pattern library: one folder per pattern (demo.html, pattern.css, pattern.js, assets/, README.md, pattern.json); `cli.mjs patterns`, `scripts/lib/patterns.mjs` |
 | `agents/` | Specialist and critic agents |
-| `scripts/cli.mjs` | Zero-dependency Node CLI: doctor, progress, context, profile, project, learn, lint, render, motion, privacy, board, migrate, locate, bar, direction, style, variety, eval-deck (plus change, density, flow) |
+| `scripts/cli.mjs` | Zero-dependency Node CLI (`--help` lists all). Run state: doctor, progress, context, profile, project, learn, migrate, locate, privacy. Direction and compose: bar, direction, style, variety, palette, assets, patterns (pick, offer, add, gate), move (the signature move, built first and judged alone). Gates: gates (the lane's gates in parallel), lint, render, motion, mount, scroll, first-screen, density, finish, flow, imagery, change, handmade, scenes, signature. Judging: polish (best of 3, judged polish loops, restore, verify), joins (every stretch below the first screen, judged). Boards: board, eval-deck |
+| `scripts/lib/` | One module per command (`commands/<name>.mjs`) and the shared libraries: `progress.mjs` (run state, gates, move and joins records, verify), `polish.mjs`, `patterns.mjs`, `timebudget.mjs`, `cdp.mjs` (Chrome) |
 | `board/` | Local rating board (♥ / ✕ / 1–5 / note) |
 | `evals/` | Fixed regression cases (`claude plugin eval` + blind rounds), the creative case generator (`evals/creative/`), the blind HTML rater (`evals/rater.mjs`), the pattern gallery (`evals/pattern-gallery.mjs`), static A/B sheets and the results ledger (`evals/ledger/`); see `evals/README.md` |
 | `profiles/example/` | A fictional public sample profile |

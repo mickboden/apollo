@@ -36,6 +36,7 @@ export function startProgress(projectDir, { lane, request, budget, open = false,
   if (!request) throw new ProgressError('--request "<one-line restatement>" is required');
   const p = paths(projectDir);
   if (existsSync(p.json)) renameSync(p.json, p.prev);
+  try { mkdirSync(join(projectDir, '.design', 'tmp'), { recursive: true }); } catch {}
   return save(projectDir, { version: 1, status: 'running', lane: canon, request, budgetMin: budget ? Number(budget) : budgetFor(canon, { open }), open: !!open, startedAt: now, updatedAt: now, phase: 'start', pick: null, loop: 0, gates: {}, findings: [], overrides: [], next: null, log: [{ at: now, phase: 'start', note: request }] });
 }
 

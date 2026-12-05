@@ -3,16 +3,17 @@ import { writeFileSync } from 'node:fs';
 import { measureFinish, LIMITS } from '../finish.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 const USAGE = 'Usage: finish <url|file> [--widths 1440,390] [--out dir] [--json]';
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['widths', 'out'], boolean: ['json'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['widths', 'out', 'project'], boolean: ['json'] });
   if (!positionals[0]) { console.error(USAGE); return 2; }
   const widths = flags.widths ? flags.widths.split(',').map(Number).filter((w) => w >= 240) : undefined;
   if (widths && !widths.length) { console.error(`finish: --widths takes pixel widths, for example 1440,390\n${USAGE}`); return 2; }
   try {
-    const outDir = flags.out || join('.apollo/finish', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('finish', { out: flags.out, project: flags.project });
     const r = await measureFinish(positionals[0], { outDir, ...(widths && { widths }) });
     writeFileSync(join(outDir, 'finish.json'), JSON.stringify({ target: positionals[0], at: new Date().toISOString(), limits: LIMITS, ...r }, null, 2));
     if (flags.json) console.log(JSON.stringify(r, null, 2));

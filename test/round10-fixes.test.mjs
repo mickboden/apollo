@@ -111,3 +111,11 @@ test('gates: a lane with density stops up front without --type instead of skippi
   const r = cli(d, 'gates', f, '--lane', 'new');
   assert.equal(r.status, 2); assert.match(r.stderr, /density gate needs --type/);
 });
+
+test('render: rotated display letters, SVG map labels and a scroller under a hint bar are not findings; a bare tag is named', { skip: (await import('../scripts/lib/cdp.mjs')).findChrome(process.env) ? false : 'Chrome not installed', timeout: 60000 }, async () => {
+  const { renderMatrix } = await import('../scripts/lib/render.mjs');
+  const r = await renderMatrix(join(root, 'test/fixtures/render/r10-false-alarms.html'), { outDir: tmp(), themes: ['light'], zoom: [], widths: [390, 1440] });
+  assert.deepEqual(r.findings.filter((f) => f.rule !== 'small-target').map((f) => `${f.rule}@${f.width} ${f.selector}`), []);
+  const o = await renderMatrix(join(root, 'test/fixtures/render/overflow.html'), { outDir: tmp(), themes: ['light'], zoom: [], widths: [390] });
+  assert.ok(o.findings.some((f) => f.rule === 'text-overflow' && /"/.test(f.detail)), 'the finding quotes the text');
+});

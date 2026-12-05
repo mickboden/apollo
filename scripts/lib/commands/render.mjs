@@ -3,13 +3,14 @@ import { writeFileSync } from 'node:fs';
 import { renderMatrix } from '../render.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['out', 'widths', 'themes', 'zoom'], boolean: ['json'] });
-  if (!positionals[0]) { console.error('Usage: render <url|file> [--out dir] [--widths 390,768,1440] [--themes light,dark] [--zoom 2] [--json]'); return 2; }
+  const { flags, positionals } = parseArgs(argv, { string: ['out', 'widths', 'themes', 'zoom', 'project'], boolean: ['json'] });
+  if (!positionals[0]) { console.error('Usage: render <url|file> [--out dir | --project dir] [--widths 390,768,1440] [--themes light,dark] [--zoom 2] [--json]'); return 2; }
   const list = (s, num) => s.split(',').filter(Boolean).map((x) => (num ? Number(x) : x));
   try {
-    const outDir = flags.out || join('.apollo/render', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('render', { out: flags.out, project: flags.project });
     const r = await renderMatrix(positionals[0], {
       outDir,
       ...(flags.widths && { widths: list(flags.widths, true) }),

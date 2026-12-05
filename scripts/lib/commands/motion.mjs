@@ -5,6 +5,7 @@ import { measureOpening } from '../opening.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { loadContext, normaliseDial } from '../profiles.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 export async function run(argv) {
   const { flags, positionals } = parseArgs(argv, { string: ['click', 'hover', 'eval', 'ms', 'project', 'out', 'dial', 'cpu', 'dpr', 'runs'], boolean: ['reduced', 'json', 'opening'] });
@@ -24,7 +25,7 @@ export async function run(argv) {
     dial = ctx.dials.motion;
   }
   try {
-    const outDir = flags.out || join('.apollo/motion', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('motion', { out: flags.out, project: flags.project });
     const r = await measureMotion(positionals[0], { trigger, dial, durationMs: Number(flags.ms || 2000), reducedMotion: !!flags.reduced, outDir });
     // Saved next to the flipbook so critic-motion reuses this measurement instead of measuring again.
     writeFileSync(join(outDir, 'motion.json'), JSON.stringify({ target: positionals[0], trigger, reduced: !!flags.reduced, at: new Date().toISOString(), dial, ...r }, null, 2));

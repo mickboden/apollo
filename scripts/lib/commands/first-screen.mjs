@@ -3,13 +3,14 @@ import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { measureFirstScreen, resolveKind, purposeWords, IMPACT, PURPOSE } from '../first-screen.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 const USAGE = 'Usage: first-screen <url|file> [--type <type>] [--app] [--words "swim, lesson, pool"] [--task "<core task line>"] [--steps flow.json] [--widths 1440,390] [--out dir] [--json]';
 
 // The first screen on its own. Sites and posters: does it catch you, or is it a dated slide?
 // Apps and data screens: what is this, and what do I tap first? (first-screen.md)
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['type', 'words', 'task', 'steps', 'widths', 'out'], boolean: ['json', 'app'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['type', 'words', 'task', 'steps', 'widths', 'out', 'project'], boolean: ['json', 'app'] });
   if (!positionals[0]) { console.error(USAGE); return 2; }
   const kind = resolveKind(flags.type, { app: flags.app });
   let task = flags.task;
@@ -21,7 +22,7 @@ export async function run(argv) {
   const widths = flags.widths ? flags.widths.split(',').map(Number).filter((w) => w >= 240) : undefined;
   const app = flags.app || ['app', 'mobile', 'phone', 'mobile-app', 'mobile-screen'].includes(flags.type);
   try {
-    const outDir = flags.out || join('.apollo/first-screen', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('first-screen', { out: flags.out, project: flags.project });
     const r = await measureFirstScreen(positionals[0], { kind, widths, words, app, outDir });
     writeFileSync(join(outDir, 'first-screen.json'), JSON.stringify({ target: positionals[0], at: new Date().toISOString(), limits: { impact: IMPACT, purpose: PURPOSE }, ...r }, null, 2));
     if (flags.json) console.log(JSON.stringify(r, null, 2));

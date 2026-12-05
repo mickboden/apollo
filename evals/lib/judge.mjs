@@ -104,14 +104,41 @@ export function agreement(cases, { scale = 7 } = {}) {
   };
 }
 
-// When judge-only rounds are allowed: winner agreement ≥ 85% and score MAE ≤ 0.75 (1–7) in each of the last two
-// rounds the rater rated (see evals/SELF-IMPROVING-LOOP.md). `rounds` are judge-ledger entries, newest last.
-export const THRESHOLD = { winner: 0.85, mae: 0.75, rounds: 2 };
+// When judge-only rounds are allowed (evals/SELF-IMPROVING-LOOP.md): in each of the last two rounds the rater
+// rated, winner agreement ≥ 85%, score MAE ≤ 0.75 (1–7) and signed bias ≤ +0.5 (a judge close on average but
+// systematically kind would pass weak work). And never a third judge-only round in a row (every third round is
+// rated in full), and never right after a judge-only round whose spot-check failed. `rounds` are judge-ledger
+// entries, newest last; a judge-only round is { source: 'judge', spot: { ok } }.
+export const THRESHOLD = { winner: 0.85, mae: 0.75, bias: 0.5, rounds: 2, fullEvery: 3, spotCases: 2, spotScoreOff: 2 };
+const judgeOnlyRound = (r) => r.source === 'judge';
 export function judgeOnlyAllowed(rounds, t = THRESHOLD) {
-  const last = rounds.filter((r) => r.agreement?.winner?.of).slice(-t.rounds);
+  const last = rounds.filter((r) => !judgeOnlyRound(r) && r.agreement?.winner?.of).slice(-t.rounds);
   if (last.length < t.rounds) return { allowed: false, reason: `needs ${t.rounds} rated rounds, has ${last.length}` };
-  const bad = last.filter((r) => r.agreement.winner.rate < t.winner || (r.agreement.score.mae ?? 99) > t.mae);
-  return bad.length ? { allowed: false, reason: `${bad.map((r) => r.round).join(', ')} below the bar (winner ≥ ${t.winner * 100}%, MAE ≤ ${t.mae})` } : { allowed: true, reason: `last ${t.rounds} rounds at or above the bar` };
+  const bad = last.filter((r) => r.agreement.winner.rate < t.winner || (r.agreement.score.mae ?? 99) > t.mae || (r.agreement.score.bias ?? 0) > t.bias);
+  if (bad.length) return { allowed: false, reason: `${bad.map((r) => r.round).join(', ')} below the bar (winner ≥ ${t.winner * 100}%, MAE ≤ ${t.mae}, bias ≤ +${t.bias})` };
+  let run = 0; for (let i = rounds.length - 1; i >= 0 && judgeOnlyRound(rounds[i]); i--) run++;
+  if (run >= (t.fullEvery ?? 3) - 1) return { allowed: false, reason: `${run} judge-only rounds in a row: every ${t.fullEvery}rd round is rated in full` };
+  const lastJudge = [...rounds].reverse().find(judgeOnlyRound);
+  if (lastJudge && run > 0 && lastJudge.spot && !lastJudge.spot.ok) return { allowed: false, reason: `the spot-check of ${lastJudge.round} failed: this round needs the rater in full` };
+  return { allowed: true, reason: `last ${t.rounds} rated rounds at or above the bar; spot-check ${t.spotCases} cases after the judge` };
+}
+
+// The spot-check of a judge-only round: the rater rates `spotCases` cases picked at random after the judge has
+// finished (blind, no pre-fill). Any winner that differs, or a score off by spotScoreOff or more, fails it: the
+// round then counts as rated by the rater only and the next round needs the rater in full.
+export function pickSpotCases(ids, { n = THRESHOLD.spotCases, seed = Date.now() } = {}) {
+  let x = (Number(seed) >>> 0) || 1; const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  const pool = [...ids]; for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, Math.min(n, pool.length));
+}
+export function spotCheck(cases, t = THRESHOLD) {
+  const misses = [];
+  for (const [id, { ai, owner }] of Object.entries(cases)) {
+    if (!ai || !owner) continue;
+    if (owner.winner && ai.winner && owner.winner !== ai.winner) misses.push(`${id}: winner ${ai.winner} vs rater ${owner.winner}`);
+    for (const s of ['A', 'B']) if (owner[s]?.score && ai[s]?.score && Math.abs(ai[s].score - owner[s].score) >= t.spotScoreOff) misses.push(`${id} ${s}: ${ai[s].score} vs rater ${owner[s].score}`);
+  }
+  return { ok: !misses.length, misses };
 }
 
 // The rater's corrections as calibration examples for the next judge and critic-bar: every case with the

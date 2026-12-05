@@ -3,15 +3,16 @@ import { writeFileSync } from 'node:fs';
 import { measureDensity, resolveType, LIMITS } from '../density.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 const USAGE = `Usage: density <url|file> --type <${Object.keys(LIMITS).join('|')}> [--widths 1440,390] [--out dir] [--json]`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['type', 'widths', 'out'], boolean: ['json'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['type', 'widths', 'out', 'project'], boolean: ['json'] });
   if (!positionals[0]) { console.error(USAGE); return 2; }
   if (flags.type && !resolveType(flags.type)) { console.error(`density: unknown type "${flags.type}"\n${USAGE}`); return 2; }
   try {
-    const outDir = flags.out || join('.apollo/density', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('density', { out: flags.out, project: flags.project });
     const r = await measureDensity(positionals[0], { type: flags.type, outDir, ...(flags.widths && { widths: flags.widths.split(',').map(Number).filter(Boolean) }) });
     // Saved next to the fold screenshots so critics reuse the numbers.
     writeFileSync(join(outDir, 'density.json'), JSON.stringify({ target: positionals[0], at: new Date().toISOString(), ...r }, null, 2));

@@ -3,15 +3,16 @@ import { writeFileSync } from 'node:fs';
 import { walkFlow, loadFlowSpec, PHONE } from '../flow.mjs';
 import { TargetError, ChromeError } from '../cdp.mjs';
 import { parseArgs } from '../args.mjs';
+import { defaultOut } from '../outdir.mjs';
 
 const USAGE = 'Usage: flow <url|file> --steps <flow.json> [--width 390] [--app] [--max-taps n] [--out dir] [--json]';
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['steps', 'width', 'height', 'max-taps', 'out'], boolean: ['app', 'json'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['steps', 'width', 'height', 'max-taps', 'out', 'project'], boolean: ['app', 'json'] });
   if (!positionals[0] || !flags.steps) { console.error(USAGE); return 2; }
   try {
     const spec = loadFlowSpec(flags.steps);
-    const outDir = flags.out || join('.apollo/flow', new Date().toISOString().replace(/[:.]/g, '-'));
+    const outDir = defaultOut('flow', { out: flags.out, project: flags.project });
     const r = await walkFlow(positionals[0], {
       outDir,
       task: spec.task,

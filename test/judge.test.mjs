@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findChrome, launch } from '../scripts/lib/cdp.mjs';
 import { raterData, raterHtml, stripMarkers, parseExport } from '../evals/lib/rater.mjs';
-import { agreement, applyPrefill, calibrationFromPrefilled, FIELDS, judgeOnlyAllowed, judgeToAi, parsePrefilled, parseStatus, readJudges, THRESHOLD } from '../evals/lib/judge.mjs';
+import { pickSpotCases, spotCheck, agreement, applyPrefill, calibrationFromPrefilled, FIELDS, judgeOnlyAllowed, judgeToAi, parsePrefilled, parseStatus, readJudges, THRESHOLD } from '../evals/lib/judge.mjs';
 import { readLedger } from '../evals/lib/ledger.mjs';
 import { SIZES, OPENING_MS } from '../evals/judge-look.mjs';
 
@@ -122,7 +122,26 @@ test('judge-only rounds: winner ≥ 85% and MAE ≤ 0.75 in each of the last two
   assert.equal(judgeOnlyAllowed([r(6, 0.9, 0.5), r(7, 0.86, 0.75)]).allowed, true);
   assert.equal(judgeOnlyAllowed([r(6, 0.9, 0.5), r(7, 0.71, 0.5)]).allowed, false);
   assert.equal(judgeOnlyAllowed([r(5, 0.5, 2), r(6, 0.9, 0.5), r(7, 1, 0.7)]).allowed, true, 'only the last two count');
-  assert.deepEqual(THRESHOLD, { winner: 0.85, mae: 0.75, rounds: 2 });
+  assert.equal(THRESHOLD.bias, 0.5);
+});
+
+test('judge-only rounds: bias above +0.5 blocks; never a third judge-only round in a row; a failed spot-check needs the rater next', () => {
+  const r = (round, rate, mae, bias = 0) => ({ round, agreement: { winner: { of: 7, rate }, score: { mae, bias } } });
+  const ok = [r(8, 0.9, 0.5), r(9, 0.9, 0.5)];
+  assert.equal(judgeOnlyAllowed(ok).allowed, true);
+  assert.equal(judgeOnlyAllowed([r(8, 0.9, 0.5, 0.6), r(9, 0.9, 0.5)]).allowed, false);
+  assert.match(judgeOnlyAllowed([r(8, 0.9, 0.5, 0.6), r(9, 0.9, 0.5)]).reason, /bias/);
+  const j = (round, spotOk = true) => ({ round, source: 'judge', spot: { ok: spotOk } });
+  assert.equal(judgeOnlyAllowed([...ok, j(10)]).allowed, true, 'one judge-only round, spot-check passed');
+  assert.equal(judgeOnlyAllowed([...ok, j(10), j(11)]).allowed, false, 'the third round is rated in full');
+  assert.equal(judgeOnlyAllowed([...ok, j(10, false)]).allowed, false, 'a failed spot-check');
+  const picked = pickSpotCases(['a', 'b', 'c', 'd', 'e'], { seed: 7 });
+  assert.equal(picked.length, 2); assert.equal(new Set(picked).size, 2);
+  assert.deepEqual(pickSpotCases(['a', 'b', 'c', 'd', 'e'], { seed: 7 }), picked, 'seeded');
+  const side = (score) => ({ score });
+  assert.equal(spotCheck({ x: { ai: { winner: 'A', A: side(3), B: side(2) }, owner: { winner: 'A', A: side(4), B: side(2) } } }).ok, true);
+  assert.equal(spotCheck({ x: { ai: { winner: 'A', A: side(4), B: side(2) }, owner: { winner: 'B', A: side(3), B: side(3) } } }).ok, false);
+  assert.equal(spotCheck({ x: { ai: { winner: 'A', A: side(5), B: side(2) }, owner: { winner: 'A', A: side(3), B: side(2) } } }).ok, false);
 });
 
 test('rater CLI: agree measures a judge run against a plain export; score on a pre-filled export writes the judge ledger and calibration', () => {

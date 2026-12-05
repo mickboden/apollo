@@ -100,7 +100,7 @@ export function validatePattern(p) {
     need(['kept', 'candidate'].includes(r.status), 'rating.status is "kept" or "candidate"');
     if (r.by === 'judge') {
       need(r.status !== 'kept' || r.score >= 5, 'a judge-rated pattern is "kept" only at 5 or more');
-      need(r.status !== 'candidate' || r.score === 4, 'a judge-rated "candidate" is a 4');
+      need(r.status !== 'candidate' || r.score >= 4, 'a judge-rated "candidate" is a 4 or more (more when spot checks tightened the admit thresholds, admit.json)');
     }
   }
   if (m.contract !== undefined) for (const pr of contractProblems(m.contract, p)) probs.push(pr);

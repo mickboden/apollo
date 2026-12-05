@@ -1,0 +1,1264 @@
+{
+  "version": 1,
+  "updated": "2026-12-05",
+  "note": "Source of TAXONOMY.md (cli.mjs patterns coverage --write). A slot is filled when a library pattern names it in pattern.json \"slots\" (or legacy filledBy here); batch marks planned work.",
+  "families": [
+    {
+      "id": "openings",
+      "title": "Openings / first screens",
+      "why": "the first 2 s decide the score; one owner per page",
+      "slots": [
+        {
+          "id": "step-back-opening",
+          "title": "Extreme close-up steps back into the framed hero",
+          "style": [
+            "light",
+            "dark",
+            "editorial"
+          ],
+          "filledBy": [
+            "opening-2s"
+          ]
+        },
+        {
+          "id": "object-flyin-name",
+          "title": "Real objects fly in over a huge name and float",
+          "style": [
+            "light",
+            "studio"
+          ],
+          "filledBy": [
+            "hero-3d-objects"
+          ]
+        },
+        {
+          "id": "painted-ground-ui",
+          "title": "A painting is the ground of a product screen",
+          "style": [
+            "mid",
+            "handmade"
+          ],
+          "filledBy": [
+            "painted-canvas-ui"
+          ]
+        },
+        {
+          "id": "cutout-weave",
+          "title": "Headline woven through a cut-out photo",
+          "style": [
+            "light",
+            "editorial"
+          ],
+          "filledBy": [
+            "cutout-headline"
+          ]
+        },
+        {
+          "id": "shutter-grid-opening",
+          "title": "Image tiles assemble into the hero on a grid",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        },
+        {
+          "id": "wordmark-to-nav",
+          "title": "Wordmark assembles full-screen, then docks as the nav",
+          "style": [
+            "light",
+            "editorial"
+          ]
+        },
+        {
+          "id": "footage-through-type",
+          "title": "Footage seen through huge letters that open to full bleed",
+          "style": [
+            "dark",
+            "cinematic"
+          ]
+        },
+        {
+          "id": "split-flap-board",
+          "title": "Departure-board opening that flips to the offer",
+          "style": [
+            "dark",
+            "technical",
+            "playful"
+          ]
+        },
+        {
+          "id": "paper-tear-reveal",
+          "title": "A torn paper or curtain reveal on a hand-made page",
+          "style": [
+            "light",
+            "handmade"
+          ]
+        },
+        {
+          "id": "torch-reveal",
+          "title": "Dark first screen lit by a pointer torch",
+          "style": [
+            "dark",
+            "cinematic"
+          ]
+        },
+        {
+          "id": "statement-index-hero",
+          "title": "One sentence over a quiet index, hover shows the work",
+          "style": [
+            "light",
+            "editorial",
+            "minimal"
+          ]
+        },
+        {
+          "id": "poster-throw",
+          "title": "Posters land on a table and settle into the layout",
+          "style": [
+            "mid",
+            "playful"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scroll",
+      "title": "Scroll storytelling and transitions",
+      "why": "pages need designed scene changes, not fades",
+      "slots": [
+        {
+          "id": "grid-paced-scenes",
+          "title": "One statement per screen, scenes handed over through a hairline grid",
+          "style": [
+            "dark",
+            "light",
+            "editorial"
+          ],
+          "filledBy": [
+            "atlas-pacing"
+          ]
+        },
+        {
+          "id": "panel-stack",
+          "title": "Full-viewport panels slide over the last",
+          "style": [
+            "light",
+            "editorial"
+          ],
+          "filledBy": [
+            "panel-stack"
+          ]
+        },
+        {
+          "id": "pinned-scrub-stage",
+          "title": "One stage pinned and scrubbed through beats",
+          "style": [
+            "mid",
+            "technical"
+          ],
+          "filledBy": [
+            "pinned-scrub"
+          ]
+        },
+        {
+          "id": "text-match-cut",
+          "title": "Word morphs, camera flies through a letter",
+          "style": [
+            "dark",
+            "cinematic"
+          ],
+          "filledBy": [
+            "text-match-cut"
+          ]
+        },
+        {
+          "id": "shared-element-wipe",
+          "title": "Index-to-detail morph, colour flood, shape wipe",
+          "style": [
+            "light",
+            "playful"
+          ],
+          "filledBy": [
+            "section-transitions"
+          ]
+        },
+        {
+          "id": "route-scroll",
+          "title": "A route or map draws itself as you scroll, stops light up",
+          "style": [
+            "light",
+            "mid",
+            "editorial",
+            "technical"
+          ],
+          "batch": 1,
+          "pattern": "route-scroll"
+        },
+        {
+          "id": "image-sequence-scrub",
+          "title": "A frame sequence scrubbed by scroll (a turn, a pour, a build)",
+          "style": [
+            "dark",
+            "light",
+            "product"
+          ],
+          "batch": 1,
+          "pattern": "sequence-scrub"
+        },
+        {
+          "id": "sticky-index-swap",
+          "title": "Sticky index whose huge type swaps as each chapter passes",
+          "style": [
+            "light",
+            "dark",
+            "editorial"
+          ],
+          "batch": 1,
+          "pattern": "sticky-index-swap"
+        },
+        {
+          "id": "horizontal-pin",
+          "title": "Vertical scroll drives a horizontal track of scenes",
+          "style": [
+            "mid",
+            "playful"
+          ]
+        },
+        {
+          "id": "year-scrub",
+          "title": "A timeline scrubbed by year, the picture ages with it",
+          "style": [
+            "light",
+            "archival"
+          ]
+        },
+        {
+          "id": "before-after-scrub",
+          "title": "Scroll wipes a before into an after on one photo",
+          "style": [
+            "light",
+            "technical"
+          ]
+        },
+        {
+          "id": "zoom-into-detail",
+          "title": "Camera dives into a detail of a photo into the next scene",
+          "style": [
+            "dark",
+            "cinematic"
+          ]
+        },
+        {
+          "id": "scrolly-chart",
+          "title": "A chart builds step by step beside the text (scrollytelling)",
+          "style": [
+            "light",
+            "editorial",
+            "data"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3d",
+      "title": "3D and objects",
+      "why": "real material, never plastic; the object carries the story",
+      "slots": [
+        {
+          "id": "studio-objects",
+          "title": "Product-lit objects pushed by the pointer",
+          "style": [
+            "light",
+            "studio"
+          ],
+          "filledBy": [
+            "hero-3d-objects"
+          ]
+        },
+        {
+          "id": "object-shelf",
+          "title": "Objects on a lit shelf, drag with inertia",
+          "style": [
+            "mid",
+            "warm"
+          ],
+          "filledBy": [
+            "product-shelf"
+          ]
+        },
+        {
+          "id": "folding-object",
+          "title": "One object changes shape with scroll",
+          "style": [
+            "light",
+            "editorial"
+          ],
+          "filledBy": [
+            "object-morph"
+          ]
+        },
+        {
+          "id": "built-in-front",
+          "title": "An object is built inside its drawing",
+          "style": [
+            "light",
+            "technical"
+          ],
+          "filledBy": [
+            "construction-reveal"
+          ]
+        },
+        {
+          "id": "physics-playground",
+          "title": "Drag and throw real cut-out objects with physics",
+          "style": [
+            "light",
+            "playful",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "physics-playground"
+        },
+        {
+          "id": "exploded-view",
+          "title": "Product taken apart on scroll with callouts",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        },
+        {
+          "id": "turntable-config",
+          "title": "Turn the product and swap its material",
+          "style": [
+            "light",
+            "product"
+          ]
+        },
+        {
+          "id": "point-cloud-morph",
+          "title": "A point cloud morphs between subject shapes",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        },
+        {
+          "id": "glass-over-type",
+          "title": "A refractive object over big type",
+          "style": [
+            "dark",
+            "cinematic"
+          ]
+        },
+        {
+          "id": "depth-card-stack",
+          "title": "Cards with real depth fanned by the pointer",
+          "style": [
+            "mid",
+            "playful"
+          ]
+        },
+        {
+          "id": "globe-spots",
+          "title": "A globe turns to the places that matter",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "type",
+      "title": "Type-led moves",
+      "why": "type as the image when there is no photo",
+      "slots": [
+        {
+          "id": "word-match-cut",
+          "title": "Letters morph into the next word",
+          "style": [
+            "dark"
+          ],
+          "filledBy": [
+            "text-match-cut"
+          ]
+        },
+        {
+          "id": "kinetic-poster",
+          "title": "A poster whose type moves as a system (stretch, stack, repeat)",
+          "style": [
+            "light",
+            "dark",
+            "playful",
+            "swiss"
+          ],
+          "batch": 1,
+          "pattern": "kinetic-poster"
+        },
+        {
+          "id": "weight-on-scroll",
+          "title": "Variable weight and width respond to scroll or pressure",
+          "style": [
+            "light",
+            "editorial"
+          ]
+        },
+        {
+          "id": "ticker-band",
+          "title": "A marquee band done right (speed by scroll, pauses on hover)",
+          "style": [
+            "dark",
+            "playful"
+          ]
+        },
+        {
+          "id": "letter-spring",
+          "title": "Letters spring away from the pointer and settle",
+          "style": [
+            "light",
+            "playful"
+          ]
+        },
+        {
+          "id": "type-fill-image",
+          "title": "Huge type fills with a photo as it scrolls",
+          "style": [
+            "dark",
+            "editorial"
+          ]
+        },
+        {
+          "id": "big-numbers",
+          "title": "Figures that count with tabular care and a unit",
+          "style": [
+            "light",
+            "technical",
+            "data"
+          ]
+        },
+        {
+          "id": "manifesto-lines",
+          "title": "Lines light up as you read them",
+          "style": [
+            "dark",
+            "editorial"
+          ]
+        },
+        {
+          "id": "font-tester",
+          "title": "A type specimen you can type into, axes as sliders",
+          "style": [
+            "light",
+            "technical"
+          ]
+        },
+        {
+          "id": "terminal-ledger",
+          "title": "A terminal log that writes the story",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "title": "Image and photo treatments",
+      "why": "real photos used well beat any illustration",
+      "slots": [
+        {
+          "id": "photo-cutout-shadow",
+          "title": "Cut-out subject casting real shadows on type",
+          "style": [
+            "light"
+          ],
+          "filledBy": [
+            "cutout-headline"
+          ]
+        },
+        {
+          "id": "pen-line-trace",
+          "title": "A hand-drawn line traces people in a photo",
+          "style": [
+            "light",
+            "archival"
+          ],
+          "filledBy": [
+            "pen-line-photo"
+          ]
+        },
+        {
+          "id": "painting-as-ground",
+          "title": "A painting carries the product state",
+          "style": [
+            "mid",
+            "handmade"
+          ],
+          "filledBy": [
+            "painted-canvas-ui"
+          ]
+        },
+        {
+          "id": "cursor-reveal-gallery",
+          "title": "A list or grid where the pointer reveals the picture",
+          "style": [
+            "light",
+            "dark",
+            "editorial"
+          ],
+          "batch": 1,
+          "pattern": "cursor-reveal-gallery"
+        },
+        {
+          "id": "duotone-regrade",
+          "title": "Photos regraded to the brand duotone, full colour on focus",
+          "style": [
+            "mid",
+            "editorial"
+          ]
+        },
+        {
+          "id": "grain-bloom",
+          "title": "Grainy blurred colour blooms under crisp type",
+          "style": [
+            "mid",
+            "poster"
+          ]
+        },
+        {
+          "id": "shape-masks",
+          "title": "Photos inside shapes that morph between sections",
+          "style": [
+            "light",
+            "playful"
+          ]
+        },
+        {
+          "id": "contact-sheet",
+          "title": "A film contact sheet with a loupe and grease-pencil picks",
+          "style": [
+            "light",
+            "archival"
+          ]
+        },
+        {
+          "id": "print-scatter",
+          "title": "Prints scattered on a table, drag to sort",
+          "style": [
+            "mid",
+            "handmade"
+          ]
+        },
+        {
+          "id": "dither-halftone",
+          "title": "Halftone or dither treatment that resolves on hover",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        },
+        {
+          "id": "photo-hotspots",
+          "title": "A product photo with callouts that open on tap",
+          "style": [
+            "light",
+            "product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-imagery",
+      "title": "Product imagery without per-variant photos",
+      "why": "Pages stall at 3 on unbelievable product pictures; recoloured stock photos are banned and code-built 3D reads as plastic unless the material is right",
+      "slots": [
+        {
+          "id": "pbr-product-3d",
+          "title": "3D product with realistic materials (studio environment, clearcoat, roughness variation, contact shadow); variants are material swaps",
+          "style": [
+            "light",
+            "dark",
+            "studio"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        },
+        {
+          "id": "studio-cutout",
+          "title": "Real studio-lit cut-outs on a sweep, light that moves, variants shown honestly without recolouring",
+          "style": [
+            "light",
+            "mid",
+            "studio"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        },
+        {
+          "id": "illustrated-product",
+          "title": "The product as a precise illustration (line or flat print), variants recolour the drawing, parts open",
+          "style": [
+            "light",
+            "dark",
+            "handmade"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        },
+        {
+          "id": "type-led-product",
+          "title": "The product shown through type: name, figures and variant names as the image",
+          "style": [
+            "light",
+            "dark",
+            "swiss"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        },
+        {
+          "id": "product-in-scene",
+          "title": "A product composited into a real CC0 scene with matched light and shadow",
+          "style": [
+            "mid",
+            "warm"
+          ],
+          "filledBy": []
+        },
+        {
+          "id": "material-macro",
+          "title": "Macro material swatches (weave, glaze, grain) that carry the variant choice",
+          "style": [
+            "light",
+            "dark"
+          ],
+          "filledBy": []
+        }
+      ]
+    },
+    {
+      "id": "sections",
+      "title": "Sections between hero moves",
+      "why": "pages stall at 3 on the stretches below the hero: these carry them to the same bar",
+      "slots": [
+        {
+          "id": "feature-ledger",
+          "title": "Features as a numbered ledger; one row opens into its picture",
+          "style": [
+            "light",
+            "dark",
+            "editorial"
+          ],
+          "batch": 1,
+          "pattern": "feature-ledger"
+        },
+        {
+          "id": "feature-callouts",
+          "title": "One photographed product with features drawn to the spot",
+          "style": [
+            "light",
+            "technical"
+          ],
+          "batch": 1,
+          "pattern": "feature-callouts"
+        },
+        {
+          "id": "pricing-plans",
+          "title": "Plans with a period toggle, rolling prices and a usage slider",
+          "style": [
+            "light",
+            "dark",
+            "technical"
+          ],
+          "batch": 1,
+          "pattern": "pricing-plans"
+        },
+        {
+          "id": "quote-wall",
+          "title": "Testimonials typeset editorially with portraits",
+          "style": [
+            "light",
+            "mid",
+            "editorial"
+          ],
+          "batch": 1,
+          "pattern": "quote-wall"
+        },
+        {
+          "id": "faq-index",
+          "title": "FAQ with search, categories and smooth answers",
+          "style": [
+            "light",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "faq-index"
+        },
+        {
+          "id": "booking-strip",
+          "title": "Date, party and time picked inline in one strip",
+          "style": [
+            "light",
+            "warm",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "booking-strip"
+        },
+        {
+          "id": "shop-grid",
+          "title": "Product grid with real photos, swatches and quick add",
+          "style": [
+            "light",
+            "mid"
+          ],
+          "batch": 1,
+          "pattern": "shop-grid"
+        },
+        {
+          "id": "footer-wordmark",
+          "title": "Big footer: width-fitted wordmark, sitemap, newsletter, local time",
+          "style": [
+            "light",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "footer-wordmark"
+        },
+        {
+          "id": "nav-overlay",
+          "title": "Header that hides on scroll; full-screen menu with previews",
+          "style": [
+            "light",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "nav-overlay"
+        },
+        {
+          "id": "spec-sheet",
+          "title": "Product specs with a dimension drawing and compare",
+          "style": [
+            "light",
+            "technical"
+          ],
+          "batch": 1,
+          "pattern": "spec-sheet"
+        },
+        {
+          "id": "photo-grid-lightbox",
+          "title": "Editorial gallery grid, shared-element lightbox",
+          "style": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "stats-band",
+          "title": "A band of figures that matter, with sources",
+          "style": [
+            "light",
+            "technical"
+          ]
+        },
+        {
+          "id": "logo-press-strip",
+          "title": "Press and client strip that is not a logo soup",
+          "style": [
+            "light",
+            "mid"
+          ]
+        },
+        {
+          "id": "closing-cta",
+          "title": "A closing band that sells the one action",
+          "style": [
+            "dark",
+            "warm"
+          ]
+        },
+        {
+          "id": "team-grid",
+          "title": "People with real portraits and a hover detail",
+          "style": [
+            "light",
+            "editorial"
+          ]
+        },
+        {
+          "id": "changelog-list",
+          "title": "Release notes list with tags and a timeline rail",
+          "style": [
+            "light",
+            "technical"
+          ]
+        },
+        {
+          "id": "process-steps",
+          "title": "How it works in 3–5 steps with one moving picture",
+          "style": [
+            "light",
+            "playful"
+          ]
+        },
+        {
+          "id": "timetable",
+          "title": "A timetable or schedule that reads like a printed programme, with a now-line",
+          "style": [
+            "dark",
+            "light",
+            "poster"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        },
+        {
+          "id": "buy-box",
+          "title": "Buy box with variants, quantity, delivery and honest stock",
+          "style": [
+            "light",
+            "dark",
+            "warm"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        },
+        {
+          "id": "index-list",
+          "title": "A sortable index or list (catalogue, menu, archive) with a letter rail and inline detail",
+          "style": [
+            "light",
+            "dark",
+            "editorial"
+          ],
+          "filledBy": [],
+          "batch": "1"
+        }
+      ]
+    },
+    {
+      "id": "product-ui",
+      "title": "Product UI",
+      "why": "product screens score 2 when they look like any admin app",
+      "slots": [
+        {
+          "id": "calm-data-board",
+          "title": "A calm data board: few figures big, signal colour only for change",
+          "style": [
+            "light",
+            "dark",
+            "technical"
+          ],
+          "batch": 1,
+          "pattern": "calm-board"
+        },
+        {
+          "id": "drag-assign-board",
+          "title": "Drag cards onto people, slots or days, with honest feedback",
+          "style": [
+            "light",
+            "playful"
+          ],
+          "batch": 1,
+          "pattern": "assign-board"
+        },
+        {
+          "id": "phone-home-tabbar",
+          "title": "A phone home with a tab bar and one thing of its own",
+          "style": [
+            "light",
+            "dark",
+            "warm"
+          ],
+          "batch": 1,
+          "pattern": "phone-home"
+        },
+        {
+          "id": "checkout-flow",
+          "title": "Booking or checkout in three clear steps with a live summary",
+          "style": [
+            "light",
+            "warm"
+          ],
+          "batch": 1,
+          "pattern": "checkout-flow"
+        },
+        {
+          "id": "settings-form",
+          "title": "Settings and forms: grouped, inline validation, saved states",
+          "style": [
+            "light",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "settings-form"
+        },
+        {
+          "id": "dense-table",
+          "title": "A dense, sortable, filterable table that stays readable",
+          "style": [
+            "light",
+            "technical"
+          ],
+          "batch": 1,
+          "pattern": "dense-table"
+        },
+        {
+          "id": "onboarding-flow",
+          "title": "Onboarding steps that end in a useful first state, not an empty one",
+          "style": [
+            "light",
+            "playful"
+          ],
+          "batch": 1,
+          "pattern": "onboarding-flow"
+        },
+        {
+          "id": "map-list",
+          "title": "List and map in sync; a bottom sheet on the phone",
+          "style": [
+            "light",
+            "dark"
+          ],
+          "batch": 1,
+          "pattern": "map-list"
+        },
+        {
+          "id": "shop-micro-motion",
+          "title": "Shop UI where every interaction is designed",
+          "style": [
+            "light",
+            "warm"
+          ],
+          "filledBy": [
+            "micro-motion"
+          ]
+        },
+        {
+          "id": "empty-states",
+          "title": "Empty, loading and error states with character",
+          "style": [
+            "light",
+            "playful"
+          ]
+        },
+        {
+          "id": "bottom-sheet",
+          "title": "Phone sheets with detents and drag",
+          "style": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "command-palette",
+          "title": "A command palette with fuzzy search and actions",
+          "style": [
+            "dark",
+            "technical"
+          ]
+        },
+        {
+          "id": "inbox-thread",
+          "title": "Inbox and thread with swipe actions",
+          "style": [
+            "light"
+          ]
+        },
+        {
+          "id": "week-scheduler",
+          "title": "A week calendar to drag time blocks",
+          "style": [
+            "light",
+            "technical"
+          ]
+        },
+        {
+          "id": "chart-cards",
+          "title": "Small chart cards that read at a glance",
+          "style": [
+            "light",
+            "dark",
+            "data"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "editorial",
+      "title": "Posters and editorial layouts",
+      "why": "the rater keeps naive, hyperbloom and Swiss posters at the top",
+      "slots": [
+        {
+          "id": "writing-column",
+          "title": "A narrow reading column with a ruler map and sidenotes",
+          "style": [
+            "light",
+            "dark",
+            "minimal"
+          ],
+          "filledBy": [
+            "writing-column"
+          ]
+        },
+        {
+          "id": "naive-poster",
+          "title": "Raw childlike marks against a strict Swiss grotesk system",
+          "style": [
+            "light",
+            "handmade",
+            "poster"
+          ]
+        },
+        {
+          "id": "hyperbloom-poster",
+          "title": "Blurred grainy colour blooms under wide heavy caps",
+          "style": [
+            "mid",
+            "poster"
+          ]
+        },
+        {
+          "id": "swiss-grid-poster",
+          "title": "A strict grid poster with one bold break",
+          "style": [
+            "light",
+            "swiss"
+          ]
+        },
+        {
+          "id": "magazine-opener",
+          "title": "An article opener: drop cap, pull quote, photo spread",
+          "style": [
+            "light",
+            "editorial"
+          ]
+        },
+        {
+          "id": "event-lineup",
+          "title": "An event poster lineup with dates as type",
+          "style": [
+            "dark",
+            "playful"
+          ]
+        },
+        {
+          "id": "zine-collage",
+          "title": "Cut-paper collage layout",
+          "style": [
+            "mid",
+            "handmade"
+          ]
+        },
+        {
+          "id": "photo-essay",
+          "title": "A photo essay with paced full-bleed and captions",
+          "style": [
+            "dark",
+            "editorial"
+          ]
+        },
+        {
+          "id": "sleeve-grid",
+          "title": "Record sleeves or book covers as a browsable grid",
+          "style": [
+            "mid",
+            "playful"
+          ]
+        },
+        {
+          "id": "chapter-opener",
+          "title": "Long-read chapter openers with numbers as image",
+          "style": [
+            "light",
+            "editorial"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "micro",
+      "title": "Micro-interactions and state feedback",
+      "why": "one consistent physics; motion only where it serves",
+      "slots": [
+        {
+          "id": "shop-interactions",
+          "title": "Press, hover, menus, rolling numbers, add-to-bag",
+          "style": [
+            "light",
+            "warm"
+          ],
+          "filledBy": [
+            "micro-motion"
+          ]
+        },
+        {
+          "id": "press-states",
+          "title": "A set of button and control states that feel pressed",
+          "style": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "switch-morph",
+          "title": "Toggles and segmented controls that morph",
+          "style": [
+            "light"
+          ]
+        },
+        {
+          "id": "success-morph",
+          "title": "Copy, save and send that morph into their result",
+          "style": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "inline-validation",
+          "title": "Form validation that guides, not scolds",
+          "style": [
+            "light"
+          ]
+        },
+        {
+          "id": "save-burst",
+          "title": "Like or save with a small burst on the object",
+          "style": [
+            "light",
+            "playful"
+          ]
+        },
+        {
+          "id": "skeleton-to-content",
+          "title": "Loading that becomes the content without a jump",
+          "style": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "toast-stack",
+          "title": "A toast stack with undo",
+          "style": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "number-roll",
+          "title": "Prices and counts that roll digit by digit",
+          "style": [
+            "light",
+            "technical"
+          ]
+        },
+        {
+          "id": "drag-reorder",
+          "title": "Drag to reorder with a lifted card and gap",
+          "style": [
+            "light"
+          ]
+        },
+        {
+          "id": "upload-progress",
+          "title": "Upload and progress states with honest timing",
+          "style": [
+            "light",
+            "technical"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skeletons",
+      "title": "Whole-page skeletons",
+      "why": "Pages built inside a 35-40 minute job score 3; a complete page that scores 5 alone, re-skinnable through tokens and copy slots, lets compose start from a whole page and swap in moves",
+      "slots": [
+        {
+          "id": "skeleton-scroll-story",
+          "title": "Scroll story: opening, 4-6 paced scenes, closing",
+          "style": [
+            "dark",
+            "cinematic"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-product-launch",
+          "title": "Product launch: hero object, features, specs, buy",
+          "style": [
+            "light",
+            "studio"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-editorial-longread",
+          "title": "Editorial long-read: opener, chapters, figures, notes",
+          "style": [
+            "light",
+            "editorial"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-event-poster",
+          "title": "Event or poster site: lineup, timetable, tickets",
+          "style": [
+            "dark",
+            "poster"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-phone-app",
+          "title": "Phone app: home, list, detail, core task, done",
+          "style": [
+            "light",
+            "warm"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-data-tool",
+          "title": "Data tool: overview, table, detail, settings",
+          "style": [
+            "light",
+            "technical"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-portfolio",
+          "title": "Portfolio: statement, index, case pages, contact",
+          "style": [
+            "light",
+            "minimal"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        },
+        {
+          "id": "skeleton-shop",
+          "title": "Shop: collection, product with variants, bag, checkout",
+          "style": [
+            "mid",
+            "warm"
+          ],
+          "filledBy": [],
+          "batch": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,11 @@ A 2.6-second page opening: the screen opens filled edge to edge with an extreme 
 - **Libraries:** none (plain JS, Web Animations)
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** The first two seconds should move like a camera with intent: one continuous gesture that ends exactly in the page's resting layout.
+- **Surprise:** The screen opens on an extreme close-up of the hero picture that steps back until it settles into its frame on the page.
+- **Generic version it avoids:** A logo fade-in followed by a hero that slides up.
+
 ## How it works
 - `.op-frame` has the picture's exact aspect (`--p-aspect`) and `img.op-final` fills it. The frame is laid out in its final place; during the opening it is scaled up from its top-left corner (one more transform animation) to cover the screen, centred, and sits above the page (`z-index` while waiting/playing). Its section needs `overflow-x: clip`, because the scaled frame passes the screen's sides. That `<img>` is the page: it shows without JS (a `<noscript>` rule), under reduced motion and after the opening. The frame carries `is-waiting` in the markup, so a cold load never flashes the finished picture before the opening.
 - Four crops of one scan form an image pyramid (`layers`, coarse → fine): the whole picture, a far crop, a mid crop and the close-up (1:1 with the scan). Each is a plain `<img>` at its natural size in `.op-stage`, moved only by transform + opacity: one Web Animation per layer with sampled keyframes, on the compositor.

@@ -41,7 +41,7 @@ Skip this step only when the person says so, or when the project already has a r
 
 ## 3b. Patterns (composition first)
 
-Right after the Direction, the specialist picks the page's patterns ([compose.md](../compose.md)): `cli.mjs patterns pick --brief "<request>" --type <type>`, then 2–4 that serve the subject, each with a one-line reason (none when none fits; product UI and phone apps only `micro-motion` or `panel-stack`, or none). The concepts and the build start from them: one first-screen owner, one or two signature motions, the joining sections to the same bar, never the demo look. They go on the contract's **Patterns** line. Time: inside the direction step, done by minute 7 ([time.md](../time.md)); read only the kept patterns' Compose sections. Adapting them is the build, which composing makes shorter, not longer.
+Right after the Direction, the specialist reads [principles.md](../../../screens/patterns/principles.md) (always, pattern or not) and picks the page's patterns ([compose.md](../compose.md)); when none fits, the move is invented from the principles, never a generic layout: `cli.mjs patterns pick --brief "<request>" --type <type>`, then 2–4 that serve the subject, each with a one-line reason (none when none fits; product UI and phone apps only `micro-motion` or `panel-stack`, or none). The concepts and the build start from them: one first-screen owner, one or two signature motions, the joining sections to the same bar, never the demo look. They go on the contract's **Patterns** line. Time: inside the direction step, done by minute 7 ([time.md](../time.md)); read only the kept patterns' Compose sections. Adapting them is the build, which composing makes shorter, not longer.
 
 ## 4. Concepts
 

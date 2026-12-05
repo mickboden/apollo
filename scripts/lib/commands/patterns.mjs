@@ -26,9 +26,12 @@ const USAGE = `Usage:
                                                  check + compose on a page in one go (the gates command runs this)
   patterns validate [--json]                     every pattern has a demo, README sections, knobs, fingerprint, pinned CDNs
   patterns index [--write]                       the library's index table (--write puts it into its README.md)
-  (--dir <library> on any of them points at another library folder)`;
+  (--dir <library> on any of them points at another library folder)
+  new | verify | judge | promote | batch | coverage | gallery: the pattern factory (patterns help-factory)`;
 
 export async function run(argv) {
+  const factory = await import('./patterns-factory.mjs');
+  if (factory.FACTORY_SUBS.has(argv[0])) return factory.run(argv);
   const { flags, positionals } = parseArgs(argv, { string: ['brief', 'type', 'limit', 'dir'], boolean: ['json', 'write', 'all', 'static'] });
   const [sub, arg] = positionals;
   const dir = flags.dir || PATTERNS_DIR;
@@ -117,6 +120,7 @@ export async function run(argv) {
     console.log(`wrote the index of ${loadPatterns(dir).length} patterns into ${f}`);
     return 0;
   }
+  if (sub === 'help-factory') { console.log(factory.FACTORY_USAGE); return 0; }
   console.error(USAGE);
   return 2;
 }

@@ -1,0 +1,575 @@
+{
+  "note": "Scout queue: candidate moves for the next batches, ranked by coverage gaps (patterns scout). Sources: the rater reference set (agents/judge.md rule 9), public galleries (only CC0/MIT material is copied; moves are written ourselves), signature moves from real jobs that scored 5 alone. status: queued | specced | built | rejected.",
+  "items": [
+    {
+      "id": "shutter-grid-opening",
+      "move": "Image tiles assemble into the hero on a grid",
+      "family": "openings",
+      "slot": "shutter-grid-opening",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "dark technical opening missing",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "wordmark-to-nav",
+      "move": "Wordmark assembles full screen then docks as the nav",
+      "family": "openings",
+      "slot": "wordmark-to-nav",
+      "source": {
+        "kind": "reference",
+        "url": "https://atlasmotion.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater reference site craft",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "footage-through-type",
+      "move": "Footage seen through huge letters that open to full bleed",
+      "family": "openings",
+      "slot": "footage-through-type",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "cinematic opening",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "split-flap-board",
+      "move": "Split-flap departure board opening",
+      "family": "openings",
+      "slot": "split-flap-board",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "playful technical",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "torch-reveal",
+      "move": "Pointer torch lights a dark first screen",
+      "family": "openings",
+      "slot": "torch-reveal",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "statement-index-hero",
+      "move": "One sentence over a quiet index, hover shows the work",
+      "family": "openings",
+      "slot": "statement-index-hero",
+      "source": {
+        "kind": "reference",
+        "url": "https://rauno.me/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater reference minimal",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "horizontal-pin",
+      "move": "Vertical scroll drives a horizontal track of scenes",
+      "family": "scroll",
+      "slot": "horizontal-pin",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "year-scrub",
+      "move": "Timeline scrubbed by year, the picture ages",
+      "family": "scroll",
+      "slot": "year-scrub",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "archival",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "before-after-scrub",
+      "move": "Scroll wipes a before into an after on one photo",
+      "family": "scroll",
+      "slot": "before-after-scrub",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "zoom-into-detail",
+      "move": "Camera dives into a photo detail into the next scene",
+      "family": "scroll",
+      "slot": "zoom-into-detail",
+      "source": {
+        "kind": "reference",
+        "url": "https://oryzo.ai/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater motion reference",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "scrolly-chart",
+      "move": "Chart builds step by step beside the text",
+      "family": "scroll",
+      "slot": "scrolly-chart",
+      "source": {
+        "kind": "gallery",
+        "url": "https://pudding.cool/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "editorial data",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "exploded-view",
+      "move": "Product taken apart on scroll with callouts",
+      "family": "3d",
+      "slot": "exploded-view",
+      "source": {
+        "kind": "reference",
+        "url": "https://lusion.co/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater 3D reference",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "turntable-config",
+      "move": "Turn the product and swap its material",
+      "family": "3d",
+      "slot": "turntable-config",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "pairs with pbr-product-3d",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "glass-over-type",
+      "move": "Refractive glass object over big type",
+      "family": "3d",
+      "slot": "glass-over-type",
+      "source": {
+        "kind": "reference",
+        "url": "https://www.igloo.inc/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater 3D reference",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "globe-spots",
+      "move": "Globe turns to the places that matter",
+      "family": "3d",
+      "slot": "globe-spots",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "weight-on-scroll",
+      "move": "Variable weight and width respond to scroll",
+      "family": "type",
+      "slot": "weight-on-scroll",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "ticker-band",
+      "move": "Marquee band done right: speed by scroll, pause on hover",
+      "family": "type",
+      "slot": "ticker-band",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "letter-spring",
+      "move": "Letters spring away from the pointer and settle",
+      "family": "type",
+      "slot": "letter-spring",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "big-numbers",
+      "move": "Figures that count with tabular care and a unit",
+      "family": "type",
+      "slot": "big-numbers",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "manifesto-lines",
+      "move": "Manifesto lines light up as you read",
+      "family": "type",
+      "slot": "manifesto-lines",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "naive-poster",
+      "move": "Raw childlike marks against a strict Swiss grotesk",
+      "family": "editorial",
+      "slot": "naive-poster",
+      "source": {
+        "kind": "reference",
+        "url": "https://www.foldfolio.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater poster reference",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "hyperbloom-poster",
+      "move": "Blurred grainy colour blooms under wide heavy caps",
+      "family": "editorial",
+      "slot": "hyperbloom-poster",
+      "source": {
+        "kind": "reference",
+        "url": "https://www.motionsites.ai/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "rater poster reference",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "swiss-grid-poster",
+      "move": "Strict grid poster with one bold break",
+      "family": "editorial",
+      "slot": "swiss-grid-poster",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.swissted.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "magazine-opener",
+      "move": "Article opener with drop cap, pull quote, photo spread",
+      "family": "editorial",
+      "slot": "magazine-opener",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.siteinspire.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "editorial long-read skeleton needs it",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "event-lineup",
+      "move": "Event lineup with dates as type",
+      "family": "editorial",
+      "slot": "event-lineup",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "event skeleton needs it",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "photo-grid-lightbox",
+      "move": "Editorial gallery grid with shared-element lightbox",
+      "family": "sections",
+      "slot": "photo-grid-lightbox",
+      "source": {
+        "kind": "gallery",
+        "url": "https://tympanus.net/codrops/"
+      },
+      "licence": "MIT demos (credit)",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "stats-band",
+      "move": "A band of figures that matter, with sources",
+      "family": "sections",
+      "slot": "stats-band",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "logo-press-strip",
+      "move": "Press and client strip that is not a logo soup",
+      "family": "sections",
+      "slot": "logo-press-strip",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "closing-cta",
+      "move": "Closing band that sells the one action",
+      "family": "sections",
+      "slot": "closing-cta",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "team-grid",
+      "move": "People with real portraits and a hover detail",
+      "family": "sections",
+      "slot": "team-grid",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.siteinspire.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "process-steps",
+      "move": "How it works in 3-5 steps with one moving picture",
+      "family": "sections",
+      "slot": "process-steps",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "joining section",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "product-in-scene",
+      "move": "Product composited into a real scene with matched light",
+      "family": "product-imagery",
+      "slot": "product-in-scene",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "product imagery",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "material-macro",
+      "move": "Macro material swatches that carry the variant choice",
+      "family": "product-imagery",
+      "slot": "material-macro",
+      "source": {
+        "kind": "gallery",
+        "url": "https://godly.website/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "product imagery",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "bottom-sheet",
+      "move": "Phone sheets with detents and drag",
+      "family": "product-ui",
+      "slot": "bottom-sheet",
+      "source": {
+        "kind": "gallery",
+        "url": "https://vaul.emilkowal.ski/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "MIT library reference (vaul)",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "command-palette",
+      "move": "Command palette with fuzzy search",
+      "family": "product-ui",
+      "slot": "command-palette",
+      "source": {
+        "kind": "gallery",
+        "url": "https://cmdk.paco.me/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "MIT library reference (cmdk)",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "week-scheduler",
+      "move": "Week calendar to drag time blocks",
+      "family": "product-ui",
+      "slot": "week-scheduler",
+      "source": {
+        "kind": "gallery",
+        "url": "https://www.awwwards.com/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "success-morph",
+      "move": "Copy, save and send that morph into their result",
+      "family": "micro",
+      "slot": "success-morph",
+      "source": {
+        "kind": "reference",
+        "url": "https://emilkowal.ski/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "number-roll",
+      "move": "Prices and counts that roll digit by digit",
+      "family": "micro",
+      "slot": "number-roll",
+      "source": {
+        "kind": "gallery",
+        "url": "https://number-flow.barvian.me/"
+      },
+      "licence": "move only, written ourselves",
+      "why": "MIT (number-flow)",
+      "score": null,
+      "status": "queued",
+      "added": "2026-12-05"
+    }
+  ]
+}

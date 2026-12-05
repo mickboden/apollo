@@ -8,6 +8,11 @@ A real painting is the whole ground and the product metaphor of a screen; a chro
 - **Libraries:** none (CSS, WAAPI, a 2D canvas per rain box)
 - **Ground:** light and dark (both designed)
 
+## Why it works
+- **Principle:** Borrow a metaphor from one real material and let the product state live inside it.
+- **Surprise:** A real painting is the ground of the product screen and its weather follows the product's state.
+- **Generic version it avoids:** A white dashboard with cards, a sidebar and a line chart.
+
 ## How it works
 - `.pc-stage` holds `.pc-picture`: the painting (`object-fit: cover`, `--p-focus` keeps the open sky left, subject right, `--p-crop-top` trims the print's dark top band) and `.pc-after`, the same print with its printed rain taken out of the sky and the pine canopy (transparent below the canopy, so the props and the water keep their rain). Over it: light overlays (`.pc-night`, `.pc-storm`, `.pc-clear`), a veil that quiets the print behind the UI only, `.pc-rain`, a fade into the water and `.pc-flash`.
 - Weather is the product state, and it is big: *storm* multiplies the sky to dusk, a double lightning flash (520 ms) plays on entering it, rain speeds up and thickens, and the UI turns over to paper type on a dusk veil; *clear* fades in the washed print and a warm light, and the drawn rain stops.

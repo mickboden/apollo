@@ -45,7 +45,7 @@ Right after the Direction, the specialist picks the page's patterns ([compose.md
 
 ## 3c. Imagery secured before the build
 
-Before any page code, every picture the page needs is on disk: **a real photograph, a 3D render, or a close real CC0 object per variant** (each glaze, each colour, each size its own picture; `cli.mjs assets search`, [imagery.md](../imagery.md)). **Never recolour one stock image per variant**: `cli.mjs imagery` fails `recolored-variant` when two images are one picture under another tint (compose proof, 2026-12-05: a re-tinted stock cone sank the product page to 3). When no real picture exists for each variant, **change the direction** before the build: illustration or painted material, a type-led page, a 3D render of the object, or one real photo plus honest swatches. Time: inside the direction step.
+Before any page code, every picture the page needs is on disk: **a real photograph, a 3D render, or a close real CC0 object per variant** (each glaze, each colour, each size its own picture; `cli.mjs assets fill` per marked slot, [assets.md](../assets.md), [imagery.md](../imagery.md)). A brand that does not exist gets the closest real object, named as a stand-in, or the material close ([assets.md](../assets.md), "Products of invented brands"). **Never recolour one stock image per variant**: `cli.mjs imagery` fails `recolored-variant` when two images are one picture under another tint (compose proof, 2026-12-05: a re-tinted stock cone sank the product page to 3). When no real picture exists for each variant, **change the direction** before the build: illustration or painted material, a type-led page, a 3D render of the object, or one real photo plus honest swatches. Time: inside the direction step.
 
 ## 4. Concepts
 

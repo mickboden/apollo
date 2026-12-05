@@ -7,11 +7,28 @@ import { launch, toUrl } from '../cdp.mjs';
 import { waitForImages } from '../images.mjs';
 import { cachingFetch } from '../httpcache.mjs';
 import { fetchFont } from '../fonts.mjs';
+import { fillSlot, visionBrief, applyVision, contactSheet, readFill, writeFill, SOURCE_NAMES } from '../fill.mjs';
+import { readManifest, writeManifest, entryFromCandidate, upsert, validateEntry, applyToHtml, listSlots, creditsHtml, manifestPath as manifestV2 } from '../manifest.mjs';
+import { buildAssets } from '../build.mjs';
+import { LOOKS } from '../grade.mjs';
+import { slotNames, SLOTS, searchSi3d } from '../sources.mjs';
+import { modelFit, writeStage, DEFAULT_HDRI } from '../stage.mjs';
+import { genConfig, generate, genFile, GEN_REFUSED_SLOTS } from '../imagegen.mjs';
+import { openLab, analyse, labVerdict } from '../imagelab.mjs';
 
-const USAGE = `Usage:
+const USAGE = () => `Usage:
   assets search "<what the shot shows>" [--kind photo|model|hdri|texture] [--min 1600] [--orientation landscape|portrait] [--limit 12] [--sources openverse,commons[,unsplash,pexels]] [--res 1k|2k] [--sheet <png>] [--project dir] [--json]
   assets add <n | id> [--as <role>] [--focus x,y,w,h] [--alt "text"] [--project dir]   (n = number from the last search)
   assets list [--project dir] [--html]
+  The pipeline (assets.md): fill a slot, vision-check, pick, build (one grade), apply to the page.
+  assets fill "<subject>" --slot ${slotNames.join('|')} [--id hero] [--count 10] [--sources a,b] [--licence open|free] [--min 1600] [--sheet jpg|png]
+  assets vision <id> --record verdicts.json [--min 4]       the fresh-context vision verdicts (JSON) for a fill
+  assets pick <id> <n> [--as role] [--focus x,y,w,h] [--crop x,y,w,h] [--alt "text"] [--no-vision "reason"]
+  assets build [--look ${Object.keys(LOOKS).join('|')}] [--out assets/img] [--only hero,detail] [--strength 0.65]
+  assets slots <page.html>                                   the slots a skeleton marks (data-slot, data-slot-id, data-subject)
+  assets apply <page.html> [--out page.html] [--credits]      put the built <picture>s into the marked slots
+  assets stage <n | id | glb-url> [--subject "the product"] [--hdri id|url] [--ground #hex] [--out stage/index.html]
+  assets generate "<subject>" --slot texture|landscape|detail --id <fill id>   optional (APOLLO_IMAGE_PROVIDER); adds a candidate
   assets font "<Family>" [--source fontshare|google] [--weights 400,700] [--italic] [--out fonts]   the font files saved next to the page, with a local fonts css
   Searches, size probes and fonts are cached on disk (APOLLO_CACHE_DIR, default ~/.cache/apollo/http; --no-cache or APOLLO_NO_CACHE=1 to skip).
   unsplash / pexels need UNSPLASH_ACCESS_KEY / PEXELS_API_KEY and are used only when named in --sources.`;
@@ -38,12 +55,12 @@ async function sheet(candidates, out) {
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags, positionals;
-  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out'], boolean: ['json', 'html', 'italic', 'no-cache'] })); }
-  catch (e) { console.error(`${e.message}\n${USAGE}`); return 2; }
+  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out', 'slot', 'id', 'count', 'licence', 'record', 'crop', 'no-vision', 'look', 'only', 'strength', 'subject', 'hdri', 'ground'], boolean: ['json', 'html', 'italic', 'no-cache', 'credits'] })); }
+  catch (e) { console.error(`${e.message}\n${USAGE()}`); return 2; }
   const root = resolve(flags.project || '.');
   const fetchFn = cachingFetch(fetch, { off: flags['no-cache'] || process.env.APOLLO_NO_CACHE === '1' });
   if (sub === 'font') {
-    const family = positionals.join(' ').trim(); if (!family) { console.error(USAGE); return 2; }
+    const family = positionals.join(' ').trim(); if (!family) { console.error(USAGE()); return 2; }
     try {
       const r = await fetchFont(family, { source: flags.source || 'fontshare', weights: flags.weights ? flags.weights.split(',') : [400, 700], italic: flags.italic, out: flags.out || join(root, 'fonts'), fetchFn });
       console.log(`${family}: ${r.files.length} file(s) and ${r.css}${fetchFn.stats.hits ? ` (${fetchFn.stats.hits} from cache)` : ''}\n${r.link}`);
@@ -51,12 +68,13 @@ export async function run(argv) {
     } catch (e) { console.error(`assets font: ${e.message}`); return 1; }
   }
   if (sub === 'search') {
-    const q = positionals.join(' ').trim(); if (!q) { console.error(USAGE); return 2; }
+    const q = positionals.join(' ').trim(); if (!q) { console.error(USAGE()); return 2; }
     const kind = flags.kind || 'photo';
     const limit = Number(flags.limit || (kind === 'photo' ? 12 : 8));
     const r = kind === 'photo'
       ? await searchPhotos(q, { limit, minWidth: Number(flags.min || 1600), orientation: flags.orientation, sources: flags.sources ? flags.sources.split(',') : undefined, fetchFn })
       : await search3d(kind, q, { limit, res: flags.res || '1k', fetchFn });
+    if (kind === 'model') { try { r.candidates.push(...await searchSi3d(q, { limit: 4, fetchFn })); } catch (e) { r.errors.push(`smithsonian 3d: ${e.message}`); } }
     mkdirSync(dirname(lastPath(root)), { recursive: true }); writeFileSync(lastPath(root), JSON.stringify(r, null, 2));
     if (flags.sheet && r.candidates.length) { try { await sheet(r.candidates, flags.sheet); } catch (e) { r.errors.push(`sheet: ${e.message}`); } }
     if (flags.json) { console.log(JSON.stringify(r, null, 2)); return r.candidates.length ? 0 : 1; }
@@ -72,7 +90,7 @@ export async function run(argv) {
   }
   if (sub === 'add') {
     const last = readJson(lastPath(root), null);
-    const key = positionals[0]; if (!key) { console.error(USAGE); return 2; }
+    const key = positionals[0]; if (!key) { console.error(USAGE()); return 2; }
     const c = /^\d+$/.test(key) ? last?.candidates?.[Number(key) - 1] : last?.candidates?.find((x) => x.id === key);
     if (!c) { console.error(`no candidate ${key} in the last search (${lastPath(root)}); run assets search first`); return 2; }
     let focus = null;
@@ -94,5 +112,131 @@ export async function run(argv) {
     for (const a of m.assets) console.log(`${a.role || a.kind}: ${creditLine(a)}${a.focus ? ` · focus ${a.focus.join(',')}` : ''}`);
     return 0;
   }
-  console.error(USAGE); return 2;
+  if (sub in PIPELINE) return PIPELINE[sub]({ flags, positionals, root, fetchFn });
+  console.error(USAGE()); return 2;
 }
+
+const pct = (s, what) => { const v = String(s).split(/[ ,]+/).map(Number); if (v.length !== 4 || v.some((x) => !Number.isFinite(x) || x < 0 || x > 100)) throw new Error(`${what} is x,y,w,h in percent of the photo, e.g. 10,0,80,100`); return v; };
+const relp = (root, p) => (p ? p.replace(`${root}/`, '') : p);
+
+const PIPELINE = {
+  async fill({ flags, positionals, root, fetchFn }) {
+    const subject = positionals.join(' ').trim(); const slot = flags.slot;
+    if (!subject || !slot) { console.error(USAGE()); return 2; }
+    if (!SLOTS[slot]) { console.error(`unknown slot "${slot}" (${slotNames.join(', ')})`); return 2; }
+    const id = flags.id || slot;
+    const sources = flags.sources ? flags.sources.split(',') : undefined;
+    const bad = (sources || []).filter((s) => !SOURCE_NAMES.includes(s)); if (bad.length) { console.error(`unknown source ${bad.join(', ')} (${SOURCE_NAMES.join(', ')})`); return 2; }
+    const policy = flags.licence || 'open'; if (!['open', 'free'].includes(policy)) { console.error('--licence is open (CC0/PD + CC BY/BY-SA with credit) or free (CC0/PD only)'); return 2; }
+    console.log(`fill ${id}: ${slot} for "${subject}" (licence ${policy})`);
+    const f = await fillSlot({ subject, slot, id, root, sources, policy, count: Number(flags.count || 10), minWidth: flags.min ? Number(flags.min) : undefined, fetchFn, log: (l) => console.log(l) });
+    const sheetPath = resolve(flags.sheet || join(root, '.apollo', 'assets', `sheet-${id}.jpg`));
+    if (f.candidates.length) { try { await contactSheet(f, sheetPath); } catch (e) { f.errors.push(`sheet: ${e.message}`); } }
+    const brief = join(root, '.apollo', 'assets', `vision-brief-${id}.md`);
+    writeFileSync(brief, visionBrief(f, { sheet: sheetPath }));
+    console.log(`${f.candidates.length} candidate(s) passed the lab (size, upscaling, softness, border, colour); ${f.rejected.length} rejected`);
+    for (const c of f.candidates) console.log(`  ${String(c.n).padStart(2)}. ${c.width}×${c.height} · ${c.licence} · ${String(c.title).slice(0, 56)} — ${String(c.creator).slice(0, 28)} [${c.provider}${c.rank.notes.length ? `, ${c.rank.notes.join(', ')}` : ''}]\n      ${relp(root, c.file)}`);
+    if (f.errors.length) console.log(`warnings: ${f.errors.join('; ')}`);
+    if (!f.candidates.length) { console.log('nothing passed: say the activity, material or place in other words, try --sources, or --licence open; for a product with no photo see assets.md ("Products of invented brands")'); return 1; }
+    console.log(`next: a fresh-context vision check (nothing reaches the page without one).\n  brief: ${relp(root, brief)}\n  sheet: ${relp(root, sheetPath)}\n  then: assets vision ${id} --record verdicts.json`);
+    return 0;
+  },
+  async vision({ flags, positionals, root }) {
+    const id = positionals[0]; const f = id && readFill(root, id);
+    if (!f) { console.error(`no fill "${id}" in ${join(root, '.apollo', 'assets')} (assets fill first)`); return 2; }
+    if (!flags.record) { console.log(visionBrief(f)); return 0; }
+    let v; try { v = JSON.parse(readFileSync(resolve(flags.record), 'utf8').replace(/^[^[{]*/, '').replace(/[^\]}]*$/, '')); } catch (e) { console.error(`--record: not JSON (${e.message})`); return 2; }
+    applyVision(f, v, { min: Number(flags.min || 4) }); writeFill(root, f);
+    for (const c of f.candidates) console.log(`  ${String(c.n).padStart(2)}. ${c.status}${c.vision ? ` · ${c.vision.score}/7` : ''}${c.visionWhy ? ` (${c.visionWhy.join(', ')})` : ''}${c.vision?.note ? ` — ${String(c.vision.note).slice(0, 90)}` : ''}`);
+    const ok = f.candidates.filter((c) => c.status === 'passed');
+    console.log(ok.length ? `next: assets pick ${id} ${ok[0].n} --as <role> [--crop x,y,w,h]` : 'none passed: fill again with other words or sources');
+    return ok.length ? 0 : 1;
+  },
+  async pick({ flags, positionals, root }) {
+    const [id, n] = positionals; const f = id && readFill(root, id);
+    if (!f || !n) { console.error(USAGE()); return 2; }
+    const c = f.candidates.find((x) => String(x.n) === String(n) || x.id === n);
+    if (!c) { console.error(`no candidate ${n} in fill ${id}`); return 2; }
+    if (c.status !== 'passed' && !flags['no-vision']) { console.error(`candidate ${n} is ${c.status}: record a vision verdict first (assets vision ${id} --record …), or pass --no-vision "why" to take it unchecked`); return 2; }
+    let focus = null, crop = null;
+    try { if (flags.focus) focus = pct(flags.focus, '--focus'); if (flags.crop) crop = pct(flags.crop, '--crop'); } catch (e) { console.error(e.message); return 2; }
+    const e = entryFromCandidate(root, { ...c, slot: f.slot, subject: f.subject }, { role: flags.as || f.id, alt: flags.alt, focus, crop });
+    if (flags['no-vision']) e.vision = { skipped: flags['no-vision'] };
+    if (crop) { // the crop must still be big enough for its slot
+      const lab = await openLab(); try { const m = await analyse(lab, readFileSync(c.file), { crop, atWidth: SLOTS[f.slot].minWidth }); const v = labVerdict(m, { minWidth: Math.round(SLOTS[f.slot].minWidth * 0.8) }); e.width = m.width; e.height = m.height; if (!v.ok) console.log(`warning: the crop ${m.width}×${m.height} fails the lab: ${v.why.join('; ')}`); } finally { await lab.close(); }
+    }
+    const why = validateEntry(e); if (why.length) console.log(`warning: ${why.join('; ')}`);
+    const m = upsert(readManifest(root), e); writeManifest(root, m);
+    console.log(`picked ${e.role}: ${e.width}×${e.height}${crop ? ' (cropped)' : ''} · ${e.licence}${e.attributionRequired ? ' (credit required)' : ''}${e.shareAlike ? ' (share-alike: the graded file stays under the same licence)' : ''}\n  → ${relp(root, manifestV2(root))}. next: assets build --look <look>`);
+    return 0;
+  },
+  async build({ flags, root }) {
+    const look = flags.look || 'natural';
+    if (!LOOKS[look]) { console.error(`--look is one of ${Object.keys(LOOKS).join(', ')}`); return 2; }
+    const r = await buildAssets(root, { look, out: flags.out, only: flags.only ? flags.only.split(',') : null, strength: flags.strength ? Number(flags.strength) : undefined, log: (l) => console.log(l) });
+    if (!r.built.length) { console.log(r.note); return 1; }
+    const g = r.manifest.grade;
+    console.log(`graded ${r.built.length} photo(s) to "${look}" (${g.why}); warmth spread b* ${g.spreadBefore.b} → ${g.spreadAfter.b}, colour spread C* ${g.spreadBefore.C} → ${g.spreadAfter.C}${g.avif ? '' : ' (WebP only: no AVIF encoder found)'}\n  files in ${relp(root, r.outDir)}; next: assets apply <page.html>`);
+    return 0;
+  },
+  async slots({ positionals }) {
+    const p = positionals[0]; if (!p || !existsSync(p)) { console.error('assets slots <page.html>'); return 2; }
+    const s = listSlots(readFileSync(p, 'utf8'));
+    if (!s.length) { console.log('no marked slots (<img data-slot="hero-product" data-slot-id="hero" data-subject="…">)'); return 1; }
+    for (const x of s) console.log(`  ${x.id}: ${x.slot}${x.subject ? ` · "${x.subject}"` : ''}  → assets fill "${x.subject || '…'}" --slot ${x.slot} --id ${x.id}`);
+    return 0;
+  },
+  async apply({ flags, positionals, root }) {
+    const p = positionals[0]; if (!p || !existsSync(p)) { console.error('assets apply <page.html> [--out file]'); return 2; }
+    const out = resolve(flags.out || p);
+    const m = readManifest(root);
+    const r = applyToHtml(readFileSync(p, 'utf8'), m, { pageDir: dirname(out), root });
+    let html = r.html;
+    if (flags.credits && !/class="credits"/.test(html)) html = html.replace(/<\/body>/i, `${creditsHtml(m)}\n</body>`);
+    writeFileSync(out, html);
+    console.log(`filled ${r.filled.length} slot(s)${r.filled.length ? `: ${r.filled.join(', ')}` : ''}${r.missing.length ? `; no built asset for ${r.missing.join(', ')} (fill, vision, pick, build)` : ''} → ${out}`);
+    return r.missing.length ? 1 : 0;
+  },
+  async stage({ flags, positionals, root, fetchFn }) {
+    const key = positionals[0]; if (!key) { console.error(USAGE()); return 2; }
+    let c;
+    if (/^https?:|\.(glb|gltf)$/i.test(key)) c = { kind: 'model', id: key, title: flags.subject || key.split('/').pop(), files: { glb: key }, licence: 'own', creator: 'unknown' };
+    else {
+      const last = readJson(lastPath(root), null);
+      c = /^\d+$/.test(key) ? last?.candidates?.[Number(key) - 1] : last?.candidates?.find((x) => x.id === key) || readManifest(root).assets.find((a) => a.id === key || a.role === key);
+      if (!c && /^si3d:/.test(key)) c = (await searchSi3d(key.slice(5), { fetchFn })).find((x) => x.id === key);
+    }
+    if (!c || c.kind !== 'model') { console.error(`no model ${key}: assets search "<object>" --kind model first (Poly Haven, Khronos, Smithsonian 3D)`); return 2; }
+    const subject = flags.subject || '';
+    const fit = subject ? modelFit(subject, c) : { fit: 'unchecked', why: 'no --subject given' };
+    console.log(`model: ${c.title} (${c.provider || 'url'}, ${c.licence}) · fit for "${subject || '?'}": ${fit.fit} — ${fit.why}`);
+    if (fit.fit === 'none') { console.log('no fitting model: do not stage a different object or primitives as the product. Fall back to photographs: assets fill "<product>" --slot hero-product (assets.md, "Products of invented brands")'); return 1; }
+    const glb = c.files?.glb || c.files?.gltf || c.glb; const urlMap = c.files?.urlMap || null;
+    let hdri = DEFAULT_HDRI.url, hdriCredit = `${DEFAULT_HDRI.title} HDRI, ${DEFAULT_HDRI.creator}, CC0, via Poly Haven`;
+    if (flags.hdri) { hdri = /^https?:/.test(flags.hdri) ? flags.hdri : `https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/${flags.hdri}_1k.hdr`; hdriCredit = `${flags.hdri.split('/').pop()} HDRI, CC0, via Poly Haven`; }
+    const out = resolve(flags.out || join(root, 'stage', 'index.html'));
+    const credits = [`“${c.title}”, ${c.creator || 'unknown'}, ${c.licence}${c.provider ? `, via ${c.provider}` : ''}${fit.fit === 'closest' ? ' (stand-in: the closest real object)' : ''}`, hdriCredit];
+    writeStage(out, { model: glb, urlMap, hdri, ground: flags.ground || '#ece8e1', title: c.title, credits, options: c.draco ? { draco: true } : {} });
+    const m = readManifest(root);
+    upsert(m, { id: c.id, kind: 'model', source: 'library', provider: c.provider || 'url', slot: 'hero-product', role: flags.as || 'stage', title: c.title, creator: c.creator, licence: c.licence, licenceClass: 'free', page: c.page || null, glb, urlMap, fit: fit.fit, added: new Date().toISOString() });
+    writeManifest(root, m);
+    console.log(`stage page: ${out} (the preset inlined: it opens from file:// too). Render it and look: framing, shadow, the material under the HDRI (three-d.md, "Product stage")`);
+    return 0;
+  },
+  async generate({ flags, positionals, root, fetchFn }) {
+    const subject = positionals.join(' ').trim(); const slot = flags.slot;
+    if (!subject || !slot) { console.error(USAGE()); return 2; }
+    if (GEN_REFUSED_SLOTS.includes(slot)) { console.error(`generation is refused for ${slot}: never generate the product or a person (assets.md)`); return 2; }
+    const cfg = genConfig(); if (!cfg.ok) { console.error(cfg.why); return 1; }
+    const id = flags.id || slot;
+    const f = readFill(root, id) || { version: 1, slot, id, subject, plan: { ...SLOTS[slot], sources: [] }, policy: 'open', candidates: [], rejected: [], errors: [], searched: [] };
+    const g = await generate({ subject, slot, shot: SLOTS[slot]?.shot, out: genFile(root, slot), fetchFn });
+    const lab = await openLab(); let m; try { m = await analyse(lab, g.buf, { atWidth: SLOTS[slot].minWidth }); } finally { await lab.close(); }
+    const v = labVerdict(m, { minWidth: Math.min(SLOTS[slot].minWidth, 1500) });
+    const n = Math.max(0, ...f.candidates.map((c) => c.n)) + 1;
+    f.candidates.push({ n, status: 'pending-vision', id: g.id, kind: 'photo', provider: g.provider, generated: true, prompt: g.prompt, title: `Generated: ${subject}`, creator: `${g.provider}${g.model ? ` ${g.model}` : ''}`, licence: 'generated', file: g.file, width: m.width, height: m.height, lab: m, slot, subject, rank: { score: 0, notes: ['generated'] } });
+    mkdirSync(join(root, '.apollo', 'assets'), { recursive: true }); writeFill(root, f);
+    console.log(`generated candidate ${n} in fill ${id}: ${m.width}×${m.height}${v.ok ? '' : ` (lab: ${v.why.join('; ')})`}. It still needs the vision check: assets vision ${id} --record …`);
+    return 0;
+  },
+};

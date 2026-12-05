@@ -63,8 +63,8 @@ section.view{padding-top:76px}
   min-width:0;transition:box-shadow .18s ease,opacity .2s ease,outline-color .18s ease}
 .n:hover{box-shadow:0 0 0 4px rgba(20,20,22,.06)}
 .n:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.n.sel,.lane.sel{outline:2.5px solid var(--ink);outline-offset:3px}
-.n.k-human.sel{outline-color:var(--orange)}
+.n.sel,.lane.sel{outline:5px solid rgba(20,20,22,.14);outline-offset:0}
+.n.k-human.sel{outline-color:rgba(226,83,30,.22)}
 .has-sel .n:not(.sel),.has-sel .lane:not(.sel){opacity:.45}
 .lane{transition:opacity .2s ease}
 .n .k{display:flex;align-items:center;gap:8px;width:100%;font:400 11px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
@@ -420,3 +420,77 @@ footer code{color:var(--ink2);font:inherit}
   .steps span{padding:0;box-shadow:none;font-size:12px;white-space:nowrap}
   .steps i{display:inline;margin:0 5px 0 0}
 }
+
+/* ===== v4 ===== */
+/* side detail as annotation: glyph + name + count, no box */
+.ann{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-top:19px;padding-left:10px;line-height:22px}
+.lanecap{padding-left:10px}
+.ann .ak{font:400 11px/22px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-right:-8px}
+.an{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--ink);white-space:nowrap;transition:opacity .2s ease}
+.an b{font-weight:500;font-size:13.5px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .15s ease}
+.an:hover b,.an.sel b{text-decoration-color:currentColor}
+.an span{font:400 11.5px var(--mono);color:var(--ink3)}
+.an:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+.an.sel{outline:0}
+.has-sel .an:not(.sel),.has-sel .quote,.has-sel .ord{opacity:.45}
+.an .gk{flex:none;transform:scale(.72);transform-origin:center;margin:0 -3px}
+.an.k-human{color:var(--orange-ink)}
+.ann .quote{background:none;border:0;padding:0;border-radius:0;font-size:13.5px;color:var(--ink2);white-space:nowrap}
+.ann .lane{flex-direction:row;align-items:baseline;gap:6px;background:none;border:0;padding:0 2px;border-radius:3px;color:var(--ink)}
+.ann .lane b{font-size:13.5px}
+.ann .lane span{font-size:11.5px}
+.ann .lane:hover b{text-decoration:underline;text-underline-offset:3px}
+.ann .lane.on{background:var(--ink);color:#fff;padding:0 8px}
+.ann .lane.on span{color:#C9C9CE}
+.lanecap{margin-top:-6px}
+.ord{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--ink)}
+.ord i{font:normal 400 11px var(--mono);color:var(--ink3);margin-right:5px}
+.ord em{font-style:normal;color:var(--ink3);font-size:12px;margin-right:10px}
+.ord>span{white-space:nowrap}
+/* the spine carries the weight */
+/* time-true run: each step fills over its own minutes */
+.m1 .row>.n .prog{position:absolute;left:18px;top:6px;height:2px;width:calc((100% - 36px) * var(--f,0));background:var(--ink);border-radius:1px;z-index:4;pointer-events:none}
+.m1 .row>.n.k-gate .prog{left:24px;width:calc((100% - 48px) * var(--f,0))}
+.m1 .min-m{transition:color .25s ease}
+.m1 .row>.n.lit .min-m{color:var(--ink)}
+.m1 .row>.n.now{outline:5px solid rgba(20,20,22,.08);outline-offset:0}
+.play{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:5px 12px 5px 10px;font:400 11px var(--mono);letter-spacing:.04em;cursor:pointer;margin-right:14px;transition:transform .12s ease}
+.play:active{transform:scale(.97)}
+.play i{font-style:normal;font-size:9px}
+.hint{display:flex;align-items:center}
+.clock{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font:400 12px var(--mono);
+  transform:translateY(16px);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.clock.on{opacity:1;transform:none}
+.has-sel .clock{opacity:0!important}
+.clock .cm b{font-weight:400;font-size:16px;display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.clock .cs{min-width:9ch;color:#C9C9CE}
+.clock .cb{position:relative;display:block;width:120px;height:3px;background:#3A3A40;border-radius:2px;overflow:hidden}
+.clock .cb u{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff}
+.clock .ct{color:#8D8D93}
+@media (max-width:759px){.clock .cb{width:64px}.play{margin-right:0}.hint .hk{display:none}}
+@media (prefers-reduced-motion:reduce){.clock{display:none}}
+
+/* map 2: the loop is a clean rectangle; the factory has its own band underneath */
+@media (min-width:760px){
+.m2{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:56px;row-gap:84px;
+  grid-template-areas:"cases runs prefill rate score" "next merge tests fixes calib" "fac fac fac fac fac"}
+.fac{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:40px;row-gap:46px;margin:0;padding:52px 24px 24px;
+  grid-template-areas:"scout fbuild fjudge admit lib princ" ". . . spot scale scale"}
+.fac .ft{left:24px;right:auto;top:auto;bottom:24px;display:block;max-width:44%}
+.fac .ft b{display:block;margin-bottom:4px;font-size:12px}
+.fac .ft .fdot{display:none}
+.fac{padding-top:44px}
+.m2>.n{height:100%}
+}
+@media (max-width:1200px) and (min-width:760px){
+  .m2{column-gap:30px;row-gap:80px}
+  .fac{column-gap:22px;padding-left:16px;padding-right:16px}
+  .fac .ft{left:16px}
+}
+
+.fac .ft .fdot{font-style:normal}
+
+/* critic 9 fixes */
+.n .t{text-wrap:balance}
+@media (max-width:1200px){.legend .sep{display:none}}
+@media (max-width:759px){.tnote{background:var(--card);z-index:2}.clock{right:12px;bottom:12px}}

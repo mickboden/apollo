@@ -32,31 +32,36 @@ const D = (id, opts = {}) => node(id, details[id], opts);
 const chip = (s, cls = '') => `<span class="chip ${cls}">${s}</span>`;
 
 // ---------- map 1 fans ----------
+// side detail is quiet annotation: a small shape glyph, a name and a count, no box.
+// Only the pattern library and the signature move keep boxes: they have edges of their own.
+const GK = { step: 'step', decision: 'dec', agent: 'agent', judge: 'judge', gate: 'gate', store: 'store', human: 'human' };
+function ann(id, cnt, d = details[id]) {
+  INSPECT[id] = { kind: KINDNAME[d.kind], title: d.title, sub: d.sub, detail: d.detail, src: d.src };
+  return `<button type="button" class="an k-${d.kind}" id="${id}" data-d="${id}" aria-haspopup="dialog"><i class="gk lg-${GK[d.kind]}" aria-hidden="true"></i><b>${esc(d.title)}</b><span>${cnt}</span></button>`;
+}
+const AGENTS = {
+  kind: 'agent', title: '2 plugin agents', sub: 'screens builds the UI; motion builds the animation',
+  detail: [...details['a-screens'].detail.map((t) => 'screens: ' + t), ...details['a-motion'].detail.map((t) => 'motion: ' + t)],
+  src: details['a-screens'].src + ' · ' + details['a-motion'].src,
+};
 const FAN = {
-  quotes: () => `<div class="g"><div class="gt">said, for example</div><div class="chips" style="gap:10px">
-<span class="quote">“make the greeting a little bigger”</span><span class="quote">“a new page for our folding kayak”</span><span class="quote">“what’s wrong with this?”</span></div></div>`,
+  quotes: () => `<div class="g w100 ann" data-tick><span class="quote">“make the greeting a little bigger”</span><span class="quote">“a new page for our folding kayak”</span><span class="quote">“what’s wrong with this?”</span></div>`,
   lanes: () => {
     const L = lanes.map((l) => {
       INSPECT['lane-' + l.id] = { kind: 'Lane', title: l.name + ' · ' + l.min + ' min', sub: l.when, detail: l.detail, src: l.src };
-      return `<button type="button" class="lane${l.on ? ' on' : ''}" data-d="lane-${l.id}"><b>${l.name}</b><span>${l.min} min</span></button>`;
+      return `<button type="button" class="lane${l.on ? ' on' : ''}" data-d="lane-${l.id}"><b>${l.name}</b><span>${l.min}</span></button>`;
     }).join('');
-    return `<div class="g w100" data-tick><div class="lanes">${L}</div><div class="lanecap">unattended budget per lane · this map follows <b style="font-weight:500;color:var(--ink)">New</b> with a closed brief: 40 min</div></div>`;
+    return `<div class="g w100 ann" data-tick>${L}</div><div class="g w100 lanecap">7 lanes · unattended minutes each · this map follows <b style="font-weight:500;color:var(--ink)">New</b> with a closed brief: 40 min</div>`;
   },
-  taste: () => `
-<div class="g w100 gframe" data-tick><div class="gt">read before anything is built</div><div class="quad">
-${D('st-profile', { cls: 'sm wide', extra: '<span class="cnt">4 layers</span>' })}${D('st-bar', { cls: 'sm wide', extra: '<span class="cnt">2–3 per type</span>' })}${D('st-principles', { cls: 'sm wide', extra: '<span class="cnt">why moves work</span>' })}${D('h-board', { cls: 'sm wide', extra: '<span class="cnt">Refine, Explore</span>' })}</div></div>`,
-  compose: () => `<div class="g c1" data-tick>${D('st-library', { cls: 'sm wide', extra: '<span class="cnt"><span class="nw">15 patterns ·</span> <span class="nw">11 families</span></span>' })}</div>
+  taste: () => `<div class="g w100 ann" data-tick><span class="ak">reads</span>${ann('st-profile', '4 layers')}${ann('st-bar', '2–3 per type')}${ann('st-principles', 'why moves work')}${ann('h-board', 'Refine, Explore')}</div>`,
+  compose: () => `<div class="g c1" data-tick>${D('st-library', { cls: 'sm wide', extra: '<span class="cnt"><span class="nw">15 patterns</span> <span class="nw">· 11 families</span></span>' })}</div>
 <div class="g c3 selfloop" data-tick data-self>${D('n-move', { cls: 'sm wide', extra: '<span class="cnt">scored alone</span><span class="loopnote auto">' + LOOPICO + '<span>rebuilt until 5, then joins Compose</span></span>' })}</div>`,
-  build: () => `<div class="g w100" data-tick><div class="tiers">${D('a-screens', { cls: 'sm wide', extra: '<span class="cnt">plugin agent</span>' })}${D('a-motion', { cls: 'sm wide', extra: '<span class="cnt">plugin agent</span>' })}</div></div>`,
-  gates: () => `<div class="g w100" data-tick><div class="tiers">
-<div class="tier">${D('g-hard', { cls: 'sm wide', extra: '<span class="cnt">6 gates</span>' })}</div>
-<div class="tier">${D('g-check', { cls: 'sm wide', extra: '<span class="cnt">5 gates</span>' })}</div>
-<div class="tier">${D('g-adv', { cls: 'sm wide', extra: '<span class="cnt">4 checks</span>' })}</div>
-</div></div>`,
-  judge: () => `<div class="g pair" data-tick>${D('j-critics', { cls: 'sm wide', extra: '<span class="cnt">7 critics</span>' })}${D('j-self', { cls: 'sm wide', extra: '<span class="cnt">scores 1–7</span>' })}${D('j-joins', { cls: 'sm wide', extra: '<span class="cnt">per stretch</span>' })}</div>`,
-  handover: () => `<div class="g w100" data-tick><div class="steps">${[
-    ['1', 'Ask, lane'], ['2', 'Score, flaws'], ['3', 'Shots, motion'], ['4', 'Gates'], ['5', 'What’s next'],
-  ].map(([i, s]) => `<span><i>${i}</i>${s}</span>`).join('')}</div></div>`,
+  build: () => `<div class="g w100 ann" data-tick>${ann('a-agents', 'screens · motion', AGENTS)}</div>`,
+  gates: () => `<div class="g w100 ann" data-tick><span class="ak">in order</span>${ann('g-hard', '6')}${ann('g-check', '5')}${ann('g-adv', '4 checks')}</div>`,
+  judge: () => `<div class="g w100 ann" data-tick>${ann('j-critics', '7')}${ann('j-self', 'scores 1–7')}${ann('j-joins', 'per stretch')}</div>`,
+  handover: () => `<div class="g w100 ann" data-tick><span class="ak">in this order</span><span class="ord">${[
+    'Ask, lane', 'Score, flaws', 'Shots, motion', 'Gates', 'What’s next',
+  ].map((s, i) => `<span>${i ? '<em>→</em>' : ''}<i>${i + 1}</i>${s}</span>`).join('')}</span></div>`,
 };
 // these node kinds are set by the content; gates sub-tiers show as gates
 details['g-check'].kind = 'gate'; details['g-adv'].kind = 'gate';
@@ -65,7 +70,7 @@ const LOOPICO = '<svg class="lico" width="11" height="11" viewBox="0 0 12 12" ar
 const LOOPNOTE = {
   r6: [['auto', '↺ a gate fails: fix loop back to Build, ≤ 2']],
   r7: [['auto', '↺ top three flaws: one polish loop in Build'], ['auto', '↺ weak join: rebuilt in Compose']],
-  r8: [['human', '↺ ratings and corrections: saved to a profile layer (Read)']],
+  r8: [['auto', '↺ ratings and corrections: saved to a profile layer (Read)']],
 };
 const FEED_IN = new Set(['r3', 'r4']); // rows whose fan feeds the node (data in)
 
@@ -75,8 +80,8 @@ function map1() {
     const notes = (LOOPNOTE[r.id] || []).map(([t, s]) => `<span class="loopnote ${t}">${LOOPICO}<span>${esc(s.replace(/^↺ /, ''))}</span></span>`).join('');
     const prevMin = i ? m1.rows[i - 1].min : null;
     const mins = i ? `<span class="min-m">&nbsp;· <span class="mw">min </span>${prevMin}–${r.min}<span class="mw2"> min</span></span>` : '';
-    const n = node(r.id, r.node, { k: `<span>${idx} · ${r.stage}${mins}</span>`, extra: notes });
-    return `<div class="row" data-row="${r.id}"${r.next ? ` data-next="${esc(r.next)}"` : ''}${FEED_IN.has(r.id) ? ' data-in' : ''}>
+    const n = node(r.id, r.node, { k: `<span>${idx} · ${r.stage}${mins}</span>`, extra: notes + (i ? '<i class="prog" aria-hidden="true"></i>' : '') });
+    return `<div class="row" data-row="${r.id}"${i ? ` data-a="${prevMin}" data-b="${r.min}" data-stage="${esc(r.stage)}"` : ''}${r.next ? ` data-next="${esc(r.next)}"` : ''}${FEED_IN.has(r.id) ? ' data-in' : ''}>
 ${n}<div class="fan${r.fan === 'compose' ? ' grid3' : ''}">${FAN[r.fan]()}</div></div>`;
   }).join('\n');
   return `<div class="m1" id="m1">${rows}</div>`;
@@ -97,7 +102,7 @@ function map2() {
 <div class="slab"><span style="grid-column:1/4">dropped</span><span style="grid-column:4/5;text-align:center">candidate</span><span style="grid-column:5/8;text-align:right">kept</span></div></div>`;
   const fac = m2.factory.map((d) => node(d.id, d, { k: `<span class="kw">${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span>`, cls: 'sm', extra: note2(d.id) }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
   return `<div class="m2" id="m2">${ring}
-<div class="fac" id="fac"><div class="ft"><span><b>Pattern factory</b> · between rounds, unattended</span><span class="fb">in batches</span></div>${fac}${SCALE}</div></div>`;
+<div class="fac" id="fac"><div class="ft"><span><b>Pattern factory</b><i class="fdot"> · </i>between rounds, unattended, in batches</span></div>${fac}${SCALE}</div></div>`;
 }
 
 function timeView() {
@@ -135,7 +140,7 @@ ${plan}${rounds}<div class="axis">${ticks}<span class="unit">minutes per page</s
 const legend = `<div class="legend" aria-label="Legend">
 <span class="lgg"><span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
 <span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
-</span><span class="sep"></span><span class="lgg"><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></span></div>`;
+</span><span class="sep"></span><span class="lgg"><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Forward</span><span class="li"><i class="lg-auto"></i>Loop or feedback</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></span></div>`;
 
 const font = `
 @font-face{font-family:"Plex";src:url(data:font/woff2;base64,${b64('sub-sans.woff2')}) format("woff2");font-weight:100 700;font-display:swap}
@@ -161,12 +166,12 @@ ${css}</style></head>
 </header>
 
 <section class="view" id="works">
-<div class="vhead"><div><span class="no">01 · One request</span><h2>How Apollo works</h2><p>Drawn for a New page, the longest lane. Other lanes skip steps: Tweak goes straight to a one-step change and two checks; Review stops at a report.</p></div><span class="hint">click a box · Esc closes</span></div>
+<div class="vhead"><div><span class="no">01 · One request</span><h2>How Apollo works</h2><p>Drawn for a New page, the longest lane. Other lanes skip steps: Tweak goes straight to a one-step change and two checks; Review stops at a report.</p></div><span class="hint"><button type="button" class="play" id="play"><i aria-hidden="true">▶</i> Run the 40 minutes</button><span class="hk">click a box · Esc closes</span></span></div>
 ${legend}<div class="panel"><div class="panel-in">${M1}</div></div>
 </section>
 
 <section class="view" id="improves">
-<div class="vhead"><div><span class="no">02 · Between jobs</span><h2>How Apollo improves</h2><p>Every round is blind. A judge does the first pass, the owner confirms or corrects it, and the corrections calibrate the judge. Inside the loop, the pattern factory grows the library unattended.</p></div><span class="hint">orange = needs the owner</span></div>
+<div class="vhead"><div><span class="no">02 · Between jobs</span><h2>How Apollo improves</h2><p>Every round is blind. A judge does the first pass, the owner confirms or corrects it, and the corrections calibrate the judge. Inside the loop, the pattern factory grows the library unattended.</p></div><span class="hint">click a box for its detail</span></div>
 ${legend}<div class="panel"><div class="panel-in">${M2}</div></div>
 <div class="owner-strip"><span class="lbl">The owner’s part</span><ol><li>Rates each blind round<i class="sep">&nbsp;· </i><span>live pages, about an hour</span></li><li>Spot-checks about 5 patterns a batch<i class="sep">&nbsp;· </i><span>recalibrates the pattern judge</span></li><li>Test-runs before anything merges</li></ol></div>
 </section>
@@ -178,6 +183,7 @@ ${legend}<div class="panel"><div class="panel-in">${M2}</div></div>
 
 <footer><span>Drawn from <code>${BUILT.compose}</code> and <code>${BUILT.factory}</code></span><span>Regenerate: <code>npm run maps</code></span></footer>
 </div>
+<div class="clock" id="clock" aria-hidden="true"><span class="cm"><b id="cmin">0</b> min</span><span class="cs" id="cstage">Route</span><i class="cb"><u id="cbar"></u><s></s></i><span class="ct">of 40</span></div>
 <aside class="insp" id="insp" role="dialog" aria-live="polite" aria-label="Detail"><i class="ptr" aria-hidden="true"></i><div class="ik"><span id="ik"></span><span class="nav"><button class="x" id="ipv" type="button" aria-label="Previous step">← prev</button><button class="x" id="inx" type="button" aria-label="Next step">next →</button><button class="x" id="ix" type="button">close<span class="esc"> · esc</span></button></span></div><h3 id="it"></h3><p class="is" id="is"></p><ul id="il"></ul><div class="src" id="isrc"></div></aside>
 <script>const INSPECT=${JSON.stringify(INSPECT)};
 ${js}</script>

@@ -95,17 +95,19 @@ function drawM1() {
       const y0 = a.t + Math.min(30, a.h / 2);
       const lefts = items.map((it) => ({ it, r: R(it) })).filter((o) => o.r.l - fr.l < 70 + 56 && !o.it.hasAttribute('data-self'));
       const xb = fr.l + 28;
-      lefts.forEach(({ r }) => {
-        const yt = Math.max(r.t + Math.min(26, r.h / 2), y0);
-        const ty = Math.abs(yt - y0) < 3 ? y0 : r.t + Math.min(26, r.h / 2);
+      lefts.forEach(({ it, r }) => {
+        const off = it.classList.contains('ann') ? 30 : 26; // annotation lines: the first text line
+        const yt = Math.max(r.t + Math.min(off, r.h / 2), y0);
+        const ty = Math.abs(yt - y0) < 3 ? y0 : r.t + Math.min(off, r.h / 2);
         const pts = Math.abs(ty - y0) < 3 ? [[a.r, y0], [r.l, y0]] : [[a.r, y0], [xb, y0], [xb, ty], [r.l, ty]];
         const p = C.line(feed ? pts.slice().reverse() : pts, tone);
         if (feed) p.classList.add('feed');
       });
     } else {
       const x = a.l + 18;
+      if (!nx) { const ys = items.map((it) => { const r = R(it); return r.t + Math.min(it.classList.contains('ann') ? 30 : 20, r.h / 2); }); C.line([[x, a.b], [x, Math.max(...ys)]], 'ink', { arrow: false }); }
       items.filter((it) => !it.hasAttribute('data-self')).forEach((it) => {
-        const r = R(it); const y = r.t + Math.min(20, r.h / 2);
+        const r = R(it); const y = r.t + Math.min(it.classList.contains('ann') ? 30 : 20, r.h / 2);
         const pts = [[x, y], [r.l, y]];
         const p = C.line(feed ? pts.slice().reverse() : pts, tone, { rad: 0 });
         if (feed) p.classList.add('feed');
@@ -158,7 +160,7 @@ function drawM1() {
   }
 }
 const LOOPS = [
-  { from: 'r8', to: 'r3', ch: 0, at: 38, tone: 'human', dash: true, title: 'learn, for the next job', sub: 'ratings → profile' },
+  { from: 'r8', to: 'r3', ch: 0, at: 38, tone: 'auto', title: 'learn, for the next job', sub: 'ratings → profile' },
   { from: 'r7', to: 'r4', ch: 1, at: -16, tone: 'auto', title: 'weak join', sub: 'from sections' },
   { from: 'r7', to: 'r5', ch: 2, at: 26, inY: 16, tone: 'auto', title: 'polish loop', sub: 'top 3 flaws, once' },
   { from: 'r6', to: 'r5', ch: 3, at: 40, inY: 36, tone: 'auto', title: 'fix loop', sub: 'gate fails, ≤ 2' },
@@ -189,34 +191,33 @@ function drawM2() {
     }
   };
   if (!phone) {
-    // blue = runs unattended, orange = needs the owner
-    H(n.cases, n.runs, 'both arms', 'auto');
-    H(n.runs, n.prefill, 'blinded', 'auto');
-    H(n.prefill, n.rate, 'judge’s scores', 'auto');
-    V(n.rate, n.score, 'pasted back', 'human', { slack: 26 });
-    V(n.score, n.calib, 'judge vs owner', 'auto', { slack: 26, maxw: Math.max(60, root.clientWidth + 26 - n.score.cx - 12) });
-    const yb3 = n.calib.t + 44;
-    H(n.calib, n.fixes, 'misses', 'auto', { y: yb3 });
-    H(n.fixes, n.tests, 'on a branch', 'auto', { y: yb3 });
-    H(n.tests, n.merge, 'green', 'auto', { y: yb3 });
-    V(n.merge, n.next, 'merged', 'human');
-    V(n.next, n.cases, 'next round', 'auto', { x: n.next.cx });
-    // calibration feeds the next round's judges
-    const gx = (Math.max(n.prefill.r, n.fac.r) + n.rate.l) / 2, gy = n.prefill.b + 26;
-    const ys = n.calib.t + Math.min(26, n.calib.h / 2 - 8);
-    C.line([[n.calib.l, ys], [gx, ys], [gx, gy], [n.prefill.cx, gy], [n.prefill.cx, n.prefill.b]], 'auto', { trace: true });
-    // label rides the top run of the route, under the line (one line, never through it)
-    const runC = gx - n.prefill.cx - 16;
-    for (const t of ['calibration files → 03’s judges', 'calibration → 03', 'calibration']) {
-      const lc = C.label(t, (gx + n.prefill.cx) / 2, gy + 5, 'auto', 'c');
+    // black = forward, orange = needs the owner, blue = loop or feedback, grey dashed = reads from
+    H(n.cases, n.runs, 'both arms');
+    H(n.runs, n.prefill, 'blinded');
+    H(n.prefill, n.rate, 'judge’s scores');
+    H(n.rate, n.score, 'pasted back', 'human');
+    const yb = n.calib.t + Math.min(30, n.calib.h / 2);
+    V(n.score, n.calib, 'judge vs owner', 'ink', { slack: 26, maxw: Math.max(60, root.clientWidth + 26 - n.score.cx - 12) });
+    H(n.calib, n.fixes, 'misses', 'ink', { y: yb });
+    H(n.fixes, n.tests, 'on a branch', 'ink', { y: yb });
+    H(n.tests, n.merge, 'green', 'ink', { y: yb });
+    H(n.merge, n.next, 'merged', 'human', { y: yb });
+    V(n.next, n.cases, 'next round', 'auto', { x: n.next.cx, trace: true });
+    // calibration feeds the next round's judges: up from Calibrate, across the gap, into Prefill
+    const cx0 = n.calib.l + 24, gy = (n.prefill.b + n.calib.t) / 2;
+    C.line([[cx0, n.calib.t], [cx0, gy], [n.prefill.cx, gy], [n.prefill.cx, n.prefill.b]], 'auto', { trace: true });
+    const runC = cx0 - n.prefill.cx - 20;
+    for (const t of ['calibration → 03’s judges', 'calibration → judges', 'calibration']) {
+      const lc = C.label(t, (cx0 + n.prefill.cx) / 2, gy - 5, 'c auto', 'cb');
       if (lc.offsetWidth <= runC) break; lc.remove();
     }
-    // factory internals
-    H(n.scout, n.fbuild, '', 'auto');
-    H(n.fbuild, n.fjudge, '', 'auto');
-    V(n.fjudge, n.admit, 'scored 1–7', 'auto', { maxw: n.fac.r - n.fjudge.cx - 24 });
-    H(n.admit, n.lib, 'admitted', 'auto', { y: n.lib.t + 30 });
-    H(n.lib, n.princ, 'why it works', 'auto', { y: n.lib.t + 30 });
+    // factory internals: one forward row
+    const fy = n.scout.t + Math.min(30, n.scout.h / 2);
+    H(n.scout, n.fbuild, '', 'ink', { y: fy });
+    H(n.fbuild, n.fjudge, '', 'ink', { y: fy });
+    H(n.fjudge, n.admit, 'scored 1–7', 'ink', { y: fy });
+    H(n.admit, n.lib, 'admitted', 'ink', { y: fy });
+    H(n.lib, n.princ, 'why it works', 'ink', { y: fy });
     const xa = n.admit.cx - 22, xb = n.admit.cx + 22;
     C.line([[xa, n.admit.b], [xa, n.spot.t]], 'human');
     C.line([[xb, n.spot.t], [xb, n.admit.b]], 'human', { trace: true });
@@ -224,23 +225,24 @@ function drawM2() {
     const sl = C.label('sample of 5', xa - 8, ym, 'human', 'rm');
     const tl = C.label('new bars', xb + 8, ym, 'human', 'lm');
     if (tl.offsetLeft + tl.offsetWidth > n.fac.r - 6) { tl.remove(); sl.remove(); C.label('sample of 5<br>new bars', xa - 8, ym, 'human stk', 'rm'); }
-    // next run → scout queue: straight across when the rows allow it
-    const sy = n.scout.t + 30;
-    if (sy > n.next.t + 12 && sy < n.next.b - 12) { C.line([[n.next.r, sy], [n.scout.l, sy]], 'auto'); const mx = (n.next.r + n.fac.l) / 2, room = n.fac.l - n.next.r - 8; const e = C.label('moves from real jobs', mx, sy - 5, 'c auto', 'cb'); if (e.offsetWidth > room) { e.innerHTML = 'moves from<br>real jobs'; e.classList.add('stk'); e.style.textAlign = 'center'; e.style.top = (sy - 5 - e.offsetHeight) + 'px'; e.style.left = (mx - e.offsetWidth / 2) + 'px'; if (e.offsetWidth > room + 4) e.remove(); } }
-    else { const gx = (n.next.r + n.fac.l) / 2; C.line([[n.next.r, n.next.t + 26], [gx, n.next.t + 26], [gx, sy], [n.scout.l, sy]], 'auto'); }
+    // the next run's moves go to the scout queue: straight down into the band
+    const sx = Math.max(n.next.l, n.scout.l) + 28;
+    C.line([[sx, n.next.b], [sx, n.scout.t]], 'ink');
+    C.label('moves from real jobs', sx + 10, n.fac.t + 14, 'bg', 'lm');
     // library and principles.md are read by the next run: one dashed return into its foot
-    const rx = n.next.cx + Math.min(46, n.next.w / 4), yp = n.princ.t + 30;
-    C.line([[n.princ.l, yp], [rx, yp], [rx, n.next.b]], 'feed');
-    C.label('read by the next run', rx + 8, (n.next.b + yp) / 2, 'bg', 'lm');
+    const ry = n.fac.t - 30, rx = n.next.r - 28;
+    C.line([[n.princ.cx, n.princ.t], [n.princ.cx, ry], [rx, ry], [rx, n.next.b]], 'feed', { dash: true });
+    C.label('read by the next run', (n.princ.cx + rx) / 2, ry - 5, 'c', 'cb');
   } else {
     // phone: one straight column; loops back are notes on their nodes, not rails at the screen edge
     const seq = ['cases', 'runs', 'prefill', 'rate', 'score', 'calib', 'fixes', 'tests', 'merge', 'next'];
     const labs = ['both arms', 'blinded', 'judge’s scores', 'pasted back', 'judge vs owner', 'misses', 'on a branch', 'green', 'merged'];
-    seq.slice(0, -1).forEach((k, i) => V(n[k], n[seq[i + 1]], labs[i], ['rate', 'merge'].includes(k) ? 'human' : 'auto'));
-    V(n.next, n.scout, '', 'auto', { x: n.next.l + 22 });
+    seq.slice(0, -1).forEach((k, i) => V(n[k], n[seq[i + 1]], labs[i], ['rate', 'merge'].includes(k) ? 'human' : 'ink'));
+    V(n.next, n.scout, '', 'ink', { x: n.next.l + 22 });
+    C.label('moves from real jobs', n.next.l + 32, (n.next.b + n.fac.t) / 2, 'bg', 'lm');
     const fseq = ['scout', 'fbuild', 'fjudge', 'admit', 'lib', 'princ'];
     const flab = ['', '', 'scored 1–7', 'admitted', 'why it works'];
-    fseq.slice(0, -1).forEach((k, i) => V(n[k], n[fseq[i + 1]], flab[i], 'auto'));
+    fseq.slice(0, -1).forEach((k, i) => V(n[k], n[fseq[i + 1]], flab[i], 'ink'));
     // spot checks branch off Auto-admit down the right margin
     const xs = n.admit.r + 7;
     C.line([[n.admit.r, n.admit.t + 18], [xs, n.admit.t + 18], [xs, n.spot.t + 18], [n.spot.r, n.spot.t + 18]], 'human', { rad: 5 });
@@ -265,6 +267,49 @@ function trace(root) {
   });
 }
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { trace(e.target); io.unobserve(e.target); } }), { threshold: 0.25 }) : null;
+
+// ---------- the 40 minutes, time-true: each step fills over its own minutes ----------
+const MS_PER_MIN = 100, TOTAL = 40;
+let runId = 0, hideT = 0;
+function setRun(m) {
+  const rows = [...document.querySelectorAll('#m1 .row')];
+  let stage = '';
+  rows.forEach((row, i) => {
+    const n = row.querySelector(':scope > .n');
+    if (!i) { n.classList.toggle('lit', m > 0); return; }
+    const a = +row.dataset.a, b = +row.dataset.b, p = Math.max(0, Math.min(1, (m - a) / (b - a)));
+    n.style.setProperty('--f', p.toFixed(4));
+    const now = m >= a && m < b; if (now) stage = row.dataset.stage;
+    n.classList.toggle('now', now); n.classList.toggle('lit', p >= 1);
+  });
+  return stage || (m >= TOTAL ? 'Hand over' : '');
+}
+function runClock() {
+  const clock = document.getElementById('clock'); if (!clock) return;
+  if (reduce) { setRun(TOTAL); return; }
+  const id = ++runId; clearTimeout(hideT);
+  const cm = document.getElementById('cmin'), cs = document.getElementById('cstage'), cb = document.getElementById('cbar');
+  clock.classList.add('on');
+  const t0 = performance.now();
+  const tick = (t) => {
+    if (id !== runId) return;
+    const m = Math.min(TOTAL, (t - t0) / MS_PER_MIN);
+    const st = setRun(m);
+    cm.textContent = Math.floor(m); cs.textContent = m >= TOTAL ? 'done' : st; cb.style.width = (m / TOTAL * 100) + '%';
+    if (m < TOTAL) requestAnimationFrame(tick);
+    else { document.querySelectorAll('#m1 .n.now').forEach((e) => e.classList.remove('now')); hideT = setTimeout(() => clock.classList.remove('on'), 1200); }
+  };
+  requestAnimationFrame(tick);
+}
+function armClock() {
+  const play = document.getElementById('play');
+  play && play.addEventListener('click', (e) => { e.stopPropagation(); runClock(); });
+  if (reduce) { setRun(TOTAL); return; }
+  const tgt = document.getElementById('r2'); if (!tgt) return;
+  if (!('IntersectionObserver' in window)) { setRun(TOTAL); return; }
+  const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { o.disconnect(); runClock(); } }), { threshold: 0.6 });
+  o.observe(tgt);
+}
 
 // ---------- time view: plan labels inside when they fit, else outside on staggered leaders ----------
 function fitPlan() {
@@ -301,6 +346,7 @@ function start() {
   ['m1', 'm2'].forEach((id) => { const el = document.getElementById(id); if (el && io) io.observe(el); });
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(schedule); ['m1', 'm2'].forEach((id) => { const el = document.getElementById(id); el && ro.observe(el); }); const pb = document.querySelector('.pbar'); pb && ro.observe(pb); }
   addEventListener('resize', schedule);
+  armClock();
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 if (document.readyState !== 'loading') {} 

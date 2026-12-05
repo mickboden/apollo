@@ -7,7 +7,7 @@ const USAGE = `Usage:
   progress start --lane <lane> --request "<one line>" [--type <artifact type>] [--open] [--budget <minutes>]   the budget defaults to the lane's plan (New: 40 min, 42 with --open: no core move or look named; a landing or editorial page (--type): 60, skeleton first and every stretch at 5; from timebudget.mjs)
   progress time [--json]      the time check: elapsed against the lane's plan, and what to cut when behind
   progress add [--phase <phase>] [--pick "<pick>"] [--gate name=result]... [--finding "<text>"]... [--resolved "<text>"|all]... [--next "<step>"] [--loop <n>] [--note "<text>"]
-  progress bar --score <1-7> --gap "<biggest gap>" [--kind <gap kind>] [--method "<what this loop changed in method>"]   records a critic-bar verdict; the same gap twice means the next loop changes method
+  progress bar --score <1-7> --gap "<biggest gap>" [--kind <gap kind>] [--method "<what this loop changed in method>"] [--cheap "<cheap core material>"]   records a critic-bar verdict (--cheap caps it at 2); the same gap twice means the next loop changes method
   progress override --gate <gate> --finding "<exact finding>" --reason "<why it is not a real problem>"
   progress verify [--files <build files, comma-separated>] [--require scroll,flow]   before hand-over: every gate the lane needs passed (or has an override) and none is older than the build files
   progress show [--json]      progress clear
@@ -18,7 +18,7 @@ All take [--project <dir>] (default: current folder). State lives in <project>/.
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags;
-  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'type', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require', 'score', 'gap', 'kind', 'method'], boolean: ['json', 'open', 'force'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
+  try { ({ flags } = parseArgs(rest, { string: ['project', 'lane', 'request', 'type', 'budget', 'phase', 'pick', 'next', 'note', 'loop', 'gate', 'finding', 'reason', 'files', 'require', 'score', 'gap', 'kind', 'method', 'cheap'], boolean: ['json', 'open', 'force'], multi: sub === 'add' ? ['gate', 'finding', 'resolved'] : [] })); }
   catch (e) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
   const dir = flags.project || process.cwd();
   try {
@@ -27,7 +27,7 @@ export async function run(argv) {
     if (sub === 'add') { const s = addProgress(dir, { ...flags, gates: flags.gate || [], findings: flags.finding || [], resolved: flags.resolved || [] }); console.log(`progress: ${s.phase} saved${s.next ? `; next: ${s.next}` : ''}`); if (s.budgetMin) console.log(formatTime(timeCheck(s))); return 0; }
     if (sub === 'bar') {
       const s = addBar(dir, flags);
-      console.log(`progress: bar ${flags.score} recorded (loop ${s.bars.length})`);
+      console.log(`progress: bar ${s.bars.at(-1).score} recorded (loop ${s.bars.length})${s.bars.at(-1).cheap ? `, capped from ${flags.score}: cheap core material, ${s.bars.at(-1).cheap}` : ''}`);
       for (const f of judgeRepeats(s.bars)) console.log(`${f.pending ? 'NEXT' : 'FAIL'} ${f.rule}: ${f.detail}`);
       return 0;
     }

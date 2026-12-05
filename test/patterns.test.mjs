@@ -90,6 +90,19 @@ test('patterns check: the demo look shipped unadapted fails; an adapted page pas
   assert.equal(checkPage(join(PAGES, 'nope.html'), { dir: LIB }), null);
 });
 
+test('patterns check: a page that copied pattern.css and overrode its --p-* tokens is adapted (a note, not a failure)', () => {
+  const run = (f) => checkPage(join(PAGES, f), { dir: LIB });
+  const ov = run('tokens-overridden.html');
+  assert.deepEqual(ov.findings, []);
+  assert.equal(ov.notes[0].rule, 'pattern-tokens-overridden');
+  assert.deepEqual(ov.notes[0].overridden, { colours: ['--p-ground', '--p-ink', '--p-accent'], fonts: ['--p-font'] });
+  const co = run('tokens-colour-only.html');
+  assert.deepEqual(co.findings, [], 'colours re-themed, the demo font kept: a note, as for the demo font alone');
+  assert.match(co.notes[0].message, /keeps the demo's type \(Familjen Grotesk\)/);
+  const un = run('unadapted.html');
+  assert.equal(un.findings[0].rule, 'pattern-unadapted', 'no overrides: still fails');
+});
+
 test('patterns CLI: list, show, pick, check and validate exit codes', () => {
   const d = ['--dir', LIB];
   assert.equal(cli('patterns', 'list', ...d).status, 0);

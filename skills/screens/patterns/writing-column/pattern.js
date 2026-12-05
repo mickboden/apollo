@@ -183,25 +183,41 @@ function initWritingColumn(opts = {}) {
   /* ---------- sidenotes ---------- */
   const notes = $$('.wc-note', prose);
   const refs = $$('.wc-ref', prose);
-  const noteFor = (id) => notes.find((n) => n.dataset.for === id);
+  /* each reference binds to its own note by key, never by order: data-note="k" finds the note with
+     data-for="k" (or id="k"); without data-note, the ref's href="#id" (or aria-controls/aria-describedby)
+     finds the note with that id. A ref that names no note is left unbound, and a note is placed for
+     one ref only, so a missing key can't stack every note on the first one. */
+  const keyed = (k) => k && notes.find((n) => n.dataset.for === k || n.id === k);
+  const bound = new Map();
+  for (const ref of refs) {
+    const href = ref.getAttribute('href') || '';
+    const n = keyed(ref.dataset.note) || (href.startsWith('#') && keyed(decodeURIComponent(href.slice(1))))
+      || keyed(ref.getAttribute('aria-controls')) || keyed(ref.getAttribute('aria-describedby'));
+    if (n && ![...bound.values()].includes(n)) bound.set(ref, n);
+  }
+  const noteFor = (ref) => bound.get(ref) || null;
   function placeNotes() {
     const wide = win.innerWidth >= notesMin;
     column.classList.toggle('wc-notes-margin', wide);
     column.classList.toggle('wc-notes-inline', !wide);
     if (!wide) { notes.forEach((n) => { n.style.top = ''; }); return; }
     const cTop = column.getBoundingClientRect().top;
+    // a bound note wants its reference's line; a note no ref names keeps its own place in the text
+    notes.forEach((n) => { n.style.top = ''; });
+    const refOf = new Map([...bound].map(([r, n]) => [n, r]));
+    const want = notes.map((n) => {
+      const r = refOf.get(n);
+      return { n, y: (r || n).getBoundingClientRect().top - cTop - (r ? 5 : 0) };
+    }).sort((a, b) => a.y - b.y);
     let floor = -Infinity;
-    for (const ref of refs) {
-      const n = noteFor(ref.dataset.note);
-      if (!n) continue;
-      const lineTop = ref.getBoundingClientRect().top - cTop - 5;
+    for (const { n, y: lineTop } of want) {
       const y = Math.max(lineTop, floor);
       n.style.top = `${y}px`;
       floor = y + n.offsetHeight + 14;
     }
   }
   for (const ref of refs) {
-    const n = noteFor(ref.dataset.note);
+    const n = noteFor(ref);
     if (!n) continue;
     let tmr = 0;
     const on = () => { ref.classList.add('is-hot'); n.classList.add('is-hot'); };

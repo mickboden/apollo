@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync,
 import { join } from 'node:path';
 import { budgetFor, timeCheck, pageKind } from './timebudget.mjs';
 import { readPolish, loopFindings } from './polish.mjs';
+import { capCheapCore } from './caps.mjs';
 
 const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -95,14 +96,16 @@ export function judgeRepeats(bars, limits = REPEAT) {
   return out;
 }
 
-export function addBar(projectDir, { score, gap, kind, method, now = new Date().toISOString() }) {
+// cheap: cheap core material critic-bar named; it caps the verdict at 2 (caps.mjs), however big the idea.
+export function addBar(projectDir, { score, gap, kind, method, cheap, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
-  const n = Number(score);
-  if (!(n >= 1 && n <= 7)) throw new ProgressError('--score is critic-bar\'s 1–7 score');
+  if (!(Number(score) >= 1 && Number(score) <= 7)) throw new ProgressError('--score is critic-bar\'s 1–7 score');
+  const cap = capCheapCore(Number(score), cheap); const n = cap.score;
+  if (cap.cheap && !gap) gap = `cheap core material: ${cap.cheap}`;
   if (!gap && n < REPEAT.passScore) throw new ProgressError('--gap "<the single biggest gap, as critic-bar wrote it>" is required on a fail');
   if (kind && !GAP_KINDS.includes(kind)) throw new ProgressError(`--kind must be one of ${GAP_KINDS.join(', ')}`);
   s.bars = s.bars || [];
-  s.bars.push({ score: n, gap: gap || null, kind: kind || null, method: method || null, at: now });
+  s.bars.push({ score: n, gap: gap || null, kind: kind || null, method: method || null, ...(cap.cheap && { cheap: cap.cheap }), at: now });
   s.gates.bar = { result: n >= REPEAT.passScore ? `passed (score ${n})` : `failed: score ${n}: ${gap}`, at: now };
   s.updatedAt = now;
   s.log.push({ at: now, phase: s.phase, elapsedMin: minutes(s.startedAt, now), note: `bar ${n}${kind ? ` (${kind})` : ''}${method ? `; method: ${method}` : ''}` });
@@ -145,13 +148,14 @@ export function moveVerdict(m, { now = new Date().toISOString(), limits = MOVE }
   const change = src ? `go back to how ${src} does it (its demo is at 5; your adaptation lost something) and adapt less` : 'change method (start from a library pattern: `patterns pick --move`, a real photo or model, a simpler move), not another tweak';
   return { status: 'iterate', best, used, advice: `${best.score} of ${limits.pass}: iterate on the move only (not the page)${src ? `, adapting ${src} (its README knobs) rather than rebuilding it` : ''}, fixing "${last.flaws[0] || 'its top flaw'}"${same ? `; the same top flaw twice, so ${change}` : ''}; ${limits.boxMin - used} min left in the box` };
 }
-export function recordMove(projectDir, { file, score, flaws, now = new Date().toISOString() }) {
+export function recordMove(projectDir, { file, score, flaws, cheap, now = new Date().toISOString() }) {
   const s = need(readProgress(projectDir));
   if (!s.move) throw new ProgressError('no signature move started: `move start --name <slug> --what "<the move>"` first');
-  const n = Number(score);
-  if (!(Number.isInteger(n) && n >= 1 && n <= 7)) throw new ProgressError('--score is the judge\'s 1–7 score of the move alone (pattern anchors)');
+  if (!(Number.isInteger(Number(score)) && Number(score) >= 1 && Number(score) <= 7)) throw new ProgressError('--score is the judge\'s 1–7 score of the move alone (pattern anchors)');
+  const cap = capCheapCore(Number(score), cheap); const n = cap.score;
   if (!file) throw new ProgressError('--file <the move demo> is required');
   const fl = String(flaws || '').split('|').map((x) => x.trim()).filter(Boolean);
+  if (cap.cheap) fl.unshift(`cheap core material: ${cap.cheap}`);
   if (n < MOVE.pass && !fl.length) throw new ProgressError('--flaws "first|second|third" is required under 5: the next try fixes them');
   s.move.tries.push({ file, score: n, flaws: fl, at: now });
   const v = moveVerdict(s.move, { now });

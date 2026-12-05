@@ -235,36 +235,76 @@
           return 0.5 + 0.5 * invE(mark.x < L ? 1 - mark.x / L : 1 - (W - mark.x) / (W - R));
         };
         const gridPhoto = root.querySelector('.ap-grid--photo'), gridGround = root.querySelector('.ap-grid--ground');
-        // The box of a scene's text (stage px), so a statement never arrives while the opening picture still
-        // crops it: it plays in once the clip has passed every line, button and footer of its scene.
-        const textBox = (s) => {
-          const sr = s.getBoundingClientRect(); let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
-          q(s, '.ap-split, .ap-lines, .ap-rise').forEach((el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-            L = Math.min(L, r.left - sr.left); T = Math.min(T, r.top - sr.top); R = Math.max(R, r.right - sr.left); B = Math.max(B, r.bottom - sr.top); });
-          return L < R ? { l: L - 6, t: T - 6, r: R + 6, b: B + 6 } : null;
-        };
-        const sideNeed = (box, c) => Math.max(0, // eased share the clip must reach on every side to uncover the box
-          c.l > 0 ? 1 - box.l / (c.l / 100 * W) : 0, c.r > 0 ? 1 - (W - box.r) / (c.r / 100 * W) : 0,
-          c.t > 0 ? 1 - box.t / (c.t / 100 * H) : 0, c.b > 0 ? 1 - (H - box.b) / (c.b / 100 * H) : 0);
-        const clearAt = (s, c) => { // share of a close when the shrinking picture has left every text item of the scene under it
-          const sr = s.getBoundingClientRect(); let need = 0;
-          q(s, '.ap-split, .ap-lines, .ap-rise').forEach((el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-            const L = r.left - sr.left - 6, T = r.top - sr.top - 6, R = r.right - sr.left + 6, B = r.bottom - sr.top + 6;
-            const e = Math.min(c.t > 0 ? B / (c.t / 100 * H) : 9, c.b > 0 ? (H - T) / (c.b / 100 * H) : 9, c.l > 0 ? R / (c.l / 100 * W) : 9, c.r > 0 ? (W - L) / (c.r / 100 * W) : 9);
-            need = Math.max(need, Math.min(1, e)); });
-          return invE(need);
-        };
-        const coverAt = (s, kind, c) => { // share of the handover when the opening picture has uncovered all its text
-          const box = textBox(s); if (!box) return 0;
-          if (kind === 'column') {
-            const need = Math.max(0, c.l > 0 ? 1 - box.l / (c.l / 100 * W) : 0, c.r > 0 ? 1 - (W - box.r) / (c.r / 100 * W) : 0);
-            return need > 0 ? 0.5 + 0.5 * invE(Math.min(1, need)) : 0.5 * invR(Math.min(1, 1 - box.t / H));
-          }
-          const need = sideNeed(box, c);
-          return need > 0 ? 0.24 + 0.76 * invE(Math.min(1, need)) : 0.24;
-        };
-
         list.forEach((s, i) => gsap.set(s, { zIndex: s.dataset.apIn === 'under' ? i * 2 - 3 : i * 2, autoAlpha: i ? 0 : 1 }));
+        // Where each scene's statement sits once arrived (measured before the first scene's parts are moved
+        // to the centre), so a statement stays until the next picture really reaches it: no frame between
+        // scenes is left with a picture and no words.
+        const itemBoxes = (s) => { // each text item's box (stage px), not their union: gaps between them stay free
+          const sr = s.getBoundingClientRect();
+          return q(s, '.ap-split, .ap-lines, .ap-rise').map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height)
+            .map((r) => ({ l: r.left - sr.left - 6, t: r.top - sr.top - 6, r: r.right - sr.left + 6, b: r.bottom - sr.top + 6 }));
+        };
+        const boxes = new Map(list.map((s) => [s, itemBoxes(s)]));
+        const boxOf = (el, s) => { const sr = s.getBoundingClientRect(), r = el.getBoundingClientRect();
+          return { l: r.left - sr.left - 6, t: r.top - sr.top - 6, r: r.right - sr.left + 6, b: r.bottom - sr.top + 6 }; };
+        // a scene's statement as parts (each headline, each paragraph, each small rise), each with its box,
+        // so every part arrives as soon as the picture it sits on is under it, not when the whole picture is
+        const partsOf = (s) => {
+          const sp = spreads.get(s) || [];
+          return [...q(s, '.ap-split').map((el, j) => ({ box: boxOf(el, s), parts: { chars: sp[j] ? [sp[j]] : [] } })),
+            ...q(s, '.ap-lines').map((el) => ({ box: boxOf(el, s), parts: { items: lineSets.get(el) || [] } })),
+            ...q(s, '.ap-rise').map((el) => ({ box: boxOf(el, s), parts: { items: [el] } }))]
+            .filter((x) => x.box.r - x.box.l > 12 && x.box.b - x.box.t > 12);
+        };
+        // share of a handover when a part of the incoming statement may arrive: the opening picture covers its
+        // box (window, column), or the closing picture has left it (under)
+        const readyAt = (kind, c, box) => {
+          for (let u = 0; u <= 1; u += 0.01) { const k = clipAt(kind, c, u); if (kind === 'under' ? !meets(k, box) : inside(k, box)) return u; }
+          return 1;
+        };
+        // the incoming statement's groups, part by part; returns when the last part has arrived
+        const hits = (a, b) => a.r > b.l && a.l < b.r && a.b > b.t && a.t < b.b;
+        const arrivals = (s, kind, c, tIn, hand, old, floor) => {
+          let last = -Infinity; const gs = [];
+          for (const { box, parts } of partsOf(s)) {
+            // never on top of an outgoing part that is still leaving from the same place
+            const clear = Math.max(tIn, ...old.filter((g) => g.boxes.some((b) => hits(b, box))).map((g) => g.outAt + 0.12));
+            const at = Math.max(clear, tIn + hand * Math.max(floor, readyAt(kind, c, box)));
+            gs.push(group(s, at, Object.assign({ boxes: [box] }, parts))); last = Math.max(last, at);
+          }
+          if (!gs.length) { last = tIn + hand; }
+          return { gs, last };
+        };
+        const lerp = (a, b, e) => a + (b - a) * e;
+        const mix = (A, B, e) => ({ t: lerp(A.t, B.t, e), r: lerp(A.r, B.r, e), b: lerp(A.b, B.b, e), l: lerp(A.l, B.l, e) });
+        const P3 = gsap.parseEase('power3.out'), PR = gsap.parseEase(RISE);
+        // the clip (inset %) of a handover at share u, as the tweens below draw it
+        const clipAt = (kind, c, u) => {
+          const full = { t: 0, r: 0, b: 0, l: 0 };
+          if (kind === 'under') return mix(full, c, E(u));
+          if (kind === 'column') return u < 0.5 ? { t: lerp(100, 0, PR(u / 0.5)), r: c.r, b: 0, l: c.l } : mix({ t: 0, r: c.r, b: 0, l: c.l }, full, E((u - 0.5) / 0.5));
+          const my = c.t + (100 - c.t - c.b) / 2, mx = c.l + (100 - c.l - c.r) / 2;
+          const dot = { t: my - 0.5, r: 100 - mx - 0.5, b: 100 - my - 0.5, l: mx - 0.5 };
+          return u < 0.24 ? mix(dot, c, P3(u / 0.24)) : mix(c, full, E((u - 0.24) / 0.76));
+        };
+        const meets = (k, box) => { // does the clip rect touch the box (stage px)?
+          const L = k.l / 100 * W, T = k.t / 100 * H, R = W - k.r / 100 * W, B = H - k.b / 100 * H;
+          return R > box.l && L < box.r && B > box.t && T < box.b;
+        };
+        const inside = (k, box) => { // is the box still wholly inside the clip rect?
+          const L = k.l / 100 * W, T = k.t / 100 * H, R = W - k.r / 100 * W, B = H - k.b / 100 * H;
+          return box.l >= L && box.r <= R && box.t >= T && box.b <= B;
+        };
+        // share of a handover when the outgoing statement must start leaving: the moment the incoming picture
+        // reaches it (window, column), or the closing picture starts to crop it (under); a short lead covers its timed exit
+        const leaveAt = (kind, c, list) => {
+          if (!list || !list.length) return 0;
+          for (let u = 0; u <= 1; u += 0.01) {
+            const k = clipAt(kind, c, u);
+            if (list.some((box) => (kind === 'under' ? !inside(k, box) : meets(k, box)))) return Math.max(0, u - 0.06);
+          }
+          return 0.5;
+        };
 
         // Text is not scrubbed: each group plays in or out in time when the scroll position crosses its
         // window, so stopping mid-scene never leaves letters half-tracked or lines half-masked.
@@ -305,12 +345,16 @@
         // first scene: statement travels from the centre (where the opening set it) to its grid slots
         const s0 = list[0];
         const gathers = q(s0, '.ap-gather');
+        // boxes at the grid slots, measured before the parts are moved to the centre
+        const bx = (els) => els.map((el) => boxOf(el, s0)).filter((b) => b.r - b.l > 12 && b.b - b.t > 12);
+        const s0Head = bx(q(s0, '.ap-split')), s0Items = bx(q(s0, '.ap-lines, .ap-rise'));
         if (gathers.length) {
           const pos = gatherOffsets(gathers);
           gathers.forEach((g, j) => gsap.set(g, pos[j]));
           tl.to(gathers, { x: 0, y: 0, duration: o.split * 0.8, ease: 'power2.inOut', stagger: o.split * 0.06 }, 0);
         }
-        let own = [group(s0, -Infinity, { chars: spreads.get(s0), head: true }), group(s0, o.split * 0.42, { items: textOf(s0).items })];
+        let own = [group(s0, -Infinity, { chars: spreads.get(s0), head: true, boxes: s0Head }),
+          group(s0, o.split * 0.42, { items: textOf(s0).items, boxes: s0Items })];
         arrive.set(s0, 0);
         const m0 = s0.querySelector('.ap-media');
         if (m0) tl.to(m0, { scale: 1.06, duration: o.split + o.hold, transformOrigin: '50% 45%' }, 0);
@@ -325,7 +369,10 @@
           // arrives inside the opened picture while the handover is still moving
           const tIn = t;
           const hand = o.handover;
-          own.forEach((g) => { g.outAt = tIn; });
+          const cIn = insetOf(kind === 'under' ? p : s, kind === 'under' ? 'cell' : kind === 'column' ? 'col' : 'win');
+          // each outgoing part stays until the handover reaches its own place
+          own.forEach((g) => { g.outAt = tIn + hand * leaveAt(kind, cIn, g.boxes && g.boxes.length ? g.boxes : boxes.get(p)); });
+          const old = own;
           const sImg = s.querySelector('.ap-media img');
           const sMedia = s.querySelector('.ap-media');
           if (kind === 'under') {
@@ -347,8 +394,8 @@
             if (gridPhoto && gridGround) { tl.to(gridGround, { opacity: 1, duration: hand * 0.5 }, tIn + hand * 0.4); tl.to(gridPhoto, { opacity: 0, duration: hand * 0.5 }, tIn + hand * 0.4); }
             groundRanges.push(marks.map((m) => [tIn + hand * closeAt(c, m), Infinity]));
             // the ground statement arrives once the closing picture has cleared its slots
-            const gin = tIn + hand * Math.max(0.7, clearAt(s, c));
-            own = [group(s, gin, textOf(s))];
+            const { gs, last: gin } = arrivals(s, 'under', c, tIn, hand, old, 0.35);
+            own = gs;
             arrive.set(s, gin + o.textIn * 0.5);
             t = gin + o.textIn * 0.6 + o.hold;
             continue;
@@ -390,9 +437,8 @@
           const pm = p.querySelector('.ap-media');
           if (pm && !p.classList.contains('ap-scene--ground')) tl.to(pm, { scale: '+=0.1', duration: hand, ease: 'power1.in' }, tIn);
           tl.set(p, { autoAlpha: 0 }, tIn + hand);
-          const cov = coverAt(s, kind, insetOf(s, kind === 'column' ? 'col' : 'win'));
-          const at = tIn + hand * Math.max(kind === 'column' ? 0.6 : 0.58, cov);
-          own = [group(s, at, textOf(s))];
+          const { gs, last: at } = arrivals(s, kind, cIn, tIn, hand, old, 0.3);
+          own = gs;
           arrive.set(s, at + o.textIn * 0.5);
           t = at + o.textIn * 0.6 + o.hold;
           if (lastMedia != null) endPush = [sMedia, lastMedia];

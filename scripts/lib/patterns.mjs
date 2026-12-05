@@ -302,7 +302,36 @@ export function readPage(target) {
   return { file, html, sources, all, assets: [...assets], assetFiles: assetFilesFound };
 }
 
+// --p-* custom properties a source declares: name → Set of normalised values.
+export function tokenDecls(src) {
+  const out = new Map();
+  for (const m of String(src).matchAll(/(--p-[\w-]+)\s*:\s*([^;}{]+)/g)) {
+    const v = m[2].replace(/!important/i, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/'/g, '"');
+    if (!out.has(m[1])) out.set(m[1], new Set()); out.get(m[1]).add(v);
+  }
+  return out;
+}
+// Tokens the page sets to a value the pattern's own files (pattern.css, pattern.js, demo.html, presets included)
+// never use: the page re-themed the pattern through its tokens. Round 10: pages that copied pattern.css (its demo
+// defaults still in it) and overrode every --p-* colour and font on the root failed pattern-unadapted on the
+// defaults alone.
+export function overriddenTokens(pageSrc, p) {
+  const own = tokenDecls(['pattern.css', 'pattern.js', 'demo.html'].map((f) => join(p.dir, f)).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8')).join('\n'));
+  const page = tokenDecls(pageSrc);
+  const out = { colours: [], fonts: [] };
+  for (const [name, vals] of own) {
+    const set = page.get(name); if (!set) continue;
+    if (![...set].some((v) => !vals.has(v) && !/^var\(/.test(v))) continue;
+    if (/font/.test(name)) out.fonts.push(name);
+    else if ([...vals].some((v) => colorsIn(v).size)) out.colours.push(name);
+  }
+  return out;
+}
+
 // Does the page ship a pattern's demo look unadapted? Returns { used, findings, notes } where findings fail.
+// Assets and copy always fail; the demo's palette and type fail unless the page overrode the pattern's colour
+// tokens (and its font tokens, when the demo font is still named): then the defaults left in the copied
+// pattern.css are a note (pattern-tokens-overridden), not a failure.
 export function checkPage(target, { dir } = {}) {
   const page = readPage(target);
   if (!page) return null;
@@ -334,9 +363,14 @@ export function checkPage(target, { dir } = {}) {
     if (hit.assets.length) reasons.push(`the demo's assets (${hit.assets.join(', ')})`);
     if (hit.copy.length) reasons.push(`the demo's copy ("${hit.copy[0]}"${hit.copy.length > 1 ? ` and ${hit.copy.length - 1} more` : ''})`);
     const paletteKept = hit.colors.length >= Math.max(3, Math.ceil(demoColours / 2));
-    if ((hit.colors.length >= 2 && hit.fonts.length) || paletteKept) reasons.push(`the demo's ${hit.fonts.length ? `type (${hit.fonts.join(', ')}) and ` : ''}palette (${hit.colors.join(' ')})`);
-    if (reasons.length) findings.push({ rule: 'pattern-unadapted', pattern: p.name, message: `${p.name}: shipped with ${reasons.join(', ')}. Adapt it to the brand: its own type, colours from its own photo or material, its own copy and pictures (${join('skills/screens/patterns', p.name, 'README.md')}, "Adapt it").`, hit });
-    else if (hit.fonts.length || hit.colors.length) notes.push({ rule: 'pattern-demo-trace', pattern: p.name, message: `${p.name}: keeps the demo's ${[hit.fonts.length && `type (${hit.fonts.join(', ')})`, hit.colors.length && `colour ${hit.colors.join(' ')}`].filter(Boolean).join(' and ')}; fine if the brand chose it, otherwise adapt it.`, hit });
+    const looksKept = (hit.colors.length >= 2 && hit.fonts.length) || paletteKept;
+    const ov = looksKept ? overriddenTokens(page.all, p) : { colours: [], fonts: [] };
+    const reThemed = ov.colours.length > 0;
+    const fontKept = hit.fonts.length > 0 && !ov.fonts.length;
+    if (looksKept && !reThemed) reasons.push(`the demo's ${hit.fonts.length ? `type (${hit.fonts.join(', ')}) and ` : ''}palette (${hit.colors.join(' ')})`);
+    if (looksKept && reThemed && !reasons.length) notes.push({ rule: 'pattern-tokens-overridden', pattern: p.name, message: `${p.name}: re-themed through its tokens (${[...ov.colours, ...ov.fonts].join(', ')}); the demo's defaults left in the copied pattern.css (${hit.colors.join(' ')}) are fine as long as nothing on the page still uses them${fontKept ? `. It keeps the demo's type (${hit.fonts.join(', ')}): fine if the brand chose it, otherwise set its font tokens` : ''}.`, hit, overridden: ov });
+    else if (reasons.length) findings.push({ rule: 'pattern-unadapted', pattern: p.name, message: `${p.name}: shipped with ${reasons.join(', ')}. Adapt it to the brand: its own type, colours from its own photo or material, its own copy and pictures (${join('skills/screens/patterns', p.name, 'README.md')}, "Adapt it").`, hit });
+    else if (!looksKept && (hit.fonts.length || hit.colors.length)) notes.push({ rule: 'pattern-demo-trace', pattern: p.name, message: `${p.name}: keeps the demo's ${[hit.fonts.length && `type (${hit.fonts.join(', ')})`, hit.colors.length && `colour ${hit.colors.join(' ')}`].filter(Boolean).join(' and ')}; fine if the brand chose it, otherwise adapt it.`, hit });
   }
   return { file: page.file, used, findings, notes };
 }

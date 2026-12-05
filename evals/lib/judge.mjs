@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ISSUES, parseSide, splitIssues } from './rater.mjs';
+import { capCheapCore, cheapCoreOf, CHEAP_CORE_CAP } from '../../scripts/lib/caps.mjs';
 
 // The nine fields the rater confirms per case. The case's ship is not one of them: it follows the winner's would-ship.
 export const FIELDS = ['winner', 'both-weak', 'note', 'score-a', 'chips-a', 'ship-a', 'score-b', 'chips-b', 'ship-b'];
@@ -14,13 +15,20 @@ const normWinner = (w) => { const t = String(w ?? '').trim().toLowerCase(); retu
 
 // One judge.json → the rater's AI values for a case. Chips not on the rater's list are dropped (the judge may
 // only use the rater's labels); scores outside the scale are dropped; per-side ship follows the score.
+// Cheap core material (scripts/lib/caps.mjs) caps a side at 2 here, whatever score the judge wrote: a side's
+// `cheapCore` names the primitive or plastic 3D model, clipart, icon grid or faked photo. When the cap pulls the
+// judge's winner below the other page, the other page wins (execution beats idea); when it leaves both pages at 2
+// or lower, the case is both weak (hard rule 8).
 export function judgeToAi(j, { scale = 7, issues = ISSUES } = {}) {
   const side = (s = {}) => {
-    const score = clampScore(s.score, scale);
-    return { score, ship: !!s.ship && score >= scale - 1, issues: [...new Set((s.issues || []).filter((i) => !issues || issues.includes(i)))] };
+    const c = capCheapCore(clampScore(s.score, scale), s.cheapCore); const score = c.score || 0;
+    return { score, ship: !!s.ship && score >= scale - 1, issues: [...new Set((s.issues || []).filter((i) => !issues || issues.includes(i)))], ...(c.cheap && { cheapCore: c.cheap }), ...(c.capped && { capped: true }) };
   };
-  return { winner: normWinner(j.winner), bothWeak: !!j.bothWeak, note: String(j.note || '').replace(/\s+/g, ' ').trim(), A: side(j.A), B: side(j.B) };
+  const A = side(j.A), B = side(j.B);
+  return { winner: capWinner(normWinner(j.winner), A, B), bothWeak: capBothWeak(!!j.bothWeak, A, B), note: String(j.note || '').replace(/\s+/g, ' ').trim(), A, B };
 }
+const capWinner = (w, A, B) => (!(A.capped || B.capped) ? w : w === 'A' && A.score < B.score ? 'B' : w === 'B' && B.score < A.score ? 'A' : w);
+const capBothWeak = (bw, A, B) => (!(A.capped || B.capped) ? bw : !!(A.score && B.score && A.score <= 2 && B.score <= 2));
 
 // Position bias (round 10). Over rounds 7–10 the judge picked A in 18 of 24 cases and called no tie, against the
 // rater's 12 A, 7 B and 5 ties; every one of the rater's 5 ties was a judge A with A a point too high, and the side
@@ -41,16 +49,22 @@ const swapNote = (note) => (note ? `[written with the pages swapped: its a is B,
 export function mergeOrders(first, swapped, { scale = 7 } = {}) {
   const k = unswapJudge(swapped);
   const s1 = judgeToAi(first, { scale, issues: null }), s2 = judgeToAi(k, { scale, issues: null });
-  const score = (a, b) => (a && b ? Math.floor((a + b) / 2) : a || b || 0);
-  const A = score(s1.A.score, s2.A.score), B = score(s1.B.score, s2.B.score);
+  // Cheap core material named by either order caps the page (judgeToAi has capped each order already; the mean of
+  // a capped 2 and an uncapped 4 would otherwise lift it back to 3).
+  const cheap = (x, y) => [x.cheapCore, y.cheapCore].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join('; ');
+  const cA = cheap(s1.A, s2.A), cB = cheap(s1.B, s2.B);
+  const score = (a, b, c) => { const m = a && b ? Math.floor((a + b) / 2) : a || b || 0; return c ? Math.min(m, CHEAP_CORE_CAP) : m; };
+  const A = score(s1.A.score, s2.A.score, cA), B = score(s1.B.score, s2.B.score, cB);
   const agree = s1.winner && s1.winner === s2.winner;
   let winner = agree ? s1.winner : 'tie';
-  // The winner never scores lower than the loser.
-  if (winner === 'A' && A < B) winner = 'tie'; if (winner === 'B' && B < A) winner = 'tie';
-  const bothWeak = s1.bothWeak || s2.bothWeak || (winner === 'tie' && A <= 2 && B <= 2);
-  const side = (x, y, sc) => ({ score: sc, ship: !!(x?.ship && y?.ship) && sc >= scale - 1, issues: [...new Set([...(x?.issues || []), ...(y?.issues || [])])] });
+  // The winner never scores lower than the loser; under a cheap-core cap the uncapped page wins (execution beats idea).
+  const anyCap = !!(cA || cB);
+  if (winner === 'A' && A < B) winner = anyCap ? 'B' : 'tie'; if (winner === 'B' && B < A) winner = anyCap ? 'A' : 'tie';
+  if (winner === 'tie' && anyCap && A !== B) winner = A > B ? 'A' : 'B';
+  const bothWeak = anyCap ? A <= 2 && B <= 2 : s1.bothWeak || s2.bothWeak || (winner === 'tie' && A <= 2 && B <= 2);
+  const side = (x, y, sc, c) => ({ score: sc, ship: !!(x?.ship && y?.ship) && sc >= scale - 1, issues: [...new Set([...(x?.issues || []), ...(y?.issues || [])])], ...(c && { cheapCore: c }) });
   const note = agree ? first.note : `${first.note || ''} (order check: the two reading orders picked ${s1.winner || '?'} and ${s2.winner || '?'}, so tie)`.trim();
-  return { case: first.case || swapped.case, winner, bothWeak, note, A: side(first.A, k.A, A), B: side(first.B, k.B, B), confidence: agree ? first.confidence : 'low', orders: { first: { winner: s1.winner, A: s1.A.score, B: s1.B.score }, swapped: { winner: s2.winner, A: s2.A.score, B: s2.B.score } } };
+  return { case: first.case || swapped.case, winner, bothWeak, note, A: side(first.A, k.A, A, cA), B: side(first.B, k.B, B, cB), confidence: agree ? first.confidence : 'low', orders: { first: { winner: s1.winner, A: s1.A.score, B: s1.B.score }, swapped: { winner: s2.winner, A: s2.A.score, B: s2.B.score } } };
 }
 
 // --prefill <file|dir>: one JSON keyed by case id ({ "<case>": judge }), a JSON list of judges with `case`, or a

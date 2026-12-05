@@ -6,7 +6,7 @@ const USAGE = `Usage:
   move start --name <slug> --what "<the core move in one line, as the brief names it>"
              (--from <pattern> | --scratch "<why no library pattern can carry it>")
                  library-first: start from a pattern rated 5 or kept at 4 (patterns pick --move "<the move>") and adapt it
-  move record --file <move demo.html> --score <1-7> --flaws "top flaw|second|third"
+  move record --file <move demo.html> --score <1-7> --flaws "top flaw|second|third" [--cheap "<cheap core material>"] (caps at 2)
                  the judge's score of the move alone (agents/judge.md, Move mode; pattern anchors, 5 = "fine tuning needed")
   move show [--json]
 All take [--project <dir>] (default: current folder). The move is built as a standalone demo first and goes
@@ -15,7 +15,7 @@ onto the page only at ${MOVE.pass}, inside a ${MOVE.boxMin}-minute box (lanes/ne
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags;
-  try { ({ flags } = parseArgs(rest, { string: ['project', 'name', 'what', 'from', 'scratch', 'dir', 'file', 'score', 'flaws'], boolean: ['json'] })); }
+  try { ({ flags } = parseArgs(rest, { string: ['project', 'name', 'what', 'from', 'scratch', 'dir', 'file', 'score', 'flaws', 'cheap'], boolean: ['json'] })); }
   catch (e) { console.error(`${e.message}\n\n${USAGE}`); return 2; }
   const dir = flags.project || process.cwd();
   try {
@@ -34,7 +34,7 @@ export async function run(argv) {
       return 0;
     }
     if (sub === 'record') {
-      const v = recordMove(dir, { file: flags.file, score: flags.score, flaws: flags.flaws });
+      const v = recordMove(dir, { file: flags.file, score: flags.score, flaws: flags.flaws, cheap: flags.cheap });
       console.log(`${v.status === 'ready' ? 'READY' : v.status === 'time-box' ? 'TIME-BOX' : 'ITERATE'} move: ${v.advice}`);
       return v.status === 'ready' ? 0 : 1;
     }

@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { createHash } from 'node:crypto';
+import { capCheapCore } from './caps.mjs';
 
 export const TARGET = 5;
 export class PolishError extends Error {}
@@ -52,16 +53,18 @@ export function recordFirst(dir, { candidates, scores, bar = [], motion = [], ma
 // the one handed over, whatever the judge scored it.
 // page: the deliverable the hand-over ships (default: file). Round 10 arms judged a copy (judge2/index.html) and
 // worked on out/index.html; restore wrote the snapshot back over the copy and left the page unrestored.
-export function recordVersion(dir, { file, page, score: sc, flaws, note, hardFail = [], now = Date.now() }) {
+// cheap: what the judge named as cheap core material (judge-solo.json `cheapCore`); it caps the score at 2 (caps.mjs).
+export function recordVersion(dir, { file, page, score: sc, flaws, note, hardFail = [], cheap, now = Date.now() }) {
   if (!file || !existsSync(file)) throw new PolishError(`--file ${file} not found`);
   if (page && !existsSync(page)) throw new PolishError(`--page ${page} not found`);
-  const n = score(sc); const fl = flawList(flaws);
+  const cap = capCheapCore(score(sc), cheap); const n = cap.score; const fl = flawList(flaws);
+  if (cap.cheap && !fl.some((f) => f.includes(cap.cheap))) fl.unshift(`cheap core material: ${cap.cheap}`);
   if (fl.length < 3 && n < TARGET) throw new PolishError('give the judge\'s top three flaws (--flaws "a|b|c"): the next loop targets them');
   const s = readPolish(dir); s.started ??= now;
   const v = s.versions.length + 1; mkdirSync(snapDir(dir), { recursive: true });
   const snap = join(snapDir(dir), `v${v}-${basename(file)}`); copyFileSync(file, snap);
   const hf = (Array.isArray(hardFail) ? hardFail : String(hardFail || '').split(',')).map((x) => String(x).trim()).filter((x) => x && x !== 'none');
-  s.versions.push({ v, at: now, file: resolve(file), page: resolve(page || file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null, hardFail: hf });
+  s.versions.push({ v, at: now, file: resolve(file), page: resolve(page || file), snap, hash: hashOf(file), score: n, flaws: fl.slice(0, 3), note: note || null, hardFail: hf, ...(cap.cheap && { cheap: cap.cheap, judged: Number(sc) }) });
   save(dir, s);
   return { state: s, findings: loopFindings(s) };
 }

@@ -57,9 +57,13 @@ const PROBE = String.raw`(() => {
   const textItems = [...items];
   for (const el of vis) { if ((isMedia(el) || isControl(el)) && !textItems.some((f) => f.contains(el) || el.contains(f))) { const r = el.getBoundingClientRect(); if (r.width >= 16 && r.height >= 16) items.add(el); } }
   const fold = [...items].filter((el) => inFold(el.getBoundingClientRect()));
-  // Type sizes: distinct rounded sizes carrying real text (at least 2 characters), page-wide.
-  const sizes = new Map();
-  for (const el of textEls) { const t = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(''); if (t.length < 2) continue; const s = Math.round(parseFloat(getComputedStyle(el).fontSize)); sizes.set(s, (sizes.get(s) || 0) + t.length); }
+  // Type sizes: distinct rounded sizes carrying real text (at least 2 characters), page-wide, and per scale:
+  // the page's own ('') and each composed pattern's (text inside a [data-pattern] root), so an approved
+  // pattern's ladder can be counted as one scale.
+  const sizes = new Map(), scales = {};
+  for (const el of textEls) { const t = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(''); if (t.length < 2) continue; const s = Math.round(parseFloat(getComputedStyle(el).fontSize)); sizes.set(s, (sizes.get(s) || 0) + t.length);
+    const pr = el.closest('[data-pattern]'); const k = pr ? pr.getAttribute('data-pattern') || 'pattern' : ''; (scales[k] = scales[k] || {})[s] = 1; }
+  for (const k in scales) scales[k] = Object.keys(scales[k]).map(Number).sort((a, b) => b - a);
   const families = new Set(textEls.map((el) => getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/["']/g, '').toLowerCase()));
   // Colours actually painted: text, fills, borders and SVG paint, as HSL, counted per element.
   const parse = (c) => { const m = c && c.match(/rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/); if (!m) return null; if (m[4] !== undefined && +m[4] < 0.35) return null; let [r, g, b] = [+m[1] / 255, +m[2] / 255, +m[3] / 255]; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return { h: 0, s: 0, l: l * 100 }; const d = mx - mn; const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return { h: h * 60, s: s * 100, l: l * 100 }; };
@@ -89,12 +93,25 @@ const PROBE = String.raw`(() => {
   // Helper sentences: small text blocks that explain in a full sentence (9+ words at 16px or less),
   // outside headings and controls. On data and utility screens labels do that job in two or three words.
   const helpers = textItems.filter((el) => !el.closest('h1, h2, h3, a[href], button, label, [role=button], th, figcaption, blockquote, article p') && parseFloat(getComputedStyle(el).fontSize) <= 16).map((el) => ({ el, text: (el.innerText || el.textContent).trim().replace(/\s+/g, ' ') })).filter((x) => (x.text.match(/[A-Za-z\u00c0-\u024f0-9'’-]+/g) || []).length >= 9).map((x) => ({ sel: x.el.tagName.toLowerCase() + (x.el.classList[0] ? '.' + x.el.classList[0] : ''), words: x.text.split(' ').length, text: x.text.slice(0, 70), fold: inFold(x.el.getBoundingClientRect()) }));
-  return { vw, vh, media, helpers, textItems: textItems.length, fold: fold.length, pageItems: items.size, screens: +(document.documentElement.scrollHeight / vh).toFixed(1), sizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]), families: [...families], chroma, prose, anims };
+  return { vw, vh, media, helpers, textItems: textItems.length, fold: fold.length, pageItems: items.size, screens: +(document.documentElement.scrollHeight / vh).toFixed(1), sizes: [...sizes.entries()].sort((a, b) => b[0] - a[0]), scales, families: [...families], chroma, prose, anims };
 })()`;
 
 // Positions of visible elements, sampled twice with no input: anything that moved on its own is ambient motion.
 // An opening marked data-motion="opening" plays once per session (motion-standard.md) and is not ambient.
 const SAMPLE = String.raw`(() => { const out = {}; let i = 0; for (const el of document.body.querySelectorAll('*')) { if (i > 3000) break; const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue; if (el.closest('[data-motion=opening]')) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue; out[i++] = [el.tagName + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), Math.round(r.left), Math.round(r.top), cs.transform]; } return out; })()`;
+
+// The type budget counts a composed pattern's ladder as one scale: the page's own sizes (text outside any
+// [data-pattern] root) each count, and each pattern whose ladder adds sizes the page does not already use
+// counts once. A pattern's ladder is a designed scale, so a page that composes two approved patterns is not
+// failed for carrying their steps; a pattern's own ladder still has to fit the budget. Without scales
+// (old measurements) every distinct size counts.
+export function typeBudget(m) {
+  const scales = m.scales;
+  if (!scales || !Object.keys(scales).some((k) => k)) return { count: m.sizes.length, page: m.sizes.map((s) => s[0]), patterns: [] };
+  const page = scales[''] || [];
+  const patterns = Object.entries(scales).filter(([k]) => k).map(([name, sizes]) => ({ name, sizes, adds: sizes.some((x) => !page.includes(x)) }));
+  return { count: page.length + patterns.filter((p) => p.adds).length, page, patterns };
+}
 
 export function judge(m, { type, width, phone }) {
   const t = resolveType(type);
@@ -115,7 +132,9 @@ export function judge(m, { type, width, phone }) {
     if (share >= OVERSIZE.share && big.area >= med * OVERSIZE.peers) add('oversized-media', `${big.sel} takes ${Math.round(share * 100)}% of the phone screen, ${Math.round(big.area / med)}× the other pictures near it; on this ${t} screen size follows importance in the task: draw it at the size of its peers, or give the space to the one thing the user came to do`);
   }
   const sizeCap = lim ? lim.sizes : 7;
-  if (m.sizes.length > sizeCap) add('type-sizes', `${m.sizes.length} font sizes (${m.sizes.map((s) => s[0]).join('/')}px); the budget is ${sizeCap}. Collapse to a scale`);
+  const tb = typeBudget(m);
+  if (tb.count > sizeCap) add('type-sizes', `${tb.count} font sizes${tb.patterns.length ? ` counting each pattern's ladder as one scale (page ${tb.page.join('/')}px; ${tb.patterns.map((p) => `${p.name} ${p.sizes.join('/')}px`).join('; ')})` : ` (${m.sizes.map((s) => s[0]).join('/')}px)`}; the budget is ${sizeCap}. Collapse to a scale`);
+  for (const p of tb.patterns) if (p.sizes.length > sizeCap) add('type-sizes', `pattern ${p.name} uses ${p.sizes.length} font sizes (${p.sizes.join('/')}px) on its own; the budget is ${sizeCap}. Snap its --p-* sizes to a scale`);
   if (m.families.length > 3) add('type-families', `${m.families.length} typefaces (${m.families.join(', ')}); use at most 3`);
   const fams = new Set(m.chroma.map(hueFamily).filter(Boolean));
   const counts = {};
@@ -162,7 +181,7 @@ export async function measureDensity(target, { type, widths = [1440, 390], heigh
       const meas = { ...m, moved };
       const j = judge(meas, { type, width, phone });
       if (outDir) await page.screenshot(join(outDir, `fold-${width}.png`), { captureBeyondViewport: false });
-      views.push({ width, fold: m.fold, pageItems: m.pageItems, screens: m.screens, sizes: m.sizes, families: m.families, colourFamilies: j.colourFamilies, signalFamilies: j.signalFamilies, ambient: { animations: m.anims, moved }, prose: m.prose, helpers: m.helpers });
+      views.push({ width, fold: m.fold, pageItems: m.pageItems, screens: m.screens, sizes: m.sizes, scales: m.scales, families: m.families, colourFamilies: j.colourFamilies, signalFamilies: j.signalFamilies, ambient: { animations: m.anims, moved }, prose: m.prose, helpers: m.helpers });
       findings.push(...j.findings);
     }
     await page.close();

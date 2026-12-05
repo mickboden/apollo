@@ -116,3 +116,26 @@ test('verbose dashboard → six helper sentences under six tiles fail verbose-co
   const quiet = await measureDensity(join(FX, 'signal-dashboard.html'), { type: 'dashboard', widths: [1440], outDir: out() });
   assert.ok(!rules(quiet).some((x) => x.startsWith('verbose')), JSON.stringify(quiet.findings));
 });
+
+test('type budget: a composed pattern\'s ladder counts as one scale; its own ladder must still fit', async () => {
+  const { judge: dj, typeBudget } = await import('../scripts/lib/density.mjs');
+  const base = { fold: 10, pageItems: 40, screens: 3, families: ['a'], chroma: [], prose: [], anims: [], moved: [] };
+  const all = [64, 46, 32, 24, 19, 16, 15, 13, 12, 11];
+  const sizes = all.map((s) => [s, 10]);
+  // without scales (old measurements) every distinct size counts: 10 > 6
+  assert.ok(dj({ ...base, sizes }, { type: 'editorial', width: 1440 }).findings.some((f) => f.rule === 'type-sizes'));
+  // page 5 sizes + atlas-pacing ladder + writing-column ladder: 5 + 2 = 7 > 6 fails ...
+  const scales = { '': [46, 24, 16, 13, 12], 'atlas-pacing': [64, 19, 13], 'writing-column': [32, 15, 11] };
+  assert.deepEqual(typeBudget({ sizes, scales }).count, 7);
+  const f7 = dj({ ...base, sizes, scales }, { type: 'editorial', width: 1440 }).findings.filter((f) => f.rule === 'type-sizes');
+  assert.equal(f7.length, 1);
+  assert.match(f7[0].detail, /counting each pattern's ladder as one scale/);
+  // ... page 4 sizes + two ladders = 6 passes, though 10 distinct sizes are painted
+  const s6 = { '': [46, 24, 16, 12], 'atlas-pacing': [64, 19, 13], 'writing-column': [32, 15, 11] };
+  assert.equal(dj({ ...base, sizes, scales: s6 }, { type: 'editorial', width: 1440 }).findings.filter((f) => f.rule === 'type-sizes').length, 0);
+  // a ladder wholly inside the page's own sizes adds nothing
+  assert.equal(typeBudget({ sizes, scales: { '': [46, 24, 16, 12], quiet: [24, 16] } }).count, 4);
+  // a pattern whose own ladder is over budget fails on its own
+  const fat = { '': [16], loud: [80, 64, 48, 40, 32, 24, 18, 14] };
+  assert.ok(dj({ ...base, sizes, scales: fat }, { type: 'editorial', width: 1440 }).findings.some((f) => f.rule === 'type-sizes' && /pattern loud uses 8/.test(f.detail)));
+});

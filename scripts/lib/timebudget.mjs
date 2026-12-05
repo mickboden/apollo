@@ -1,0 +1,74 @@
+// Time budget per lane and the time check. Round 9: Apollo took 69 active minutes a page against 25 for
+// the same model without it, and the extra 44 minutes bought little: four of five pages were judged 3 at the
+// first full build and stayed 3 through 12 more judge loops (one page went 2 → 3). Most of the time went to
+// polish loops that never moved the score (~31 min a page), best-of-3 first screens with proofs (~14 min) and
+// gates run one after another and re-run around false alarms (~8 min).
+// A plan is a list of phases with the minute each should be done by (cumulative), for an unattended run.
+// `progress time` compares the elapsed minutes with the plan and says what to cut.
+
+// Phase names the Director records with `progress add --phase`, mapped onto the plan's steps.
+export const PHASE_ALIASES = {
+  load: 'load', start: 'load', context: 'load',
+  brief: 'direction', direction: 'direction', dials: 'direction', references: 'direction', assets: 'direction', refs: 'direction',
+  concepts: 'first-screen', 'first-screen': 'first-screen', first: 'first-screen', pick: 'first-screen', diagnose: 'diagnose', capture: 'capture',
+  contract: 'build', build: 'build', fix: 'build', edit: 'build',
+  gates: 'gates', gate: 'gates', 'self-judge': 'gates', judge: 'gates', compare: 'gates', render: 'gates', review: 'gates',
+  polish: 'polish', 'fix-loop': 'polish', 'craft-loop': 'polish', 'polish-loop': 'polish', loop: 'polish',
+  handover: 'handover', 'hand-over': 'handover', 'handed-over': 'handover', board: 'handover',
+};
+
+// [step, done by minute]. New is split by the brief: open (no core move, scene or style named: best of 3 first
+// screens, built in parallel, picked by a fast judge) or closed (the request names its core move or look: one
+// direction, its first screen and core-motion proof built first, then the page).
+export const LANE_PLANS = {
+  'New:closed': [['load', 2], ['direction', 7], ['first-screen', 11], ['build', 22], ['gates', 27], ['polish', 32], ['handover', 36]],
+  'New:open': [['load', 2], ['direction', 7], ['first-screen', 14], ['build', 25], ['gates', 30], ['polish', 35], ['handover', 40]],
+  Refine: [['load', 3], ['direction', 6], ['build', 16], ['gates', 21], ['polish', 26], ['handover', 30]],
+  Explore: [['load', 2], ['direction', 6], ['first-screen', 20], ['handover', 25]],
+  Fix: [['load', 1], ['diagnose', 4], ['build', 9], ['gates', 12], ['handover', 15]],
+  Replicate: [['load', 1], ['capture', 5], ['build', 20], ['gates', 27], ['handover', 30]],
+  Tweak: [['build', 3], ['handover', 5]],
+  Review: [['load', 1], ['gates', 8], ['handover', 10]],
+};
+
+export function planFor(lane, { open = false } = {}) {
+  if (lane === 'New') return LANE_PLANS[open ? 'New:open' : 'New:closed'];
+  return LANE_PLANS[lane] || null;
+}
+export const budgetFor = (lane, opts) => { const p = planFor(lane, opts); return p ? p[p.length - 1][1] : null; };
+
+// What to drop when behind, in order. Never dropped: the hard gates, the first self-judge, the hand-over's
+// honest score and flaws.
+export const CUT_ORDER = [
+  'advisory passes (scenes, signature, opening jank on a busy machine) skipped',
+  'check gates only on what the last change touched',
+  'no polish loop: hand over the judged build with its three flaws',
+  'no re-judge: restore the last judged snapshot (`polish restore`) and list the unfixed flaws in the hand-over',
+];
+
+// The time check: where the run is against its plan, and what to do about it.
+export function timeCheck(state, { now = new Date().toISOString() } = {}) {
+  if (!state) return null;
+  const elapsed = Math.max(0, (new Date(now) - new Date(state.startedAt)) / 60000);
+  const plan = planFor(state.lane, { open: !!state.open }) || [];
+  const budget = state.budgetMin ?? budgetFor(state.lane, { open: !!state.open });
+  const step = PHASE_ALIASES[String(state.phase || '').toLowerCase()] || null;
+  let idx = plan.findIndex(([s]) => s === step);
+  // The phase just recorded is done; the next step is due by its own minute.
+  const next = idx >= 0 ? plan[Math.min(idx + 1, plan.length - 1)] : plan.find(([, by]) => by > elapsed) || plan[plan.length - 1];
+  const doneBy = idx >= 0 ? plan[idx][1] : null;
+  const scale = budget && plan.length ? budget / plan[plan.length - 1][1] : 1; // a custom --budget stretches the plan
+  const due = doneBy != null ? doneBy * scale : null;
+  let status = 'on-track'; let advice;
+  if (budget && elapsed > budget) {
+    status = 'over';
+    advice = `over the ${budget} min budget: finish what is in hand and hand over the best judged snapshot. Cut, in order: ${CUT_ORDER.join('; ')}`;
+  } else if (due != null && elapsed > due + 2) {
+    status = 'behind';
+    const late = Math.round(elapsed - due);
+    advice = `${late} min behind the plan (${step} was due by minute ${Math.round(due)}). Take it from the later steps: ${CUT_ORDER.slice(0, late > 6 ? 3 : 1).join('; ')}`;
+  } else advice = next ? `on track; next: ${next[0]} by minute ${Math.round(next[1] * scale)}` : 'on track';
+  return { lane: state.lane, open: !!state.open, elapsed: Math.round(elapsed), budget, step, due: due != null ? Math.round(due) : null, status, advice, plan: plan.map(([s, by]) => [s, Math.round(by * scale)]) };
+}
+
+export const formatTime = (t) => t ? `time: ${t.elapsed} of ${t.budget ?? '?'} min (${t.status}) - ${t.advice}` : 'time: no run in progress';

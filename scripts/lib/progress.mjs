@@ -2,6 +2,7 @@
 // instead of starting over. Source of truth is .design/progress.json; progress.md is a readable copy.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { budgetFor } from './timebudget.mjs';
 
 export const LANES = ['Tweak', 'Refine', 'New', 'Explore', 'Fix', 'Review', 'Replicate'];
 export class ProgressError extends Error {}
@@ -28,13 +29,13 @@ function save(projectDir, state) {
 
 const need = (state) => { if (!state) throw new ProgressError('no run in progress: start one with `progress start --lane <lane> --request "<one line>"`'); return state; };
 
-export function startProgress(projectDir, { lane, request, budget, now = new Date().toISOString() }) {
+export function startProgress(projectDir, { lane, request, budget, open = false, now = new Date().toISOString() }) {
   const canon = LANES.find((l) => l.toLowerCase() === String(lane || '').toLowerCase());
   if (!canon) throw new ProgressError(`--lane must be one of ${LANES.join(', ')}`);
   if (!request) throw new ProgressError('--request "<one-line restatement>" is required');
   const p = paths(projectDir);
   if (existsSync(p.json)) renameSync(p.json, p.prev);
-  return save(projectDir, { version: 1, status: 'running', lane: canon, request, budgetMin: budget ? Number(budget) : null, startedAt: now, updatedAt: now, phase: 'start', pick: null, loop: 0, gates: {}, findings: [], overrides: [], next: null, log: [{ at: now, phase: 'start', note: request }] });
+  return save(projectDir, { version: 1, status: 'running', lane: canon, request, budgetMin: budget ? Number(budget) : budgetFor(canon, { open }), open: !!open, startedAt: now, updatedAt: now, phase: 'start', pick: null, loop: 0, gates: {}, findings: [], overrides: [], next: null, log: [{ at: now, phase: 'start', note: request }] });
 }
 
 export function addProgress(projectDir, { phase, pick, gates = [], findings = [], resolved = [], next, note, loop, now = new Date().toISOString() }) {

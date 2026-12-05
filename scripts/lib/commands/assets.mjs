@@ -5,11 +5,15 @@ import { parseArgs } from '../args.mjs';
 import { searchPhotos, search3d, snippet, creditLine, parseFocus } from '../assets.mjs';
 import { launch, toUrl } from '../cdp.mjs';
 import { waitForImages } from '../images.mjs';
+import { cachingFetch } from '../httpcache.mjs';
+import { fetchFont } from '../fonts.mjs';
 
 const USAGE = `Usage:
   assets search "<what the shot shows>" [--kind photo|model|hdri|texture] [--min 1600] [--orientation landscape|portrait] [--limit 12] [--sources openverse,commons[,unsplash,pexels]] [--res 1k|2k] [--sheet <png>] [--project dir] [--json]
   assets add <n | id> [--as <role>] [--focus x,y,w,h] [--alt "text"] [--project dir]   (n = number from the last search)
   assets list [--project dir] [--html]
+  assets font "<Family>" [--source fontshare|google] [--weights 400,700] [--italic] [--out fonts]   the font files saved next to the page, with a local fonts css
+  Searches, size probes and fonts are cached on disk (APOLLO_CACHE_DIR, default ~/.cache/apollo/http; --no-cache or APOLLO_NO_CACHE=1 to skip).
   unsplash / pexels need UNSPLASH_ACCESS_KEY / PEXELS_API_KEY and are used only when named in --sources.`;
 
 const lastPath = (root) => join(root, '.apollo', 'assets', 'last-search.json');
@@ -34,16 +38,25 @@ async function sheet(candidates, out) {
 export async function run(argv) {
   const [sub, ...rest] = argv;
   let flags, positionals;
-  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt'], boolean: ['json', 'html'] })); }
+  try { ({ flags, positionals } = parseArgs(rest, { string: ['kind', 'min', 'orientation', 'limit', 'sources', 'res', 'sheet', 'project', 'as', 'focus', 'alt', 'source', 'weights', 'out'], boolean: ['json', 'html', 'italic', 'no-cache'] })); }
   catch (e) { console.error(`${e.message}\n${USAGE}`); return 2; }
   const root = resolve(flags.project || '.');
+  const fetchFn = cachingFetch(fetch, { off: flags['no-cache'] || process.env.APOLLO_NO_CACHE === '1' });
+  if (sub === 'font') {
+    const family = positionals.join(' ').trim(); if (!family) { console.error(USAGE); return 2; }
+    try {
+      const r = await fetchFont(family, { source: flags.source || 'fontshare', weights: flags.weights ? flags.weights.split(',') : [400, 700], italic: flags.italic, out: flags.out || join(root, 'fonts'), fetchFn });
+      console.log(`${family}: ${r.files.length} file(s) and ${r.css}${fetchFn.stats.hits ? ` (${fetchFn.stats.hits} from cache)` : ''}\n${r.link}`);
+      return 0;
+    } catch (e) { console.error(`assets font: ${e.message}`); return 1; }
+  }
   if (sub === 'search') {
     const q = positionals.join(' ').trim(); if (!q) { console.error(USAGE); return 2; }
     const kind = flags.kind || 'photo';
     const limit = Number(flags.limit || (kind === 'photo' ? 12 : 8));
     const r = kind === 'photo'
-      ? await searchPhotos(q, { limit, minWidth: Number(flags.min || 1600), orientation: flags.orientation, sources: flags.sources ? flags.sources.split(',') : undefined })
-      : await search3d(kind, q, { limit, res: flags.res || '1k' });
+      ? await searchPhotos(q, { limit, minWidth: Number(flags.min || 1600), orientation: flags.orientation, sources: flags.sources ? flags.sources.split(',') : undefined, fetchFn })
+      : await search3d(kind, q, { limit, res: flags.res || '1k', fetchFn });
     mkdirSync(dirname(lastPath(root)), { recursive: true }); writeFileSync(lastPath(root), JSON.stringify(r, null, 2));
     if (flags.sheet && r.candidates.length) { try { await sheet(r.candidates, flags.sheet); } catch (e) { r.errors.push(`sheet: ${e.message}`); } }
     if (flags.json) { console.log(JSON.stringify(r, null, 2)); return r.candidates.length ? 0 : 1; }
@@ -52,6 +65,7 @@ export async function run(argv) {
     r.candidates.forEach((c, i) => console.log(`  ${String(i + 1).padStart(2)}. ${c.kind === 'photo' ? `${c.width}×${c.height} ${c.format}${c.cors ? ' cors' : ''}` : c.provider} · ${c.licence} · ${String(c.title).slice(0, 50)} — ${c.creator.slice(0, 30)}${c.quality?.notes?.length ? ` [${c.quality.notes.join(', ')}]` : ''}${c.broadened ? ` (from "${c.broadened}")` : ''}\n      ${c.kind === 'photo' ? c.url : JSON.stringify(c.files).slice(0, 200)}`));
     if (r.rejected?.length) console.log(`  (${r.rejected.length} rejected: too small or not loading)`);
     if (flags.sheet && r.candidates.length) console.log(`contact sheet: ${resolve(flags.sheet)} — open it and look before you pick (imagery.md, "Pick by eye")`);
+    if (fetchFn.stats.hits) console.log(`  (${fetchFn.stats.hits} answers from the cache, ${fetchFn.stats.misses} fetched)`);
     if (r.errors.length) console.log(`warnings: ${r.errors.join('; ')}`);
     if (!r.candidates.length) console.log('nothing usable: search for the activity, material or place in other words, or fall back to the next source (imagery.md, "Where images come from")');
     return r.candidates.length ? 0 : 1;

@@ -79,9 +79,13 @@ export function loopFindings(s) {
   const last = vs[vs.length - 1], prev = vs[vs.length - 2], best = bestVersion(s);
   if (prev && last.score < prev.score) out.push({ rule: 'score-fell', detail: `the judge scored v${last.v} ${last.score}, below v${prev.v} (${prev.score}): this loop made the page worse. Restore v${best.v} (\`cli.mjs polish restore --file ${last.file}\`) and try a different fix for its flaws` });
   else if (last.score < best.score) out.push({ rule: 'below-best', detail: `v${last.v} (${last.score}) is still below v${best.v} (${best.score}); restore the best before handing over` });
+  // Round 9: 12 loops after the first judge, the score moved once. A loop that leaves the score where it was
+  // ends polishing; the next loop would cost another ~10 minutes for the same score.
+  const flat = prev && last.score === prev.score && last.score < TARGET;
   if (last.score >= TARGET) out.push({ rule: 'target-met', pending: true, detail: `judge ${last.score} ≥ ${TARGET}: hand over v${last.v}` });
-  else out.push({ rule: 'next-loop', pending: true, detail: `next loop targets: ${last.flaws.map((f, i) => `${i + 1}. ${f}`).join('  ')} — execution, not new ideas; look below the fold` });
-  const repeated = prev && last.flaws[0] && prev.flaws.some((f) => f.toLowerCase() === last.flaws[0].toLowerCase());
+  else if (flat) out.push({ rule: 'flat-score', pending: true, detail: `the loop left the score at ${last.score}: stop polishing and hand over v${best.v} with its three flaws (loops are capped when the judge's score does not move)` });
+  else out.push({ rule: 'next-loop', pending: true, detail: `next loop targets: ${last.flaws.map((f, i) => `${i + 1}. ${f}`).join('  ')} — execution, not new ideas; look below the fold. One loop by default; a second only when this one raised the score and \`progress time\` is on track` });
+  const repeated = !flat && prev && last.flaws[0] && prev.flaws.some((f) => f.toLowerCase() === last.flaws[0].toLowerCase());
   if (repeated) out.push({ rule: 'same-top-flaw', pending: true, detail: `"${last.flaws[0]}" survived a loop: change method for it (a different photo, rebuild the section, cut it), not another tweak` });
   return out;
 }

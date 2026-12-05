@@ -38,11 +38,14 @@ test('polish loop: a fallen score fails and the best snapshot is restored; verif
   assert.equal(sm.best.score, 4); assert.equal(sm.minutes, 20); assert.deepEqual(sm.best.flaws, ['plain footer', 'weak second section', 'small type']);
 });
 
-test('polish loop: the same top flaw twice asks for a change of method; 5 meets the target', () => {
+test('polish loop: the same top flaw twice asks for a change of method; a flat score stops the loop; 5 meets the target', () => {
   const d = tmp(); const page = join(d, 'index.html');
   writeFileSync(page, '1'); recordVersion(d, { file: page, score: 3, flaws: 'cheap photos|b|c' });
-  writeFileSync(page, '2'); let r = recordVersion(d, { file: page, score: 3, flaws: 'Cheap photos|b|c' });
+  writeFileSync(page, '2'); let r = recordVersion(d, { file: page, score: 4, flaws: 'Cheap photos|b|c' });
   assert.ok(r.findings.some((x) => x.rule === 'same-top-flaw'));
+  assert.ok(r.findings.some((x) => x.rule === 'next-loop'));
+  writeFileSync(page, '2b'); r = recordVersion(d, { file: page, score: 4, flaws: 'cheap photos|b|c' });
+  assert.deepEqual(r.findings.map((x) => x.rule), ['flat-score'], 'a loop that did not move the score ends polishing');
   writeFileSync(page, '3'); r = recordVersion(d, { file: page, score: 5, flaws: '' });
   assert.ok(r.findings.some((x) => x.rule === 'target-met'));
   assert.throws(() => recordVersion(d, { file: page, score: 9, flaws: 'a|b|c' }), PolishError);

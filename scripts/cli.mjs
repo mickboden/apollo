@@ -7,7 +7,8 @@ import { nodeProblem } from './lib/node-version.mjs';
 
 export const COMMANDS = {
   doctor: 'Check Node, Chrome, profiles and plugin root, with a fix for each problem (and report optional Superpowers): doctor [--json] [--skip-chrome] [--cleanup] (--cleanup kills Chrome left running by killed runs; also reports machine load, which relaxes timing limits)',
-  progress: 'Checkpoint a run so it can resume: progress start | add | override | show | done | clear',
+  progress: 'Checkpoint a run so it can resume: progress start | add | time | override | show | done | clear',
+  gates: 'Run the lane\'s CLI gates at once (Chrome gates in parallel, timing-sensitive ones after them, alone) and record them: gates <file> --lane new|refine|fix [--type t] [--steps flow.json] [--project dir] [--record]',
   polish: 'Best-of-3 first screens and the judge-driven polish loop: polish first --candidates a,b,c --scores 3,4,2 | record --file f --score n --flaws "a|b|c" (fails when the score fell) | restore | verify (hand over the best judged snapshot) | show',
   context: 'Print the merged design context (base → personal → brands → project)',
   profile: 'Create a profile: profile init personal | profile init brand <name>',

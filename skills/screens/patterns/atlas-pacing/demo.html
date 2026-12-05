@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morven Ropewalk · Rope for ships that still sail</title>
+<meta name="description" content="Morven lays manila, hemp and polyester rope by hand for tall ships, pilot cutters and working boats.">
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script>(()=>{const d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('ap-js');setTimeout(()=>{if(!window.initAtlasPacing||!window.gsap)d.classList.remove('ap-js');},6000);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/aloft.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
+<link rel="stylesheet" href="./pattern.css">
+<!-- libraries evaluate before the first frame, so the opening never shares the main thread with them -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script src="./pattern.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html[data-theme="dark"] body { background: #12171a; }
+  html[data-theme="light"] body { background: #dcdcd6; }
+  body { margin: 0; font-family: "Mona Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+  /* header: tiny labels in hairline boxes, one solid button */
+  .site { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: 64px; color: var(--p-on-photo); transition: color .45s cubic-bezier(.3,.7,.2,1); }
+  .site .mark { transition: color .45s cubic-bezier(.3,.7,.2,1); }
+  .site a.is-ink { color: var(--p-ink); }
+  .mark { position: absolute; left: clamp(16px, 2vw, 32px); top: 12px; padding: 10px 0; display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-size: 13px; font-weight: 700; font-stretch: 125%; letter-spacing: .2em; line-height: 1; }
+  .mark svg { width: 15px; height: 12px; }
+  .nav { position: absolute; top: 17px; left: calc(14% + 8px + clamp(12px, 1.1vw, 18px)); display: flex; gap: 6px; }
+  .nav a.ap-label { padding: 8px 9px 7px; }
+  .nav a { text-decoration: none; transition: color .45s cubic-bezier(.3,.7,.2,1), border-color .2s ease, background-color .2s ease; }
+  .nav a:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; font: 600 11px/1 "Mona Sans", sans-serif; font-stretch: 110%; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: #12171a; background: var(--p-on-photo); border: 1px solid var(--p-on-photo); transition: background-color .22s ease, color .22s ease, border-color .22s ease; }
+  .btn svg { width: 10px; height: 10px; transition: transform .22s cubic-bezier(.3,.7,.2,1); }
+  .btn:hover { background: transparent; color: var(--p-on-photo); }
+  .btn:hover svg { transform: translateX(3px); }
+  .btn:active { transform: translateY(1px); }
+  .site .btn.is-ink { background: var(--p-ink); border-color: var(--p-ink); color: var(--p-ground); }
+  .site .btn.is-ink:hover { background: transparent; color: var(--p-ink); }
+  .site .btn { position: absolute; top: 15px; right: calc(clamp(16px, 2vw, 32px) + 10px); }
+
+  /* scenes */
+  .scrim-hero { background: linear-gradient(180deg, rgba(11,15,17,.5), rgba(11,15,17,0) 24%), linear-gradient(90deg, rgba(11,15,17,.5), rgba(11,15,17,.18) 46%, rgba(11,15,17,0) 70%); }
+  .scrim-strand { background: linear-gradient(180deg, rgba(11,15,17,.42), rgba(11,15,17,0) 22%), radial-gradient(60% 50% at 100% 100%, rgba(11,15,17,.45), rgba(11,15,17,0)); }
+  .scrim-dusk { background: linear-gradient(180deg, rgba(11,15,17,.62), rgba(11,15,17,.38) 30%, rgba(11,15,17,0) 47%, rgba(11,15,17,0) 58%, rgba(11,15,17,.35) 78%, rgba(11,15,17,.62)); }
+  .hero-copy, .strand-copy { color: var(--p-on-photo); }
+  .strand-media { right: -6%; }
+  .strand-title { --p-display-size: clamp(40px, 6vw, 112px); }
+  .hero-title { --p-display-size: clamp(40px, 5.6vw, 104px); --p-open-x: 36%; }
+  .strand-a { text-align: right; }
+  .strand-copy { max-width: min(var(--p-copy-measure), calc(100vw - var(--p-x3) - var(--p-pair) - var(--p-gut) - var(--p-edge) - 14px)); }
+
+  .ground-title { --p-display-size: clamp(40px, 5.6vw, 104px); color: var(--p-ink); }
+  /* one statement cut on every screen: a tall, slightly condensed upper case */
+  .ap { --p-copy-size: clamp(15px, 1.12vw, 18px); --p-display-wdth: 82%; --p-display-wght: 600; }
+  /* the rope closes into a tall cell on the right: x3..x4, from y1 down to the outer inset */
+  .ap-cell, .ap-probe--cell { left: calc(var(--p-x3) + var(--p-pair)); right: calc(100% - var(--p-x4)); top: calc(var(--p-y1) + var(--p-pair)); bottom: calc(var(--p-edge) + 12px); }
+  .cell-note { width: calc(var(--p-x4) - var(--p-x3) - var(--p-pair) - var(--p-gut) * 1.5); font-size: 12.5px; line-height: 1.45; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--p-muted); margin: 0; }
+  /* narrow screens: the spec note may run into the right margin, two balanced lines instead of four cramped ones */
+  @media (max-width: 1200px) and (min-width: 701px) { .cell-note { width: calc(100% - var(--p-x3) - var(--p-pair) - var(--p-gut) - var(--p-edge)); text-wrap: balance; } }
+  .floor-copy { color: var(--p-ink); max-width: min(34ch, calc(var(--p-x3) - var(--p-x1) - var(--p-gut) * 3)); }
+
+  .close-title { --p-display-size: clamp(40px, 5.6vw, 104px); white-space: normal; max-width: 6.4em; text-align: right; text-wrap: balance; } /* two balanced lines, clear of the mast */
+  .close-copy { color: var(--p-on-photo); }
+  .close-act { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .close-act .mail { font-size: 13px; letter-spacing: .02em; text-decoration: none; color: var(--p-on-photo-muted); border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent); padding-bottom: 2px; transition: color .2s ease, border-color .2s ease; }
+  .close-act .mail:hover { color: var(--p-on-photo); border-color: currentColor; }
+  .foot { position: absolute; z-index: 3; left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); right: calc(100% - var(--p-x4) + var(--p-gut)); bottom: 22px; display: flex; justify-content: space-between; gap: 24px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--p-on-photo-muted); margin: 0; }
+
+  @media (max-width: 700px) {
+    .ap { --p-x1: 5%; --p-x2: 22%; --p-x3: 78%; --p-x4: 95%; --p-y1: 31%; --p-y2: 64%; --p-pair: 6px; --p-gut: 10px; --p-display-size: 10vw; --p-display-wdth: 75%; --p-copy-size: 14.5px; }
+    .nav { display: none; }
+    .ap-display { white-space: normal; }
+    .ap-display .ap-slot { max-width: calc(100% - var(--p-x1) - var(--p-pair) - var(--p-gut) - 14px); }
+    /* phone: the ship takes the right half, the headline stacks in the open water on the left */
+    .hero-media img { --p-media-x: 68%; }
+    /* the condensed cut keeps each part on one line inside the water column */
+    .hero-title { --p-display-size: 10vw; --p-open-x: 32%; --p-open-y: 34%; }
+    .hero-title .ap-slot { white-space: nowrap; max-width: none; }
+    .hero-b { left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); }
+    /* the paragraph stays in the open water left of the hull, on a deeper foot scrim, so the rigging never runs through it */
+    .hero-copy { left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); right: auto; top: auto; bottom: 34px; max-width: min(25ch, calc(100% - var(--p-x1) - 130px)); }
+    .scrim-hero { background: linear-gradient(180deg, rgba(11,15,17,.5), rgba(11,15,17,0) 16%), linear-gradient(90deg, rgba(11,15,17,.42), rgba(11,15,17,0) 55%), radial-gradient(90% 26% at 0% 100%, rgba(11,15,17,.55), rgba(11,15,17,0)), linear-gradient(0deg, rgba(11,15,17,.9), rgba(11,15,17,.72) 18%, rgba(11,15,17,0) 38%); }
+    .strand-copy { left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); right: 24px; top: auto; bottom: 48px; max-width: none; }
+    .ground-title, .strand-title { --p-display-size: 10vw; }
+    .ground-title .g1, .ground-title .g2 { left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); top: auto; }
+    .ground-title .g1 { bottom: calc(100% - var(--p-y1) + var(--p-gut) + .95em); }
+    .ground-title .g2 { bottom: calc(100% - var(--p-y1) + var(--p-gut)); }
+    .strand-media { right: 0; }
+    .scrim-strand { background: linear-gradient(180deg, rgba(11,15,17,.42), rgba(11,15,17,0) 22%, rgba(11,15,17,0) 50%, rgba(11,15,17,.72) 82%); }
+    .strand-b { top: auto; bottom: 178px; }
+    .ap-cell, .ap-probe--cell { left: calc(var(--p-x2) + var(--p-pair)); right: calc(100% - var(--p-x3)); bottom: calc(100% - var(--p-y2)); }
+    /* the closing picture rises across the whole inner grid, so it takes the header with it in one go */
+    .ap-probe--col { left: calc(var(--p-x1) + var(--p-pair)); right: calc(100% - var(--p-x4)); }
+    .cell-note { display: none; }
+    .floor-copy { right: 24px; max-width: none; }
+    .close-copy { right: 24px; }
+    .close-title { --p-display-size: 10vw; }
+    .close-act { left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); top: calc(var(--p-y2) + 120px); flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .foot { flex-direction: column; gap: 4px; bottom: 18px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<header class="site ap-chrome">
+  <a class="mark" href="#walk" aria-label="Morven Ropewalk, top"><svg viewBox="0 0 15 12" aria-hidden="true"><path d="M0 12 4 0h2.4L2.4 12zM4.3 12 8.3 0h2.4L6.7 12zM8.6 12 12.6 0H15l-4 12z" fill="currentColor"/></svg>MORVEN</a>
+  <nav class="nav" aria-label="Main">
+    <a class="ap-label" href="#walk">Ropewalk</a>
+    <a class="ap-label" href="#floor">Laying</a>
+    <a class="ap-label" href="#samples">Orders</a>
+  </nav>
+  <a class="btn" href="#samples">Order rope<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h7M5 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+</header>
+
+<main class="ap" id="story" data-pattern="atlas-pacing">
+  <div class="ap-grid ap-grid--photo" aria-hidden="true" data-motion="opening"><i class="ap-v"></i><i class="ap-v"></i><i class="ap-v"></i><i class="ap-v"></i><i class="ap-h"></i><i class="ap-h"></i></div>
+  <div class="ap-grid ap-grid--ground" aria-hidden="true"><i class="ap-v"></i><i class="ap-v"></i><i class="ap-v"></i><i class="ap-v"></i><i class="ap-h"></i><i class="ap-h"></i></div>
+  <div class="ap-progress" aria-hidden="true"><i></i></div>
+
+  <div class="ap-stage">
+    <section class="ap-scene" id="walk" aria-labelledby="h-walk">
+      <figure class="ap-media hero-media" data-motion="opening"><img src="assets/aloft.webp" width="1800" height="1132" alt="Looking down a tall ship's mast onto the deck, the rigging and the open sea"></figure>
+      <div class="ap-scrim scrim-hero"></div>
+      <h1 class="ap-statement ap-display hero-title" id="h-walk" aria-label="Rope for ships that still sail">
+        <span class="ap-split ap-slot ap-at-x1 ap-above-y1 hero-a">Rope for ships</span>
+        <span class="ap-split ap-slot ap-at-x2 ap-below-y1 hero-b">that still sail</span>
+      </h1>
+      <p class="ap-copy ap-lines ap-slot ap-at-x2 ap-below-y2 hero-copy">Morven lays manila, hemp and polyester rope for tall ships, pilot cutters and working boats, by hand, on the south bank of the Tay.</p>
+      <div class="ap-shade"></div>
+    </section>
+
+    <section class="ap-scene" id="lay" data-ap-in="window" data-ap-focus="0.48 0.52" data-ap-cell-scale="0.62" aria-labelledby="h-lay" data-signature data-motion="signature">
+      <figure class="ap-media strand-media"><img src="assets/strand.webp" width="2000" height="1333" alt="Close-up of a pale three-strand rope, the strands twisting right-handed" loading="eager"></figure>
+      <div class="ap-scrim scrim-strand"></div>
+      <h2 class="ap-statement ap-display strand-title" id="h-lay" aria-label="Every coil in one pass">
+        <span class="ap-split ap-slot ap-to-x4 ap-above-y1 strand-a">Every coil</span>
+        <span class="ap-split ap-slot ap-at-x1 ap-below-y2 strand-b">in one pass</span>
+      </h2>
+      <p class="ap-copy ap-lines ap-slot ap-at-x3 ap-below-y2 strand-copy">Each length is laid up the full walk without a splice, so a 200-metre halyard has no weak point waiting for a gale.</p>
+      <div class="ap-shade"></div>
+    </section>
+
+    <section class="ap-scene ap-scene--ground" id="floor" data-ap-in="under" aria-labelledby="h-floor">
+      <h2 class="ap-statement ap-display ground-title" id="h-floor" aria-label="Three strands, laid right-handed">
+        <span class="ap-split ap-slot ap-at-x2 ap-above-y1 g1">Three strands,</span>
+        <span class="ap-split ap-slot ap-at-x1 ap-below-y1 g2">laid right-handed</span>
+      </h2>
+      <figure class="ap-cell"><img src="assets/strand.webp" width="2000" height="1333" alt="" loading="lazy"></figure>
+      <p class="cell-note ap-slot ap-at-x3 ap-above-y1 ap-rise">24&nbsp;mm polyester, right-hand lay.</p>
+      <p class="ap-copy ap-lines ap-slot ap-at-x1 ap-below-y2 floor-copy">Fibre is combed and spun into yarn on the loft floor. Forty to ninety yarns twist into each strand, against the yarn's turn; then three strands walk the 340-metre floor and close into rope.</p>
+    </section>
+
+    <section class="ap-scene" id="samples" data-ap-in="column" aria-labelledby="h-samples">
+      <figure class="ap-media"><img src="assets/dusk.webp" width="2000" height="1743" alt="A moored sailboat in silhouette on a dark sea at dusk" loading="eager"></figure>
+      <div class="ap-scrim scrim-dusk"></div>
+      <h2 class="ap-split ap-display ap-slot ap-to-x4 ap-above-y1 close-title" id="h-samples">Made for the long watch</h2>
+      <p class="ap-copy ap-lines ap-slot ap-at-x1 ap-below-y2 close-copy">Rope by the metre, or a full re-rig. Samples reach you within a week.</p>
+      <div class="ap-slot ap-at-x3 ap-below-y2 close-act">
+        <a class="btn ap-rise" href="tel:+441632960418">Call for samples<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h7M5 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+        <a class="mail ap-rise" href="tel:+441632960418">01632 960 418</a>
+      </div>
+      <footer class="foot ap-rise"><span>Morven Ropewalk · Ferry Road, Tayport</span><span>Visits on the first Saturday of the month</span></footer>
+    </section>
+  </div>
+</main>
+
+<script>initAtlasPacing(document.getElementById('story'), { chrome: document.querySelector('.site'), split: .7 });</script>
+</body>
+</html>

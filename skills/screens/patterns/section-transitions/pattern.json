@@ -1,0 +1,208 @@
+{
+  "name": "section-transitions",
+  "title": "Section transitions",
+  "summary": "Index-to-detail shared-element morph, a colour flood from the clicked element, and a scroll handover that uses a shape from the photo as the wipe.",
+  "covers": [
+    "page-transition",
+    "object-morph",
+    "scroll-story",
+    "opening"
+  ],
+  "tags": [
+    "page transition",
+    "view transitions",
+    "shared element",
+    "morph",
+    "colour flood",
+    "wipe",
+    "index",
+    "detail",
+    "case study",
+    "portfolio",
+    "gallery",
+    "editorial",
+    "scroll story",
+    "multi-page"
+  ],
+  "types": [
+    "portfolio",
+    "editorial",
+    "landing",
+    "product"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Atlas Motion",
+      "url": "https://atlasmotion.com/"
+    },
+    {
+      "name": "Lusion",
+      "url": "https://lusion.co"
+    }
+  ],
+  "libraries": [],
+  "motion": "expressive",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Four station halls, and where to stand in each.",
+      "Each page names the one spot where the building does its best work.",
+      "A field guide to station halls",
+      "Scroll to walk in",
+      "Back to all four halls",
+      "Under the big arch between the ticket hall and the waiting room"
+    ],
+    "colors": [
+      "#0b1724",
+      "#0c1a15",
+      "#141116",
+      "#16111f",
+      "#1c4235",
+      "#1d1813",
+      "#1b3d5e",
+      "#1e140a",
+      "#3e2f58",
+      "#5c3a12",
+      "#554e46",
+      "#74a0c8",
+      "#84a394",
+      "#8a6420",
+      "#a293b9",
+      "#a39c94",
+      "#c49740",
+      "#d8ab55",
+      "#e6e4de",
+      "#e6ece8",
+      "#e8eef2",
+      "#ece8e1",
+      "#ece8f0",
+      "#f0e6d6",
+      "#f6f1e8"
+    ],
+    "fonts": [
+      "Young Serif",
+      "Albert Sans"
+    ],
+    "assets": [
+      "hall-la.webp",
+      "hall-cin.webp",
+      "hall-gc.webp",
+      "hall-dc.webp"
+    ]
+  },
+  "contract": {
+    "root": ".st-root",
+    "slots": [
+      {
+        "name": "index items",
+        "what": "3–8 items, each with a landscape photo, a one-line name and 4 facts",
+        "required": true,
+        "limits": "photo ≥ 1440 px wide, subject centred (the arch crops the middle); name on one line"
+      },
+      {
+        "name": "shape",
+        "what": "one shape taken from the photos (the arch) used for thumbnail, hero, window and plate",
+        "required": true,
+        "limits": "one aspect for all (--p-arch-ratio)"
+      },
+      {
+        "name": "view colours",
+        "what": "per-view ground, ink and accent sampled from each photo, set by the page on <html>",
+        "required": true,
+        "limits": "ink on ground ≥ 4.5:1"
+      },
+      {
+        "name": "routing",
+        "what": "view routing and history live in the page script (index ⇄ detail)",
+        "required": true,
+        "limits": "one view at a time"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-font-display",
+        "role": "names and titles",
+        "default": "'Young Serif', Georgia, serif"
+      },
+      {
+        "name": "--p-font-body",
+        "role": "facts and body",
+        "default": "'Albert Sans', system-ui, sans-serif"
+      },
+      {
+        "name": "--p-ease-out",
+        "role": "drift and reveal easing",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      },
+      {
+        "name": "--p-arch-ratio",
+        "role": "aspect of the shared shape",
+        "default": "5 / 7"
+      },
+      {
+        "name": "--p-ground",
+        "role": "current view ground, set by the page on <html>"
+      },
+      {
+        "name": "--p-ink",
+        "role": "current view ink, set by the page on <html>"
+      },
+      {
+        "name": "--p-accent",
+        "role": "current view accent, set by the page on <html>"
+      }
+    ],
+    "perBrand": [
+      "the type pair (Young Serif + Albert Sans in the demo)",
+      "the photos and the shape cut from them (never the arch for non-architecture subjects)",
+      "the per-view palettes sampled from each photo",
+      "all copy: names, facts, lines",
+      "the index layout"
+    ],
+    "motion": {
+      "allowed": [
+        "click transitions: 600 ms flood or shared-element morph, queued",
+        "the arch walk: scroll handover through the shape",
+        "index opening ≈ 2 s",
+        "resting drift of the photos"
+      ],
+      "reduced": "html.p-still: instant view swaps, no flood, morph, walk or drift",
+      "owns": [
+        "the whole document during a view transition (snapshots everything on the page)",
+        "scroll over .p-walk (sticky stage)",
+        "history (pushState/popstate) in the page script"
+      ]
+    },
+    "budget": {
+      "assetsKB": 416,
+      "longTaskMs": 0,
+      "droppedPct": 3.2,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle: index (1440×900, 2 runs; 390×844) opening ≤ 1.1% dropped, scroll ≤ 3.2% dropped, no long tasks; hall view with the arch walk (?hall=la / #la, 1440 2 runs; 390) opening ≤ 2.2%, walk scroll ≤ 2.2% dropped, worst frame 34 ms, no long tasks. Click view transitions not measured (snapshot-based, compositor-driven). Shared machine at load ≈ 5."
+    },
+    "globals": {
+      "css": [
+        ":root timing knobs, named --st-* so they never collide with --p-*: --st-morph-dur 600ms (shared-element flight), --st-flood-dur 600ms (colour flood), --st-veil-dur 140ms, --st-ease-morph cubic-bezier(.76, 0, .24, 1), --st-ease-flood cubic-bezier(.6, 0, .2, 1), --st-fx/--st-fy/--st-fr (flood origin and radius, written by pattern.js on <html>)",
+        "::view-transition-* rules (document-wide)",
+        "html[data-p-dir] and html.p-still",
+        "page sets --p-ground / --p-ink / --p-accent per view on <html>",
+        "fixed body overlays .p-veil, .p-flood, .p-cover, .p-clone at z-index 9000–9001",
+        "single-letter p- class prefix: collision risk with other p- classes"
+      ],
+      "scroll": "native (rAF scroll handler, sticky stage)",
+      "js": [
+        "window.SectionTransitions",
+        "module-level reduced-motion matchMedia listener toggling html.p-still (stays for the page's life)",
+        "archWalk: window scroll + resize listeners, a ResizeObserver, a reduced-motion listener and the image load listener (all removed by walk.destroy())",
+        "document.startViewTransition (off with ?vt=0)",
+        "demo page: history.scrollRestoration, pushState, popstate, document click and keydown handlers"
+      ]
+    }
+  },
+  "rating": {
+    "score": 3,
+    "scale": 7,
+    "by": "rater",
+    "status": "candidate"
+  }
+}

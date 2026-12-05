@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="./pattern.css">
 <style>
+  /* page around the pattern: the viewport's scrollbars and form controls follow the theme (the pattern's tokens live on .wc-page) */
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
   /* the brand mark is a tiny W1: its needle follows the replayed wind while Fig. 1 plays */
   .brand-dial { width: 15px; height: 15px; vertical-align: -3px; margin-right: 7px; overflow: visible; }
   .brand-dial circle { fill: none; stroke: currentColor; stroke-width: 1.3; }
@@ -344,7 +347,7 @@
   const cv = fig.querySelector('.chart'), ctx = cv.getContext('2d');
   let cw = 0, ch = 0, dpr = 1;
   const alpha = (hex, a) => { const n = parseInt(hex.replace('#', ''), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
-  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const css = (n) => getComputedStyle(document.querySelector('.wc-page') || document.documentElement).getPropertyValue(n).trim();   // tokens live on the pattern root
   let colors = {};
   const readColors = () => { colors = { faint: css('--p-faint'), hair: css('--p-hair-strong'), acc: css('--p-accent'), muted: css('--p-muted'), vane: css('--p-faint') }; colors.lag = alpha(colors.acc, 0.34); };
   readColors();

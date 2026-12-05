@@ -1,0 +1,154 @@
+/* opening-2s · "step back" opening
+   The screen opens filled edge to edge with an extreme close-up of the hero picture. The camera steps back, footstep
+   by footstep; on the last step the whole picture arrives full-screen and settles into its frame on the page, which
+   appears around it. The frame IS the picture (its exact aspect), so no matte ever shows. The title, the distance
+   readout and Skip stay on top of the picture (white) and turn to ink as the frame leaves them.
+   Knobs are the --p-* properties, declared on the root .op (never on :root). Theme only through html[data-theme] .op. The page must clip sideways overflow around
+   the frame (overflow-x: clip on its section), because the frame is scaled past the screen's edges at the start. */
+
+.op { /* the pattern root: every knob lives here, so two patterns on one page never overwrite each other */
+  --p-font-display: "Funnel Display", system-ui, sans-serif;
+  --p-font-text: "Funnel Sans", system-ui, sans-serif;
+  --p-aspect: 1.5182;          /* the hero picture's own width / height: the frame takes exactly this shape */
+}
+
+html[data-theme="light"] .op {
+  --p-ground: #e9e9e3;   /* the river haze, lifted to a page */
+  --p-ink: #1b221f;      /* the deep shade under the trees */
+  --p-ink-2: #4f5651;
+  --p-line: rgba(27, 34, 31, 0.2);
+  --p-accent: #b04e2b;   /* the parasol */
+  --p-on-ink: #eef0ea;
+  --p-under: #c9c7b8;    /* what shows for a blink before the close-up has decoded */
+  color-scheme: light;
+}
+html[data-theme="dark"] .op {
+  --p-ground: #161c19;   /* the shade under the trees */
+  --p-ink: #e8e8e1;
+  --p-ink-2: #a7aca4;
+  --p-line: rgba(232, 232, 225, 0.26);
+  --p-accent: #e2794d;   /* the parasol in sun */
+  --p-on-ink: #161c19;
+  --p-under: #2a312c;
+  color-scheme: dark;
+}
+
+/* ---------- the frame: exactly the picture's shape ---------- */
+.op-frame {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: var(--p-aspect);
+  background: var(--p-under);
+  overflow: hidden;
+  contain: layout paint;
+  transform-origin: 0 0;
+}
+/* while it covers the screen, the frame sits above the page (the header included) */
+.op-frame.is-waiting,
+.op-frame.is-playing { z-index: 5; will-change: transform; }
+.op-final {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* the opening: the same picture as plain layers at their natural pixel size, moved only by transform + opacity */
+.op-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.op-stage img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  display: block;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  visibility: hidden;
+}
+.op-frame.is-posed .op-stage img { visibility: inherit; }
+/* finer layers fade into the one beneath at their edges */
+.op-stage img + img {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5.5%, #000 94.5%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5.5%, #000 94.5%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+
+/* states set by pattern.js on the frame: is-waiting (in the markup, so the finished picture never flashes), is-playing, is-done */
+.op-frame.is-waiting .op-stage,
+.op-frame.is-playing .op-stage { visibility: visible; }
+.op-frame.is-waiting .op-final,
+.op-frame.is-playing .op-final { visibility: hidden; }
+.op-frame.is-done .op-stage { display: none; }
+
+/* ---------- things that stay readable on top of the full-screen picture ---------- */
+.op-over { position: relative; z-index: 6; }
+/* white the moment the opening starts (no transition in), ink with a short fade once the frame has left */
+.op-is-opening .op-over:not(.op-clear) { color: #fff; text-shadow: 0 1px 3px rgba(10, 14, 12, 0.45), 0 0 28px rgba(10, 14, 12, 0.35); transition: none; }
+.op-is-opening .op-over.op-clear { transition: color 220ms ease, text-shadow 220ms ease, box-shadow 220ms ease, background-color 220ms ease; }
+.op-is-opening .op-over:not(.op-clear) .op-readout { color: inherit; }
+.op-is-opening .op-skip.op-over:not(.op-clear) { background: rgba(14, 18, 16, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8); }
+
+/* ---------- the caption row under the frame: distance, credit, Skip / Replay ---------- */
+.op-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px 32px;
+  padding-top: 14px;
+}
+.op-seen {
+  flex: none;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--p-ink-2);
+  white-space: nowrap;
+}
+.op-readout {
+  display: inline-block;
+  min-width: 3.4em;
+  font-family: var(--p-font-display);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+}
+.op-skip {
+  flex: none;
+  margin-left: auto;
+  margin-top: -10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  font: 500 17px/1 var(--p-font-text);
+  color: var(--p-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--p-line);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+.op-skip:hover { background: var(--p-ink); color: var(--p-on-ink); box-shadow: inset 0 0 0 1px var(--p-ink); }
+.op-skip:active { transform: scale(0.97); }
+.op-skip:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.op-skip[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-frame .op-stage { display: none; }
+  .op-frame .op-final { visibility: visible !important; }
+}

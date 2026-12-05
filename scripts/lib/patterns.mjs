@@ -89,13 +89,22 @@ export function validatePattern(p) {
   need(Array.isArray(fp.colors) && fp.colors.filter((c) => hex6(c) && !TRIVIAL.has(hex6(c))).length >= 2, 'fingerprint.colors needs the demo palette (2+ non-trivial hex colours)');
   need(Array.isArray(fp.fonts) && fp.fonts.length >= 1, 'fingerprint.fonts needs the demo font families');
   need(Array.isArray(fp.assets), 'fingerprint.assets is a list (may be empty)');
-  if (m.judge !== undefined) {
-    const j = m.judge || {};
-    need(Number.isInteger(j.score) && j.score >= 1 && j.score <= 7, 'judge.score is the blind judge score, 1–7');
-    need(['kept', 'candidate'].includes(j.status), 'judge.status is "kept" (judge 5+) or "candidate" (judge 4, the rater decides)');
-    need(j.status !== 'kept' || j.score >= 5, 'judge.status "kept" needs a judge score of 5 or more');
-    need(j.status !== 'candidate' || j.score === 4, 'judge.status "candidate" is for a judge score of 4');
+  if (m.rating !== undefined) {
+    const r = m.rating || {};
+    need(Number.isInteger(r.score) && r.score >= 1 && r.score <= 7, 'rating.score is 1–7');
+    need(['rater', 'judge'].includes(r.by), 'rating.by is "rater" (the owner\'s gallery score, which wins) or "judge" (blind judge)');
+    need(['kept', 'candidate'].includes(r.status), 'rating.status is "kept" or "candidate"');
+    if (r.by === 'judge') {
+      need(r.status !== 'kept' || r.score >= 5, 'a judge-rated pattern is "kept" only at 5 or more');
+      need(r.status !== 'candidate' || r.score === 4, 'a judge-rated "candidate" is a 4');
+    }
   }
+  if (m.contract !== undefined) for (const pr of contractProblems(m.contract, p)) probs.push(pr);
+  if (m.contract !== undefined && existsSync(join(p.dir, 'pattern.css'))) {
+    const g = [...cssFacts(readFileSync(join(p.dir, 'pattern.css'), 'utf8')).globalTokens].filter((t) => t.startsWith('--p-'));
+    if (g.length) probs.push(`pattern.css sets ${g.join(', ')} on :root/html/body; declare tokens on the pattern root so two patterns on one page never overwrite each other`);
+  }
+  if (m.contract !== undefined && p.readme && !/^##\s+Compose/mi.test(p.readme)) probs.push('README needs a "## Compose" section (the contract in words: root, slots, tokens, what changes per brand, globals, budget)');
   for (const f of ['demo.html', 'README.md', 'pattern.css', 'pattern.js']) need(existsSync(join(p.dir, f)), `missing ${f}`);
   if (p.readme) {
     for (const f of README_FIELDS) need(new RegExp(`\\*\\*${f.replace(/'/g, "['’]")}:?\\*\\*`, 'i').test(p.readme), `README needs the **${f}:** line`);
@@ -202,10 +211,109 @@ export function checkPage(target, { dir } = {}) {
 }
 
 // The library's index: one row per pattern, for skills/screens/patterns/README.md.
-// A pattern's standing: "kept" (blind judge 5+), "candidate" (judge 4, the rater keeps or drops it in the gallery) or "" (not judged).
-export function statusOf(m = {}) { return m.judge && m.judge.status ? m.judge.status : ''; }
+// A pattern's standing: "kept" or "candidate", from the rater's gallery score (which wins) or, before the rater has looked, the blind judge (kept 5+, candidate 4).
+export function statusOf(m = {}) { return m.rating && m.rating.status ? m.rating.status : ''; }
 const rank = (s) => ({ kept: 0, '': 1, candidate: 2 }[s] ?? 1);
-export function statusLabel(m = {}) { return m.judge && m.judge.status ? `${m.judge.status} (judge ${m.judge.score})` : ''; }
+export function statusLabel(m = {}) { return m.rating && m.rating.status ? `${m.rating.status} (${m.rating.by} ${m.rating.score})` : ''; }
+
+// The composition contract: what a composer needs to drop the pattern into another brand's page.
+export const CONTRACT_KEYS = ['root', 'slots', 'tokens', 'perBrand', 'motion', 'budget', 'globals'];
+export function contractProblems(c, p) {
+  const probs = [];
+  const need = (cond, msg) => { if (!cond) probs.push(`contract: ${msg}`); };
+  if (!c || typeof c !== 'object') return ['contract must be an object'];
+  for (const k of CONTRACT_KEYS) need(c[k] !== undefined, `needs "${k}"`);
+  need(typeof c.root === 'string' && /^[.#]/.test(c.root), 'root is the pattern root selector (a class or id, never a data- marker)');
+  need(Array.isArray(c.slots) && c.slots.length && c.slots.every((s) => s && s.name && s.what), 'slots: [{name, what, required, limits}] — the content a brand supplies');
+  const css = p && existsSync(join(p.dir, 'pattern.css')) ? readFileSync(join(p.dir, 'pattern.css'), 'utf8') : '';
+  need(Array.isArray(c.tokens) && c.tokens.length && c.tokens.every((t) => t && /^--p-[\w-]+$/.test(t.name) && t.role), 'tokens: [{name: "--p-…", role}]');
+  if (css && Array.isArray(c.tokens)) for (const t of c.tokens) if (t && t.name) need(css.includes(t.name), `token ${t.name} is not used in pattern.css`);
+  need(Array.isArray(c.perBrand) && c.perBrand.length >= 3, 'perBrand: at least 3 things that must change for every brand');
+  const mo = c.motion || {};
+  need(Array.isArray(mo.allowed) && mo.allowed.length && typeof mo.reduced === 'string', 'motion: {allowed: [where motion runs], reduced: "what reduced motion shows", owns: [scroll/pointer/time inputs it takes over]}');
+  const b = c.budget || {};
+  need(typeof b.assetsKB === 'number' && typeof b.longTaskMs === 'number' && typeof b.droppedPct === 'number', 'budget: {assetsKB, longTaskMs, droppedPct (at 4× CPU throttle), webgl, notes}');
+  const g = c.globals || {};
+  need(Array.isArray(g.css) && typeof g.scroll === 'string' && Array.isArray(g.js), 'globals: {css: [rules outside the root: html, body, :root, *], scroll: "native|lenis|scrolltrigger|…", js: [window/document listeners, globals]}');
+  return probs;
+}
+
+// Composition: what breaks when two or more patterns share one page. Read from each pattern's pattern.css, pattern.js,
+// assets and contract. Conflicts break a page (the same class with other rules, two Lenis instances, one asset name
+// with other bytes); notes are things the composer handles once (load a library once, merge global rules, copy assets
+// into a per-pattern folder).
+const GLOBAL_SEL = /^(?::root|html|body|\*)(?=$|[\s.[:#>+~])/;
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+function cssFacts(css) {
+  const classes = new Set(), ids = new Set(), globals = new Set(), globalTokens = new Set();
+  const src = stripComments(css);
+  const keyframes = new Set([...src.matchAll(/@(?:-webkit-)?keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+  for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sels = m[1].trim();
+    if (/^@/.test(sels) || /^(?:from|to|\d+%)/.test(sels)) continue;
+    for (const raw of sels.split(',')) {
+      const sel = raw.trim();
+      for (const c of sel.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)) classes.add(c[1]);
+      for (const c of sel.matchAll(/#([a-zA-Z_][\w-]*)/g)) ids.add(c[1]);
+      // A rule that reaches outside any class/id root: html, body, :root, * or a bare element.
+      const scopeless = sel.replace(/\[[^\]]*\]/g, '');
+      if (!/[.#]/.test(scopeless) || (!/[\s>+~]/.test(scopeless) && GLOBAL_SEL.test(scopeless))) {
+        globals.add(sel.replace(/\s+/g, ' '));
+        for (const t of m[2].matchAll(/(--[\w-]+)\s*:/g)) globalTokens.add(t[1]);
+      }
+    }
+  }
+  return { classes, ids, globals, globalTokens, keyframes };
+}
+export function composeProblems(list) {
+  const conflicts = [], notes = [];
+  const read = (p, f) => (existsSync(join(p.dir, f)) ? readFileSync(join(p.dir, f), 'utf8') : '');
+  const facts = list.map((p) => {
+    const c = p.meta.contract || {}, g = c.globals || {};
+    const css = cssFacts(read(p, 'pattern.css'));
+    const ad = join(p.dir, 'assets');
+    const assets = existsSync(ad) ? readdirSync(ad).filter((f) => !f.startsWith('.')) : [];
+    return { p, c, g, css, assets, root: c.root || '', libs: (p.meta.libraries || []).map((l) => (typeof l === 'string' ? l : l.name)).filter(Boolean) };
+  });
+  for (let i = 0; i < facts.length; i++) for (let j = i + 1; j < facts.length; j++) {
+    const a = facts[i], b = facts[j], pair = `${a.p.name} + ${b.p.name}`;
+    if (a.root && a.root === b.root) conflicts.push(`${pair}: the same root ${a.root}`);
+    const shared = [...a.css.classes].filter((x) => b.css.classes.has(x) && !/^(?:is|js|no)-/.test(x));
+    if (shared.length) conflicts.push(`${pair}: ${shared.length} shared class name${shared.length > 1 ? 's' : ''} (${shared.slice(0, 6).join(', ')}${shared.length > 6 ? ', …' : ''}); rename one prefix`);
+    const kf = [...a.css.keyframes].filter((x) => b.css.keyframes.has(x));
+    if (kf.length) conflicts.push(`${pair}: both define @keyframes ${kf.join(', ')} (animation names are global)`);
+    const sharedIds = [...a.css.ids].filter((x) => b.css.ids.has(x));
+    if (sharedIds.length) conflicts.push(`${pair}: shared ids ${sharedIds.join(', ')}`);
+    const tok = [...a.css.globalTokens].filter((x) => b.css.globalTokens.has(x));
+    if (tok.length) conflicts.push(`${pair}: both set ${tok.join(', ')} on a global selector; scope them under each root`);
+    const gsel = [...a.css.globals].filter((x) => b.css.globals.has(x));
+    if (gsel.length) notes.push(`${pair}: both style ${gsel.join(', ')}; merge into one rule in the page`);
+    // Only a named global (window.Name) clashes; listeners on window or document can coexist.
+    const named = (f) => new Set((f.g.js || []).flatMap((x) => [...String(x).matchAll(/\bwindow\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1])).filter((n) => !/^(?:addEventListener|removeEventListener|scrollY|scrollX|innerWidth|innerHeight|matchMedia|requestAnimationFrame|scrollTo|devicePixelRatio|location|history|getComputedStyle|setTimeout)$/.test(n)));
+    const an = named(a), bn = named(b);
+    const js = [...an].filter((x) => bn.has(x));
+    if (js.length) conflicts.push(`${pair}: both define window.${js.join(', window.')}`);
+    for (const f of a.assets) if (b.assets.includes(f)) {
+      const same = readFileSync(join(a.p.dir, 'assets', f)).equals(readFileSync(join(b.p.dir, 'assets', f)));
+      (same ? notes : conflicts).push(`${pair}: both have assets/${f}${same ? ' (same bytes, keep one)' : ' with different bytes; copy each into assets/<pattern>/'}`);
+    }
+  }
+  const lenis = facts.filter((f) => /lenis/i.test(f.g.scroll || '') && !/\bno lenis\b/i.test(f.g.scroll));
+  if (lenis.length > 1) {
+    // A pattern that takes the page's Lenis (opts.lenis, "injected") composes; one that always starts its own does not.
+    const fixed = lenis.filter((f) => !/opts\.lenis|inject/i.test(f.g.scroll));
+    (fixed.length ? conflicts : notes).push(`${lenis.map((f) => f.p.name).join(' + ')}: each starts Lenis; start one Lenis for the page and pass it in (opts.lenis)${fixed.length ? `; ${fixed.map((f) => f.p.name).join(', ')} cannot take one yet` : ''}`);
+  }
+  const owners = facts.filter((f) => f.g.scroll && !/^native\b/i.test(f.g.scroll));
+  if (owners.length > 1) notes.push(`scroll: ${owners.map((f) => `${f.p.name} (${f.g.scroll})`).join(', ')}; one scroll owner per page, and one ScrollTrigger.refresh after every pattern mounts`);
+  const libs = {};
+  for (const f of facts) for (const l of f.libs) (libs[l] ||= []).push(f.p.name);
+  for (const [l, ns] of Object.entries(libs)) if (ns.length > 1) notes.push(`${l}: used by ${ns.join(', ')}; load it once (pinned ${PINNED[l.toLowerCase()] || 'version'}) and register plugins once`);
+  for (const f of facts) for (const r of f.g.css || []) notes.push(`${f.p.name}: global CSS ${r}`);
+  const withAssets = facts.filter((f) => f.assets.length);
+  if (withAssets.length > 1) notes.push(`assets: ${withAssets.map((f) => f.p.name).join(', ')} each read assets/<file>; give each its own folder (assets/<pattern>/) when composing`);
+  return { conflicts, notes };
+}
 
 export function indexTable(lib) {
   const cell = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();

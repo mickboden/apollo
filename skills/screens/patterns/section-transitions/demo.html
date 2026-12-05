@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concourse — four station halls, and where to stand in each</title>
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  /* ---- palette: sampled from the four photographs; each hall has a ground (g), ink (i) and accent (a) ---- */
+  html[data-theme="light"] {
+    --p-ground: #e6e4de; --p-ink: #1d1813; --muted: #554e46; --p-accent: #8a6420;
+    --g-la: #c49740; --i-la: #1e140a; --a-la: #1e140a;
+    --g-cin: #74a0c8; --i-cin: #0b1724; --a-cin: #0b1724;
+    --g-gc: #84a394; --i-gc: #0c1a15; --a-gc: #0c1a15;
+    --g-dc: #a293b9; --i-dc: #16111f; --a-dc: #16111f;
+  }
+  html[data-theme="dark"] {
+    --p-ground: #141116; --p-ink: #ece8e1; --muted: #a39c94; --p-accent: #d8ab55;
+    --g-la: #5c3a12; --i-la: #f0e6d6; --a-la: #d8ab55;
+    --g-cin: #1b3d5e; --i-cin: #e8eef2; --a-cin: #8cb5d5;
+    --g-gc: #1c4235; --i-gc: #e6ece8; --a-gc: #a9b9b1;
+    --g-dc: #3e2f58; --i-dc: #ece8f0; --a-dc: #bdb6c9;
+  }
+  html[data-hall="la"]  { --p-ground: var(--g-la);  --p-ink: var(--i-la);  --p-accent: var(--a-la); }
+  html[data-hall="cin"] { --p-ground: var(--g-cin); --p-ink: var(--i-cin); --p-accent: var(--a-cin); }
+  html[data-hall="gc"]  { --p-ground: var(--g-gc);  --p-ink: var(--i-gc);  --p-accent: var(--a-gc); }
+  html[data-hall="dc"]  { --p-ground: var(--g-dc);  --p-ink: var(--i-dc);  --p-accent: var(--a-dc); }
+  html[data-hall] { --muted: color-mix(in srgb, var(--p-ink) 82%, transparent); }
+  :root { --line: color-mix(in srgb, var(--p-ink) 18%, transparent); --m: 48px; --photo-ink: #f6f1e8; }
+  html[data-theme="dark"] { --line: color-mix(in srgb, var(--p-ink) 16%, transparent); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--p-ground); color: var(--p-ink); scroll-behavior: auto; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; }
+  .st-root { font: 400 16px/1.5 var(--p-font-body); }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  html.is-booting .st-root { opacity: 0; }
+  h1, h2, p, dl, dd, ol { margin: 0; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  /* ---- header ---- */
+  .st-head { display: flex; align-items: center; gap: 32px; height: 76px; padding: 0 var(--m); }
+  .st-mark { font: 400 24px/1 var(--p-font-display); text-decoration: none; letter-spacing: -.01em; display: inline-flex; align-items: center; min-height: 44px; }
+  .st-note, .st-count { font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .st-head-end { margin-left: auto; display: flex; align-items: center; gap: 26px; }
+  .st-headlink { font-size: 16px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .st-headlink:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .st-theme { font: 500 16px/1 var(--p-font-body); color: inherit; background: none; border: 0; padding: 0 2px; min-height: 44px; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
+  .st-theme i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .st-theme:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---- index: a wall of four coloured bays, each with its door; the bay colour is the colour that floods ---- */
+  .st-index { min-height: 100vh; display: flex; flex-direction: column; }
+  .ix-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 40px; align-items: end; padding: clamp(8px, 2.4vh, 32px) var(--m) clamp(24px, 4.4vh, 48px); }
+  .ix-title { font: 400 clamp(38px, 4.8vw, 72px)/1.02 var(--p-font-display); letter-spacing: -.02em; }
+  .ix-sub { color: var(--muted); max-width: 34ch; padding-bottom: 6px; font-size: 20px; line-height: 1.45; }
+  .ix-credit { display: block; margin-top: 12px; font-size: 13px; }
+  .ix-arcade {
+    --aw: min(calc(25vw - 64px), max(calc((100vh - 400px) * 5 / 7), 190px));
+    list-style: none; padding: 0; margin: auto 0 0; flex: 1 0 auto;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ix-item { position: relative; display: flex; }
+  .ix-link[data-hall="la"]  { --bay: var(--g-la);  --bay-ink: var(--i-la); }
+  .ix-link[data-hall="cin"] { --bay: var(--g-cin); --bay-ink: var(--i-cin); }
+  .ix-link[data-hall="gc"]  { --bay: var(--g-gc);  --bay-ink: var(--i-gc); }
+  .ix-link[data-hall="dc"]  { --bay: var(--g-dc);  --bay-ink: var(--i-dc); }
+  .ix-link {
+    position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 30px 24px 26px; background: var(--bay); color: var(--bay-ink); text-decoration: none;
+  }
+  .ix-link:focus-visible { outline-offset: -8px; }
+  .ix-num { align-self: flex-start; margin: -12px 0 auto -2px; padding-bottom: 14px; font: 500 13px/1 var(--p-font-body); font-variant-numeric: tabular-nums; opacity: .8; }
+  .ix-arch { display: block; position: relative; width: var(--aw); }
+  .ix-arch::before { content: ""; position: absolute; inset: -10px -10px 0; border: 1px solid color-mix(in srgb, var(--bay-ink) 35%, transparent); border-bottom: 0; border-radius: 999px 999px 0 0; pointer-events: none; }
+  .ix-arch-in { width: 100%; }
+  .ix-arch-in img { transition: transform 900ms var(--p-ease-out); }
+  .ix-link:hover .ix-arch-in img { transform: scale(1.05); }
+  .ix-label { display: block; width: calc(var(--aw) + 20px); padding: 14px 0 0; border-top: 1px solid color-mix(in srgb, var(--bay-ink) 45%, transparent); }
+  .ix-shutter { position: absolute; inset: -1px; background: var(--bay); transform: translateY(101%); pointer-events: none; }
+  .ix-veil { position: absolute; inset: 0; background: var(--p-ground); transform: translateY(-101%); pointer-events: none; z-index: 3; }
+  .ix-city { display: block; width: fit-content; font: 400 28px/1 var(--p-font-display); letter-spacing: -.012em; position: relative; }
+  .ix-city::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 500ms var(--p-ease-out); }
+  .ix-link:hover .ix-city::after, .ix-link:focus-visible .ix-city::after { transform: scaleX(1); }
+  .ix-meta { display: block; margin-top: 8px; font-size: 16px; opacity: .86; }
+
+  /* ---- detail: stage (transparent: it rides above the notes sheet, see pattern.css) ---- */
+  .st-stage > .st-head { position: absolute; top: 0; left: 0; right: 0; z-index: 1; pointer-events: auto; }
+  /* the hero is a facade: the city's name cut across the full width, the door standing in front of it on a floor line,
+     a plaque either side. --tt is fitted to the width by fitTitle(). */
+  .st-hero { --tt: 160px; --ov: calc(var(--tt) * -.1); position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 4vw, 64px); padding: calc(64px + var(--tt) * .21) var(--m) 40px; }
+  .st-title { grid-column: 1 / -1; grid-row: 1; font: 400 var(--tt)/1 var(--p-font-display); letter-spacing: -.03em; white-space: nowrap; text-align: center; }
+  .st-title .p-line-in { width: fit-content; margin: 0 auto; }
+  .st-side { grid-row: 2; align-self: end; padding-bottom: 26px; position: relative; z-index: 1; }
+  .st-side-l { grid-column: 1; max-width: 34ch; }
+  .st-side-r { grid-column: 3; justify-self: end; text-align: right; max-width: 24ch; }
+  .st-label { font-size: 16px; font-weight: 500; color: var(--muted); }
+  .st-lede { font-size: 20px; line-height: 1.45; margin-top: 12px; text-wrap: pretty; }
+  .st-look { font: 400 28px/1.18 var(--p-font-display); letter-spacing: -.012em; margin-top: 10px; text-wrap: balance; }
+  .st-hint { margin-top: 34px; font-size: 16px; font-weight: 500; }
+  .st-hint .p-line-in { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+  .st-hint i { display: block; width: 1px; height: 44px; background: var(--line); position: relative; overflow: hidden; }
+  .st-hint i::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 18px; background: var(--p-ink); }
+  .st-floor { grid-column: 1 / -1; grid-row: 2; align-self: end; height: 1px; background: var(--p-ink); opacity: .5; margin: 0 calc(-1 * var(--m)); }
+  .st-arch { grid-column: 2; grid-row: 2; align-self: end; z-index: 1; margin-top: calc(-1 * var(--ov)); height: calc(100vh - 104px - var(--tt) * 1.21 + var(--ov)); background: color-mix(in srgb, var(--p-ink) 12%, transparent); }
+  .st-window { z-index: 2; }
+  .st-shade { position: absolute; inset: 0; background: linear-gradient(rgba(10,8,6,.42), rgba(10,8,6,0) 150px), linear-gradient(0deg, rgba(10,8,6,.55), rgba(10,8,6,0) 36%); }
+  .st-window > .st-head { position: absolute; top: 0; left: 0; right: 0; z-index: 2; color: var(--photo-ink); }
+  .st-window > .st-head .st-note, .st-window > .st-head .st-count { color: color-mix(in srgb, var(--photo-ink) 80%, transparent); }
+  .st-caption { position: absolute; z-index: 2; left: var(--m); bottom: 44px; max-width: 42ch; color: var(--photo-ink); font-size: 20px; line-height: 1.45; opacity: 0; transform: translateY(10px); transition: opacity 500ms ease, transform 700ms var(--p-ease-out); }
+  .st-caption b { display: block; font: 400 clamp(28px, 3vw, 40px)/1.1 var(--p-font-display); letter-spacing: -.012em; margin-bottom: 8px; }
+  .st-caption.is-on { opacity: 1; transform: none; }
+
+  /* ---- detail: notes sheet. The photo closes into the plate on the left. ---- */
+  .st-notes { background: var(--p-ground); padding: 40px var(--m) 28px; display: flex; flex-direction: column; }
+  /* the sheet brings its own copy of the header, so the nav is still there once the stage has scrolled away */
+  .st-shead { position: sticky; top: 0; z-index: 2; margin: -40px calc(-1 * var(--m)) 28px; background: var(--p-ground); visibility: hidden; }
+  .st-shead.is-stuck { visibility: visible; }
+  .nt-main { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: clamp(40px, 6vw, 104px); }
+  .nt-plate { grid-row: 1 / -1; height: min(calc(100vh - 144px), 820px); background: color-mix(in srgb, var(--p-ink) 12%, transparent); }
+  .nt-label { font-size: 16px; font-weight: 500; color: var(--muted); padding-top: 6px; }
+  .nt-stand { font: 400 clamp(32px, 3.9vw, 60px)/1.08 var(--p-font-display); letter-spacing: -.018em; max-width: 17ch; margin: 18px 0 clamp(32px, 6vh, 64px); text-wrap: balance; }
+  .nt-body { font-size: 20px; line-height: 1.5; max-width: 40ch; margin: 0 0 clamp(32px, 6vh, 56px); text-wrap: pretty; }
+  .nt-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-self: end; max-width: 760px; }
+  .nt-facts > div { border-top: 1px solid var(--line); padding: 16px 0 24px; }
+  .nt-facts dt { font-size: 16px; color: var(--muted); margin-bottom: 6px; }
+  .nt-facts dd { font-size: 20px; line-height: 1.4; max-width: 28ch; }
+  .nt-yr { display: block; font: 400 clamp(40px, 4vw, 60px)/1 var(--p-font-display); letter-spacing: -.02em; }
+  .nt-mo { display: block; margin-top: 8px; }
+  .nt-next { margin-top: auto; padding-top: clamp(56px, 10vh, 110px); }
+  .nt-next-link { display: flex; align-items: flex-end; gap: clamp(20px, 3vw, 40px); text-decoration: none; width: fit-content; }
+  .nt-thumb { width: clamp(84px, 9vw, 132px); flex: none; background: color-mix(in srgb, var(--p-ink) 12%, transparent); }
+  .nt-thumb img { transition: transform 900ms var(--p-ease-out); }
+  .nt-next-link:hover .nt-thumb img { transform: scale(1.06); }
+  .nt-next-label { font-size: 16px; font-weight: 500; color: var(--muted); margin-bottom: 16px; }
+  .nt-city { display: block; width: fit-content; margin-bottom: -.06em; font: 400 clamp(56px, 9.4vw, 148px)/1 var(--p-font-display); letter-spacing: -.03em; white-space: nowrap; }
+  .nt-next-link:hover .nt-city { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+  .nt-foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: clamp(36px, 6vh, 64px); padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .nt-back { font-size: 16px; font-weight: 500; color: var(--p-ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .nt-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* reduced motion: hero, then the photo full-bleed, then the notes */
+  html.p-still .st-hero { position: relative; min-height: 100vh; }
+  html.p-still .st-window > .st-head { display: none; }
+  html.p-still .st-caption { opacity: 1; transform: none; transition: none; }
+  html.p-still .st-shead { display: none; }
+  html.p-still .st-stage > .st-head { visibility: visible !important; }
+  html.p-still .st-notes { padding-top: 72px; }
+
+  @media (max-width: 1100px) {
+    :root { --m: 32px; }
+    .st-look { font-size: 24px; }
+    .ix-arcade { --aw: min(calc(25vw - 48px), max(calc((100vh - 400px) * 5 / 7), 170px)); }
+    .ix-link { padding: 30px 14px 22px; }
+    .ix-city { font-size: 25px; }
+    .nt-facts dd { font-size: 16px; }
+  }
+  @media (max-width: 860px) {
+    .ix-intro { grid-template-columns: 1fr; gap: 16px; }
+    .ix-arcade { --aw: calc(50vw - 72px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* the facade stacks: title, the arch on its floor line, the plaque */
+    .st-hero { --ah: min(calc((100vw - 2 * var(--m)) * 1.3), calc(100svh - 230px - var(--tt) * 1.21)); display: flex; flex-direction: column; align-items: stretch; justify-content: safe center; gap: 0; padding: calc(62px + var(--tt) * .21) var(--m) 16px; }
+    .st-title { order: 0; }
+    .st-hero { --ov: calc(var(--tt) * -.1); }
+    .st-arch { order: 1; height: var(--ah); align-self: center; }
+    .st-floor { order: 2; align-self: stretch; margin: 0 calc(-1 * var(--m)); }
+    .st-side-l { order: 3; align-self: center; width: max(calc(var(--ah) * 5 / 7), min(100%, 40ch)); max-width: 100%; padding: 16px 0 0; }
+    .st-side-r { display: none; }
+    .nt-main { grid-template-columns: 1fr; grid-template-rows: none; }
+    .nt-plate { grid-row: auto; height: auto; width: min(62vw, 300px); margin-bottom: 28px; }
+    .nt-facts { max-width: none; }
+  }
+  @media (max-width: 700px) {
+    :root { --m: 16px; }
+    .st-head { height: 60px; gap: 16px; }
+    .st-note { display: none; }
+    .st-head-end { gap: 18px; }
+    .st-mark { font-size: 22px; }
+    .ix-intro { padding-top: 12px; gap: 12px; }
+    .ix-title { font-size: 36px; }
+    .ix-sub { font-size: 16px; }
+    .ix-arcade { --aw: calc(50vw - 44px); }
+    .ix-link { padding: 30px 12px 18px; }
+    .ix-num { margin: -18px 0 auto 0; }
+    .ix-arch::before { inset: -7px -7px 0; }
+    .ix-label { width: calc(var(--aw) + 14px); padding-top: 11px; }
+    .ix-city { font-size: 22px; }
+    .ix-meta { font-size: 13px; }
+    .st-hero { padding-top: calc(54px + var(--tt) * .21); }
+    .st-lede { font-size: 16px; line-height: 1.45; margin-top: 8px; }
+    .st-label { font-size: 13px; }
+    .st-caption { bottom: 24px; right: var(--m); font-size: 16px; }
+    .st-caption b { font-size: 26px; }
+    .nt-stand { font-size: 30px; }
+    .nt-body { font-size: 16px; }
+    .nt-facts { gap: 0 18px; }
+    .nt-facts dd { font-size: 16px; }
+    .nt-next-link { gap: 16px; }
+    .nt-thumb { width: 60px; }
+    .nt-city { font-size: 40px; }
+    .nt-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="st-root" data-pattern="section-transitions">
+
+  <section class="st-index" id="st-index" aria-labelledby="ix-title" data-motion="opening">
+    <header class="st-head">
+      <a class="st-mark js-home" href="#">Concourse</a>
+      <span class="st-note">A field guide to station halls</span>
+      <div class="st-head-end">
+        <button class="st-theme js-theme" type="button"><i aria-hidden="true"></i><span>Dark</span></button>
+      </div>
+    </header>
+    <div class="ix-intro">
+      <h1 class="ix-title p-line" id="ix-title"><span class="p-line-in">Four station halls,<br> and where to stand in each.</span></h1>
+      <p class="ix-sub p-line"><span class="p-line-in">Built between 1907 and 1939. Each page names the one spot where the building does its best work.<span class="ix-credit">Photographs: Carol M. Highsmith, Library of Congress (public domain)</span></span></p>
+    </div>
+    <ol class="ix-arcade" id="ix-arcade">
+      <li class="ix-item"><a class="ix-link" href="?hall=la" data-hall="la">
+        <span class="ix-num" aria-hidden="true">01</span>
+        <span class="ix-arch"><span class="ix-arch-in p-arch"><img src="assets/hall-la.webp" alt="The arch into the Los Angeles Union Station concourse" width="1440" height="960"></span></span>
+        <span class="ix-label"><span class="p-line"><span class="p-line-in"><span class="ix-city">Los Angeles</span></span></span><span class="p-line"><span class="p-line-in ix-meta">Union Station, 1939</span></span></span>
+      </a></li>
+      <li class="ix-item"><a class="ix-link" href="?hall=cin" data-hall="cin">
+        <span class="ix-num" aria-hidden="true">02</span>
+        <span class="ix-arch"><span class="ix-arch-in p-arch"><img src="assets/hall-cin.webp" alt="The painted bands of the Cincinnati Union Terminal half-dome" width="1440" height="960"></span></span>
+        <span class="ix-label"><span class="p-line"><span class="p-line-in"><span class="ix-city">Cincinnati</span></span></span><span class="p-line"><span class="p-line-in ix-meta">Union Terminal, 1933</span></span></span>
+      </a></li>
+      <li class="ix-item"><a class="ix-link" href="?hall=gc" data-hall="gc">
+        <span class="ix-num" aria-hidden="true">03</span>
+        <span class="ix-arch"><span class="ix-arch-in p-arch"><img src="assets/hall-gc.webp" alt="The three west windows of the Grand Central main concourse" width="1440" height="960"></span></span>
+        <span class="ix-label"><span class="p-line"><span class="p-line-in"><span class="ix-city">New York</span></span></span><span class="p-line"><span class="p-line-in ix-meta">Grand Central Terminal, 1913</span></span></span>
+      </a></li>
+      <li class="ix-item"><a class="ix-link" href="?hall=dc" data-hall="dc">
+        <span class="ix-num" aria-hidden="true">04</span>
+        <span class="ix-arch"><span class="ix-arch-in p-arch"><img src="assets/hall-dc.webp" alt="The vaulted arcade of Washington Union Station" width="1440" height="960"></span></span>
+        <span class="ix-label"><span class="p-line"><span class="p-line-in"><span class="ix-city">Washington</span></span></span><span class="p-line"><span class="p-line-in ix-meta">Union Station, 1907</span></span></span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section class="st-detail" id="st-detail" aria-labelledby="d-title" hidden>
+    <div class="st-track p-walk" id="d-track">
+      <div class="st-stage p-walk-stage" id="d-stage">
+        <header class="st-head" id="d-head">
+          <a class="st-mark js-home" href="#">Concourse</a>
+          <span class="st-count" id="d-count">Hall 1 of 4</span>
+          <div class="st-head-end">
+            <a class="st-headlink js-home" href="#">Index</a>
+            <button class="st-theme js-theme" type="button"><i aria-hidden="true"></i><span>Dark</span></button>
+          </div>
+        </header>
+        <div class="st-hero">
+          <h1 class="st-title p-line" id="d-title" tabindex="-1"><span class="p-line-in" id="d-title-in">Los Angeles</span></h1>
+          <div class="st-side st-side-l">
+            <p class="st-label p-line"><span class="p-line-in" id="d-label">Union Station · opened 1939</span></p>
+            <p class="st-lede p-line"><span class="p-line-in" id="d-lede"></span></p>
+          </div>
+          <div class="st-arch p-arch" id="d-arch"><img id="d-arch-img" src="assets/hall-la.webp" alt="" width="1440" height="960"></div>
+          <div class="st-side st-side-r">
+            <p class="st-label p-line"><span class="p-line-in">Look up</span></p>
+            <p class="st-look p-line"><span class="p-line-in" id="d-look-h"></span></p>
+            <p class="st-hint p-line"><span class="p-line-in"><i aria-hidden="true"></i>Scroll to walk in</span></p>
+          </div>
+          <i class="st-floor" aria-hidden="true"></i>
+        </div>
+        <div class="st-window p-window" id="d-window" data-signature data-motion="signature">
+          <img class="p-window-img" id="d-window-img" src="assets/hall-la.webp" alt="" width="1440" height="960">
+          <div class="st-shade" id="d-shade"></div>
+          <div class="st-head" id="d-ghost" aria-hidden="true"></div>
+          <p class="st-caption" id="d-caption"></p>
+        </div>
+      </div>
+    </div>
+    <section class="st-notes p-sheet" id="d-notes" aria-label="Where to stand">
+      <div class="st-head st-shead" id="d-shead" aria-hidden="true"></div>
+      <div class="nt-main">
+        <div class="nt-plate p-arch" id="d-plate"><img id="d-plate-img" src="assets/hall-la.webp" alt="" width="1440" height="960"></div>
+        <p class="nt-label">Where to stand</p>
+        <p class="nt-stand" id="d-stand"></p>
+        <p class="nt-body" id="d-body"></p>
+        <dl class="nt-facts">
+          <div><dt>Opened</dt><dd class="nt-big" id="d-opened"></dd></div>
+          <div><dt>Architects</dt><dd id="d-arch-by"></dd></div>
+          <div><dt>Look up</dt><dd id="d-look"></dd></div>
+          <div><dt>Today</dt><dd id="d-today"></dd></div>
+        </dl>
+      </div>
+      <div class="nt-next">
+        <p class="nt-next-label">Next hall</p>
+        <a class="nt-next-link" id="d-next" href="?hall=cin">
+          <span class="nt-thumb p-arch" id="d-next-thumb"><img id="d-next-img" src="assets/hall-cin.webp" alt="" width="1440" height="960"></span>
+          <span class="nt-city" id="d-next-city">Cincinnati</span>
+        </a>
+      </div>
+      <div class="nt-foot">
+        <a class="nt-back js-home" href="#">Back to all four halls</a>
+        <span>Photographs: Carol M. Highsmith, Library of Congress (public domain)</span>
+      </div>
+    </section>
+  </section>
+</div>
+
+<script src="./pattern.js"></script>
+<script>
+(function () {
+  'use strict';
+  var ST = window.SectionTransitions, root = document.documentElement;
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* srcdoc frames */ }
+  var HALLS = [
+    { id: 'la', city: 'Los Angeles', station: 'Union Station', year: '1939', img: 'assets/hall-la.webp',
+      lede: 'Often called the last of the great American union stations. The waiting room still has its original wood-and-leather chairs.',
+      stand: 'Under the big arch between the ticket hall and the waiting room, where the marble aisle begins.',
+      opened: 'May 1939', by: 'John and Donald Parkinson', look: 'The painted wooden beams of the ceiling.', today: 'A working station for Metro and Amtrak.',
+      body: 'Walk in from the forecourt and keep going. The ceiling stays dark timber the whole way, so the light comes from the tall side windows and from the floor, laid down the middle like a long rug in marble and tile.',
+      capT: 'Through the arch', cap: 'Timber beams overhead, the marble-and-tile aisle running away from you.' },
+    { id: 'cin', city: 'Cincinnati', station: 'Union Terminal', year: '1933', img: 'assets/hall-cin.webp',
+      lede: 'The half-dome is 180 feet wide and 106 feet high, the largest in the Western Hemisphere when it opened.',
+      stand: 'In the centre of the rotunda floor. Then look straight up and let the bands close over you.',
+      opened: 'March 1933', by: 'Alfred Fellheimer and Steward Wagner, with Paul Philippe Cret', look: 'The painted bands of the half-dome.', today: 'Cincinnati Museum Center.',
+      body: 'Below the painted bands, Winold Reiss\u2019s mosaic murals run around the rotunda and tell the city\u2019s story. From the centre of the floor the whole curve fits in one slow turn of the head.',
+      capT: 'Straight up', cap: 'Rings of yellow and orange step in towards the pale centre of the dome.' },
+    { id: 'gc', city: 'New York', station: 'Grand Central Terminal', year: '1913', img: 'assets/hall-gc.webp',
+      lede: 'The constellations on the concourse ceiling are painted in reverse. One small dark patch was left uncleaned in the 1990s restoration.',
+      stand: 'On the balcony at the end of the concourse, where the whole floor fits in one look.',
+      opened: 'February 1913', by: 'Reed and Stem, with Warren and Wetmore', look: 'The reversed sky, and the one dark patch.', today: 'Metro-North trains, and a floor that never empties.',
+      body: 'The concourse is 275 feet long and 125 feet high. Come at rush hour: the floor fills and empties around the four-faced clock on the information booth, and the noise rises into the painted sky.',
+      capT: 'The west windows', cap: 'Three arched windows above the balcony, the green ceiling over them.' },
+    { id: 'dc', city: 'Washington', station: 'Union Station', year: '1907', img: 'assets/hall-dc.webp',
+      lede: 'Daniel Burnham\u2019s station opened in 1907 and was restored between 1986 and 1988, vaults and all.',
+      stand: 'Walk the vaulted arcade end to end. The arched window at the far end stays centred the whole way.',
+      opened: 'October 1907', by: 'Daniel Burnham', look: 'The barrel vaults over the arcade.', today: 'Amtrak, MARC and Metro under one roof.',
+      body: 'Burnham modelled the great hall on the Baths of Diocletian in Rome. Under the coffered, gilded vaults, Louis Saint-Gaudens\u2019s Roman legionnaires stand along the balcony and look down on the floor.',
+      capT: 'The arcade', cap: 'Barrel vaults over pale stone, the far window lined up at the end.' }
+  ];
+  var byId = {}; HALLS.forEach(function (h, i) { h.i = i; byId[h.id] = h; });
+  var $ = function (id) { return document.getElementById(id); };
+  var index = $('st-index'), detail = $('st-detail');
+  var current = null; /* null = index, else hall id */
+  var ixY = 0; /* index scroll position, restored on the way back */
+  var walkP = { pA: 0, pH: 0, pB: 0 }; /* last scroll-handover progress */
+  var keyNav = false; /* move focus after a transition only when the user is on the keyboard */
+  addEventListener('keydown', function () { keyNav = true; }, true);
+  addEventListener('pointerdown', function () { keyNav = false; }, true);
+
+  /* ---------- theme ---------- */
+  function syncTheme() {
+    var next = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+    document.querySelectorAll('.js-theme').forEach(function (b) {
+      b.querySelector('span').textContent = next;
+      b.setAttribute('aria-label', 'Switch to ' + next.toLowerCase() + ' theme');
+    });
+    syncGhost();
+  }
+  function groundFor(theme, hall) {
+    var t = root.dataset.theme, h = root.dataset.hall;
+    root.dataset.theme = theme;
+    if (hall) root.dataset.hall = hall; else delete root.dataset.hall;
+    var c = getComputedStyle(root).getPropertyValue('--p-ground').trim();
+    root.dataset.theme = t;
+    if (h) root.dataset.hall = h; else delete root.dataset.hall;
+    return c;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.js-theme'); if (!b) return;
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    ST.transition(function () { root.dataset.theme = next; syncTheme(); }, { origin: b, dir: 'in', color: groundFor(next, current) });
+  });
+
+  /* ---------- views ---------- */
+  function syncGhost() {
+    ['d-ghost', 'd-shead'].forEach(function (id) {
+      var ghost = $(id);
+      ghost.innerHTML = $('d-head').innerHTML;
+      ghost.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+      ghost.querySelectorAll('a, button').forEach(function (n) { n.setAttribute('tabindex', '-1'); });
+    });
+  }
+  function fill(h) {
+    var nx = HALLS[(h.i + 1) % HALLS.length];
+    $('d-label').textContent = h.station + ' \u00b7 opened ' + h.year;
+    $('d-title-in').textContent = h.city;
+    $('d-lede').textContent = h.lede;
+    $('d-arch-img').src = h.img; $('d-arch-img').alt = HALLS[h.i] && document.querySelector('.ix-link[data-hall="' + h.id + '"] img').alt;
+    $('d-window-img').src = h.img; $('d-plate-img').src = h.img;
+    $('d-caption').innerHTML = '<b></b><span></span>';
+    $('d-caption').firstChild.textContent = h.capT; $('d-caption').lastChild.textContent = h.cap;
+    $('d-count').textContent = 'Hall ' + (h.i + 1) + ' of ' + HALLS.length;
+    $('d-stand').textContent = h.stand;
+    $('d-body').textContent = h.body;
+    $('d-opened').innerHTML = '<span class="nt-yr"></span><span class="nt-mo"></span>';
+    $('d-opened').firstChild.textContent = h.year; $('d-opened').lastChild.textContent = h.opened.replace(/\s*\d{4}$/, '');
+    $('d-arch-by').textContent = h.by;
+    $('d-look').textContent = h.look;
+    $('d-look-h').textContent = h.look;
+    $('d-today').textContent = h.today;
+    $('d-next').href = '?hall=' + nx.id; $('d-next').dataset.hall = nx.id;
+    $('d-next').setAttribute('aria-label', 'Next hall: ' + nx.city + ', ' + nx.station);
+    $('d-next-img').src = nx.img;
+    $('d-next-city').textContent = nx.city;
+    document.title = h.city + ' \u2014 Concourse';
+    /* the notes are a new page: fresh nodes, so nothing "jumps" from the old hall's layout */
+    var fresh = function (c) { if (c.id !== 'd-shead' && c.id !== 'd-plate' && !c.classList.contains('nt-main')) c.replaceWith(c.cloneNode(true)); };
+    Array.prototype.forEach.call($('d-notes').children, fresh);
+    Array.prototype.forEach.call(document.querySelector('.nt-main').children, fresh);
+    syncGhost();
+    fitTitle();
+  }
+  /* the city's name runs the full width of the facade: measure at 100px, scale to the free width, cap by height */
+  var hero = document.querySelector('.st-hero');
+  function fitTitle() {
+    if (!hero.offsetWidth) return false;
+    var cs = getComputedStyle(hero), was = cs.getPropertyValue('--tt');
+    hero.style.setProperty('--tt', '100px');
+    var w = $('d-title-in').getBoundingClientRect().width;
+    var free = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var cap = innerHeight * (innerWidth <= 860 ? 0.13 : 0.25);
+    var tt = Math.max(40, Math.min(100 * free * 0.985 / w, cap)).toFixed(1) + 'px';
+    hero.style.setProperty('--tt', tt);
+    return tt !== was.trim();
+  }
+  function showHall(id) {
+    var h = byId[id]; if (!h) return;
+    current = id;
+    fill(h);
+    root.dataset.hall = id;
+    index.hidden = true; detail.hidden = false;
+    scrollTo(0, 0);
+    fitTitle();
+    walk.refresh();
+    return Promise.all([$('d-arch-img'), $('d-window-img'), $('d-plate-img')].map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; }));
+  }
+  function showIndex() {
+    current = null;
+    delete root.dataset.hall;
+    detail.hidden = true; index.hidden = false;
+    scrollTo(0, ixY);
+    document.title = 'Concourse \u2014 four station halls, and where to stand in each';
+  }
+  function thumbFor(id) { return document.querySelector('.ix-link[data-hall="' + id + '"] .ix-arch-in'); }
+  function push(url, state) { try { history.pushState(state, '', url); } catch (e) { /* srcdoc frames */ } }
+
+  /* arrival motion for a hall page: the arch rises from its sill, the floor line draws out from the door, text lines rise */
+  function arrive(o) {
+    o = o || {};
+    if (ST.still()) return;
+    var d = o.delay == null ? 250 : o.delay;
+    if (o.arch !== false) {
+      $('d-arch').animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { duration: 600, delay: d, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
+      $('d-arch-img').animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 600, delay: d + 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards', composite: 'add' });
+    }
+    document.querySelector('.st-floor').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay: d, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
+    var lines = [o.title === false ? null : 'd-title-in', 'd-label', 'd-lede'].filter(Boolean).map($);
+    Array.prototype.push.apply(lines, document.querySelectorAll('.st-side-r .p-line-in'));
+    ST.rise(lines, { delay: d + (o.textLag == null ? 120 : o.textLag), stagger: 60 });
+  }
+
+  function goHall(id, from) {
+    if (id === current) return;
+    var fromIndex = current === null, h = byId[id];
+    var shared = [];
+    if (fromIndex) {
+      ixY = scrollY;
+      shared = [{ name: 'p-arch', from: thumbFor(id), to: function () { return $('d-arch'); } }];
+    } else if (from && from.closest && from.closest('#d-next')) {
+      shared = [{ name: 'p-arch', from: $('d-next-thumb'), to: function () { return $('d-arch'); } }];
+    }
+    var hasShared = shared.some(function (s) { return ST.inView(s.from); });
+    return ST.transition(function () { return showHall(id); }, {
+      dir: 'in', origin: from, shared: shared, color: groundFor(root.dataset.theme, id),
+      after: function (info) {
+        if (info.instant) return;
+        if (hasShared) arrive({ arch: false, delay: 200, textLag: 140 });
+        else arrive({ delay: 200 });
+      }
+    }).then(function () { if (keyNav) $('d-title').focus({ preventScroll: true }); });
+  }
+  function visibleShare(el) {   /* share an arch only when at least 60% of it is on screen */
+    if (!ST.inView(el)) return 0;
+    var r = el.getBoundingClientRect();
+    var v = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
+    return v >= 0.6;
+  }
+  function goIndex(from) {
+    if (current === null) return;
+    var id = current;
+    var src = scrollY < 2 && visibleShare($('d-arch')) ? $('d-arch') : null;
+    /* the photo has (nearly) closed into the plate: land it, then let the plate travel */
+    if (!src && walkP.pB >= 0.85 && visibleShare($('d-plate'))) { src = $('d-plate'); src.style.opacity = ''; $('d-window').classList.remove('is-open'); }
+    function update() {
+      showIndex();
+      var t = thumbFor(id), r = t.getBoundingClientRect();
+      /* scroll only if less than half of the thumbnail would be on screen */
+      if (r.top > innerHeight - r.height / 2 || r.bottom < r.height / 2) scrollTo(0, Math.max(0, r.top + scrollY - (innerHeight - r.height) / 2));
+    }
+    var done = function () { var l = document.querySelector('.ix-link[data-hall="' + id + '"]'); if (l && keyNav) l.focus({ preventScroll: true }); };
+    /* an arch on screen: it travels home and the rest of the hall page closes into the thumbnail's arch.
+       No arch on screen (mid-walk, in the notes): the index ground floods back from the click instead. */
+    if (src) return ST.transition(update, {
+      dir: 'out', into: function () { return thumbFor(id); }, color: groundFor(root.dataset.theme, id),
+      shared: [{ name: 'p-arch', from: src, to: function () { return thumbFor(id); } }]
+    }).then(done);
+    return ST.transition(update, { dir: 'in', origin: from || null, color: groundFor(root.dataset.theme, null) }).then(done);
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest('a'); if (!a) return;
+    if (a.classList.contains('js-home')) {
+      e.preventDefault();
+      if (current !== null) { push(location.pathname, { hall: null }); goIndex(a); }
+      return;
+    }
+    var id = a.dataset.hall;
+    if (id && byId[id]) { e.preventDefault(); push('?hall=' + id, { hall: id }); goHall(id, a.closest('#d-next') ? a : (e.clientX || e.clientY ? e : a)); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && current !== null) { push(location.pathname, { hall: null }); goIndex(); }
+  });
+  addEventListener('popstate', function (e) {
+    var id = (e.state && e.state.hall) || readRoute();
+    if (id && byId[id]) goHall(id, null); else goIndex();
+  });
+  function readRoute() {
+    var q = new URLSearchParams(location.search).get('hall') || location.hash.replace('#', '');
+    return byId[q] ? q : null;
+  }
+
+  /* ---------- scroll handover ---------- */
+  var walk = ST.archWalk({
+    track: $('d-track'), stage: $('d-stage'), arch: $('d-arch'), window: $('d-window'), img: $('d-window-img'),
+    fade: ['.st-title', '.st-side-l', '.st-side-r', '.st-floor'].map(function (q) { return document.querySelector(q); }),
+    sheet: $('d-notes'), plate: $('d-plate'), shade: $('d-shade'), caption: $('d-caption')
+  }, { hold: 0.3, ambient: { img: $('d-arch-img'), scale: 1.075, breath: 0.012, amp: 0.026, period: 9000 },
+       /* the sheet's header copy shows only once the sheet has covered the stage (no second header riding up on it) */
+       onFrame: function (p) {
+         walkP = p;
+         var landed = p.pB >= 0.999;
+         $('d-shead').classList.toggle('is-stuck', landed);
+         $('d-head').style.visibility = landed ? 'hidden' : '';   /* one header at a time once the stage scrolls away */
+       } });
+
+  /* ---------- resting drift of the index photos (added on top of the opening and the hover zoom) ---------- */
+  function drift() {
+    if (ST.still()) return;
+    /* rAF + the individual translate / scale properties, so the opening (WAAPI on transform) and the hover zoom
+       (a transform transition) still compose on top of it */
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('.ix-arch-in img')), t0 = performance.now();
+    function step(now) {
+      if (ST.still()) { imgs.forEach(function (img) { img.style.scale = ''; img.style.translate = ''; }); return; }
+      var ramp = Math.min(1, (now - t0) / 2400); ramp = ramp * ramp * (3 - 2 * ramp);   /* eases in, no jump */
+      if (current === null && !document.hidden) imgs.forEach(function (img, i) {
+        var ph = (now - t0) / (7000 + i * 800) * 2 * Math.PI + i * 1.9;
+        img.style.scale = (1 + 0.08 * ramp).toFixed(4);
+        img.style.translate = '0 ' + (3.4 * ramp * Math.sin(ph)).toFixed(3) + '%';
+      });
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- opening (index): the headline rises; each bay is uncovered from the floor up; then a bay-coloured
+     shutter drops out of its arch while the photo settles; the labels rise. Transform / opacity only. ---------- */
+  function opening() {
+    var ease = 'cubic-bezier(.7,0,.2,1)', out = 'cubic-bezier(.22,1,.36,1)';
+    ST.rise(document.querySelectorAll('.ix-intro .p-line-in'), { delay: 0, stagger: 90, duration: 800 });
+    Array.prototype.forEach.call(document.querySelectorAll('.ix-item'), function (it, i) {
+      var link = it.querySelector('.ix-link'), arch = it.querySelector('.ix-arch'), inner = it.querySelector('.ix-arch-in'), d = 40 + i * 80;
+      var veil = link.querySelector('.ix-veil'), sh = inner.querySelector('.ix-shutter');
+      if (!veil) { veil = document.createElement('span'); veil.className = 'ix-veil'; veil.setAttribute('aria-hidden', 'true'); link.appendChild(veil); }
+      if (!sh) { sh = document.createElement('span'); sh.className = 'ix-shutter'; sh.setAttribute('aria-hidden', 'true'); inner.appendChild(sh); }
+      veil.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-101%)' }], { duration: 900, delay: d, easing: ease, fill: 'backwards' });
+      sh.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(101%)' }], { duration: 1000, delay: d + 380, easing: ease, fill: 'backwards' });
+      inner.querySelector('img').animate([{ transform: 'translateY(-6%) scale(1.16)' }, { transform: 'none' }], { duration: 1500, delay: d + 380, easing: out, fill: 'backwards' });
+      arch.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: d + 700, pseudoElement: '::before', fill: 'backwards' });
+      ST.rise(it.querySelectorAll('.ix-label .p-line-in, .ix-num'), { delay: d + 620, stagger: 60, duration: 700 });
+    });
+  }
+
+  /* ---------- boot: start on first visibility with a real size ---------- */
+  var initial = readRoute();
+  syncTheme();
+  if (initial) { current = null; showHall(initial); try { history.replaceState({ hall: initial }, ''); } catch (e) {} }
+  var started = false;
+  if (!ST.still()) root.classList.add('is-booting');
+  function start() {
+    if (started || document.hidden || !innerWidth || !innerHeight) return;
+    started = true;
+    var done = false;
+    var go = function () {
+      if (done) return; done = true;
+      /* the drift joins once the opening has mostly played, so the two never fight for the same frames */
+      if (!ST.still()) { setTimeout(drift, 1500); if (current) arrive({ delay: 120 }); else opening(); }
+      root.classList.remove('is-booting');
+    };
+    /* after load (images in) and fonts (line widths settled), with a 400 ms cap on the font wait */
+    var afterLoad = function () {
+      setTimeout(go, 400);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(go); }); else requestAnimationFrame(go);
+    };
+    if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
+  }
+  new ResizeObserver(function () { start(); if (current && fitTitle()) walk.refresh(); }).observe(root);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (current && fitTitle()) walk.refresh(); });
+  document.addEventListener('visibilitychange', start);
+  start();
+})();
+</script>
+</body>
+</html>

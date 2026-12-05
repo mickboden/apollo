@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pleated Steel · Ostrand Collection</title>
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="preload" as="image" href="assets/field-armor-cutout.webp">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: #77102e; }
+  html[data-theme="dark"] { background: #12070a; }
+  body { font-family: "Archivo", "Arial Narrow", sans-serif; font-stretch: 100%; color: #f3eeec; -webkit-font-smoothing: antialiased; }
+  html[data-theme="dark"] body { color: #efe6e3; }
+  a { color: inherit; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; z-index: 12; display: flex; justify-content: space-between; align-items: center; padding: 22px max(40px, 5vw); }
+  .mark { font-weight: 700; font-stretch: 112%; font-size: 1.0625rem; letter-spacing: -.01em; text-decoration: none; padding: 6px 0; }
+  .nav { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .nav a { position: relative; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); font-size: .875rem; font-weight: 500; text-decoration: none; overflow: hidden; isolation: isolate; }
+  .nav a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: .14; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 200ms cubic-bezier(.2,.7,.2,1); }
+  .nav a:hover::before, .nav a:focus-visible::before { transform: scaleY(1); }
+  .nav a:focus-visible, .ticket:focus-visible, .mark:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  .corner { position: absolute; z-index: 9; bottom: max(32px, 4.5svh); }
+  .lede { left: max(40px, 5vw); width: min(22rem, 24vw); margin: 0; font-size: 1.0625rem; line-height: 1.45; }
+  .lede strong { display: block; margin-top: .9rem; font-weight: 600; }
+  .ch { --p-subject-x: 53%; --p-subject-top: 27svh; --p-front-y: .54; }
+
+  .velvet-img { background-image: url("assets/velvet-1500s.webp"); }
+
+  .ch-label { font-size: 1.0625rem; line-height: 1.4; }
+  .ch-label b { display: block; margin-bottom: .2rem; font-size: 1.375rem; font-weight: 700; font-stretch: 112%; letter-spacing: -.01em; }
+
+  .closing-inner { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); align-content: end; column-gap: 24px; padding: 0 max(40px, 5vw) max(36px, 5svh); }
+  .ch-closing-title { grid-column: 1 / -1; margin: 0 0 4svh; font-weight: 800; font-stretch: 125%; font-size: min(13.5vw, 24svh); line-height: .94; letter-spacing: -.035em; text-transform: lowercase; text-shadow: 0 .03em .05em rgb(20 0 6 / .45); }
+  .ch-closing-word + .ch-closing-word { margin-left: .22em; }
+  .close-when { grid-column: 1 / span 4; margin: 0; font-size: 1.0625rem; line-height: 1.45; }
+  .close-when b { display: block; font-size: 1.375rem; font-weight: 700; font-stretch: 112%; letter-spacing: -.01em; margin-bottom: .3rem; }
+  .close-what { grid-column: 6 / span 4; margin: 0; font-size: 1.0625rem; line-height: 1.45; }
+  .ticket { grid-column: 11 / span 2; justify-self: end; align-self: start; display: inline-flex; align-items: center; gap: 16px; min-height: 60px; padding: 0 8px 0 26px; border-radius: 999px; background: #12070a; color: #f3eeec; font-weight: 700; font-size: 1.0625rem; letter-spacing: .005em; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 28px -8px rgb(20 0 6 / .6), inset 0 0 0 1px rgb(243 238 236 / .12); transition: transform 200ms cubic-bezier(.2,.7,.2,1), box-shadow 200ms cubic-bezier(.2,.7,.2,1); }
+  .ticket span { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #a52544; color: #f3eeec; font-size: 1.125rem; transition: transform 200ms cubic-bezier(.2,.7,.2,1), background-color 200ms; }
+  .ticket:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -10px rgb(20 0 6 / .7), inset 0 0 0 1px rgb(243 238 236 / .2); }
+  .ticket:hover span { transform: translateX(4px); }
+  .ticket:active { transform: translateY(0) scale(.98); }
+  html[data-theme="dark"] .ticket { background: #efe6e3; color: #1d0a10; }
+  html[data-theme="dark"] .ticket span { background: #821131; }
+  .credit { grid-column: 1 / -1; margin: 5svh 0 0; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: .875rem; line-height: 1.4; opacity: .82; }
+  .anchor { position: absolute; left: 0; bottom: 0; height: 100svh; width: 1px; pointer-events: none; }
+
+  @media (max-width: 1100px) {
+    .ch-label { --ch-label-w: 15rem; }
+    .close-when { grid-column: 1 / span 5; }
+    .close-what { grid-column: 7 / span 6; }
+    .ticket { grid-column: 1 / -1; justify-self: start; margin-top: 28px; }
+  }
+  @media (min-width: 700px) and (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+    .ch { --p-back-y: .17; --p-front-y: .52; --p-subject-h: 86svh; --p-subject-top: 27svh; }
+    .ch-label { --ch-label-w: 100vw; padding: 20px max(40px, 5vw) 28px; background: #77102e; }
+    html[data-theme="dark"] .ch-label { background: #12070a; }
+    .lede { top: 92px; bottom: auto; width: min(26rem, 60vw); }
+    .lede span { display: none; }
+    .lede strong { margin: 0; }
+  }
+  @media (max-width: 699px) {
+    .ch { --p-span: .9; --p-back-y: .19; --p-front-y: .47; --p-subject-h: 82svh; --p-subject-top: 22svh; --p-subject-x: 44%; --p-front-scale: 1.36; }
+    .bar { padding: 16px 20px; }
+    .nav li:not(:last-child) { display: none; }
+    .lede { left: 0; bottom: 0; width: 100%; padding: 16px 20px 22px; background: #77102e; font-size: 1rem; line-height: 1.4; }
+    html[data-theme="dark"] .lede { background: #12070a; }
+    .lede strong { margin-top: .5rem; }
+    .ch-label { --ch-label-w: 100vw; padding: 16px 20px 22px; background: #77102e; }
+    html[data-theme="dark"] .ch-label { background: #12070a; }
+    .closing-inner { column-gap: 0; padding: 0 20px 28px; }
+    .ch-closing-title { font-size: 13vw; margin-bottom: 28px; }
+    .close-when, .close-what { grid-column: 1 / -1; }
+    .close-what { margin-top: 16px; }
+    .credit { margin-top: 28px; }
+  }
+  @media (max-height: 620px) and (min-width: 700px) {
+    .lede span { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="ch" id="top" data-pattern="cutout-headline" aria-label="Pleated Steel, an exhibition">
+    <div class="ch-stage">
+      <div class="ch-hero">
+        <header class="bar ch-bar">
+          <a class="mark" href="#top">Ostrand Collection</a>
+          <nav aria-label="Main">
+            <ul class="nav">
+              <li><a href="#top">Exhibition</a></li>
+              <li><a href="#visit">Visit</a></li>
+              <li><a href="#visit">Tickets</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="ch-ground"><div class="ch-pool"></div></div>
+        <h1 class="ch-head" data-motion="opening">
+          <span class="ch-line ch-line--back">pleated</span>
+          <span class="ch-line ch-line--front">steel</span>
+        </h1>
+        <img class="ch-cast" src="assets/armor-shadow.webp" alt="" aria-hidden="true">
+        <img class="ch-subject ch-box" data-signature data-motion="signature" src="assets/field-armor-cutout.webp" width="1200" height="1867" fetchpriority="high" decoding="async" alt="Field armour made in Nuremberg about 1525, seen in profile: a fluted helmet with its visor closed over a breastplate raised in narrow pleats.">
+        <div class="ch-mask ch-box" aria-hidden="true"></div>
+
+        <p class="corner lede ch-fade"><span>In the 1520s Nuremberg's armourers copied the tailors: twenty-two kilos of steel, raised into the pleats of a velvet coat.</span><strong>14 March – 30 August 2027, Hall 4</strong></p>
+      </div>
+
+      <ul class="ch-notes" aria-label="Details of the armour">
+        <li class="ch-note" data-x=".55" data-y=".07" data-side="r" data-in=".18" data-out=".34" data-in-phone=".17" data-out-phone=".3">
+          <div class="ch-label"><b>The ridges</b>Fluting stiffens the plate, so it could be hammered thinner and lighter.</div>
+        </li>
+        <li class="ch-note" data-x=".525" data-y=".2" data-side="r" data-in=".3" data-out=".46" data-in-phone=".3" data-out-phone=".43">
+          <div class="ch-label"><b>The pivot</b>The visor lifts on one rivet each side, its head dressed as a rosette.</div>
+        </li>
+        <li class="ch-note" data-x=".84" data-y=".3" data-side="r" data-in=".45" data-out=".66" data-in-phone=".43" data-out-phone=".62">
+          <div class="ch-label"><b>The visor</b>3.3 kilos of helmet. The wearer saw the field through these slits.</div>
+        </li>
+      </ul>
+
+      <div class="ch-velvet" aria-hidden="true"><div class="ch-velvet-img velvet-img"></div><div class="ch-velvet-shade"></div></div>
+
+      <div class="ch-closing">
+        <div class="closing-inner">
+          <h2 class="ch-closing-title">Open from<br>14 March</h2>
+          <p class="close-when"><b>Until 30 August 2027</b>Hall 4. Tuesday to Sunday 10:00–18:00, Thursdays until 21:00.</p>
+          <p class="close-what">Armour from Nuremberg's workshops, shown beside the silks and velvets it imitated, pleat for pleat.</p>
+          <a class="ticket" href="#visit">Book a timed ticket <span aria-hidden="true">→</span></a>
+          <p class="credit">Field armour, Nuremberg, about 1525, and silk velvet, 16th century: The Metropolitan Museum of Art, Open Access.</p>
+        </div>
+      </div>
+    </div>
+    <span class="anchor" id="visit"></span>
+  </section>
+</main>
+<script src="./pattern.js"></script>
+<script>
+  initCutoutHeadline(document.querySelector('.ch'), {
+    camera: [{ x: .6, y: .22, scale: 1.75, to: [.36, .5] }], drift: .1,
+    cameraPhone: [{ x: .62, y: .22, scale: 1.3, to: [.5, .36] }],
+  });
+</script>
+</body>
+</html>

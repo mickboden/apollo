@@ -290,7 +290,8 @@ function initWritingColumn(opts = {}) {
   peek.innerHTML = '<div class="wc-pv"></div><div class="wc-peek-bar"><button type="button" class="wc-peek-close">Close</button><a class="wc-peek-go" href="#"></a></div>';
   const peekScrim = doc.createElement('div');
   peekScrim.className = 'wc-scrim wc-peek-scrim'; peekScrim.setAttribute('aria-hidden', 'true');
-  (doc.body || doc.documentElement).append(peekScrim, peek);
+  // the peek card lives inside the pattern root (.wc-page), so it inherits the --p-* tokens scoped there
+  ((root.closest && root.closest('.wc-page')) || doc.querySelector('.wc-page') || doc.body || doc.documentElement).append(peekScrim, peek);
   const peekIn = peek.querySelector('.wc-pv'), peekGo = peek.querySelector('.wc-peek-go'), peekClose = peek.querySelector('.wc-peek-close');
   let peekFrom = null, peekKb = false;
   function openPeek(content, link, from, keyboard) {

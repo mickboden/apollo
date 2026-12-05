@@ -75,8 +75,243 @@
       "sloop-nassau.webp"
     ]
   },
-  "judge": {
+  "contract": {
+    "root": ".wc-page",
+    "slots": [
+      {
+        "name": "title",
+        "what": "piece title",
+        "required": true,
+        "limits": "titles at most ~1.3× body; hierarchy from spacing and weight 500"
+      },
+      {
+        "name": "byline",
+        "what": "author, date and reading time",
+        "required": true,
+        "limits": "one line"
+      },
+      {
+        "name": "facts",
+        "what": "a short dl of facts under the title",
+        "required": false,
+        "limits": "3–5 rows"
+      },
+      {
+        "name": "sections",
+        "what": "3–8 h2[id] sections of prose; the ruler and contents list are built from them",
+        "required": true,
+        "limits": "h2 ids must match the contents links; one line in the column"
+      },
+      {
+        "name": "contents",
+        "what": "margin contents links to the h2 ids",
+        "required": true,
+        "limits": "one line each in --p-toc-w"
+      },
+      {
+        "name": "notes",
+        "what": "sidenotes and references",
+        "required": false,
+        "limits": "aside.wc-note level with its a.wc-ref; drops inline below 1180 px"
+      },
+      {
+        "name": "previews",
+        "what": "link preview templates for the peek card",
+        "required": false,
+        "limits": "one image + 2 lines"
+      },
+      {
+        "name": "figure",
+        "what": "one live figure the page draws (reads tokens from .wc-page)",
+        "required": false,
+        "limits": "column width"
+      },
+      {
+        "name": "images",
+        "what": "column-width images",
+        "required": false,
+        "limits": "real photographs or paintings, column width, square corners"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "page ground",
+        "default": "#fcfcfb / dark #101517"
+      },
+      {
+        "name": "--p-panel",
+        "role": "top bar, peek card, code",
+        "default": "#f1f3f3 / dark #172024"
+      },
+      {
+        "name": "--p-ink",
+        "role": "text",
+        "default": "#171a1b / dark #e4eae9"
+      },
+      {
+        "name": "--p-muted",
+        "role": "secondary text",
+        "default": "#5f6b70"
+      },
+      {
+        "name": "--p-faint",
+        "role": "ruler ticks, meta",
+        "default": "#8b979b"
+      },
+      {
+        "name": "--p-hair",
+        "role": "hairlines",
+        "default": "#e2e6e6"
+      },
+      {
+        "name": "--p-hair-strong",
+        "role": "strong hairlines",
+        "default": "#c9d0d1"
+      },
+      {
+        "name": "--p-accent",
+        "role": "links, ruler mark, contents mark",
+        "default": "#2d738c / dark #79b6ca"
+      },
+      {
+        "name": "--p-accent-ink",
+        "role": "text on accent",
+        "default": "#ffffff"
+      },
+      {
+        "name": "--p-select",
+        "role": "selection",
+        "default": "#d5e6ec"
+      },
+      {
+        "name": "--p-shadow",
+        "role": "peek card shadow",
+        "default": "0 1px 2px rgb(23 26 27 / .06), 0 8px 24px rgb(23 26 27 / .08)"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "text face",
+        "default": "\"Geist\", ui-sans-serif, system-ui, sans-serif"
+      },
+      {
+        "name": "--p-font-mono",
+        "role": "mono face (ruler, meta, code)",
+        "default": "\"Geist Mono\", ui-monospace, monospace"
+      },
+      {
+        "name": "--p-size",
+        "role": "body size",
+        "default": "15px (15.5px wide)"
+      },
+      {
+        "name": "--p-leading",
+        "role": "body leading",
+        "default": "1.62"
+      },
+      {
+        "name": "--p-measure",
+        "role": "column width",
+        "default": "35rem"
+      },
+      {
+        "name": "--p-small",
+        "role": "small text",
+        "default": "13px"
+      },
+      {
+        "name": "--p-micro",
+        "role": "micro text",
+        "default": "12px"
+      },
+      {
+        "name": "--p-toc-w",
+        "role": "contents column width",
+        "default": "12.5rem"
+      },
+      {
+        "name": "--p-note-w",
+        "role": "sidenote column width",
+        "default": "13.5rem"
+      },
+      {
+        "name": "--p-gap",
+        "role": "gap between columns",
+        "default": "4rem"
+      },
+      {
+        "name": "--p-radius",
+        "role": "corner radius",
+        "default": "0px"
+      },
+      {
+        "name": "--p-ease",
+        "role": "colour and mark easing",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      },
+      {
+        "name": "--p-ease-move",
+        "role": "sliding mark easing",
+        "default": "cubic-bezier(.65, 0, .35, 1)"
+      },
+      {
+        "name": "--p-tick-gap",
+        "role": "ruler tick spacing",
+        "default": "5px"
+      }
+    ],
+    "perBrand": [
+      "the type pair (Geist + Geist Mono in the demo)",
+      "the palette (accent from the subject)",
+      "all copy, sections and notes",
+      "the live figure and its data",
+      "images"
+    ],
+    "motion": {
+      "allowed": [
+        "ruler draw-in (640 ms)",
+        "colour changes 140–160 ms",
+        "contents mark slide (220 ms)",
+        "link previews (peek card)",
+        "the page's live figure"
+      ],
+      "reduced": "no draw-in, loupe or sliding marks; the figure starts paused",
+      "owns": [
+        "the sticky top bar (z-index 20)",
+        "the Escape key (closes the peek)",
+        "document clicks (contents clicks write history.replaceState)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 144,
+      "longTaskMs": 0,
+      "droppedPct": 8.4,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle: 1440×900 (2 runs) opening ≤ 2.8% dropped, scroll 5.1–6.8% dropped (worst frame 33 ms), no long tasks; 390×844 opening 0%, scroll 8.4% dropped, no long tasks. The live canvas figure runs its loop while visible. Shared machine at load ≈ 5."
+    },
+    "globals": {
+      "css": [
+        "nothing outside .wc-page",
+        ".wc-page sets margin 0, min-height 100vh and the font: meant for body or a full-page wrapper",
+        "the page sets html color-scheme per theme",
+        "page scripts must read tokens from .wc-page, not :root"
+      ],
+      "scroll": "native",
+      "js": [
+        "window.initWritingColumn(opts) → {measure, update, go, closePeek}; no destroy()",
+        "writing-column window scroll + resize listeners (no destroy(): they stay for the page's life)",
+        "ResizeObserver on documentElement",
+        "document.fonts.ready",
+        "document click, keydown and capture-phase pointerdown listeners",
+        "peek card and scrim appended into .wc-page",
+        "queries scoped to opts.root"
+      ]
+    }
+  },
+  "rating": {
     "score": 4,
+    "scale": 7,
+    "by": "judge",
     "status": "candidate"
   }
 }

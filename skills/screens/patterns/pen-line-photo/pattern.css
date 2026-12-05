@@ -1,0 +1,128 @@
+/* pen-line-photo — knobs */
+.plp {
+  --p-font-display: "Libre Caslon Text", Georgia, serif;
+  --p-font-text: "Public Sans", system-ui, sans-serif;
+  --p-ground: #ebebe8;      /* paper: the print's highlight, taken toward neutral */
+  --p-ink: #2b2616;         /* sepia dark of the print */
+  --p-ink-soft: #6e6750;    /* the print's mid shadow */
+  --p-rule: rgba(43, 38, 22, .16);
+  --p-pen: #d4231b;         /* a red grease pencil on the print */
+  --p-pen-width: 2.3px;     /* at an 860px-wide photo; scales a little with it */
+  --p-pen-dim: color-mix(in srgb, color-mix(in srgb, var(--p-pen) 52%, var(--p-ink)) 80%, var(--p-ground)); /* the finished key, dried */
+  --p-photo-filter: none; --p-photo-opacity: 1;
+  --p-col: minmax(300px, 34%);
+  --p-photo-w: min(66vw, calc((100svh - 128px) * 1.254));
+  color: var(--p-ink);
+  font-family: var(--p-font-text);
+}
+html[data-theme="dark"] .plp {
+  --p-ground: #191710;
+  --p-ink: #ebe4cc;
+  --p-ink-soft: #a89e76;
+  --p-rule: rgba(235, 228, 204, .14);
+  --p-pen: #ff5b3f;
+  --p-photo-filter: none; --p-photo-opacity: .88; /* dim by opacity over the dark ground: a filter re-rasters the print every frame of the push-in */
+}
+
+/* stage: copy column + the photograph, pinned while the key is drawn */
+.plp--live .plp-track { height: calc(100svh + var(--plp-run, 0px)); }
+.plp--live .plp-stage { position: sticky; top: 0; height: 100svh; }
+.plp-stage { position: relative; min-height: 100svh; display: grid; grid-template-columns: var(--p-col) 1fr; align-items: center; overflow: hidden; padding-top: 72px; box-sizing: border-box; background: var(--p-ground); }
+.plp-col { position: relative; z-index: 2; display: grid; align-items: center; padding: 0 clamp(20px, 2.6vw, 40px) 0 clamp(24px, 4.4vw, 72px); }
+.plp--live .plp-col > .plp-intro, .plp--live .plp-col > .plp-key, .plp--live .plp-col > .plp-end { grid-area: 1 / 1; }
+.plp-trail { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.plp-figure { position: relative; margin: 0; justify-self: end; width: var(--p-photo-w); z-index: 1; }
+.plp-plate { position: relative; aspect-ratio: 1580 / 1260; transform-origin: 10.3% 47.2%; /* where the lead-in meets the first person: the join holds still while the print settles */ will-change: transform; }
+.plp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: var(--p-photo-filter); opacity: var(--p-photo-opacity, 1);
+  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 82%, transparent 100%); }
+.plp-ink { position: absolute; pointer-events: none; z-index: 2; overflow: hidden; }
+.plp-cap { position: absolute; right: clamp(20px, 2.6vw, 40px); bottom: -2px; transform: translateY(100%); padding-top: 10px; font-size: 11px; letter-spacing: .02em; color: var(--p-ink-soft); }
+
+/* key numbers on the print */
+.plp-num { position: absolute; left: var(--x); top: var(--y); z-index: 3; transform: translate(-50%, -50%); font: italic 400 18px/1 var(--p-font-display); font-variant-numeric: lining-nums;
+  color: var(--p-pen); text-shadow: 0 0 2px color-mix(in srgb, var(--p-ground) 95%, transparent), 0 0 5px color-mix(in srgb, var(--p-ground) 75%, transparent), 0 0 12px color-mix(in srgb, var(--p-ground) 45%, transparent); /* a paper halo: the numeral reads on a dark dress too */
+  opacity: 0; translate: 0 -5px; scale: 1.3; transition: opacity .3s ease-out, color .6s ease, translate .45s cubic-bezier(.2, .8, .2, 1), scale .45s cubic-bezier(.2, .8, .2, 1); }
+.plp-num.is-on { opacity: 1; translate: none; scale: none; }
+.plp--focus .plp-num:not(.is-focus) { color: var(--p-pen-dim); }
+
+/* intro */
+.plp-title { margin: 0; font: 400 clamp(32px, 3.3vw, 52px)/1.07 var(--p-font-display); letter-spacing: -.012em; max-width: 15ch; text-wrap: balance; }
+.plp-title em { font-style: italic; }
+.plp-lede { margin: 26px 0 0; max-width: 36ch; font-size: 16px; line-height: 1.55; color: var(--p-ink-soft); }
+.plp-hint { margin: 30px 0 0; display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .04em; color: var(--p-ink); }
+.plp-hint::before { content: ""; width: 28px; height: 1px; background: var(--p-pen); }
+
+/* the register */
+.plp-key__label { margin: 0 0 18px; font-size: 11px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--p-ink-soft); }
+.plp-key__row { margin: 18px 0 6px; font: italic 400 13px/1.3 var(--p-font-display); color: var(--p-ink-soft); }
+.plp-key__label + .plp-key__row { margin-top: 0; }
+.plp-key ol { list-style: none; margin: 0; padding: 0; }
+.plp-key li { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; padding: 3px 0; border-bottom: 1px solid var(--p-rule); }
+.plp-key__n { font: 500 11px/1 var(--p-font-text); font-variant-numeric: tabular-nums; color: var(--p-ink-soft); transition: color .3s; }
+.plp-key__name { position: relative; font: 400 clamp(16px, 1.35vw, 19.5px)/1.45 var(--p-font-display); color: color-mix(in srgb, var(--p-ink) 26%, transparent); white-space: nowrap; }
+.plp-key__name::after { content: attr(data-name); position: absolute; left: 0; top: 0; color: var(--p-ink); clip-path: inset(0 100% 0 0); transition: clip-path .56s cubic-bezier(.3, .7, .2, 1); }
+.plp-key__note { display: none; }
+.plp-key li.is-inked .plp-key__name::after { clip-path: inset(0 0 0 0); }
+.plp-key li.is-inked .plp-key__n { color: var(--p-pen); }
+.plp-key li.is-current .plp-key__name::after { color: var(--p-pen); }
+.plp-key li.plp-key__skip .plp-key__name { font-style: italic; color: var(--p-ink-soft); }
+.plp-key li.plp-key__skip .plp-key__name::after { content: none; }
+
+/* now: the note for the person just traced */
+.plp-now { margin: 0; min-height: 4.6em; font-size: 13px; line-height: 1.5; color: var(--p-ink-soft); }
+.plp-now__n, .plp-now__name { display: none; }
+.plp-now__note { display: block; max-width: 38ch; }
+.plp-now.is-swap .plp-now__note { animation: plp-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes plp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.plp-key .plp-now { margin-top: 18px; }
+
+/* coda: the woman without a name (shares the column with the intro and the key) */
+.plp-end h2 { margin: 0; font: 400 clamp(30px, 2.9vw, 44px)/1.08 var(--p-font-display); letter-spacing: -.01em; max-width: 13ch; text-wrap: balance; }
+.plp-end p { margin: 20px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.55; color: var(--p-ink-soft); }
+.plp-end p em { font-family: var(--p-font-display); font-style: italic; color: var(--p-ink); }
+.plp-end .plp-cta-wrap { margin-top: 40px; font: 400 clamp(20px, 1.7vw, 24px)/1.35 var(--p-font-display); color: var(--p-ink); }
+.plp-cta { color: var(--p-ink); text-decoration: none; font-style: italic; position: relative; z-index: 4; }
+.plp-cta:hover, .plp-cta:focus-visible { color: var(--p-pen); }
+.plp-cta:focus-visible { outline: 2px solid var(--p-pen); outline-offset: 4px; }
+.plp-end .plp-small { margin-top: 30px; font-size: 13px; line-height: 1.5; max-width: 34ch; }
+
+/* phone */
+@media (max-width: 899px) {
+  .plp { --p-photo-w: 100vw; }
+  .plp-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; padding-top: 60px; }
+  .plp-figure { grid-row: 1; justify-self: stretch; }
+  .plp-cap { display: none; }
+  .plp-col { grid-row: 2; padding: 22px 20px 24px; align-items: start; }
+  .plp--live .plp-col { align-self: stretch; padding-bottom: 36px; }
+  .plp--live .plp-col > .plp-intro { align-self: end; } /* the cover: print above, words at the foot of the screen */
+  .plp-title { font-size: clamp(27px, 7.4vw, 34px); max-width: 16ch; }
+  .plp-lede { margin-top: 14px; font-size: 16px; }
+    .plp-hint { margin-top: 18px; }
+  .plp-num { font-size: 9px; text-shadow: 0 0 1px color-mix(in srgb, var(--p-ground) 90%, transparent), 0 0 4px color-mix(in srgb, var(--p-ground) 55%, transparent); }
+  .plp--live .plp-key__label, .plp--live .plp-key__row, .plp--live .plp-key ol { display: none; }
+  .plp--live .plp-now { min-height: 0; }
+  .plp--live .plp-now__n { display: block; font: 600 11px/1 var(--p-font-text); color: var(--p-pen); letter-spacing: .06em; margin-bottom: 8px; }
+  .plp--live .plp-now__n::before { content: "No. "; }
+  .plp--live .plp-now__name { display: block; font: 400 28px/1.12 var(--p-font-display); color: var(--p-ink); margin-bottom: 10px; }
+  .plp--live .plp-now__note { font-size: 16px; }
+  .plp-end h2 { font-size: clamp(27px, 7.4vw, 34px); max-width: 15ch; }
+  .plp-end p { margin-top: 12px; font-size: 16px; }
+  .plp-end .plp-cta-wrap { margin-top: 20px; font-size: 21px; }
+  .plp-end .plp-small { margin-top: 16px; }
+  .plp--live .plp-now.is-swap > span { animation: plp-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+}
+
+/* still: reduced motion or no script — everything drawn, nothing moves */
+.plp--still .plp-key { visibility: visible; }
+.plp--still .plp-num { opacity: 1; translate: none; scale: none; transition: none; }
+.plp--still .plp-key__name::after, .plp--still .plp-key__n, .plp--still .plp-now * { transition: none; }
+.plp--still .plp-col { padding-top: 32px; padding-bottom: 32px; align-items: start; }
+.plp--still .plp-key { margin-top: 48px; }
+.plp--still .plp-end { margin-top: 56px; }
+.plp--still .plp-now { display: none; }
+@media (max-width: 899px) { .plp--still .plp-key { margin-top: 32px; } }
+.plp--still .plp-stage { overflow: visible; align-items: start; }
+.plp--still .plp-figure { position: relative; align-self: start; margin-top: 72px; }
+.plp--still .plp-hint { display: none; }
+.plp--still .plp-key li.is-current .plp-key__name::after { color: var(--p-ink); }
+@media (max-width: 899px) { .plp--still .plp-figure { position: relative; top: 0; margin-top: 0; } }

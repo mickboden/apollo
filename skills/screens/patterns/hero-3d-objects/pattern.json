@@ -1,0 +1,320 @@
+{
+  "name": "hero-3d-objects",
+  "title": "Hero 3D objects",
+  "summary": "A few product-lit 3D objects fly in over a huge two-line name, float and get pushed by the pointer, then return in a closing band.",
+  "covers": [
+    "hero-3d",
+    "opening"
+  ],
+  "tags": [
+    "3d",
+    "hero",
+    "studio",
+    "portfolio",
+    "museum",
+    "objects",
+    "physics",
+    "product",
+    "three.js",
+    "opening"
+  ],
+  "types": [
+    "landing",
+    "portfolio",
+    "product",
+    "opening"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Mondragon",
+      "url": "https://mondragon4.framer.website/"
+    },
+    {
+      "name": "Lusion",
+      "url": "https://lusion.co/"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "three",
+      "version": "0.187.0"
+    }
+  ],
+  "motion": "showcase",
+  "phone": "simplified",
+  "fingerprint": {
+    "copy": [
+      "Real-time 3D for objects that can’t leave the vitrine.",
+      "Scanned, modelled and lit for museums and makers.",
+      "Taking museum projects for",
+      "A collection that can’t travel?",
+      "Send us one object and a deadline.",
+      "Turntable viewer for an online collection",
+      "Vossen & Ade, Keilestraat 9, Rotterdam",
+      "Left half in section. Sizes in hundredths of its height."
+    ],
+    "colors": [
+      "#ececea",
+      "#1b1416",
+      "#5f5658",
+      "#d0cfcd",
+      "#7d3137",
+      "#f4f1f0",
+      "#dcdada",
+      "#151112",
+      "#efe9e8",
+      "#9d8589",
+      "#31282a",
+      "#d08a8f",
+      "#c4b6b8",
+      "#241c1e",
+      "#211c1b",
+      "#b5abaa",
+      "#0c0a0a",
+      "#a18e90"
+    ],
+    "fonts": [
+      "Host Grotesk"
+    ],
+    "assets": [
+      "beaker-silver.webp",
+      "jar-black-ribbed.webp",
+      "vase-copper-red.webp",
+      "vase-double-gourd.webp",
+      "poster-globe.webp",
+      "poster-gourd.webp",
+      "poster-jar.webp",
+      "poster-beaker.webp",
+      "poster-globe-close.webp",
+      "poster-gourd-close.webp",
+      "poster-jar-close.webp",
+      "poster-beaker-close.webp",
+      "turn-globe.webp",
+      "turn-gourd.webp",
+      "turn-jar.webp",
+      "turn-beaker.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".h3d",
+    "slots": [
+      {
+        "name": "stage",
+        "what": "canvas.h3d__stage inside .h3d (absolute, inset 0), passed to Hero3DObjects.createObjectStage(canvas, opts)",
+        "required": true,
+        "limits": "one stage per root; the root must be position: relative with a real height (min-height max(--p-hero-min, 100svh))"
+      },
+      {
+        "name": "name",
+        "what": "h1.h3d__name: two lines, each <span><span>word(s)</span></span>; the second line steps right by --p-name-step",
+        "required": true,
+        "limits": "2 short lines (≤ 7 characters each at 17.6vw); keep ≥ 15vw on desktop and 25vw on phone, or the objects have no letters to sit around"
+      },
+      {
+        "name": "intro",
+        "what": "one headline line (≤ 2 lines at 1440) and one short sub line, top left; page markup, styled by the page",
+        "required": true,
+        "limits": "headline ≤ 60 characters; sub ≤ 80 characters; the phone layout places objects below it"
+      },
+      {
+        "name": "objects",
+        "what": "2–4 objects, each: a traced lathe profile (radius/height pairs foot→lip), a makeMaterial spec (glaze | metal | matte), a label + line for the caption, a hero poster (render at its layout tilt) with span, an optional tumble sheet (11 tiles −50…+50°), and a layout function per breakpoint",
+        "required": true,
+        "limits": "objects must read from their silhouette (vessels, bottles, parts); more than 4 crowds the name; posters ≤ ~40 KB each, tumble sheets ≤ ~40 KB"
+      },
+      {
+        "name": "caption",
+        "what": "p.h3d__caption with <b> and <span>, filled by the page's onHover({label, x, y, r})",
+        "required": false,
+        "limits": "label ≤ 24 characters, line ≤ 40 characters"
+      },
+      {
+        "name": "band",
+        "what": "optional closing band .h3d-band: its own canvas + createObjectStage with upright close posters standing on one shelf line (layout items with ground: y), an ask line and a big mail link (page markup)",
+        "required": false,
+        "limits": "same objects as the hero; mail ≤ 24 characters at 7vw; on phone 3 objects"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-font-display",
+        "role": "the name",
+        "default": "\"Host Grotesk\""
+      },
+      {
+        "name": "--p-font-text",
+        "role": "caption type",
+        "default": "\"Host Grotesk\""
+      },
+      {
+        "name": "--p-name-size",
+        "role": "name size, 2 lines",
+        "default": "clamp(5.25rem, 17.6vw, 19rem)"
+      },
+      {
+        "name": "--p-name-track",
+        "role": "name letter-spacing",
+        "default": "-0.062em"
+      },
+      {
+        "name": "--p-name-step",
+        "role": "indent of name line 2",
+        "default": "0.92em"
+      },
+      {
+        "name": "--p-hero-min",
+        "role": "minimum hero height",
+        "default": "640px"
+      },
+      {
+        "name": "--p-gutter",
+        "role": "name inset from the root edges",
+        "default": "clamp(1.25rem, 2.6vw, 2.75rem)"
+      },
+      {
+        "name": "--p-ease-out",
+        "role": "the name's rise easing",
+        "default": "cubic-bezier(0.16, 1, 0.3, 1)"
+      },
+      {
+        "name": "--p-rise-ms",
+        "role": "the name's opening rise",
+        "default": "900ms"
+      },
+      {
+        "name": "--p-ground",
+        "role": "page ground behind the objects (the page sets its own body ground)",
+        "default": "#ececea (dark #151112)"
+      },
+      {
+        "name": "--p-ink",
+        "role": "name and caption ink",
+        "default": "#1b1416 (dark #efe9e8)"
+      },
+      {
+        "name": "--p-muted",
+        "role": "caption second line",
+        "default": "#5f5658 (dark #9d8589)"
+      },
+      {
+        "name": "--p-rule",
+        "role": "hairlines",
+        "default": "#d0cfcd (dark #31282a)"
+      },
+      {
+        "name": "--p-accent",
+        "role": "accent (links in the page)",
+        "default": "#7d3137 (dark #d08a8f)"
+      },
+      {
+        "name": "--p-band",
+        "role": "closing band ground",
+        "default": "#211c1b (dark #0c0a0a)"
+      },
+      {
+        "name": "--p-band-ink",
+        "role": "closing band ink",
+        "default": "#f4f1f0 (dark #efe9e8)"
+      },
+      {
+        "name": "--p-band-muted",
+        "role": "closing band second ink",
+        "default": "#b5abaa (dark #a18e90)"
+      },
+      {
+        "name": "--p-band-rule",
+        "role": "closing band rules",
+        "default": "rgb(244 241 240 / 0.2)"
+      },
+      {
+        "name": "--p-band-spot",
+        "role": "the light over the shelf",
+        "default": "rgb(255 238 226 / 0.13)"
+      },
+      {
+        "name": "--p-band-spot-size",
+        "role": "size of that light",
+        "default": "62% 70% (dark 34% 58%)"
+      },
+      {
+        "name": "--p-band-shelf",
+        "role": "lit top of the shelf",
+        "default": "rgb(255 238 226 / 0.09)"
+      },
+      {
+        "name": "--p-band-shelf-edge",
+        "role": "shelf front edge",
+        "default": "rgb(255 238 226 / 0.34)"
+      },
+      {
+        "name": "--p-peek-ground",
+        "role": "ground behind thumbnails (page)",
+        "default": "#dcdada (dark #241c1e)"
+      },
+      {
+        "name": "--p-shadow",
+        "role": "cast shadow strength, both tiers (the live tier reads it too)",
+        "default": "0.2 (dark 0.72)"
+      },
+      {
+        "name": "--p-pool",
+        "role": "warm light pool behind the hero objects",
+        "default": "transparent (dark rgb(168 104 92 / 0.36))"
+      }
+    ],
+    "perBrand": [
+      "display face for the name and text face",
+      "palette sampled from the objects' own photographs (ground, ink, accent, band, pool)",
+      "the name and all copy (intro, captions, ask, mail)",
+      "the objects: traced profiles from the brand's own photos, materials matched to those photos, re-rendered posters, close posters and tumble sheets",
+      "the layout functions (objects placed around the new name's letters)"
+    ],
+    "motion": {
+      "allowed": [
+        "opening: name rise + poster flight in the first ~2.2 s (spring, one overshoot)",
+        "slow float/drift at rest",
+        "pointer push, flick and tap knock inside the root",
+        "scroll lift and spin kick while the root is on screen",
+        "tumble (pitch) frames while pushed"
+      ],
+      "reduced": "name static, posters and their shadows appear in place, no flight, no drift, no push; hover captions still work; live tier renders one still frame",
+      "owns": [
+        "pointer over the root (window listeners, acting only inside the stage box)",
+        "touch-action: pan-y pinch-zoom on the root (a sideways swipe pushes objects)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 312,
+      "longTaskMs": 111,
+      "droppedPct": 3,
+      "webgl": true,
+      "notes": "measured at 4× CPU throttle, software GL (poster tier, three.js never loads), load ~6 on 4 cores: 1440 opening 0–4 s 2.1% dropped, one 73 ms long task at first layout, scroll-through 2.6% dropped, no long tasks; 390 opening 3% dropped, one 111 ms long task at first layout, scroll 0%. WebGL (three 0.187.0 from the import map, ~170 KB gz) loads only on a GPU, 2 s after first paint, set-up staged over idle callbacks. Assets: 8 posters + 4 tumble sheets + 4 photos."
+    },
+    "globals": {
+      "css": [
+        "@keyframes h3d-rise",
+        "class prefix h3d- (.h3d, .h3d-band, .h3d-posters, .h3d-poster, .h3d-shadows, .h3d-shadow, .h3d-turn, .h3d__*)",
+        "html.h3d-no-3d (set on failure; no rules in pattern.css)",
+        "tokens on .h3d/.h3d-band; dark overrides via html[data-theme=\"dark\"] :is(.h3d, .h3d-band)",
+        "demo-only page rules (html/body, header, sections, footer) live in demo.html, not pattern.css"
+      ],
+      "scroll": "native (reads window.scrollY on scroll for the lift; never pins or prevents scroll)",
+      "js": [
+        "window.Hero3DObjects = {createObjectStage, vessel, profileFrom, makeMaterial, loadThree}",
+        "dispatches window event 'hero3d:ready'",
+        "window pointermove/pointerdown/scroll/resize listeners, document pointerleave/visibilitychange, matchMedia('(prefers-reduced-motion)') change — all removed by destroy()",
+        "ResizeObserver + IntersectionObserver per stage",
+        "adds html.h3d-no-3d when three.js fails",
+        "needs an import map for 'three' and 'three/addons/' (three 0.187.0)",
+        "data-start on the pattern.js script tag (ms after first paint before three.js loads, default 2000)",
+        "init: createObjectStage(canvas, opts) → {destroy, relayout, replay, ready, tier, live, posters}"
+      ]
+    }
+  }
+}

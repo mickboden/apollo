@@ -1,0 +1,131 @@
+/* text-match-cut: pattern.css
+   Knobs are the --p-* properties, all set on the root (.tmc), never on the page.
+   Theme only through html[data-theme] .tmc. */
+.tmc {
+  --p-font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --p-font-text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --p-weight: 650;
+  --p-time-weight: 560;                  /* lighter = wider counters = bigger windows */
+  --p-word-size: min(60svh, 40vw);       /* maximum; the word is fitted to the width */
+  --p-close-size: min(62svh, 60vw);
+  --p-margin: clamp(16px, 2.9vw, 44px);
+  --p-length: 560svh;                    /* scroll length of the whole scene */
+  --p-photo-position: 46% 40%;
+  --p-photo-b-position: 50% 45%;
+  --p-cap-edge: 1.5px;                   /* edge of the photo letters, so they hold over a bright first scene */
+  --p-cap-size: min(28vw, 44svh);         /* maximum for the second name; each name is fitted to the width */
+}
+html[data-theme="light"] .tmc {
+  --p-ground: #dce0e2;
+  --p-ink: #1f2126;
+  --p-ink-soft: #4b5059;
+  --p-photo-ink: #1d1f23;
+  --p-photo-ink-soft: #3a3e45;
+  --p-photo-ink-b: #f0f1ee;          /* caption ink over the second photo */
+  --p-button: #1f2126;
+  --p-button-ink: #eef0f1;
+}
+html[data-theme="dark"] .tmc {
+  --p-ground: #1b1e23;
+  --p-ink: #e6e7e3;
+  --p-ink-soft: #a2a8ae;
+  --p-photo-ink: #1d1f23;
+  --p-photo-ink-soft: #3a3e45;
+  --p-photo-ink-b: #f0f1ee;          /* caption ink over the second photo */
+  --p-button: #e6e7e3;
+  --p-button-ink: #1b1e23;
+}
+
+/* zero-specificity resets, so the pattern does not lean on the page's own */
+:where(.tmc), :where(.tmc) *, :where(.tmc) *::before, :where(.tmc) *::after { box-sizing: border-box; }
+:where(.tmc) :where(p) { margin: 0; }
+
+.tmc { position: relative; height: var(--p-length); background: var(--p-ground); color: var(--p-ink); font-family: var(--p-font-text); }
+.tmc-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; contain: layout paint; }
+.tmc-photo { position: absolute; inset: 0; clip-path: inset(50% 50% 50% 50%); }
+/* the photo is laid out 1.6x the view and scaled down, so its layer is never magnified (stays sharp) */
+.tmc-photo img { position: absolute; left: -30%; top: -30%; display: block; width: 160%; height: 160%; object-fit: cover; object-position: var(--p-photo-position);
+  transform: scale(.8); transform-origin: 50% 50%; will-change: transform; }
+.tmc-photo img.tmc-photo-b { object-position: var(--p-photo-b-position); visibility: hidden; }
+.tmc-photo-b-wrap { position: absolute; inset: 0; }
+.tmc-dim { position: absolute; inset: 0; background: var(--p-ground); opacity: 0; visibility: hidden; pointer-events: none; }
+.tmc-clipdefs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* under the second caption: a soft shade from the corner, so small light type holds over bright ice */
+.tmc-shade { position: absolute; inset: 0; visibility: hidden; pointer-events: none;
+  background: radial-gradient(120% 70% at 0% 100%, rgb(6 10 16 / .62), rgb(6 10 16 / .3) 45%, transparent 75%); }
+
+.tmc-open, .tmc-close {
+  position: absolute; inset: 0; transform-origin: 0 0;
+  padding: calc(var(--p-margin) + 64px) var(--p-margin) var(--p-margin);
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+/* the reshaping word: measured copies stacked in one cell, glyph copies drawn on top */
+.tmc-shape { position: relative; display: grid; margin: 0; }
+.tmc-shape > .tmc-measure { grid-area: 1 / 1; align-self: end; visibility: hidden; white-space: nowrap; }
+.tmc-word > .tmc-measure--from { align-self: start; }   /* a shorter from-word sits under the label */
+.tmc-glyphs { position: absolute; inset: 0; pointer-events: none; }
+.tmc-g { position: absolute; left: 0; top: 0; white-space: pre; transform-origin: 0 0; }
+.tmc-shape.is-turning .tmc-g { will-change: transform; }   /* layers only while letters turn: the fly-through repaints them sharp */
+.tmc-g::before { content: attr(data-ch); }   /* glyph copies are decoration: the element keeps the real text (aria-label) */
+@media (min-width: 601px) { .tmc-br { display: none; } }
+
+.tmc-word, .tmc-time {
+  font-family: var(--p-font-display); font-weight: var(--p-weight); line-height: .8;
+  letter-spacing: 0; text-transform: none; font-kerning: normal;
+}
+.tmc-word { font-size: var(--p-word-size); }
+.tmc-time { font-size: var(--p-close-size); font-weight: var(--p-time-weight); }
+.tmc:not(.is-ready) .tmc-word { visibility: hidden; }
+.tmc-close { visibility: hidden; }
+.tmc--static .tmc-close { visibility: visible; }
+
+/* line masks for small text */
+.tmc-mask { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.tmc-rise { display: block; transform: translate3d(0, 105%, 0); visibility: hidden; }
+.tmc.is-ready .tmc-rise { will-change: transform; }
+
+/* caption over the full photo: one title that turns from the first place into the second, two line sets */
+.tmc-caption {
+  position: absolute; left: var(--p-margin); right: var(--p-margin); bottom: calc(var(--p-margin) + clamp(12px, 4svh, 48px));
+  color: var(--p-photo-ink); visibility: hidden; transform-origin: 0 0;
+}
+/* the title is big: its new letters become windows onto the second photo, and the camera flies into one */
+.tmc-cap-title { font-family: var(--p-font-display); font-weight: var(--p-weight); font-size: var(--p-cap-size); line-height: .82;
+  /* over the photo it is photo ink; as the veil comes over the first scene it becomes page ink */
+  --tmc-title-ink: color-mix(in srgb, var(--p-ink) calc(var(--tmc-veil, 0) * 100%), var(--p-photo-ink)); color: var(--tmc-title-ink); }
+/* the new letters are drawn as the photo (through the clip); the glyph copies only give them a fine edge */
+.tmc:not(.tmc--static) .tmc-cap-title .tmc-g--to { color: transparent; -webkit-text-stroke: var(--p-cap-edge) var(--tmc-title-ink); }
+.tmc-cap-body { display: grid; }
+.tmc-cap-set { grid-area: 1 / 1; align-self: start; }
+.tmc-cap-line { display: block; margin: 0; }
+.tmc-cap-line > span { display: block; opacity: 0; text-wrap: balance; }
+.tmc-cap-set + .tmc-cap-set, .tmc-cap-title .tmc-g--to { color: var(--p-photo-ink-b); }
+.tmc-cap-set + .tmc-cap-set { text-shadow: 0 1px 14px rgb(0 0 0 / .5); }
+
+/* reduced motion: the scene stops pinning and becomes still frames */
+.tmc--static { height: auto; }
+.tmc--static .tmc-stage { position: relative; height: auto; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr); contain: none; }
+.tmc--static .tmc-stage > * { grid-column: 1; }
+.tmc--static .tmc-open { grid-row: 1; }
+.tmc--static .tmc-photo:not(.tmc-photo--clone) { grid-row: 2 / span 2; position: relative; display: grid; grid-template-rows: 100svh 100svh; clip-path: none; }
+.tmc--static .tmc-photo img { left: 0; top: 0; width: 100%; height: 100%; }
+.tmc--static .tmc-photo:not(.tmc-photo--clone) img { position: relative; inset: auto; visibility: visible; }
+.tmc--static .tmc-caption { grid-row: 3; position: relative; align-self: end; left: auto; right: auto; bottom: auto; margin: var(--p-margin); visibility: visible; }
+.tmc--static .tmc-caption--first { grid-row: 2; }
+.tmc--static .tmc-cap-title--still { white-space: nowrap; }
+.tmc--static .tmc-caption:not(.tmc-caption--first) { color: var(--p-photo-ink-b); }
+.tmc--static .tmc-close { grid-row: 4; }
+.tmc--static .tmc-open, .tmc--static .tmc-close { position: relative; inset: auto; min-height: 100svh; }
+.tmc--static .tmc-photo--clone { position: absolute; inset: 0; z-index: 0; }
+.tmc--static .tmc-photo--clone img { visibility: visible; }
+.tmc--static .tmc-open > :not(.tmc-photo--clone), .tmc--static .tmc-close > :not(.tmc-photo--clone) { position: relative; z-index: 1; }
+.tmc--static .tmc-photo img, .tmc--static .tmc-rise, .tmc--static .tmc-cap-line > span { transform: none; will-change: auto; }
+.tmc--static .tmc-cap-line > span { opacity: 1; }
+.tmc--static .tmc-rise { visibility: visible; }
+
+@media (max-width: 600px) {
+  .tmc { --p-word-size: min(66vw, 34svh); --p-close-size: min(84vw, 34svh); --p-cap-size: min(60vw, 26svh); --p-photo-position: 40% 40%; --p-photo-b-position: 30% 45%; }
+  .tmc-word, .tmc-time { line-height: .85; }
+  .tmc-caption { bottom: calc(var(--p-margin) + 7svh); }
+}

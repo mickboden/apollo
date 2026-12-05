@@ -1,0 +1,247 @@
+{
+  "name": "object-morph",
+  "title": "Folding Object",
+  "summary": "A concertina book holds the whole section and changes shape with scroll: closed, unfolded zig-zag, read page by page, folded onto its back cover.",
+  "covers": [
+    "object-morph",
+    "scroll-story",
+    "pinned-scrub"
+  ],
+  "tags": [
+    "scroll story",
+    "3d",
+    "fold",
+    "book",
+    "catalogue",
+    "exhibition",
+    "portfolio",
+    "lookbook",
+    "programme",
+    "gallery",
+    "museum"
+  ],
+  "types": [
+    "landing",
+    "portfolio",
+    "editorial",
+    "product"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Foldfolio",
+      "url": "https://foldfolio.framer.website/"
+    }
+  ],
+  "libraries": [],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "A Year in Edo",
+      "Muro Print Room",
+      "Hundred Views of Edo, hung season by season",
+      "Woodblock prints fade in daylight",
+      "The summer set comes out on 3",
+      "Sudden Shower over Shin-Ōhashi",
+      "The Sleeping Dragon plum"
+    ],
+    "colors": [
+      "#e4e8e2",
+      "#eef1eb",
+      "#191d1f",
+      "#4a5352",
+      "#ece6d3",
+      "#335475",
+      "#121817",
+      "#1b2320",
+      "#ebe4d0",
+      "#a9ad9f",
+      "#ddd5bf",
+      "#8fa9bf",
+      "#23384f",
+      "#e3906f",
+      "#56675f",
+      "#9aa67b",
+      "#3b443d",
+      "#d9825a",
+      "#8ba09b",
+      "#0b1012"
+    ],
+    "fonts": [
+      "Epilogue"
+    ],
+    "assets": [
+      "nihonbashi.webp",
+      "plum.webp",
+      "shower2.webp",
+      "irises.webp",
+      "fireworks.webp",
+      "kinryuzan.webp",
+      "eagle.webp"
+    ]
+  },
+  "contract": {
+    "root": ".om",
+    "slots": [
+      {
+        "name": "panels",
+        "what": "6–10 article.om-panel inside .om-world: a cover first, a closing panel last, an even number of pages between (read as spreads)",
+        "required": true,
+        "limits": "more than 10 makes the zig-zag too small to read; an odd page count leaves a spread half empty"
+      },
+      {
+        "name": "cover",
+        "what": "first panel (.om-cover): a plate image, house label, a 2–3 word title (h1), a one-line subtitle, a caption",
+        "required": true,
+        "limits": "title ≤ 14 characters per line, 2 lines; subtitle ≤ 60 characters"
+      },
+      {
+        "name": "page",
+        "what": "each middle panel: image (roughly square, fills the top 58%), a kicker label, a numeral or index, a title, a one-line fact; band colours as inline --band / --band-ink sampled from that image",
+        "required": true,
+        "limits": "title ≤ 4 words; numeral ≤ 3 digits; fact ≤ 120 characters (hidden on a very small object)"
+      },
+      {
+        "name": "closing",
+        "what": "last panel (.om-visit): the back cover that ends facing the reader, so it carries the call to action (dates, hours, a note, an address, one link .om-book)",
+        "required": true,
+        "limits": "dates 2 short lines; note ≤ 170 characters; one link"
+      },
+      {
+        "name": "flanks",
+        "what": "two words either side of the closed book (.om-flank--a / --b) that bracket the set",
+        "required": true,
+        "limits": "one short word each, ≤ 7 letters at 1440 (they shrink to fit on wide screens)"
+      },
+      {
+        "name": "rail",
+        "what": "optional progress rail (.om-rail) under the open book, driven by the page's onProgress handler",
+        "required": false,
+        "limits": "labels ≤ 4 short words; the demo handler maps panels to print numbers"
+      },
+      {
+        "name": "cue",
+        "what": "optional 'scroll to open' line (.om-cue) under the closed book",
+        "required": false,
+        "limits": "≤ 20 characters"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "stage ground behind the object",
+        "default": "#e4e8e2 (dark #121817)"
+      },
+      {
+        "name": "--p-ground-lit",
+        "role": "soft pool of light under the object",
+        "default": "#eef1eb (dark #1b2320)"
+      },
+      {
+        "name": "--p-ink",
+        "role": "flank word A, rail readout",
+        "default": "#191d1f (dark #ebe4d0)"
+      },
+      {
+        "name": "--p-ink-soft",
+        "role": "rail labels, cue",
+        "default": "#4a5352 (dark #a9ad9f)"
+      },
+      {
+        "name": "--p-paper",
+        "role": "page paper, cover plate border and slip, back-cover label",
+        "default": "#ece6d3 (dark #ddd5bf)"
+      },
+      {
+        "name": "--p-accent",
+        "role": "flank word B, rail marker, default band colour",
+        "default": "#335475"
+      },
+      {
+        "name": "--p-floor",
+        "role": "contact shadow under each panel",
+        "default": "rgba(22,32,30,.30) (dark rgba(0,0,0,.46))"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "flank words, titles, numerals, dates",
+        "default": "Epilogue"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "labels and facts",
+        "default": "Epilogue"
+      },
+      {
+        "name": "--p-length",
+        "role": "scroll length of the pinned track",
+        "default": "700vh (not below 560vh for 8 panels)"
+      },
+      {
+        "name": "--p-flank-size",
+        "role": "flank word size before fit-to-room",
+        "default": "clamp(56px, 7.6vw, 132px)"
+      },
+      {
+        "name": "--p-ink-on-paper",
+        "role": "type on the back-cover paper label",
+        "default": "#191d1f"
+      },
+      {
+        "name": "--p-ink-soft-on-paper",
+        "role": "the note on the back-cover label",
+        "default": "#4a5352"
+      }
+    ],
+    "perBrand": [
+      "display and text faces (--p-font-display / --p-font-text)",
+      "ground, paper, accent and floor tokens sampled from the brand's own images",
+      "every panel image, and each band's --band / --band-ink sampled from its own image",
+      "all copy: cover, page titles and facts, numerals, closing panel, flank words, cue",
+      "the cover and back-cover boards, seal, cartouche and button colours hard-coded in pattern.css (.om-cover, .om-visit, .om-tag, .om-book, .om-edge, the endpaper pattern) — restyle them as the brand's own binding",
+      "the rail labels and the onProgress mapping (the demo maps panels to Hiroshige print numbers)"
+    ],
+    "motion": {
+      "allowed": [
+        "opening (0–2.8 s, no scroll): the closed book turns toward you and breathes, flank words slide in",
+        "idle sway of the closed book while it is on screen (7.5 s period, a few degrees)",
+        "pinned scrub inside the root for --p-length: unfold, read page by page, fold shut",
+        "pointer tilt while the book is closed (desktop mouse only)"
+      ],
+      "reduced": ".om--static: no pin, no scrub, no opening; the pages lie flat in a grid (4 columns, 1 on the phone) between the two flank words; edges, shades and rail hidden",
+      "owns": [
+        "page scroll while the stage is pinned (one 100vh sticky stage over a --p-length track)",
+        "pointer position over the window while the book is closed (desktop)",
+        "a rAF loop during the opening, idle sway and scrub (stops when still)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 369,
+      "longTaskMs": 90,
+      "droppedPct": 12,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle on a loaded 4-CPU sandbox (load 4–8), wheel scroll 100 px / 60 ms through the page: opening 60 fps median, 0 dropped, no long tasks after DOM ready; scroll 60 fps median, 1.7–12% dropped, worst task 50–92 ms at 1440, up to 60 ms at 390 at load 5.5 (faces turning into view at the end of the phone unfold). The motion --opening gate (DPR 2) sees 140–230 ms of first-load layout + script eval before the opening runs. CSS 3D only: 8 panels × 2 faces, buried faces hidden while shut."
+    },
+    "globals": {
+      "css": [
+        "@keyframes om-cue (global animation name; every other rule is scoped under .om)"
+      ],
+      "scroll": "css-sticky (native scroll; reads window.scrollY against the track's page offset, re-measured on resize; no ancestor of .om-stage may set overflow hidden/auto/clip, or the pin breaks)",
+      "js": [
+        "window.ObjectMorph (global object with init)",
+        "ObjectMorph: passive window scroll listener",
+        "ObjectMorph: passive window pointermove listener (mouse tilt)",
+        "ObjectMorph: document visibilitychange listener",
+        "ObjectMorph: ResizeObserver on the stage and on <html>, IntersectionObserver on the stage",
+        "ObjectMorph: matchMedia prefers-reduced-motion change listener",
+        "ObjectMorph.init(rootEl, { beats, zigzag, closed, thickness, idle, onProgress }) → { refresh(), destroy() } (destroy removes every listener and observer)"
+      ]
+    }
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  }
+}

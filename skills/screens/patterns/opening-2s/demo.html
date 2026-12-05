@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step back · Seurat's Sunday at Ostrand</title>
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600&family=Funnel+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/macro.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/mid.webp">
+<link rel="preload" as="image" href="assets/far.webp">
+<link rel="preload" as="image" href="assets/painting.webp">
+<link rel="stylesheet" href="./pattern.css">
+<noscript><style>.op-frame .op-final { visibility: visible !important; } .op-frame .op-stage { display: none !important; }</style></noscript>
+<style>
+  /* the page around the pattern uses the same palette (the pattern itself takes its knobs from .op in pattern.css) */
+  :root {
+    --p-font-display: "Funnel Display", system-ui, sans-serif;
+    --p-font-text: "Funnel Sans", system-ui, sans-serif;
+    --p-aspect: 1.5182;          /* the hero picture's own width / height: the frame takes exactly this shape */
+  }
+  
+  html[data-theme="light"] {
+    --p-ground: #e9e9e3;   /* the river haze, lifted to a page */
+    --p-ink: #1b221f;      /* the deep shade under the trees */
+    --p-ink-2: #4f5651;
+    --p-line: rgba(27, 34, 31, 0.2);
+    --p-accent: #b04e2b;   /* the parasol */
+    --p-on-ink: #eef0ea;
+    --p-under: #c9c7b8;    /* what shows for a blink before the close-up has decoded */
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --p-ground: #161c19;   /* the shade under the trees */
+    --p-ink: #e8e8e1;
+    --p-ink-2: #a7aca4;
+    --p-line: rgba(232, 232, 225, 0.26);
+    --p-accent: #e2794d;   /* the parasol in sun */
+    --p-on-ink: #161c19;
+    --p-under: #2a312c;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--p-ground);
+    color: var(--p-ink);
+    font-family: var(--p-font-text);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { --pad: clamp(16px, 2.4vw, 40px); --gap: clamp(16px, 2vw, 32px); padding-inline: var(--pad); }
+
+  /* header */
+  .top { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .mark { font-family: var(--p-font-display); font-weight: 600; font-size: 26px; letter-spacing: -0.02em; text-decoration: none; }
+  .nav { display: flex; align-items: center; gap: 32px; font-size: 17px; }
+  .nav a { text-decoration: none; transition: color 150ms ease; }
+  .nav a:not(.btn) { padding: 12px 0; }
+  .nav a:not(.btn):hover { color: var(--p-ink-2); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 22px;
+    font: 500 17px/1 var(--p-font-text);
+    text-decoration: none;
+    border-radius: 2px;
+    transition: transform 120ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:focus-visible, .nav a:focus-visible, .text-link:focus-visible, .mark:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
+  .btn-line { box-shadow: inset 0 0 0 1px var(--p-ink); min-height: 44px; }
+  .btn-line:hover { background: var(--p-ink); color: var(--p-on-ink); }
+  .btn-solid { background: var(--p-ink); color: var(--p-on-ink); }
+  .btn-solid:hover { background: var(--p-accent); color: #fff; }
+
+  /* first screen: the picture large on the left, the title column on the right */
+  .first {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    padding-top: 8px;
+    padding-bottom: 40px;
+    overflow-x: clip;            /* the frame starts scaled past the screen's sides */
+  }
+  .hero-pic { grid-column: 1 / span 9; min-width: 0; }
+  /* as large as the column allows, but the frame and its caption row always fit the first screen */
+  .hero-pic .op-frame { width: min(100%, calc((100svh - 72px - 8px - 92px) * var(--p-aspect))); }
+  .hero-pic .op-caption { width: min(100%, calc((100svh - 72px - 8px - 92px) * var(--p-aspect))); }
+  .side { grid-column: 10 / span 3; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 2px; }
+  .when { margin: 0 0 20px; font-size: 17px; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .when b { font-weight: 500; }
+  .when span { color: var(--p-ink-2); }
+  .op-title {
+    margin: 0 0 28px;
+    font-family: var(--p-font-display);
+    font-weight: 500;
+    font-size: clamp(64px, 7.4vw, 124px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin-left: -0.05em;
+  }
+  .lede { margin: 0 0 28px; font-size: 19px; line-height: 1.45; max-width: 34ch; text-wrap: pretty; }
+  .actions { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+  .text-link {
+    font-size: 17px; text-underline-offset: 0.3em; text-decoration-thickness: 1px; text-decoration-color: var(--p-line);
+    padding: 12px 0; transition: text-decoration-color 150ms ease;
+  }
+  .text-link:hover { text-decoration-color: currentColor; }
+  .credit { flex: 1 1 auto; margin: 0; font-size: 15px; line-height: 1.45; color: var(--p-ink-2); max-width: 52ch; text-wrap: pretty; }
+  .credit i { font-style: italic; white-space: nowrap; }
+
+  /* where to stand: three stops on one walk, the picture backing off as each scrolls in */
+  /* sections below the first screen skip style and layout until they are near: keeps the opening frames free */
+  .stand, .visit { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+  .stand { padding-top: clamp(80px, 9vw, 144px); padding-bottom: clamp(96px, 10vw, 160px); }
+  .stand-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; margin-bottom: clamp(48px, 6vw, 96px); }
+  .stand h2 {
+    grid-column: 1 / span 7; margin: 0;
+    font-family: var(--p-font-display); font-weight: 500;
+    font-size: clamp(56px, 7vw, 120px); line-height: 0.9; letter-spacing: -0.04em; margin-left: -0.04em;
+  }
+  .stand-intro { grid-column: 9 / span 4; margin: 0; font-size: 21px; line-height: 1.4; max-width: 30ch; text-wrap: pretty; }
+  .walk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(56px, 7vw, 112px); }
+  .step { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+  .step-text { grid-column: 1 / span 3; border-top: 2px solid var(--p-ink); padding-top: 18px; }
+  .step-pic { grid-column: 4 / span 9; position: relative; overflow: hidden; aspect-ratio: 2 / 1; background: var(--p-under); view-timeline: --pic block; }
+  .step-c .step-pic { aspect-ratio: 1600 / 1054; }
+  .step-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .step-a img { object-position: 50% 30%; }
+  .step-b img { object-position: 50% 45%; }
+  .dist { display: block; margin: 0 0 18px; font-family: var(--p-font-display); font-weight: 500; font-size: clamp(56px, 6.4vw, 104px); line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .step p { margin: 0; font-size: 19px; line-height: 1.45; max-width: 28ch; text-wrap: pretty; }
+
+  @supports (view-timeline: --pic block) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* the timeline is the unclipped picture box; the image inside it steps back from close to its place */
+      .step-pic img { animation: back-off linear both; animation-timeline: --pic; animation-range: entry 0% cover 50%; transform-origin: 50% 42%; }
+      @keyframes back-off { from { transform: scale(1.4); } to { transform: none; } }
+    }
+  }
+
+  /* visit: an ink block, the facts set large */
+  .visit { background: var(--p-ink); color: var(--p-on-ink); }
+  .visit a { color: inherit; }
+  .visit-in { padding-top: clamp(72px, 8vw, 128px); padding-bottom: clamp(72px, 8vw, 120px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 48px; align-items: start; }
+  .visit h2 { grid-column: 1 / span 3; margin: 0; font-family: var(--p-font-display); font-weight: 500; font-size: clamp(56px, 7vw, 120px); line-height: 0.9; letter-spacing: -0.04em; margin-left: -0.04em; }
+  .hours { grid-column: 4 / span 6; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px var(--gap); }
+  .hours div { border-top: 2px solid currentColor; padding-top: 16px; }
+  .hours dt { font-size: 17px; margin-bottom: 8px; opacity: 0.78; }
+  .hours dd { margin: 0; font-family: var(--p-font-display); font-weight: 500; font-size: clamp(24px, 2.2vw, 32px); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+  .book { grid-column: 10 / span 3; border-top: 2px solid currentColor; padding-top: 16px; }
+  .book .price { margin: 0 0 6px; font-family: var(--p-font-display); font-weight: 500; font-size: clamp(56px, 5.6vw, 88px); line-height: 0.95; letter-spacing: -0.035em; }
+  .book .price-note { margin: 0 0 28px; font-size: 17px; opacity: 0.78; }
+  .visit .btn-inv { background: var(--p-ground); color: var(--p-ink); }
+  .visit .btn-inv:hover { background: var(--p-accent); color: var(--p-on-ink); }
+  .btn-inv:focus-visible { outline-color: var(--p-ground); }
+  .foot { display: flex; justify-content: space-between; gap: 24px; padding-top: 24px; padding-bottom: 32px; font-size: 15px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .foot span { opacity: 0.78; }
+
+  /* laptop */
+  @media (max-width: 1180px) {
+    .hero-pic { grid-column: 1 / span 8; }
+    .side { grid-column: 9 / span 4; }
+    .op-title { font-size: clamp(64px, 9vw, 104px); }
+    .lede { font-size: 17px; }
+    .step-text { grid-column: 1 / span 4; }
+    .step-pic { grid-column: 5 / span 8; }
+    .visit h2 { grid-column: 1 / span 4; }
+    .hours { grid-column: 5 / span 8; }
+    .book { grid-column: 5 / span 8; display: flex; align-items: baseline; gap: 12px 28px; flex-wrap: wrap; }
+    .book .price { margin: 0; }
+    .book .price-note { margin: 0; flex: 1; }
+  }
+  /* tablet and phone: dates and title, the picture full-bleed, its caption row, then the rest */
+  @media (max-width: 900px) {
+    .first { display: flex; flex-direction: column; padding-top: 4px; }
+    .side, .side-foot, .hero-pic { display: contents; }
+    .when { order: 1; font-size: 15px; margin-bottom: 10px; }
+    .op-title { order: 2; font-size: clamp(64px, 17.6vw, 112px); line-height: 1; margin: 0 0 16px; }
+    .op-title br { display: none; }
+    .hero-pic .op-frame { order: 3; width: calc(100% + 2 * var(--pad)); max-width: none; margin-inline: calc(-1 * var(--pad)); }
+    .hero-pic .op-caption { order: 4; width: auto; flex-wrap: wrap; }
+    .credit { flex-basis: 100%; order: 3; }
+    .lede { order: 5; margin: 20px 0 20px; font-size: 17px; }
+    .actions { order: 6; }
+    .stand-head { display: block; }
+    .stand h2 { margin-bottom: 20px; }
+    .walk { gap: 56px; }
+    .step { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+    .step-text { border-top-width: 2px; padding-top: 14px; }
+    .step-pic { aspect-ratio: 4 / 3; }
+    .step-c .step-pic { aspect-ratio: 1600 / 1054; }
+    .visit-in { display: block; }
+    .visit h2 { margin-bottom: 36px; }
+    .hours { margin-bottom: 40px; }
+    .book { display: block; }
+    .book .price { margin: 0 0 6px; }
+    .book .price-note { margin: 0 0 24px; }
+  }
+  /* phone */
+  @media (max-width: 760px) {
+    .top { height: 60px; }
+    .nav a:not(.btn) { display: none; }
+    .nav .btn { min-height: 44px; padding: 0 16px; }
+    .op-title { font-size: 68px; }
+    .op-readout { font-size: 24px; }
+    .dist { font-size: 56px; margin-bottom: 12px; }
+    .step p { font-size: 17px; line-height: 1.45; max-width: none; }
+    .stand { padding-top: 64px; padding-bottom: 72px; }
+    .stand h2 { font-size: 56px; }
+    .stand-intro { font-size: 19px; }
+    .visit h2 { font-size: 56px; }
+    .hours { grid-template-columns: 1fr; gap: 24px; }
+    .hours dd { font-size: 26px; }
+    .book .price { font-size: 56px; }
+    .foot { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="mark" href="./demo.html">Ostrand</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#stand">What's on</a>
+      <a href="#visit">Visit</a>
+      <a href="#visit">Collection</a>
+      <a class="btn btn-line" href="#visit">Tickets</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="op first wrap" data-pattern="opening-2s" aria-label="Step back: Seurat's Sunday">
+      <div class="hero-pic">
+        <figure class="op-frame is-waiting" id="opening" data-motion="opening" data-signature>
+          <img class="op-final" src="assets/painting.webp" width="1600" height="1054"
+               alt="Georges Seurat, A Sunday on La Grande Jatte: Parisians resting and strolling on a sunlit island in the Seine, painted in small touches of colour.">
+          <div class="op-stage" aria-hidden="true">
+            <img id="layer-whole" src="assets/painting.webp" width="1600" height="1054" alt="">
+            <img id="layer-far" src="assets/far.webp" width="1520" height="1004" alt="">
+            <img id="layer-mid" src="assets/mid.webp" width="1300" height="860" alt="">
+            <img id="layer-macro" src="assets/macro.webp" width="1640" height="1082" alt="">
+          </div>
+        </figure>
+        <div class="op-caption">
+          <p class="op-seen" id="seen">Seen from <span class="op-readout" id="readout">4 m</span></p>
+          <p class="credit">Georges Seurat, <i>A Sunday on La Grande Jatte</i>, 1884–86. Oil on canvas, 208&nbsp;×&nbsp;308&nbsp;cm.</p>
+          <button class="op-skip" id="skip" type="button" hidden>Skip</button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="side-foot">
+          <p class="when"><b>Gallery 3</b><span>6 March – 28 June</span></p>
+          <h1 class="op-title" id="title">Step <br>back.</h1>
+          <p class="lede">Seurat built this Sunday from small touches of unmixed colour. Up close it falls apart; from four metres your eye mixes it back.</p>
+          <div class="actions">
+            <a class="btn btn-solid" href="#visit">Book a time slot</a>
+            <a class="text-link" href="#stand">Where to stand</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stand wrap" id="stand">
+      <div class="stand-head">
+        <h2>Where to stand</h2>
+        <p class="stand-intro">The painting changes with your distance from it. Try it at three points in Gallery 3, nearest first.</p>
+      </div>
+      <ol class="walk">
+        <li class="step step-a">
+          <div class="step-text"><span class="dist">12 cm</span><p>The girl in white has no face up here: blue dashes for the hat brim, orange and pink for the skin, the lawn showing through.</p></div>
+          <div class="step-pic"><img src="assets/macro.webp" width="1640" height="1082" loading="lazy" alt="Extreme close-up of the girl's face under her blue hat: separate dabs of blue, orange, pink and green, no features."></div>
+        </li>
+        <li class="step step-b">
+          <div class="step-text"><span class="dist">50 cm</span><p>The dots start to agree. A hat, a white dress, her mother's pink skirt beside her, the shadow across the grass.</p></div>
+          <div class="step-pic"><img src="assets/mid.webp" width="1300" height="860" loading="lazy" alt="The girl in white with her blue hat, standing beside her mother's pink skirt on the sunlit grass."></div>
+        </li>
+        <li class="step step-c">
+          <div class="step-text"><span class="dist">4 m</span><p>The bench at the back of Gallery 3 is four metres from the canvas. Sit there first, then walk up to her.</p></div>
+          <div class="step-pic"><img src="assets/painting.webp" width="1600" height="1054" loading="lazy" alt="The whole painting seen from the bench: the dots have mixed back into a sunlit lawn, trees, strollers and the river."></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="visit" id="visit">
+      <div class="visit-in wrap">
+        <h2>Visit</h2>
+        <dl class="hours">
+          <div><dt>Open</dt><dd>Tuesday to Sunday, 10–18</dd></div>
+          <div><dt>Late</dt><dd>Thursdays until 21</dd></div>
+          <div><dt>Entry</dt><dd>Timed slots every 15 minutes</dd></div>
+          <div><dt>Where</dt><dd>Kaistraße 4, first floor</dd></div>
+        </dl>
+        <div class="book">
+          <p class="price">14 €</p>
+          <p class="price-note">Free under 18 · 25 people per slot</p>
+          <a class="btn btn-inv" href="https://ostrand.example/tickets/step-back">Book a time slot</a>
+        </div>
+      </div>
+      <div class="foot wrap"><span>Ostrand · Kaistraße 4</span><span>Painting: public domain scan, Art Institute of Chicago</span></div>
+    </section>
+  </main>
+
+  <script src="./pattern.js"></script>
+  <script>
+    // all rects in pixels of the one source scan the four images were cut from
+    StepBackOpening.init(document.getElementById('opening'), {
+      focus: [13620, 8480],                                                              // the girl in white: her face
+      layers: [
+        { img: document.getElementById('layer-whole'), rect: [400, 367, 29200, 19233] },   // the whole painting
+        { img: document.getElementById('layer-far'), rect: [7083, 4417, 14230, 9400] },
+        { img: document.getElementById('layer-mid'), rect: [11518, 7161, 4545, 3005] },
+        { img: document.getElementById('layer-macro'), rect: [12849, 7986, 1640, 1082] }   // 1:1 with the scan
+      ],
+      labels: ['12 cm', '50 cm', '1.5 m', '4 m'],
+      readout: document.getElementById('readout'),
+      skip: document.getElementById('skip'),
+      over: [document.getElementById('title'), document.getElementById('seen'), document.getElementById('skip')],
+      key: 'ostrand-step-back'
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+{
+  "name": "panel-stack",
+  "title": "Panel stack",
+  "summary": "Full-viewport panels slide up over the last on a shared hairline grid; the covered panel recedes and photos drift inside their frames.",
+  "covers": [
+    "scroll-story",
+    "site-pacing",
+    "page-transition"
+  ],
+  "tags": [
+    "portfolio",
+    "studio site",
+    "scroll story",
+    "sticky panels",
+    "hairline grid",
+    "section handover",
+    "photography",
+    "service site"
+  ],
+  "types": [
+    "portfolio",
+    "landing",
+    "editorial"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Nika Stern",
+      "url": "https://nikastern.framer.media/?active-discipline=image-making"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "lenis",
+      "version": "1.3.30"
+    }
+  ],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Dry Lake Locations",
+      "We find, photograph and clear desert locations for film and photo crews",
+      "Salt at sunrise",
+      "The crust only shows its texture in low light",
+      "Three places within an hour of each other",
+      "Send us the scene",
+      "The sun path drawn on each frame",
+      "See the three places",
+      "One day rate plus mileage",
+      "How a scout works"
+    ],
+    "colors": [
+      "#d4a72c",
+      "#16130c",
+      "#7a2a12",
+      "#141210",
+      "#efe6d8",
+      "#e2b43c",
+      "#5e3a0e",
+      "#f3e8c8",
+      "#f0c24a",
+      "#0d0c0b",
+      "#f2d77e"
+    ],
+    "fonts": [
+      "Schibsted Grotesk"
+    ],
+    "assets": [
+      "loc-road.webp",
+      "loc-salt.webp",
+      "loc-dusk.webp",
+      "loc-motel.webp",
+      "loc-tower.webp",
+      "loc-cafe.webp"
+    ]
+  },
+  "contract": {
+    "root": ".ps",
+    "slots": [
+      {
+        "name": "name",
+        "what": "two-part name in .ps-display, one .ps-line per part (sheet 1)",
+        "required": true,
+        "limits": "each line must fit 3 of the 4 columns at 1024 and 1440 (--p-display-size)"
+      },
+      {
+        "name": "chapters",
+        "what": "3–6 .ps-panel > .ps-sheet, each at least one viewport tall; alternate the A and B palettes",
+        "required": true,
+        "limits": "one viewport of scroll per handover; more than 6 makes the stack drag"
+      },
+      {
+        "name": "tabs",
+        "what": "one chapter label per sheet in .ps-tab (pattern.js places it in column (i mod cols)+1)",
+        "required": true,
+        "limits": "one column wide, nowrap: about 18 characters at 1024"
+      },
+      {
+        "name": "slate",
+        "what": "per-sheet slate: wordmark, place label, one action",
+        "required": true,
+        "limits": "one line each at 390 (--p-slate-h)"
+      },
+      {
+        "name": "titles",
+        "what": "chapter titles written as two lines (A<br>B)",
+        "required": true,
+        "limits": "must break on exactly two lines at 1024 and 1440 (--p-title-size)"
+      },
+      {
+        "name": "photos",
+        "what": "4–7 real photos graded as one set; one full-bleed frame per chapter, others in grid frames",
+        "required": true,
+        "limits": "full-bleed ≈ 1760 px wide webp; total assets ≤ 600 KB"
+      },
+      {
+        "name": "captions",
+        "what": "one caption per photo frame",
+        "required": false,
+        "limits": "two short lines"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-cols",
+        "role": "columns of the hairline grid",
+        "default": "4 (2 on phone)"
+      },
+      {
+        "name": "--p-margin",
+        "role": "outer margin",
+        "default": "24px (20px / 14px on smaller screens)"
+      },
+      {
+        "name": "--p-pad",
+        "role": "gutter inside a column",
+        "default": "12px"
+      },
+      {
+        "name": "--p-line-w",
+        "role": "hairline width",
+        "default": "1px"
+      },
+      {
+        "name": "--p-recede-scale",
+        "role": "scale of the covered panel at full cover",
+        "default": "1"
+      },
+      {
+        "name": "--p-recede-lift",
+        "role": "how far the covered panel lifts (share of viewport)",
+        "default": "0.06"
+      },
+      {
+        "name": "--p-recede-shade",
+        "role": "darkening of the covered panel at full cover",
+        "default": "0.62"
+      },
+      {
+        "name": "--p-tab-h",
+        "role": "height of the tab band",
+        "default": "30px"
+      },
+      {
+        "name": "--p-radius",
+        "role": "sheet corner radius",
+        "default": "8px"
+      },
+      {
+        "name": "--p-drift",
+        "role": "photo drift inside its frame (share of frame)",
+        "default": "0.1"
+      },
+      {
+        "name": "--p-slate-h",
+        "role": "height of the slate row",
+        "default": "56px"
+      },
+      {
+        "name": "--p-shade",
+        "role": "colour of the recede shade",
+        "default": "#000"
+      },
+      {
+        "name": "--p-font",
+        "role": "the one typeface",
+        "default": "\"Schibsted Grotesk\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-display-size",
+        "role": "name size on sheet 1",
+        "default": "clamp(58px, 11.6vw, 216px)"
+      },
+      {
+        "name": "--p-title-size",
+        "role": "chapter title size",
+        "default": "clamp(52px, 8.2vw, 150px)"
+      },
+      {
+        "name": "--p-name-step",
+        "role": "indent step of the second name line",
+        "default": ".36em"
+      },
+      {
+        "name": "--p-a-bg",
+        "role": "palette A ground (sampled from the brand photos)",
+        "default": "#d4a72c"
+      },
+      {
+        "name": "--p-a-ink",
+        "role": "palette A text",
+        "default": "#16130c"
+      },
+      {
+        "name": "--p-a-display",
+        "role": "palette A display type",
+        "default": "#16130c"
+      },
+      {
+        "name": "--p-a-tone",
+        "role": "palette A accent",
+        "default": "#7a2a12"
+      },
+      {
+        "name": "--p-a-line",
+        "role": "palette A hairlines",
+        "default": "rgba(22, 19, 12, .28)"
+      },
+      {
+        "name": "--p-b-bg",
+        "role": "palette B ground",
+        "default": "#141210"
+      },
+      {
+        "name": "--p-b-ink",
+        "role": "palette B text",
+        "default": "#efe6d8"
+      },
+      {
+        "name": "--p-b-display",
+        "role": "palette B display type",
+        "default": "#efe6d8"
+      },
+      {
+        "name": "--p-b-tone",
+        "role": "palette B accent",
+        "default": "#e2b43c"
+      },
+      {
+        "name": "--p-b-line",
+        "role": "palette B hairlines",
+        "default": "rgba(239, 230, 216, .16)"
+      },
+      {
+        "name": "--p-ground",
+        "role": "ground behind the stack",
+        "default": "var(--p-b-bg)"
+      },
+      {
+        "name": "--p-indent",
+        "role": "title indent, one column",
+        "default": "calc(100cqw / var(--p-cols))"
+      },
+      {
+        "name": "--p-push",
+        "role": "start scale of the 9 s hero push-in",
+        "default": "1.22"
+      },
+      {
+        "name": "--p-push-origin",
+        "role": "focus point of the push-in",
+        "default": "50% 60%"
+      },
+      {
+        "name": "--p-settle",
+        "role": "per frame: extra scale while its sheet arrives",
+        "default": "0"
+      },
+      {
+        "name": "--p-tab-col",
+        "role": "written by pattern.js per sheet: the tab column",
+        "default": "1"
+      }
+    ],
+    "perBrand": [
+      "the typeface (--p-font)",
+      "both palettes (A and B grounds, inks, tones) sampled from the brand photos",
+      "all copy: name, tab labels, titles, captions, slate",
+      "the photos, graded as one set",
+      "the chapter structure and count",
+      "the closing strip photo"
+    ],
+    "motion": {
+      "allowed": [
+        "opening: sheet 1 dealt in over ≈ 1.05 s, the name rises, the rail draws, then a 9 s hero push-in",
+        "scroll handover per panel: tab clip, recede and shade of the covered sheet, photo drift inside frames"
+      ],
+      "reduced": "panels scroll over each other in their final state: no opening, clip, recede, drift or Lenis",
+      "owns": [
+        "page scroll through the stack (sticky panels, one viewport per handover)",
+        "wheel smoothing through Lenis (own instance unless one is injected)",
+        "document clicks on a[href^=\"#\"] when anchors: true (preventDefault + history.replaceState)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 580,
+      "longTaskMs": 96,
+      "droppedPct": 12.4,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle: 1440×900 (2 runs) opening 60 fps, 0% dropped, no long tasks; wheel scroll-through 60 fps median, 0–12.4% dropped (worst frame 67 ms), no long tasks. 390×844: opening 5% dropped with 2 long tasks (longest 96 ms), scroll 0% dropped. Busy shared machine (load ≈ 5), so dropped % is an upper bound."
+    },
+    "globals": {
+      "css": [
+        "html.ps-js class (set by pattern.js and the demo head) gates the opening",
+        "sticky panels: no ancestor of .ps may have overflow other than visible/clip or a transform",
+        "the demo relies on * { box-sizing: border-box } from the page"
+      ],
+      "scroll": "lenis (own instance, started lazily at the first wheel/touch/key/pointer or after 2.6 s) unless opts.lenis is an injected instance (the stack only listens, never destroys it) or false (native scroll)",
+      "js": [
+        "window.initPanelStack(root, opts) → {refresh, destroy, lenis}",
+        "panel-stack window scroll + resize listeners (removed by destroy())",
+        "ResizeObserver on the .ps root",
+        "document click listener for a[href^=\"#\"] (anchors: true; writes history.replaceState)",
+        "once-listeners on wheel, touchstart, keydown, pointerdown plus a 2.6 s timer that start its own Lenis",
+        "panel-stack reduced-motion matchMedia change listener (removed by destroy())"
+      ]
+    }
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  }
+}

@@ -34,6 +34,15 @@ Below 1180 px the sidenotes drop inline under their paragraph with a hairline. A
 Reduced motion: no ruler draw-in, no loupe, no sliding marks (colour changes only); the demo figure starts paused on its poster frame.
 Hidden mount: nothing is measured at 0×0; ResizeObserver re-measures ticks, notes and the canvas (box × devicePixelRatio, capped at 2); the figure's loop starts on first visibility (IntersectionObserver) and stops when the tab is hidden.
 
+## Compose
+- **Root:** `.wc-page` (body in the demo, or a full-page wrapper: it sets margin 0, min-height 100vh and the font); the layout is `main.wc-layout`. All classes `wc-`.
+- **Slots:** title, byline, a facts `dl`, 3–8 `h2[id]` sections (ids match the contents links), the margin contents list, notes with matching refs, preview templates, one live figure the reader operates, column-width photographs.
+- **Tokens:** colour (`--p-ground`, `--p-panel`, `--p-ink`, `--p-muted`, `--p-faint`, `--p-hair`, `--p-hair-strong`, `--p-accent`, `--p-accent-ink`, `--p-select`, `--p-shadow`), type (`--p-font-text`, `--p-font-mono`, `--p-size`, `--p-leading`, `--p-small`, `--p-micro`), layout (`--p-measure`, `--p-toc-w`, `--p-note-w`, `--p-gap`, `--p-radius`, `--p-tick-gap`), easing. All on `.wc-page`, dark under `html[data-theme="dark"] .wc-page`. Page scripts read tokens from `.wc-page`, not `:root`.
+- **Per brand:** the type pair, the palette (accent from the subject), all copy and notes, the live figure and its data, the images.
+- **Motion:** ruler draw-in (640 ms), colour at 140–160 ms, the contents mark (220 ms), previews, the page's figure. Reduced: no draw-in, loupe or sliding marks; the figure starts paused.
+- **Owns:** the sticky top bar (z-index 20), the Escape key, document clicks (contents clicks write `history.replaceState`). It is a whole reading page: compose other patterns above or below the column, not inside the prose.
+- **Globals:** nothing outside `.wc-page` in CSS; the page sets `html` color-scheme. `initWritingColumn(opts)` → `{measure, update, go, closePeek}` with **no destroy()**: window scroll/resize, a ResizeObserver on documentElement, `fonts.ready`, document click, keydown and capture-phase pointerdown listeners stay for the page's life. The peek card is appended into `.wc-page`.
+- **Budget:** 144 KB assets, no WebGL; at 4× CPU throttle longest task 0 ms, 8.4% dropped frames (1440×900 (2 runs) opening ≤ 2.8% dropped, scroll 5.1–6.8% dropped (worst frame 33 ms), no long tasks; 390×844 opening 0%, scroll 8.4% dropped, no long tasks. The live canvas figure runs its loop while visible. Shared machine at load ≈ 5.).
 ## PALETTE-SOURCE
 Winslow Homer, *Sloop, Nassau* (1899): accent #2d738c from the most saturated water blues; neutrals tinted from the painting's slate #475d64 (sampled #95a5a0, #738788, #b9bcb2, #475d64). The W1 face (#0d1416, glass #131c1f, ticks #a9b5b7, dim #5d6d71) is the dark ground pushed toward the slate; the port sector #c4645a lifts the red dinghy (#824743) and the starboard sector #6fa596 lifts the green shallows (#3d635d) so both read on the dark face.
 

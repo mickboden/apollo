@@ -1,0 +1,307 @@
+/* object-morph — one folding object carries the section and changes shape with scroll.
+   Knobs: --p-* (set on .om or :root). Theme only via html[data-theme]. Sizes of the object come from
+   JS (--om-w / --om-h, from the stage box); every type size inside the panels is a fraction of --om-w. */
+.om {
+  --p-ground: #e4e8e2;
+  --p-ground-lit: #eef1eb;
+  --p-ink: #191d1f;
+  --p-ink-soft: #4a5352;
+  --p-paper: #ece6d3;
+  --p-accent: #335475;
+  --p-floor: rgba(22, 32, 30, 0.30);
+  --p-font-display: "Epilogue", system-ui, sans-serif;
+  --p-font-text: "Epilogue", system-ui, sans-serif;
+  --p-length: 700vh;            /* scroll length of the whole morph */
+  --p-flank-size: clamp(56px, 7.6vw, 132px);
+  --om-w: 300px;
+  --om-h: calc(var(--om-w) / 0.58);
+  --om-floor-h: calc(var(--om-w) * 0.9);
+  /* panel type: three steps, floored so the small ones stay readable on a small object */
+  --om-t-label: max(12px, calc(var(--om-w) * 0.036));
+  --om-t-body: max(15px, calc(var(--om-w) * 0.045));
+  --om-t-title: max(22px, calc(var(--om-w) * 0.068));
+  --om-reading: 0;
+  --om-hero: 1;
+  --om-at: 0;
+  position: relative;
+  color: var(--p-ink);
+  font-family: var(--p-font-text);
+}
+html[data-theme="dark"] .om {
+  --p-ground: #121817;
+  --p-ground-lit: #1b2320;
+  --p-ink: #ebe4d0;
+  --p-ink-soft: #a9ad9f;
+  --p-paper: #ddd5bf;
+  --p-floor: rgba(0, 0, 0, 0.46);
+}
+
+.om-track { position: relative; height: var(--p-length); }
+.om-stage {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  perspective: 1700px; perspective-origin: 50% 46%;
+  background: radial-gradient(ellipse 62% 54% at 50% 56%, var(--p-ground-lit), var(--p-ground) 72%);
+}
+
+/* the object: a weightless 3D origin at the stage centre; panels hang off a hinge chain set by JS */
+.om-world {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform-style: preserve-3d; z-index: 2;
+}
+.om-panel {
+  position: absolute; left: 0; top: 0;
+  width: var(--om-w); height: var(--om-h);
+  transform-style: preserve-3d; transform-origin: 0 50%;
+}
+.om-face {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--p-paper);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: inset 0 0 0 0.5px rgba(30, 30, 20, 0.16);
+}
+.om-back { transform: rotateY(180deg); }
+.om-shade { position: absolute; inset: 0; background: #0b1012; opacity: 0; pointer-events: none; will-change: opacity; }
+.om-sheen {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none; will-change: opacity;
+  background: linear-gradient(100deg, transparent 28%, rgba(255, 252, 240, 0.85) 50%, transparent 72%);
+}
+.om-floor {
+  position: absolute; left: -10%; width: 120%; top: 100%; height: var(--om-floor-h);
+  transform-origin: 50% 0; transform: rotateX(90deg) translateY(-50%);
+  background: radial-gradient(closest-side, var(--p-floor), transparent);
+  pointer-events: none;
+}
+
+/* faces: print on top, a flat colour taken from the print below it, a numeral that owns the band */
+.om-print { position: absolute; left: 0; top: 0; width: 100%; height: 58%; object-fit: cover; display: block; }
+.om-band {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  background: var(--band, var(--p-accent)); color: var(--band-ink, #ece6d3);
+  padding: calc(var(--om-w) * 0.055) calc(var(--om-w) * 0.06);
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; align-content: start;
+  column-gap: calc(var(--om-w) * 0.04);
+}
+.om-season {
+  margin: 0 0 calc(var(--om-w) * 0.05); align-self: start;
+  font-size: var(--om-t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.om-no {
+  grid-column: 2; grid-row: 1 / span 2; align-self: start;
+  font-family: var(--p-font-display); font-weight: 800; letter-spacing: -0.05em;
+  font-size: calc(var(--om-w) * 0.27); line-height: 0.74; margin-top: calc(var(--om-w) * -0.002);
+  font-variant-numeric: lining-nums;
+}
+.om-title {
+  grid-column: 1; grid-row: 2; align-self: end; margin: calc(var(--om-w) * 0.02) 0 0;
+  font-family: var(--p-font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.02;
+  font-size: var(--om-t-title);
+}
+.om-fact {
+  grid-column: 1 / -1; grid-row: 3; margin: calc(var(--om-w) * 0.035) 0 0; align-self: end;
+  font-size: var(--om-t-body); line-height: 1.34; font-weight: 400;
+  text-wrap: pretty;
+}
+
+/* back faces: plain paper with the print showing through, mirrored */
+.om-through { position: absolute; left: 0; top: 0; width: 100%; height: 58%; object-fit: cover; transform: scaleX(-1); opacity: 0.14; filter: saturate(0.6); }
+
+/* cover and back cover */
+.om-cover .om-band { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; }
+.om-house { margin: 0; font-size: var(--om-t-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.om-cover h1 {
+  margin: calc(var(--om-w) * 0.05) 0 0; font-family: var(--p-font-display); font-weight: 800;
+  font-size: calc(var(--om-w) * 0.16); line-height: 0.94; letter-spacing: -0.045em;
+}
+.om-sub { margin: calc(var(--om-w) * 0.06) 0 0; font-size: var(--om-t-body); line-height: 1.34; }
+.om-cap { margin: 0; align-self: end; font-size: var(--om-t-label); opacity: 0.8; }
+.om-visit .om-front {
+  background: var(--p-paper); color: var(--p-ink-on-paper, #191d1f);
+  padding: calc(var(--om-w) * 0.075) calc(var(--om-w) * 0.07);
+  display: flex; flex-direction: column;
+}
+.om-visit .om-front > * { margin: 0; }
+.om-visit .om-house { margin-bottom: auto; color: #23384f; }
+/* the title cartouche, as on the prints: a vertical label in a block of colour, top right */
+.om-tag {
+  position: absolute; top: calc(var(--om-w) * 0.075); right: calc(var(--om-w) * 0.07);
+  writing-mode: vertical-rl; padding: calc(var(--om-w) * 0.035) calc(var(--om-w) * 0.018);
+  background: #d9825a; color: #191d1f;
+  font-size: var(--om-t-label); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.om-dates { font-family: var(--p-font-display); font-weight: 800; font-size: calc(var(--om-w) * 0.112); line-height: 0.98; letter-spacing: -0.04em; }
+.om-dates span { display: block; white-space: nowrap; }
+.om-hours { margin-top: calc(var(--om-w) * 0.05) !important; font-size: var(--om-t-body); font-weight: 600; line-height: 1.34; }
+.om-note { margin-top: calc(var(--om-w) * 0.04) !important; font-size: var(--om-t-body); line-height: 1.38; color: var(--p-ink-soft-on-paper, #4a5352); text-wrap: pretty; }
+.om-addr { margin-top: calc(var(--om-w) * 0.04) !important; font-size: var(--om-t-body); font-weight: 600; }
+.om-book {
+  margin-top: calc(var(--om-w) * 0.06) !important; align-self: stretch; justify-content: space-between;
+  display: inline-flex; align-items: center; gap: 0.6em; min-height: max(44px, calc(var(--om-w) * 0.17));
+  padding: 0 calc(var(--om-w) * 0.06);
+  background: #23384f; color: #ece6d3; text-decoration: none; border-radius: 999px;
+  font-weight: 700; font-size: var(--om-t-body);
+  transition: background-color .2s ease, transform .2s cubic-bezier(.2, .7, .2, 1);
+}
+.om-book:hover { background: #335475; }
+.om-book:active { transform: scale(0.97); }
+.om-book:focus-visible { outline: 2px solid #23384f; outline-offset: 3px; }
+
+/* the words either side of the object */
+.om-flank {
+  position: absolute; z-index: 1; margin: 0; top: calc(50% - 0.52em); height: 1em; line-height: 1;
+  font-family: var(--p-font-display); font-weight: 800; font-size: var(--p-flank-size);
+  letter-spacing: -0.045em; text-transform: uppercase; white-space: nowrap; pointer-events: none;
+  opacity: 0;
+}
+.om-flank--a { right: 50%; }
+.om-flank--b { left: 50%; color: var(--p-accent); }
+html[data-theme="dark"] .om-flank--b { color: #8fa9bf; }
+
+/* season rail: one hairline per print in the series, a marker at the print in front of you */
+.om-rail {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: max(26px, 4.2vh);
+  width: min(700px, 80vw); margin: 0 auto; opacity: var(--om-reading); pointer-events: none;
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600;
+}
+.om-rail, .om-cue { visibility: hidden; }
+.om--reading .om-rail, .om--hero .om-cue { visibility: visible; }
+.om-rail-seasons { position: relative; height: 16px; color: var(--p-ink-soft); }
+.om-rail-seasons span { position: absolute; top: 0; }
+.om-rail-ticks {
+  position: relative; height: 9px; opacity: 0.5;
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(100% / 118));
+}
+.om-rail-ticks i { position: absolute; bottom: 0; width: 1px; height: 17px; background: currentColor; }
+.om-rail-at { position: absolute; left: 0; right: 0; bottom: 0; height: 0; transform: translateX(calc(var(--om-at) * 100%)); }
+.om-rail-at b {
+  position: absolute; left: -1px; bottom: -6px; width: 3px; height: 31px; background: var(--p-accent);
+}
+html[data-theme="dark"] .om-rail-at b { background: #8fa9bf; }
+.om-rail-at output {
+  position: absolute; left: 8px; top: 8px; white-space: nowrap; color: var(--p-ink); font-weight: 700;
+  transform: translateX(calc(var(--om-at) * (-100% - 16px)));   /* stays inside the rail at both ends */
+  font-variant-numeric: tabular-nums;
+}
+.om-rail-line { position: relative; padding-bottom: 24px; }
+
+.om-cue {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: max(24px, 4vh); margin: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--p-ink-soft);
+  opacity: var(--om-cue, 1); pointer-events: none;
+}
+.om-cue::after {
+  content: ""; width: 1px; height: 34px; background: currentColor; transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .om-cue::after { transform: scaleY(0); animation: om-cue 1s cubic-bezier(.65, 0, .35, 1) 1.3s forwards; }
+}
+@keyframes om-cue { to { transform: scaleY(1); } }
+
+/* narrow or portrait stage (set by JS): the words sit above and below the object */
+.om--narrow { --p-flank-size: clamp(54px, min(19vw, 9vh), 120px); }
+.om--narrow .om-flank { left: 0; right: 0; text-align: center; top: auto; }
+.om--narrow .om-flank--a { bottom: 50%; }
+.om--narrow .om-flank--b { top: 50%; }
+.om--compact .om-fact, .om--compact .om-sub, .om--compact .om-note { display: none; }
+@media (max-width: 639px) {
+  .om-rail { width: 84vw; font-size: 11px; letter-spacing: 0.02em; }
+}
+
+/* reduced motion: no pin, no scrub; the book lies open as a flat grid of pages */
+.om--static { --om-w: min(300px, 21vw) !important; }
+.om--static .om-track { height: auto; }
+.om--static .om-stage {
+  position: relative; height: auto; overflow: visible; perspective: none !important;
+  display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 120px 24px 96px;
+}
+.om--static .om-world {
+  position: static; width: auto; height: auto; transform: none !important;
+  display: grid; grid-template-columns: repeat(4, var(--om-w)); gap: 28px 20px; order: 1;
+}
+.om--static .om-panel { position: relative; transform: none !important; box-shadow: 0 18px 40px -24px var(--p-floor); }
+.om--static .om-back, .om--static .om-floor, .om--static .om-shade, .om--static .om-sheen,
+.om--static .om-cue, .om--static .om-rail { display: none; }
+.om--static .om-flank { position: static; transform: none !important; opacity: 1 !important; height: auto; text-align: center; }
+.om--static .om-flank--a { order: 0; }
+.om--static .om-flank--b { order: 2; }
+@media (max-width: 639px) {
+  .om--static { --om-w: min(330px, 84vw) !important; }
+  .om--static .om-world { grid-template-columns: var(--om-w); }
+}
+
+/* covers: indigo cloth boards; the front carries the print as a tipped-in plate and a paper title
+   slip, the back a paper label with the visit details (as a print-room catalogue is bound) */
+.om-cover .om-front, .om-visit .om-front {
+  background-color: #22344a;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 80% 70% at 45% 40%, transparent 55%, rgba(0, 0, 0, 0.26)),
+    linear-gradient(160deg, #2a3f58, #1c2b3d);
+}
+.om-cover .om-print {
+  left: 8%; top: 5.5%; width: 84%; height: 45.5%;
+  border: calc(var(--om-w) * 0.014) solid var(--p-paper); box-sizing: border-box;
+  border-bottom-color: #cfc7b0;
+}
+.om-cover .om-band {
+  left: 8%; right: 8%; bottom: 5.5%; height: 37%;
+  background: var(--p-paper); color: #191d1f;
+  border-bottom: 1px solid #b9b19b;
+  padding: calc(var(--om-w) * 0.05) calc(var(--om-w) * 0.055);
+}
+.om-cover .om-house { color: #8e3b28; }
+.om-cover h1 { font-size: calc(var(--om-w) * 0.15); margin-top: calc(var(--om-w) * 0.03); }
+.om-cover .om-sub { margin-top: calc(var(--om-w) * 0.03); color: #3c4544; line-height: 1.25; }
+.om-cover .om-cap { margin-top: calc(var(--om-w) * 0.02); }
+.om-cover .om-cap { color: #4a5352; opacity: 1; }
+/* the house seal, stamped on the slip */
+.om-cover .om-band::after {
+  content: ""; position: absolute; top: calc(var(--om-w) * 0.045); right: calc(var(--om-w) * 0.05);
+  width: calc(var(--om-w) * 0.075); height: calc(var(--om-w) * 0.075);
+  background: #b5452c; box-shadow: inset 0 0 0 calc(var(--om-w) * 0.008) #ece6d3, inset 0 0 0 calc(var(--om-w) * 0.014) #b5452c;
+  opacity: 0.92;
+}
+.om-visit .om-front { padding: calc(var(--om-w) * 0.135) calc(var(--om-w) * 0.13); color: #191d1f; }
+.om-visit .om-front::before {
+  content: ""; position: absolute; inset: 5.5% 8%; background: var(--p-paper);
+  border-bottom: 1px solid #b9b19b;
+}
+.om-visit .om-front > * { position: relative; }
+.om-visit .om-front > .om-tag { position: absolute; top: calc(var(--om-w) * 0.115); right: calc(var(--om-w) * 0.13); }
+.om-visit .om-front > .om-shade, .om-visit .om-front > .om-sheen { position: absolute; }
+.om-visit .om-dates { font-size: calc(var(--om-w) * 0.1); }
+.om-visit .om-book { border-radius: 2px; background: #22344a; }
+.om-visit .om-book:hover { background: #335475; }
+
+/* endpapers: the inside of both boards carries an indigo wave paper (seigaiha), so the turn that
+   opens the book shows a pastedown, not a blank card */
+.om-cover .om-back, .om-visit .om-back {
+  --om-e1: #22344a; --om-e2: #cfc6ad;
+  background-color: var(--om-e1);
+  background-image:
+    radial-gradient(circle at 100% 150%, var(--om-e1) 24%, var(--om-e2) 24% 28%, var(--om-e1) 28% 36%, var(--om-e2) 36% 40%, transparent 40%),
+    radial-gradient(circle at 0 150%, var(--om-e1) 24%, var(--om-e2) 24% 28%, var(--om-e1) 28% 36%, var(--om-e2) 36% 40%, transparent 40%),
+    radial-gradient(circle at 50% 100%, var(--om-e2) 10%, var(--om-e1) 10% 23%, var(--om-e2) 23% 30%, var(--om-e1) 30% 43%, var(--om-e2) 43% 50%, var(--om-e1) 50% 63%, var(--om-e2) 63% 71%, transparent 71%),
+    radial-gradient(circle at 100% 50%, var(--om-e2) 5%, var(--om-e1) 5% 15%, var(--om-e2) 15% 20%, var(--om-e1) 20% 29%, var(--om-e2) 29% 34%, var(--om-e1) 34% 44%, var(--om-e2) 44% 49%, transparent 49%),
+    radial-gradient(circle at 0 50%, var(--om-e2) 5%, var(--om-e1) 5% 15%, var(--om-e2) 15% 20%, var(--om-e1) 20% 29%, var(--om-e2) 29% 34%, var(--om-e1) 34% 44%, var(--om-e2) 44% 49%, transparent 49%);
+  background-size: calc(var(--om-w) * 0.2) calc(var(--om-w) * 0.1);
+}
+.om-cover .om-back .om-through { display: none; }
+
+/* the page block of the shut book: folded paper edges between the two boards.
+   The planes stand 0.6 px clear of the board faces on every side: when they touched a face's border,
+   Chrome's 3D sorting dropped that face once the sticky pin released (an empty frame over the footer) */
+.om-edge {
+  position: absolute; top: 0; height: 100%; width: calc(var(--om-depth, 30px) - 1.2px); left: -0.6px;
+  transform-origin: 0 50%; transform: rotateY(90deg) translateX(0.6px); display: none; pointer-events: none;
+  background:
+    linear-gradient(90deg, #22344a 0 4%, transparent 4% 96%, #22344a 96%),
+    repeating-linear-gradient(90deg, #e6dfcb 0, #d8d0b9 calc(100% / 7 - 1px), #8f8873 calc(100% / 7 - 1px) calc(100% / 7));
+}
+.om-edge--r { left: calc(100% + 0.6px); }
+.om-edge--l { filter: brightness(0.8); }
+html[data-theme="dark"] .om-edge { filter: brightness(0.82); }
+html[data-theme="dark"] .om-edge--l { filter: brightness(0.66); }
+.om--shut .om-edge { display: block; }
+.om--static .om-edge { display: none !important; }

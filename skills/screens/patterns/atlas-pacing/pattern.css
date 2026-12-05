@@ -1,0 +1,141 @@
+/* Atlas pacing: one statement per screen on full-bleed pictures under a paired hairline grid.
+   Scroll (never a timer) hands each scene to the next through the grid: a cell that opens to full
+   bleed, a picture that closes back into one cell, a column that rises and widens.
+   Knobs are the --p-* properties below; themes only through html[data-theme]. */
+
+.ap {
+  /* grid: four vertical pairs, two horizontal pairs, as share of the viewport */
+  --p-x1: 14%; --p-x2: 27%; --p-x3: 73%; --p-x4: 86%;
+  --p-y1: 33.4%; --p-y2: 66.6%;
+  --p-pair: 8px;               /* gap between the two hairlines of a pair */
+  --p-gut: clamp(12px, 1.1vw, 18px); /* text inset from a hairline */
+  --p-edge: clamp(16px, 2vw, 32px);  /* outer page inset */
+  /* type */
+  --p-font-display: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --p-font-text: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --p-display-size: clamp(40px, 5.3vw, 96px);
+  --p-display-wdth: 112%;
+  --p-display-wght: 560;
+  --p-copy-size: clamp(14px, 1.06vw, 16px);
+  --p-copy-measure: 30ch;
+  /* pacing (read by pattern.js through the track height; set by JS from the timeline length) */
+  --p-screens: 7.3;
+  --p-open-x: 50%; /* where the opening's centred headline stack sits (share of the width / height): the first photo's quiet zone */
+  --p-open-y: 50%;
+  position: relative;
+  color: var(--p-on-photo);
+}
+
+html[data-theme="dark"] .ap, html[data-theme="dark"] .ap-chrome {
+  --p-ground: #12171a;
+  --p-ink: #ece6da;
+  --p-muted: #a39d91;
+  --p-on-photo: #ece6da;
+  --p-on-photo-muted: rgba(236, 230, 218, .74);
+  --p-line-photo: rgba(236, 230, 218, .17);
+  --p-line-ground: rgba(236, 230, 218, .13);
+  --p-shade: #0b0f11;
+}
+html[data-theme="light"] .ap, html[data-theme="light"] .ap-chrome {
+  --p-ground: #dcdcd6;
+  --p-ink: #1d2729;
+  --p-muted: #596364;
+  --p-on-photo: #ece6da;
+  --p-on-photo-muted: rgba(236, 230, 218, .78);
+  --p-line-photo: rgba(236, 230, 218, .2);
+  --p-line-ground: rgba(29, 39, 41, .17);
+  --p-shade: #0b0f11;
+}
+
+/* ---------- grid overlay (always on top, never takes a pointer) ---------- */
+.ap-grid { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.ap-grid i { position: absolute; display: block; }
+.ap-grid .ap-v { top: 0; bottom: 0; width: var(--p-pair); border-left: 1px solid var(--line); border-right: 1px solid var(--line); transform-origin: 50% 0; }
+.ap-grid .ap-h { left: 0; right: 0; height: var(--p-pair); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); transform-origin: 0 50%; }
+.ap-grid .ap-v:nth-child(1) { left: var(--p-x1); }
+.ap-grid .ap-v:nth-child(2) { left: var(--p-x2); }
+.ap-grid .ap-v:nth-child(3) { left: var(--p-x3); }
+.ap-grid .ap-v:nth-child(4) { left: var(--p-x4); }
+.ap-grid .ap-h:nth-child(5) { top: var(--p-y1); }
+.ap-grid .ap-h:nth-child(6) { top: var(--p-y2); }
+.ap-grid--photo { --line: var(--p-line-photo); }
+.ap-grid--ground { --line: var(--p-line-ground); opacity: 0; }
+
+/* ---------- scenes ---------- */
+.ap-stage { position: relative; }
+.ap-scene { position: relative; height: 100vh; min-height: 540px; overflow: hidden; isolation: isolate; }
+.ap-scene--ground { background: var(--p-ground); color: var(--p-ink); }
+.ap-media { position: absolute; inset: 0; margin: 0; overflow: hidden; }
+.ap-media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--p-media-x, 50%) var(--p-media-y, 50%); display: block; }
+.ap-scrim { position: absolute; inset: 0; pointer-events: none; }
+.ap-shade { position: absolute; inset: 0; background: var(--p-shade); opacity: 0; pointer-events: none; z-index: 5; }
+
+/* a statement spans the scene; its parts sit in grid slots */
+.ap-statement { position: absolute; inset: 0; z-index: 3; margin: 0; pointer-events: none; }
+/* text slots: placed by the grid, never by eye */
+.ap-slot { position: absolute; z-index: 3; margin: 0; }
+.ap-at-x1 { left: calc(var(--p-x1) + var(--p-pair) + var(--p-gut)); }
+.ap-at-x2 { left: calc(var(--p-x2) + var(--p-pair) + var(--p-gut)); }
+.ap-at-x3 { left: calc(var(--p-x3) + var(--p-pair) + var(--p-gut)); }
+.ap-to-x2 { right: calc(100% - var(--p-x2) + var(--p-gut)); }
+.ap-to-x3 { right: calc(100% - var(--p-x3) + var(--p-gut)); }
+.ap-to-x4 { right: calc(100% - var(--p-x4) + var(--p-gut)); }
+.ap-below-y1 { top: calc(var(--p-y1) + var(--p-pair) + var(--p-gut)); }
+.ap-above-y1 { bottom: calc(100% - var(--p-y1) + var(--p-gut)); }
+.ap-below-y2 { top: calc(var(--p-y2) + var(--p-pair) + var(--p-gut)); }
+.ap-above-y2 { bottom: calc(100% - var(--p-y2) + var(--p-gut)); }
+.ap-centre-x { left: 0; right: 0; text-align: center; }
+
+/* a framed picture inside one grid cell (shown in the still layout; the moving layout uses the scene itself) */
+.ap-cell { position: absolute; z-index: 2; margin: 0; overflow: hidden;
+  left: calc(var(--p-x1) + var(--p-pair)); right: calc(100% - var(--p-x2));
+  top: calc(var(--p-y1) + var(--p-pair)); bottom: calc(100% - var(--p-y2)); } /* keep in step with .ap-probe--cell */
+.ap-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- type ---------- */
+.ap-display {
+  font-family: var(--p-font-display); font-size: var(--p-display-size); font-stretch: var(--p-display-wdth);
+  font-weight: var(--p-display-wght); line-height: .9; letter-spacing: -.012em; text-transform: uppercase;
+  margin: 0; white-space: nowrap;
+}
+.ap-display .ap-part { display: block; }
+.ap-copy { font-family: var(--p-font-text); font-size: var(--p-copy-size); line-height: 1.5; font-weight: 420; max-width: var(--p-copy-measure); margin: 0; text-wrap: pretty; }
+.ap-label { display: inline-block; font-family: var(--p-font-text); font-size: 11px; line-height: 1; font-weight: 560; letter-spacing: .1em; text-transform: uppercase; padding: 6px 8px 5px; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 34%, transparent); }
+
+/* split pieces made by pattern.js */
+.ap-w { display: inline-block; white-space: nowrap; }
+.ap-ch, .ap-chi { display: inline-block; }
+.ap-line { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+.ap-li { display: block; }
+.ap-wd { white-space: nowrap; } /* a hyphenated word must not break while lines are measured */
+
+/* scroll-progress hairline at the right edge */
+.ap-progress { position: fixed; z-index: 45; top: 0; bottom: 0; right: 6px; width: 1px; pointer-events: none; background: var(--p-line-photo); }
+.ap-progress i { position: absolute; left: 0; top: 0; width: 1px; height: 14vh; background: var(--p-on-photo); display: block; }
+
+/* ---------- moving layout (html.ap-js, set before first paint unless reduced motion) ---------- */
+/* the fixed grid and progress hairline stay inside the track: clipped to it, so they never run over the page's next section */
+html.ap-js .ap { height: calc((var(--p-screens) + 1) * 100vh); clip-path: inset(0); }
+html.ap-js .ap-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+html.ap-js .ap-scene { position: absolute; inset: 0; height: auto; min-height: 0; }
+html.ap-js .ap-cell { display: none; }
+html.ap-js .ap:not(.is-ready) .ap-scene:not(:first-child),
+html.ap-js .ap:not(.is-ready):not(.is-open) .ap-split,
+html.ap-js .ap:not(.is-ready) .ap-lines,
+html.ap-js .ap:not(.is-ready) .ap-rise,
+html.ap-js .ap:not(.is-ready):not(.is-open) .ap-grid { visibility: hidden; }
+html.ap-js .ap-media img, html.ap-js .ap-media, html.ap-js .ap-scene { will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-progress { display: none; }
+}
+
+/* where each handover happens on the grid (override per breakpoint) */
+.ap-probe { position: absolute; visibility: hidden; pointer-events: none; }
+.ap-probe--win { left: calc(var(--p-x2) + var(--p-pair)); right: calc(100% - var(--p-x3)); top: calc(var(--p-y1) + var(--p-pair)); bottom: calc(100% - var(--p-y2)); }
+.ap-probe--col { left: calc(var(--p-x2) + var(--p-pair)); right: calc(100% - var(--p-x3)); top: 0; bottom: 0; }
+.ap-probe--cell { left: calc(var(--p-x1) + var(--p-pair)); right: calc(100% - var(--p-x2)); top: calc(var(--p-y1) + var(--p-pair)); bottom: calc(100% - var(--p-y2)); }
+
+/* chrome and progress follow the scene underneath */
+.ap.is-on-ground .ap-progress { background: var(--p-line-ground); }
+.ap.is-on-ground .ap-progress i { background: var(--p-ink); }

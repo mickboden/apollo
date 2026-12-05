@@ -1,0 +1,359 @@
+{
+  "name": "micro-motion",
+  "title": "Designed micro-motion for a shop",
+  "summary": "A shop piece where every interaction is designed: the product hangs on a wall at true relative size with a dimension line and its vertical title riding the sheet's edge, a frame that builds outward from the sheet, option cards on a hand-wiped Prussian band with one sliding ring, rolling prices and counts, add-to-bag that flies into the bag, list dim with a laned pointer-following preview, shaped menus, FLIP filtering with ghost rows and a bag sheet.",
+  "covers": [
+    "micro-motion",
+    "opening"
+  ],
+  "tags": [
+    "shop",
+    "product list",
+    "product page",
+    "hover",
+    "add to bag",
+    "cart",
+    "menu",
+    "ecommerce",
+    "store",
+    "catalogue",
+    "interactions",
+    "buttons",
+    "micro-interactions"
+  ],
+  "types": [
+    "product"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Oryzo",
+      "url": "https://oryzo.ai/"
+    }
+  ],
+  "libraries": [],
+  "motion": "expressive",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Ten views in stock",
+      "All three sizes hang to scale",
+      "Pigment on kozo paper. Ships flat in 3 working days.",
+      "Reserved for 30 minutes",
+      "Five egrets come down to the reeds where the Naka River turns at Sakasai.",
+      "Kiyosumi 2-7-4"
+    ],
+    "colors": [
+      "#c9b28a",
+      "#1c1d1f",
+      "#f6f4ee",
+      "#b89f76",
+      "#26272b",
+      "#e4e1d8",
+      "#b6442f",
+      "#c95236",
+      "#f1f2f2",
+      "#25231f",
+      "#f5f5f4",
+      "#e7e9e9",
+      "#1b2b3f",
+      "#59616a",
+      "#a43a29",
+      "#132032",
+      "#f2f1ec",
+      "#f7f3ec",
+      "#121110",
+      "#1a1916",
+      "#ece6da",
+      "#a7a195",
+      "#e0866a",
+      "#15243a",
+      "#0f1a2b",
+      "#b8462f",
+      "#fbf6ee"
+    ],
+    "fonts": [
+      "Rethink Sans",
+      "Noto Serif JP"
+    ],
+    "assets": [
+      "sakasai-ferry.webp",
+      "nihonbashi-snow.webp",
+      "moto-hachiman.webp",
+      "akasaka-kiribatake.webp",
+      "kanda-dyers.webp",
+      "akiba-shrine.webp",
+      "ryogoku-fireworks.webp",
+      "asakusa-ricefields.webp",
+      "fukagawa-susaki.webp",
+      "meguro-drum-bridge.webp"
+    ]
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".mm-root",
+    "slots": [
+      {
+        "name": "product image",
+        "what": "one product picture hung on the wall (#print-img) plus the same file as the loupe's full-size copy",
+        "required": true,
+        "limits": "≥ 2× its shown width for the loupe (demo 1200 px wide for ~460 px); portrait works best; the wall fits it between label and hung title"
+      },
+      {
+        "name": "title + label",
+        "what": "product name, maker/date line, short story; a vertical title riding the sheet's edge (optional, for vertical scripts or a short name)",
+        "required": true,
+        "limits": "name ≤ 2 lines at 1024; vertical title ≤ 8 glyphs"
+      },
+      {
+        "name": "sizes",
+        "what": "the SIZES table in demo.html: real heights in cm (drive to-scale size, the dimension line and labels), prices and frame prices",
+        "required": true,
+        "limits": "2–4 sizes; the largest is the default and fills the wall"
+      },
+      {
+        "name": "options",
+        "what": "option cards on the band: each with a swatch that shows the option (the product at each size, each finish) and a label + price delta",
+        "required": true,
+        "limits": "≤ 4 cards per group; labels ≤ 14 chars or they wrap at 1024"
+      },
+      {
+        "name": "price + Add",
+        "what": "rolling price (tabular figures) and the one filled Add button",
+        "required": true,
+        "limits": "price ≤ 6 characters"
+      },
+      {
+        "name": "list",
+        "what": "rows with a thumbnail URL (data-mm-img), title, season/category and price; filter tabs and a sort menu",
+        "required": false,
+        "limits": "4–12 rows; thumbnails 2:3, ~400 px"
+      },
+      {
+        "name": "bag",
+        "what": "side sheet (bottom sheet ≤ 640 px) with rows, quantities, rolling subtotal, Check out",
+        "required": false,
+        "limits": "one per page"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-font-display",
+        "role": "display face: title, price, numbers (demo also uses Noto Serif JP for the vertical title, set in demo.html)",
+        "default": "\"Rethink Sans\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "text face: labels, list, buttons",
+        "default": "\"Rethink Sans\", system-ui, sans-serif"
+      },
+      {
+        "name": "--p-radius",
+        "role": "control corners (cut square like a seal; the loupe alone stays round)",
+        "default": "2px"
+      },
+      {
+        "name": "--p-radius-card",
+        "role": "option card and ring corners",
+        "default": "2px"
+      },
+      {
+        "name": "--p-radius-panel",
+        "role": "menu and sheet corners",
+        "default": "2px"
+      },
+      {
+        "name": "--p-dim",
+        "role": "opacity of the list rows you are not pointing at (.3–.5)",
+        "default": ".34"
+      },
+      {
+        "name": "--p-press",
+        "role": "press scale (.96–.98; cards .99)",
+        "default": ".97"
+      },
+      {
+        "name": "--p-dur-press",
+        "role": "press duration (90–130 ms)",
+        "default": "110ms"
+      },
+      {
+        "name": "--p-dur-hover",
+        "role": "hover in",
+        "default": "160ms"
+      },
+      {
+        "name": "--p-dur-unhover",
+        "role": "hover out (always shorter than in)",
+        "default": "110ms"
+      },
+      {
+        "name": "--p-dur-move",
+        "role": "ring, roll and row FLIP travel (280–400 ms)",
+        "default": "340ms"
+      },
+      {
+        "name": "--p-dur-enter",
+        "role": "sheet / menu in (≤ 500 ms)",
+        "default": "440ms"
+      },
+      {
+        "name": "--p-dur-exit",
+        "role": "sheet / menu out",
+        "default": "280ms"
+      },
+      {
+        "name": "--p-ease-enter",
+        "role": "entrances, presses, markers",
+        "default": "cubic-bezier(.22, 1, .36, 1)"
+      },
+      {
+        "name": "--p-ease-move",
+        "role": "moves between places",
+        "default": "cubic-bezier(.65, 0, .35, 1)"
+      },
+      {
+        "name": "--p-ease-sheet",
+        "role": "sheet slide",
+        "default": "cubic-bezier(.32, .72, 0, 1)"
+      },
+      {
+        "name": "--p-ease-exit",
+        "role": "exits and the frame leaving",
+        "default": "cubic-bezier(.4, 0, .9, .6)"
+      },
+      {
+        "name": "--p-ground",
+        "role": "page ground inside the root",
+        "default": "#f5f5f4 light / #121110 dark"
+      },
+      {
+        "name": "--p-wall",
+        "role": "the wall the product hangs on",
+        "default": "#e7e9e9 light / #1a1916 dark"
+      },
+      {
+        "name": "--p-ink",
+        "role": "text",
+        "default": "#1b2b3f light / #ece6da dark"
+      },
+      {
+        "name": "--p-ink-2",
+        "role": "secondary text",
+        "default": "#59616a light / #a7a195 dark"
+      },
+      {
+        "name": "--p-line",
+        "role": "hairlines and borders",
+        "default": "rgba(27, 43, 63, .14) light / rgba(236, 230, 218, .14) dark"
+      },
+      {
+        "name": "--p-accent",
+        "role": "markers, focus, hover colour (from the product)",
+        "default": "#a43a29 light / #e0866a dark"
+      },
+      {
+        "name": "--p-band",
+        "role": "the options band and menus (from the product)",
+        "default": "#1b2b3f light / #15243a dark"
+      },
+      {
+        "name": "--p-band-2",
+        "role": "band gradient end",
+        "default": "#132032 light / #0f1a2b dark"
+      },
+      {
+        "name": "--p-on-band",
+        "role": "text and ring on the band",
+        "default": "#f2f1ec light / #ece6da dark"
+      },
+      {
+        "name": "--p-on-ink",
+        "role": "text on ink fills",
+        "default": "#f5f5f4 light / #121110 dark"
+      },
+      {
+        "name": "--p-fill",
+        "role": "the one filled control per view (Add, Check out)",
+        "default": "#a43a29 light / #b8462f dark"
+      },
+      {
+        "name": "--p-on-fill",
+        "role": "text on the fill",
+        "default": "#f7f3ec light / #fbf6ee dark"
+      },
+      {
+        "name": "--p-glow",
+        "role": "pointer light inside the filled button",
+        "default": "rgba(255, 244, 236, .22) light / rgba(255, 240, 228, .3) dark"
+      },
+      {
+        "name": "--p-shadow",
+        "role": "the one elevation (follow card, menu, sheet)",
+        "default": "0 1px 2px rgba(27, 43, 63, .10), 0 18px 40px -18px rgba(27, 43, 63, .35) light / 0 1px 2px rgba(0, 0, 0, .4), 0 22px 44px -18px rgba(0, 0, 0, .7) dark"
+      },
+      {
+        "name": "--p-loupe",
+        "role": "loupe diameter (optional, read with a fallback)",
+        "default": "168px"
+      },
+      {
+        "name": "--p-follow-w",
+        "role": "width of the pointer-following list preview (optional)",
+        "default": "200px"
+      },
+      {
+        "name": "--p-uline-y",
+        "role": "underline vertical position for .mm-uline (optional)",
+        "default": "100%"
+      }
+    ],
+    "perBrand": [
+      "display and text faces (not Rethink Sans / Noto Serif JP)",
+      "palette from the brand's own product (not gallery white / Prussian band / seal red)",
+      "all copy (\"Ten views in stock\", the print titles, the Kiyosumi address ...)",
+      "product pictures and list thumbnails (never the Hiroshige prints)",
+      "the SIZES table, options and prices",
+      "frame/finish swatches (the ash/black wood and mat are demo vars)"
+    ],
+    "motion": {
+      "allowed": [
+        "opening once on first visibility (~3 s: band wipes up, dimension line measures, print slides down, title writes, one loupe glide) — demo.html runs it",
+        "press, hover, dim, follow, loupe on pointer",
+        "size change 640 ms (to scale), frame build/leave, ring slide, rolling numbers, label swap",
+        "add-to-bag flight (FLIP clone on body), menu and sheet in/out, FLIP filter/sort"
+      ],
+      "reduced": "final states only: no opening, glide, flight or FLIP; numbers and labels change in place; dim and marker without travel",
+      "owns": [
+        "pointer over the product image (loupe; touch: press and hold, touch-action pan-y) and over the list (follow preview)",
+        "document keydown Escape while a menu or the sheet is open",
+        "the top z-index band: follow 30, blocker 50, sheet 55, menu 60, flight clone 70 (position: fixed)"
+      ]
+    },
+    "budget": {
+      "assetsKB": 360,
+      "longTaskMs": 200,
+      "droppedPct": 2.4,
+      "webgl": false,
+      "notes": "measured at 4× CPU throttle, 1440×900 (prof/profile.mjs): every interaction (3 sizes, 4 frame changes, add + flight, bag open/close, scroll, loupe) 60 fps median, worst frame 17–33 ms, ≤ 2.4 % dropped, no long tasks; the two long tasks (200, 75 ms) are the first layout + parse while the page is still hidden before the opening; RasterTask during frame build 129–145 → 9–11 ms after v2 (frame by transform, no clip-path/filter). Fonts from Google Fonts (demo)."
+    },
+    "globals": {
+      "css": [
+        ".mm-menu / .mm-sheet / .mm-blocker / .mm-follow and the fly clone are position: fixed at z-index 30–70; no ancestor may set transform, filter or contain, or they pin to it",
+        "@media (prefers-reduced-motion: reduce) rules for .mm-* classes only (tokens live on .mm-root; nothing styles html, body or bare elements)"
+      ],
+      "scroll": "native (demo's anchor links use smooth scrollTo; demo only)",
+      "js": [
+        "window.MicroMotion = { init, track, dim, follow, roll, swap, fly, seg, menu, sheet, flip, loupe, glow, reduced, damp, loop }",
+        "init(root, { follow: { lane } }) wires .mm-track/.mm-dim/.mm-follow-zone/.mm-glow/.mm-loupe-zone/.mm-roll under root and returns an api with destroy(); track/dim/follow/seg/menu/sheet/loupe/glow called alone return destroy() too (listeners via AbortController, ResizeObservers disconnected)",
+        "menu() and sheet() add a document keydown (Escape) listener each, removed by destroy()",
+        "fly() appends a fixed clone to document.body and removes it on landing",
+        "demo.html only (not the pattern): resets, html background, html.mm-pre opening class, window scroll spy, document pointerdown (closes the phone menu), the bag's Tab trap, the IntersectionObserver that starts the opening, theme from ?theme="
+      ]
+    }
+  }
+}

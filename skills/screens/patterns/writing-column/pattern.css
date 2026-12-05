@@ -1,7 +1,7 @@
 /* writing-column · a narrow reading column with a margin contents list, a tick ruler that maps
    and tracks the piece, sidenotes in the right margin and link previews. Knobs are the --p-* vars. */
 
-html[data-theme="light"] {
+html[data-theme="light"] .wc-page {
   --p-ground: #fcfcfb;
   --p-panel: #f1f3f3;
   --p-ink: #171a1b;
@@ -15,7 +15,7 @@ html[data-theme="light"] {
   --p-shadow: 0 1px 2px rgb(23 26 27 / .06), 0 8px 24px rgb(23 26 27 / .08);
   color-scheme: light;
 }
-html[data-theme="dark"] {
+html[data-theme="dark"] .wc-page {
   --p-ground: #101517;
   --p-panel: #172024;
   --p-ink: #e4eae9;
@@ -30,7 +30,7 @@ html[data-theme="dark"] {
   color-scheme: dark;
 }
 
-:root {
+.wc-page {
   --p-font-text: "Geist", ui-sans-serif, system-ui, sans-serif;
   --p-font-mono: "Geist Mono", ui-monospace, monospace;
   --p-size: 15px;          /* body; keep 14–16px */

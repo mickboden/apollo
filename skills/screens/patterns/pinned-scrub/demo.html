@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one chair is bent · Hader Bentwood</title>
+<meta name="description" content="Hader Bentwood steam-bends beech into Armchair No. 7 in a small workshop in Linz. Nine straight rods, four steps, one chair.">
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<!-- GSAP is parsed before the first paint so its set-up never lands inside the opening. -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<style>
+  html { background: #e3e1df; color: #2a1708; }
+  html[data-theme="dark"] { background: #3d3935; color: #e0e0e0; color-scheme: dark; }
+  body { margin: 0; font-family: "Familjen Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  .site-head { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px clamp(20px, 3.4vw, 56px); font-size: 15px; }
+  .mark { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 0; font-weight: 700; font-size: 18px; letter-spacing: -.01em; text-decoration: none; }
+  .mark small { font-weight: 500; font-size: 13px; color: #5c4636; letter-spacing: .01em; }
+  html[data-theme="dark"] .mark small { color: #b8aa9c; }
+  .site-head nav { display: flex; gap: 6px; }
+  .site-head nav a { display: inline-block; padding: 10px 12px; font-weight: 500; text-decoration: none; border-radius: 2px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .site-head nav a:hover { text-decoration: underline; }
+
+  /* Copy column (the opening headline) */
+  .psc-copy { position: absolute; left: var(--p-pad); top: clamp(104px, 15vh, 156px); width: calc(var(--p-col) - var(--p-pad)); }
+  .psc-title { margin: 0; font: 600 clamp(44px, 5.7vw, 92px)/.96 var(--p-font-display); letter-spacing: -.03em; }
+  .psc-intro { margin: 28px 0 0; max-width: 32ch; font: 400 18px/1.55 var(--p-font-text); color: var(--p-muted); }
+
+  /* Steps column */
+  .psc-steps { position: absolute; left: var(--p-pad); top: clamp(104px, 15vh, 156px); width: calc(var(--p-col) - var(--p-pad)); }
+  .psc-step .psc-cap { margin-top: 26px; }
+  .psc-count { position: absolute; left: var(--p-pad); bottom: calc(clamp(40px, 7vh, 64px) + 44px); margin: 0; font: 500 13px/1 var(--p-font-display); letter-spacing: .02em; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+  .psc-count b { color: var(--p-ink); font-weight: 600; }
+  .psc-rail { position: absolute; left: var(--p-pad); bottom: clamp(40px, 7vh, 64px); width: min(calc(var(--p-col) - var(--p-pad)), 440px); }
+  .psc-live .psc-rail, .psc-live .psc-count, .psc-live .psc-steps { opacity: 0; visibility: hidden; transform: translate3d(0, 14px, 0); transition: opacity 360ms ease, transform 500ms var(--p-ease), visibility 0s linear 500ms; }
+  .psc-live.psc-started .psc-rail, .psc-live.psc-started .psc-count, .psc-live.psc-started .psc-steps { opacity: 1; visibility: visible; transform: none; transition: opacity 360ms ease, transform 500ms var(--p-ease), visibility 0s; }
+  .psc-live.psc-exit .psc-rail, .psc-live.psc-exit .psc-count, .psc-live.psc-exit .psc-steps { opacity: 0; visibility: hidden; transform: translate3d(0, -18px, 0); transition: opacity 260ms ease, transform 400ms var(--p-ease), visibility 0s linear 400ms; }
+
+  .psc-live.psc-exit .psc-step.is-active { visibility: hidden; transition: visibility 0s linear 400ms; }
+  /* Closing: arrives where the steps were; the final pinned frame is this composition. */
+  .psc-close { position: absolute; left: var(--p-pad); top: clamp(104px, 15vh, 156px); bottom: clamp(40px, 7vh, 64px); width: min(calc(var(--p-col) - var(--p-pad)), 480px); display: flex; flex-direction: column; }
+  .psc-close h2 { margin: 0; font: 600 var(--p-word, clamp(64px, 9vw, 148px))/.92 var(--p-font-display); font-size: clamp(52px, 6.4vw, 104px); letter-spacing: -.035em; }
+  .psc-close p { margin: 22px 0 0; max-width: 32ch; font: 400 18px/1.55 var(--p-font-text); }
+  .psc-spec { display: grid; grid-template-columns: auto 1fr; margin: auto 0 0; padding-top: 28px; font: 500 15px/1.3 var(--p-font-display); }
+  .psc-spec dt, .psc-spec dd { margin: 0; padding: 11px 0; border-top: 1px solid var(--p-hair); }
+  .psc-spec dt { padding-right: 28px; color: var(--p-muted); }
+  .psc-spec dd { text-align: right; font-variant-numeric: tabular-nums; }
+  .psc-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 0; padding-top: 22px; border-top: 1px solid var(--p-hair); }
+  .psc-price { margin-right: auto; font: 600 30px/1 var(--p-font-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .psc-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 2px; background: var(--p-ink); color: var(--p-ground); font: 600 16px/1 var(--p-font-display); text-decoration: none; cursor: pointer; transition: background-color 180ms ease, transform 160ms var(--p-ease); }
+  .psc-btn:hover { background: var(--p-accent-ink); }
+  html[data-theme="dark"] .psc-btn { background: #e3ab73; color: #2a1708; }
+  html[data-theme="dark"] .psc-btn:hover { background: #e0e0e0; }
+  .psc-btn:active { transform: scale(.97); }
+  .psc-link { display: inline-block; padding: 12px 0; font: 500 16px/1 var(--p-font-display); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .psc-link:hover { text-decoration-thickness: 2px; }
+  .psc-live .psc-close > * { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 220ms ease, transform 300ms ease; visibility: hidden; }
+  .psc-live.psc-exit .psc-close > * { opacity: 1; transform: none; visibility: visible; transition: opacity 500ms ease, transform 700ms var(--p-ease); }
+  .psc-live.psc-exit .psc-close > :nth-child(2) { transition-delay: 70ms; }
+  .psc-live.psc-exit .psc-close > :nth-child(3) { transition-delay: 140ms; }
+  .psc-live.psc-exit .psc-close > :nth-child(4) { transition-delay: 210ms; }
+
+
+  /* Join callout: a ring on the joint, a leader, and a small card that reads at a glance */
+  .psc-callout { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; pointer-events: none; }
+  .psc-callout i { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border: 2px solid var(--p-accent-ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-ground) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--p-ground) 50%, transparent); border-radius: 50%; transform: scale(.5); transition: transform 700ms var(--p-ease); }
+  .psc-callout.is-on i { transform: none; }
+  .psc-callout::before { content: ""; position: absolute; right: 30px; top: -1px; width: calc(var(--lead, 94px) - 30px); height: 2px; background: var(--p-accent-ink); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 500ms var(--p-ease) 120ms; }
+  .psc-callout.is-on::before { transform: none; }
+  .psc-callout span { position: absolute; right: var(--lead, 94px); top: -34px; width: 252px; padding: 14px 16px 15px; background: color-mix(in srgb, var(--p-accent) 16%, var(--p-ground)); border-radius: 2px; box-shadow: 0 10px 30px -12px rgba(42, 23, 8, .35); }
+  .psc-callout b { display: block; font: 600 19px/1.15 var(--p-font-display); letter-spacing: -.01em; }
+  .psc-callout small { display: block; margin-top: 6px; font: 400 14px/1.45 var(--p-font-text); color: var(--p-muted); }
+  @media (max-width: 699px) {
+    .psc-callout i { left: -22px; top: -22px; width: 44px; height: 44px; }
+    .psc-callout::before { right: 22px; width: calc(var(--lead, 48px) - 22px); }
+    .psc-callout span { right: var(--lead, 48px); top: -30px; width: 136px; padding: 10px 12px; }
+    .psc-callout b { font-size: 16px; }
+    .psc-callout small { font-size: 13px; }
+  }
+  .site-foot { display: grid; grid-template-columns: 1fr auto; gap: 18px 40px; align-items: end; padding: 56px clamp(20px, 3.4vw, 56px) 36px; border-top: 1px solid rgba(42,23,8,.22); background: #e3e1df; font-size: 15px; line-height: 1.5; }
+  html[data-theme="dark"] .site-foot { background: #3d3935; border-color: rgba(224,224,224,.2); }
+  .site-foot h2 { margin: 0 0 6px; font: 600 28px/1.1 "Familjen Grotesk", sans-serif; letter-spacing: -.02em; }
+  .site-foot p { margin: 0; }
+  .site-foot a { display: inline-block; padding: 12px 0; }
+  .site-foot .credit { grid-column: 1 / -1; font-size: 13px; color: #5c4636; }
+  html[data-theme="dark"] .site-foot .credit { color: #b8aa9c; }
+
+  @media (min-width: 700px) and (max-height: 600px) {
+    .psc-copy, .psc-steps, .psc-close { top: 84px; }
+    .psc-title { font-size: clamp(36px, 4.4vw, 64px); }
+    .psc-intro { display: none; }
+    .psc { --p-word: 64px; --p-cap: 16px; }
+    .psc-close h2 { font-size: 56px; }
+    .psc-spec { display: none; }
+    .psc-buy { margin-top: auto; }
+  }
+  @media (max-width: 699px) {
+    .site-head { padding-top: 12px; padding-bottom: 12px; }
+    .mark small { display: none; }
+    .site-head nav a { padding: 10px 8px; }
+    .psc-copy, .psc-steps, .psc-close { width: auto; right: var(--p-pad); top: 72px; }
+    .psc-title { font-size: clamp(34px, 10.4vw, 46px); }
+    .psc-intro { display: none; }
+    .psc-live .psc-steps { top: 0; bottom: 0; left: 0; right: 0; }
+    .psc-live .psc-step { top: 0; bottom: 0; }
+    /* The caption sits on a strip of ground: a rod or the pushed-in photo passes behind the words, never through them. */
+    .psc-live .psc-steps::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: linear-gradient(to bottom, color-mix(in srgb, var(--p-ground) 0%, transparent), var(--p-ground) 24px); }
+    .psc-live .psc-word { position: absolute; left: var(--p-pad); top: 72px; --p-word: 54px; }
+    .psc-live .psc-step .psc-cap { position: absolute; left: var(--p-pad); right: var(--p-pad); bottom: 104px; margin: 0; --p-cap: 16px; }
+    .psc-count { bottom: 70px; }
+    .psc-rail { bottom: 34px; width: auto; right: var(--p-pad); }
+    .psc-close { top: auto; bottom: 30px; width: auto; display: block; }
+    .psc-close h2 { font-size: 34px; }
+    .psc-spec { display: none; }
+    .psc-buy { border-top: 0; padding-top: 0; }
+    .psc-price { margin-right: 0; font-size: 22px; }
+    .psc-close p { font-size: 16px; margin-top: 10px; }
+    .psc-buy { margin-top: 16px; gap: 10px 18px; }
+    .site-foot { grid-template-columns: 1fr; }
+  }
+
+  /* Static (reduced motion): two columns on desktop, one on the phone */
+  .psc-static .psc-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(24px, 4vw, 72px); padding: 120px var(--p-pad) 72px; }
+  .psc-static .psc-copy, .psc-static .psc-steps, .psc-static .psc-close { position: static; width: auto; grid-column: 1; }
+  .psc-static .psc-close { display: block; max-width: 480px; }
+  .psc-static .psc-spec { margin: 28px 0 22px; }
+  .psc-static .psc-fig { position: relative; grid-column: 2; grid-row: 1 / span 3; width: min(100%, 460px); height: auto; aspect-ratio: 645 / 1090; justify-self: center; align-self: start; }
+  .psc-static .psc-steps { display: grid; gap: 28px; }
+  .psc-static .psc-word { --p-word: 40px; }
+  .psc-static .psc-step .psc-cap { margin-top: 8px; }
+  @media (max-width: 699px) {
+    .psc-static .psc-stage { grid-template-columns: 1fr; padding-top: 84px; }
+    .psc-static .psc-fig { grid-column: 1; grid-row: auto; width: min(100%, 300px); }
+    .psc-static .psc-copy { order: -1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <a class="mark" href="#how">Hader Bentwood <small>Linz</small></a>
+  <nav aria-label="Main"><a href="#how">How it is made</a><a href="#visit">Visit</a></nav>
+</header>
+<main>
+<section class="psc" id="how" data-pattern="pinned-scrub" aria-labelledby="psc-title">
+  <div class="psc-stage">
+    <div class="psc-fig">
+      <div class="psc-cam" data-signature data-motion="signature">
+        <img class="psc-layer psc-shadow" src="assets/bentwood-shadow.webp" alt="" decoding="async">
+        <svg class="psc-svg" viewBox="100 150 645 1090" aria-hidden="true" focusable="false">
+          <defs><g class="psc-paths"></g>
+                        <linearGradient id="psc-wet-g" class="psc-dry-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            <mask id="psc-wet" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1100" height="1600" maskContentUnits="userSpaceOnUse"><rect x="-100" y="-100" width="1100" height="1600" fill="url(#psc-wet-g)"/></mask>
+            <mask id="psc-reveal" maskUnits="objectBoundingBox" x="0" y="0" width="1" height="1" maskContentUnits="userSpaceOnUse"><g class="psc-mask"><g class="psc-mask-in"></g></g></mask>
+          </defs>
+          <g class="psc-rods-wet"><g class="psc-rods"></g></g>
+        </svg>
+        <img class="psc-layer psc-mask-img" src="assets/bentwood-armchair.webp" alt="" decoding="async">
+        <img class="psc-layer psc-photo" src="assets/bentwood-armchair.webp" alt="Armchair No. 7: a bentwood armchair in steam-bent beech with scrolled arms, a heart-shaped back and a woven cane seat" decoding="async">
+        <svg class="psc-svg psc-irons" viewBox="100 150 645 1090" aria-hidden="true" focusable="false"></svg>
+      </div>
+    </div>
+    <div class="psc-rack" aria-hidden="true"></div>
+    <div class="psc-steam" aria-hidden="true"></div>
+    <p class="psc-callout" aria-hidden="true"><i></i><span><b>Arm to seat: two screws</b><small>No glue. Undo them and the arm comes off for a new one.</small></span></p>
+
+    <div class="psc-copy" data-motion="opening">
+      <h1 class="psc-title" id="psc-title">
+        <span class="psc-line"><span class="psc-li">Every curve<br>here began as<br>a straight rod.</span></span>
+      </h1>
+      <p class="psc-intro">Nine lengths of beech, cut and turned round. This is the cut list for one Armchair No. 7, before the steam.</p>
+    </div>
+
+    <ol class="psc-steps">
+      <li class="psc-step"><h3 class="psc-word"><span>Steam</span></h3><p class="psc-cap">Each rod spends an hour in the steam chest for every inch of thickness. Hot and wet, the fibres slide past each other instead of snapping.</p></li>
+      <li class="psc-step"><h3 class="psc-word"><span>Bend</span></h3><p class="psc-cap">A steel strap rides the outside of the curve, so the wood can only compress, never stretch. Two of us pull each rod round its iron form in under two minutes.</p></li>
+      <li class="psc-step"><h3 class="psc-word"><span>Set</span></h3><p class="psc-cap">Clamped to the form, the rod dries for two days. Off it, the curve holds for good. This pattern was first bent in 1850.</p></li>
+      <li class="psc-step"><h3 class="psc-word"><span>Join</span></h3><p class="psc-cap">Seven bent parts, two turned legs and a woven cane seat, screwed together, never glued, so any part can be replaced in fifty years.</p></li>
+    </ol>
+    <p class="psc-count" aria-hidden="true">Step <b class="psc-count-now">01</b> of 04</p>
+    <div class="psc-rail" aria-hidden="true">
+      <div class="psc-rail-track"><div class="psc-rail-fill"></div></div>
+      <ol class="psc-rail-list"><li class="psc-rail-item">Steam</li><li class="psc-rail-item">Bend</li><li class="psc-rail-item">Set</li><li class="psc-rail-item">Join</li></ol>
+    </div>
+
+    <div class="psc-close">
+      <h2>Armchair No.&nbsp;7</h2>
+      <p>Steam-bent beech and a hand-woven cane seat, made to order, one cut list at a time.</p>
+      <dl class="psc-spec"><dt>Beech, bent from straight</dt><dd>10.1 m</dd><dt>On the iron form</dt><dd>2 days a part</dd><dt>Joined with</dt><dd>10 screws, no glue</dd><dt>Made to order</dt><dd>11 weeks</dd></dl>
+      <div class="psc-buy"><span class="psc-price">€1,480</span><a class="psc-btn" href="#visit">Reserve a chair</a><a class="psc-link" href="tel:+43732784120">or call us</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-foot" id="visit">
+  <div><h2>Reserve a chair, or come and see one bent</h2><p>Call us to reserve; we take ten chairs a season. The workshop is open Thursdays, 10 to 4 · Hofgasse 7, 4020 Linz · Bring a chair that needs mending.</p></div>
+  <p><a href="tel:+43732784120">+43 732 78 41 20</a></p>
+  <p class="credit">Photograph: Armchair, designed 1848/50 by Michael Thonet, made by Thonet Brothers about 1860. Art Institute of Chicago, CC0.</p>
+</footer>
+<script src="./pattern.js"></script>
+<script>
+(() => {
+  // Centrelines of the nine members, traced from the photograph (image px, 843×1380). w = member thickness.
+  const RODS = {"back":{"w":30,"cm":215,"c":0,"p":[202,1001,202.3,987.7,203,976.8,204.3,965,206,953.1,207.8,941.2,209.7,929.3,211.9,917.5,214.5,905.9,216.7,894.2,217.7,882.3,218,870.3,218,858.2,218,846.2,218,834.1,218.1,822.1,218.5,810.1,219.2,798,219.7,786,219.9,774,220,761.9,220,749.9,220,737.8,219.8,725.8,219,713.9,217.3,702.1,215.5,690.3,214.4,678.4,214,666.4,213.9,654.4,213.4,642.4,211.9,630.7,209.3,619.1,207.2,607.5,206.2,595.6,205.8,583.6,204.8,571.8,202.1,560.5,197.7,549.8,193.7,538.9,191.2,527.4,189.3,515.6,186.8,503.9,183.4,492.5,178.8,481.5,173.6,470.9,169.1,460.1,166.5,448.7,164.8,437,162.3,425.3,158.6,413.9,154,402.9,149.7,392,146.7,380.6,144.9,368.8,143.3,356.9,141.7,345,139.8,333.2,137.9,321.4,137.2,309.6,137.9,297.7,139.8,285.9,142.6,274.3,146.4,263,151.2,252,157.1,241.7,163.8,231.8,171.2,222.4,179.5,213.9,189,206.8,199.4,201.1,210.3,196.3,221.4,191.5,232.4,187.1,243.8,183.7,255.5,181.6,267.5,180.2,279.4,178.6,291.2,176.8,303.1,175.2,315.1,174.4,327.1,174.3,339.1,174.9,351,176.5,362.7,179.1,374.3,182.3,385.8,185.8,397.1,189.7,408.2,194.4,418.8,199.9,429.1,206.2,438.8,213.2,447.6,221.2,455,230.3,460.4,240.5,465,251.3,470.2,261.7,475.4,272.1,478.9,283.2,481.3,294.7,484.1,306.1,487.3,317.4,489.3,329,490.2,340.9,490.9,352.9,491.6,364.9,491.8,376.9,491.6,389,491,401,490.3,413,489.3,424.9,487.4,436.7,484.4,448.2,481.2,459.7,479.1,471.4,478.2,483.3,477.9,495.3,477.4,507.3,475.5,518.9,472,530.1,467.9,541,465.2,552.4,464.2,564.2,464,576.2,464,588.2,463.8,600.3,463.4,612.3,462.7,624.3,462.2,636.3,462,648.4,462,660.4,461.9,672.4,461.4,684.4,460.1,696.3,458.1,708,456.7,719.9,456.1,731.8,456,743.9,455.9,755.9,455.2,767.8,453.2,779.4,449.8,790.6,446.9,801.9,445.4,813.6,445.1,825.6,445,837.7,445,849.7,444.8,861.8,444.3,873.8,443.3,885.7,442.4,897.7,441.8,909.7,441.1,921.5,439.7,932.3,436.6,945]},"armL":{"w":24,"cm":100,"c":0,"p":[145.2,391,147.8,404.1,150.4,414.8,153.1,426.4,155.5,438.1,158.4,449.7,161.9,461,165,472.4,167.7,483.9,172,494.7,178.8,504.2,187.1,513,195.9,521.4,204.8,529.7,213.9,537.8,223.2,545.5,232.7,553.2,241.6,561.3,249.3,570.3,255.4,580.2,260.9,590.3,267.2,598.8,272.6,605.5,274.1,612.5,273,621.8,273.1,632.8,276.5,643.5,282.7,653.3,289.2,663,293.6,673.6,295.4,685.2,295.1,697.1,292.5,708.3,286.9,718.3,278.7,726.6,268.9,733.2,258.4,736.9,248.4,736.2,240,730.5,233.3,721.4,228.2,711,225.2,699.6,224,687.7,223.3,675.6,222.9,663.6,224,652,228.2,641.6,235.3,633.6,243.7,629.9,251.1,632.9,256.1,641.4,258.3,652.5,257.6,663.4,253.1,673.7,250,679.3]},"armR":{"w":24,"cm":100,"c":0,"p":[494,363,494,376.4,493.8,387.4,493.7,399.4,494.3,411.4,496,423.3,499.2,434.8,503.9,445.7,510.4,455.6,518.7,464,528.5,470.8,539.2,476.5,550.2,481.5,561.5,485.6,573.2,488.4,585.1,490.2,597.1,491.9,609,494.2,620.7,497.1,632.4,500.1,643.8,503.6,654.5,508.6,663.9,515.7,672.3,524.3,680.3,533.4,688,542.6,694.6,552.5,699.2,563.4,702.1,574.9,704.6,586.7,707.3,598.4,709.4,610.2,709.8,622,707.8,633.5,703.1,644.3,696.5,654.2,688.4,663,679.1,670.2,668.6,675.6,657.7,680.1,647.2,683.7,637.8,683.8,630.9,678.2,627.2,668.3,625.5,656.8,623.5,645,621,633.4,619,621.6,618.4,609.7,619.6,597.9,623.2,586.9,629.5,577.3,638.1,569.9,647.9,566.3,657.7,568,665.8,574.8,671.2,584.7,673.3,595.8,671.8,607,666.9,616.8,660.3,623.5,656.1,626.2,658.1,624.8,664.1,619.2,669.2,610,671.6,598.8,671,587.3,667.3,576.9,660.1,569.3,650.8,566.5,641.4,569.5,633.9,576.8,628.6,587,626.1,593]},"heartL":{"w":20,"cm":135,"c":0,"p":[250.2,326,248.3,313.2,244.1,303.8,236.8,295.7,227.1,291,216.5,290.9,206.8,295.4,199.5,303.6,195.5,314.1,194.9,325.5,197.6,336.6,203.2,346.8,211.2,355.3,221,361.7,231.9,365.7,243.4,366.8,254.9,365.1,265.6,360.5,275.1,353.6,283,344.9,289.3,334.8,293.8,323.8,296.7,312.3,298.1,300.5,297.6,288.9,294.7,277.8,289.6,267.1,283,257.2,275.1,248.2,266.1,240.3,256.2,233.8,245.4,228.8,233.9,225.7,222.1,224.4,210.2,224.9,198.4,226.8,186.8,229.7,176.1,234.1,167.3,240.9,160.3,249.9,154.3,260,149.5,270.7,146.4,282,144.4,293.7,142.6,305.4,142.2,317.1,144.1,328.5,148.5,339.3,154.3,349.7,160.4,360.1,166.5,370.4,173.4,380.2,181.1,389.4,189.4,398.2,198.1,406.6,207,414.7,216.4,422.3,226,429.6,235.7,436.8,245.5,443.8,255.5,450.7,265.4,457.5,275.3,464.5,284.9,471.8,294.2,479.5,302.8,487.9,310.4,497.1,316.4,507.3,320.6,518.4,323.2,530,324.2,541.8,323.3,553.6,320.2,565,315.1,575.6,308.1,585.1,299.5,593.3,289.6,599.8,278.8,604.5,267.4,607.1,255.9,606.9,245.1,603.4,235.5,596.9,227.1,588.6,220.1,579,214.7,568.4,210.8,557.2,208.9,545.7,209.8,534.2,213.3,523.1,217.9,512,222.4,500.9,226.3,489.5,228.8,477.9,229.2,466.1,226.9,454.8,222.1,444.6,214.7,437.2,205.7,433.5,193,431.8]},"heartR":{"w":20,"cm":135,"c":0,"p":[360,310,369.4,301.3,378.6,297,389.2,296.1,399.5,299.5,408,306.7,413.8,316.5,416.6,327.6,416.2,339.1,412.8,350.1,406.4,359.6,397.7,366.9,387.1,371.5,375.6,373.2,363.9,372.4,352.6,369,342.3,363.4,333.2,355.9,325.6,346.8,319.5,336.6,314.8,325.6,311.5,314.1,309.2,302.5,308.6,290.8,310.5,279.3,314.5,268.2,320.3,257.8,327.4,248.3,335.9,239.9,345.6,233,356.2,227.6,367.5,223.7,379.2,221.4,391.1,220.7,403,221.7,414.5,224.4,425.8,228.3,436.5,233,445.7,239.4,452.8,248,459.1,257.8,465.6,267.7,470.9,278,473.9,289.2,474.9,301,475.2,313,474.8,325,473.1,336.8,469.8,348.2,465.4,359.4,459.9,370,453.4,380.2,446,389.6,437.7,398.4,429.1,406.8,420.3,415,411.3,423.1,402,430.8,392.7,438.5,383.6,446.3,374.7,454.6,366.3,463.2,358.2,472.1,350.8,481.6,344.6,491.8,339.7,502.6,335.8,513.9,333.6,525.4,334,536.9,337,548.2,342.2,558.8,349.1,568.5,357.6,576.7,367.4,583.3,378.2,587.9,389.7,590.2,401.5,590.1,412.9,587.5,423.4,582.4,432.8,575.2,440.8,566.4,447.4,556.6,452.4,546.1,454.5,535.1,453.2,523.9,449.5,512.6,444.7,501.6,439.2,490.9,433.6,480.2,428.5,469.4,425.1,458.1,424.1,446.5,425.7,435,429.8,424.6,436.5,416.7,446.2,411.5,452,408.9]},"seat":{"w":34,"cm":125,"c":1,"p":[453.2,785.9,463.5,786,475,786,486.9,785.7,499,785.2,511,784.5,523.1,783.6,535.1,782.4,547.1,781.1,559,779.5,570.9,777.7,582.8,775.6,594.7,773.4,606.5,770.9,618.2,768.2,630,765.3,641.6,762.2,653.2,758.8,664.6,755,675.6,750.3,685.7,744.2,693.8,736.2,699,726.3,700.3,715.3,697.5,704.6,691.2,695.1,682.6,687.2,672.5,680.9,661.7,675.6,650.5,671.2,639.1,667.2,627.6,663.7,616,660.4,604.3,657.5,592.5,654.8,580.7,652.4,568.8,650.3,556.9,648.5,544.9,646.9,532.9,645.5,520.9,644.3,508.9,643.3,496.9,642.5,484.8,641.8,472.8,641.2,460.7,640.6,448.6,640.2,436.6,639.9,424.5,639.7,412.4,639.6,400.4,639.7,388.3,639.9,376.2,640.3,364.2,640.9,352.1,641.7,340.1,642.7,328.1,643.9,316.1,645.3,304.2,647,292.3,648.9,280.4,651.2,268.7,654,257.2,657.4,246,661.8,235.4,667.3,225.8,674.2,217.6,682.7,211.5,692.6,207.8,703.6,207.1,715.1,209.6,726.3,214.9,736.6,222.6,745.5,231.8,752.8,242.2,758.6,253.3,763,264.9,766.3,276.7,768.9,288.6,770.8,300.5,772.5,312.5,774.1,324.5,775.5,336.4,777,348.4,778.4,360.4,779.7,372.4,780.9,384.5,782,396.5,783,408.5,783.9,420.5,784.7,432.3,785.3,443.2,785.7]},"ring":{"w":26,"cm":110,"c":1,"p":[403.2,888.4,413.6,888.2,425,888,437,887.6,449.1,887.1,461.1,886.5,473.2,885.7,485.2,884.7,497.2,883.5,509.2,882.1,521.2,880.4,533.1,878.6,545,876.4,556.9,874,568.6,871.3,580.3,868.4,592,865.1,603.5,861.6,614.9,857.6,626,853,636.3,847.2,645,839.7,650.5,830.3,651.5,820,647.4,810.4,639.3,802.7,629,797.1,617.8,793.1,606.1,790.2,594.2,788.3,582.2,787.1,570.2,786.2,558.1,785.7,546,785.3,534,784.9,521.9,784.6,509.8,784.3,497.7,784.1,485.7,783.9,473.6,783.7,461.5,783.6,449.4,783.5,437.3,783.4,425.3,783.4,413.2,783.4,401.1,783.4,389,783.4,376.9,783.4,364.9,783.5,352.8,783.5,340.7,783.6,328.6,783.7,316.5,783.8,304.5,784.1,292.4,784.6,280.4,785.7,268.5,787.6,257,790.6,246.2,795.3,236.7,802.1,229.4,811,224.9,821.5,223.9,832.7,226.8,843.4,233.3,852.6,242.3,859.9,252.8,865.5,263.9,870,275.4,873.8,287,877.1,298.7,879.9,310.6,882.3,322.5,884.2,334.4,885.8,346.4,886.9,358.5,887.6,370.5,888.1,382.3,888.3,393.2,888.4]},"legL":{"w":34,"cm":45,"c":0,"p":[353,816,353,831,353,841.3,353,853,352.9,865.1,352.8,877.4,352.6,889.6,352.4,901.9,352.2,914.2,352.1,926.4,352,938.7,352,951,351.9,963.2,351.7,975.5,351.4,987.8,350.9,1000,350.4,1012.3,350.2,1024.5,350,1036.8,350,1049.1,349.9,1061.3,349.6,1073.6,349,1085.8,348,1097.9,347,1110.1,346.4,1122.3,346.1,1134.6,345.9,1146.8,345.6,1159,345,1170.9,343.8,1181.9,341.3,1193.8,339.6,1201]},"legR":{"w":30,"cm":45,"c":0,"p":[682,778,682,793,681.8,803.3,681.5,815,680.6,827,678.8,839,676.3,850.7,673.6,862.5,671.6,874.3,670.5,886.4,670,898.6,669.4,910.7,668.2,922.7,666.1,934.5,663.4,946.2,661.1,957.9,659.7,969.9,659.2,982.1,659,994.4,658.8,1006.6,658.4,1018.9,657.6,1031.1,656.7,1043.2,656.2,1055.4,656.8,1067.5,658.7,1079.4,661.8,1090.9,665.7,1101.8,669.5,1111.3,675.3,1125]}};
+  const VB = { x: 100, y: 150, w: 645, h: 1090 };
+  const GROUPS = [
+    { name: 'Back and rear legs', len: '215 cm', rods: ['back'] },
+    { name: 'Back scrolls', len: '2 × 135 cm', rods: ['heartL', 'heartR'] },
+    { name: 'Seat ring', len: '125 cm', rods: ['seat'] },
+    { name: 'Leg ring', len: '110 cm', rods: ['ring'] },
+    { name: 'Arms', len: '2 × 100 cm', rods: ['armL', 'armR'] },
+    { name: 'Front legs, turned', len: '2 × 45 cm', rods: ['legL', 'legR'] },
+  ];
+  const PS = window.PinnedScrub, { range, clamp, lerp, inOut, out3, at, line, wrap } = PS;
+  const root = document.getElementById('how');
+  const fig = root.querySelector('.psc-fig'), cam = root.querySelector('.psc-cam');
+  const gRods = root.querySelector('.psc-rods'), gMask = root.querySelector('.psc-mask'), gMaskIn = root.querySelector('.psc-mask-in'), dryG = [...root.querySelectorAll('.psc-dry-g')], gWet = root.querySelector('.psc-rods-wet'), gPaths = root.querySelector('.psc-paths');
+  const photo = root.querySelector('.psc-photo'), shadow = root.querySelector('.psc-shadow'), maskImg = root.querySelector('.psc-mask-img');
+  const rack = root.querySelector('.psc-rack'), callout = root.querySelector('.psc-callout'), steam = root.querySelector('.psc-steam');
+  const lines = [...root.querySelectorAll('.psc-line')];
+  const fadeHead = [root.querySelector('.psc-intro')];
+  const NS = 'http://www.w3.org/2000/svg';
+  // Where each rod is first put on the form (fraction of its length): the arch of the back from its
+  // crown, rings and legs from the middle, scrolls and arms from their straighter end.
+  const ANCHOR = { back: 0.5, seat: 0.5, ring: 0.5, legL: 0.5, legR: 0.5 };
+  const order = GROUPS.flatMap((g) => g.rods);
+  const use = (id, cls, parent) => { const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#' + id); if (cls) u.setAttribute('class', cls); parent.appendChild(u); return u; };
+  const rods = order.map((key, i) => {
+    let pts = RODS[key].p.slice();
+    if (!(key in ANCHOR)) {
+      // start from the straighter end: compare how much each end turns over its first fifth
+      const r0 = PS.rod(pts, false), turn = (a, b) => { let t = 0; for (let k = a; k < b - 1; k++) t += Math.abs(r0.th[k + 1] - r0.th[k]); return t; };
+      const n5 = Math.max(2, Math.floor(r0.th.length / 5));
+      if (turn(0, n5) > turn(r0.th.length - n5, r0.th.length)) { const rev = []; for (let k = pts.length - 2; k >= 0; k -= 2) rev.push(pts[k], pts[k + 1]); pts = rev; }
+    }
+    const r = PS.rod(pts, !!RODS[key].c);
+    r.key = key; r.w = RODS[key].w; r.cm = RODS[key].cm; r.a = ANCHOR[key] || 0; r.last = '';
+    const A = at(r, r.a * r.len); r.A = A; r.r0 = Math.round(A[2] / Math.PI) * Math.PI;
+    const id = 'psc-r' + i;
+    r.path = document.createElementNS(NS, 'path'); r.path.id = id; r.path.setAttribute('pathLength', '1'); gPaths.appendChild(r.path);
+    r.g = document.createElementNS(NS, 'g'); gRods.appendChild(r.g);
+    r.e = use(id, 'e', r.g); r.b = use(id, 'b', r.g); r.h = use(id, 'h', r.g);
+    // The photographed member, shown through a window of the traced shape once the rod lies on the form.
+    r.m = document.createElementNS(NS, 'path'); r.m.setAttribute('d', PS.smooth(r.x, r.y)); r.m.setAttribute('pathLength', '1'); r.m.style.strokeWidth = (r.w * (key === 'seat' ? 1.12 : 1.5)).toFixed(1); gMaskIn.appendChild(r.m);
+    return r;
+  });
+  // Until the seat is woven in, the cane inside the seat ring stays out of every member's window
+  // (the rear legs and scrolls pass behind it, and the ring's own far side is cane in the photo): a
+  // black fill of the ring over everything but the arms, which sit in front.
+  { const by = (k) => rods.find((r) => r.key === k);
+    const cover = document.createElementNS(NS, 'path'); cover.setAttribute('class', 'psc-cover'); cover.setAttribute('d', PS.smooth(by('seat').x, by('seat').y) + 'Z');
+    gMaskIn.appendChild(cover); ['armL', 'armR'].forEach((k) => gMaskIn.appendChild(by(k).m)); }
+  // Set: steel clamps close on each bent part (fractions along it), hold while it dries, come off.
+  const irons = root.querySelector('.psc-irons');
+  const CLAMPS = { back: [0.32, 0.5, 0.68], heartL: [0.45], heartR: [0.45], seat: [0.08, 0.92], ring: [0.06, 0.94], armL: [0.35, 0.8], armR: [0.35, 0.8] };
+  const clamps = [];
+  rods.forEach((r, i) => (CLAMPS[r.key] || []).forEach((f, j) => {
+    const [x, y, th] = at(r, f * r.len), w = r.w;
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'psc-clamp');
+    // A steel strap collar closed round the rod, riveted.
+    const u = (v) => (v * w * 1.3).toFixed(1);
+    g.innerHTML = '<rect class="band" x="' + u(-0.3) + '" y="' + u(-0.78) + '" width="' + u(0.6) + '" height="' + u(1.56) + '" rx="' + u(0.12) + '"/>'
+      + '<circle class="rivet" cy="' + u(-0.56) + '" r="' + u(0.1) + '"/><circle class="rivet" cy="' + u(0.56) + '" r="' + u(0.1) + '"/>';
+    irons.appendChild(g);
+    clamps.push({ g, x, y, deg: th * 180 / Math.PI, w, i, j, n: clamps.length, last: '' });
+  }));
+  const tags = GROUPS.map((g) => { const t = document.createElement('p'); t.className = 'psc-tag'; t.innerHTML = '<b>' + g.name + '</b><span>' + g.len + '</span>'; rack.appendChild(t); return t; });
+  const ruler = document.createElement('div'); ruler.className = 'psc-tag psc-ruler'; rack.appendChild(ruler); tags.push(ruler);
+
+  // Beats (scroll progress): Steam .045, Bend .20, Set .47, Join .645, close .87.
+  const BEND0 = 0.2, BEND_GAP = 0.024, FLY = 0.035, WRAP = 0.06, CLAMP0 = 0.47, CLAMP_GAP = 0.0036, DRY0 = 0.52, DRY1 = 0.6, FEATHER = 46;
+  const backOut = (t) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
+
+  function layout({ w, h }) {
+    const phone = w < 700, pad = Math.min(56, Math.max(20, w * 0.034));
+    let zone;
+    if (phone) { const top = 238, bottom = Math.max(196, h * 0.26); zone = { x: pad, y: top, w: w - 2 * pad, h: Math.max(160, h - top - bottom) }; }
+    else { const col = pad + Math.min(w * 0.4, 600); zone = { x: col + 24, y: 84, w: w - pad - col - 24, h: h - 84 - 36 }; }
+    const fh = Math.min(zone.h, zone.w * VB.h / VB.w), fw = fh * VB.w / VB.h;
+    const fx = zone.x + (zone.w - fw) / 2, fy = zone.y + (zone.h - fh) / 2, k = fw / VB.w;
+    Object.assign(fig.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
+    gMask.setAttribute('transform', 'scale(' + k.toFixed(5) + ')'); // mask space = the photo's box in CSS px
+    // The cut list: label column, then each rod lying at its true length, all on one cm scale.
+    const labelW = phone ? 112 : 160, gap = phone ? 12 : 26, rowH = phone ? 40 : 64;
+    const avail = Math.min(zone.w, phone ? zone.w : 760) - labelW - gap - (phone ? 8 : 40);
+    const perCm = Math.min(avail / 215, 1856 * 0.9 * k / 215);
+    rods.forEach((r) => { r.rs = r.cm * perCm / (r.len * k); });
+    const total = labelW + gap + 215 * perCm;
+    const x0 = zone.x + (zone.w - total) / 2, y0 = zone.y + (zone.h - rowH * GROUPS.length) / 2;
+    const ix = (sx) => VB.x + (sx - fx) / k, iy = (sy) => VB.y + (sy - fy) / k;
+    const left = ix(x0 + labelW + gap);
+    // In the steam beat the rods close up into one bundle low on the stage (the steam chest).
+    const thick = Math.max(...rods.map((r) => r.w * r.rs)) * k, bGap = thick + 3;
+    const bTop = zone.y + zone.h - (phone ? 8 : 24) - bGap * rods.length, bMid = y0 + (rowH * GROUPS.length - bGap * rods.length) / 2 + (phone ? 20 : 40), bDrop = iy(bTop) - iy(bMid);
+    const tagPos = [];
+    let row = 0;
+    GROUPS.forEach((g, gi) => {
+      const cy = y0 + (gi + 0.5) * rowH;
+      tagPos.push([x0, cy - 16]);
+      g.rods.forEach((key, j) => {
+        const r = rods.find((q) => q.key === key);
+        const ly = cy + (g.rods.length > 1 ? (j ? 7 : -7) : 0), by = bMid + (row++ + 0.5) * bGap;
+        const off = Math.cos(r.r0) > 0 ? r.a : 1 - r.a; // the anchor's distance from the left end
+        r.rack = [left + r.rs * r.len * off, iy(ly)];
+        r.bundle = [left + r.rs * r.len * off, iy(by)];
+        r.last = '';
+      });
+    });
+    const rx = x0 + labelW + gap, ry = y0 + rowH * GROUPS.length + 6;
+    let svg = '<svg width="' + Math.ceil(220 * perCm + 30) + '" height="30" aria-hidden="true"><path d="M0 .5H' + (220 * perCm).toFixed(1);
+    for (let c = 0; c <= 220; c += 10) svg += 'M' + (c * perCm).toFixed(1) + ' .5v' + (c % 50 ? 4 : 8);
+    svg += '"/>';
+    for (let c = 0; c <= 200; c += 50) svg += '<text x="' + (c * perCm).toFixed(1) + '" y="24">' + c + (c === 200 ? ' cm' : '') + '</text>';
+    ruler.innerHTML = svg + '</svg>';
+    tagPos.push([rx, ry]);
+    Object.assign(steam.style, { left: rx + 'px', top: bMid + 'px', width: (215 * perCm) + 'px' });
+    // Steam wisps over the bundle: curling strokes, more over the long rods (left), drawn once per layout.
+    { const W = 215 * perCm, H = phone ? 200 : 300, n = phone ? 14 : 24; let ws = '';
+      for (let i = 0; i < n; i++) {
+        const x0 = W * (0.06 + 0.88 * Math.pow((i + 0.5) / n, 1.25)), amp = (phone ? 13 : 22) * (0.7 + 0.6 * ((i * 7) % 5) / 4), lam = 30 + ((i * 13) % 4) * 8, ph = i * 1.7, lean = ((i % 3) - 1) * 18;
+        let d = 'M' + x0.toFixed(1) + ' ' + H;
+        for (let y = H - 8; y >= 0; y -= 8) { const u = 1 - y / H; d += 'L' + (x0 + lean * u * u + amp * u * Math.sin(y / lam + ph)).toFixed(1) + ' ' + y; }
+        ws += '<path d="' + d + '" pathLength="1" style="stroke-width:' + (3 + ((i * 5) % 3) * 1.4).toFixed(1) + 'px;animation-delay:' + (-i * 0.61).toFixed(2) + 's"/>';
+      }
+      steam.innerHTML = '<svg width="' + Math.ceil(W) + '" height="' + H + '" viewBox="0 0 ' + Math.ceil(W) + ' ' + H + '">' + ws + '</svg>'; }
+    // Camera: push in on the joint where the left arm is screwed to the seat; pull back for the close.
+    const push = phone ? 1.38 : 1.7, L = [(252 - VB.x) * k, (742 - VB.y) * k];
+    const pushT = [fw * (phone ? 0.66 : 0.56) - push * L[0], fh * (phone ? 0.36 : 0.44) - push * L[1]];
+    const exitS = phone ? 0.86 : 0.92, exitT = [(1 - exitS) * fw * 0.5, phone ? -fh * 0.02 : (1 - exitS) * fh];
+    const dS = 1.05, drift = [dS, (1 - dS) * fw * 0.5, (1 - dS) * fh * 0.9];
+    return { phone, pad, k, fx, fy, L, drift, tagPos, bDrop, steamDrop: bTop - bMid, sag: (phone ? 14 : 26) / k, push, pushT, exitS, exitT, lift: (phone ? 30 : 60) / k };
+  }
+
+  function render(p, S) {
+    if (!S.k) return;
+    // The headline lifts away whole (its mask moves with it: nothing is sliced) as Steam arrives.
+    lines.forEach((el, i) => { const t = inOut(range(p, 0.006, 0.045)); el.style.transform = t ? 'translate3d(0,' + (-48 * t).toFixed(1) + 'px,0)' : ''; el.style.opacity = 1 - t; el.style.visibility = t < 0.95 ? '' : 'hidden'; });
+    // Opacity is written only when scroll changes it, so the opening's own fade-ins are never overridden.
+    const hf = 1 - range(p, 0.004, 0.03);
+    if (hf !== S.hf) { S.hf = hf; fadeHead.forEach((el) => { el.style.opacity = hf; el.style.visibility = hf > 0.08 ? '' : 'hidden'; }); }
+    const tf = range(p, 0.04, 0.09), tfChanged = tf !== S.tf; S.tf = tf;
+    tags.forEach((t, i) => { const [x, y] = S.tagPos[i]; t.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y - 10 * tf).toFixed(1) + 'px,0)'; if (tfChanged) { t.style.opacity = 1 - tf; t.style.visibility = tf < 1 ? '' : 'hidden'; } });
+    // Steam: the rods close into a bundle, darken as they take up water, and steam rises off them.
+    const conv = inOut(range(p, 0.05, 0.15)), drop = inOut(range(p, 0.165, 0.215)) * S.bDrop;
+    const wet = range(p, 0.06, 0.16);
+    gRods.style.setProperty('--wet', (wet * 100).toFixed(1));
+    const so = range(p, 0.07, 0.12) * (1 - range(p, 0.2, 0.27));
+    steam.style.display = so > 0 ? 'block' : 'none'; steam.style.opacity = so; steam.style.transform = 'translate3d(0,' + (inOut(range(p, 0.165, 0.215)) * S.steamDrop).toFixed(1) + 'px,0)';
+    // Idle on the rack: the rods sag a little and spring back, out of phase, until scrolling starts.
+    const amp = idle.amp * (1 - range(p, 0, 0.04)), now = performance.now() / 1000;
+    let anySet = false, allSet = true;
+    rods.forEach((r, i) => {
+      const a0 = BEND0 + i * BEND_GAP, fly = inOut(range(p, a0, a0 + FLY)), q = inOut(range(p, a0 + FLY * 0.05, a0 + FLY + WRAP));
+      const sag = amp > 0 ? amp * S.sag * r.rs * r.len / 600 * (0.5 - 0.5 * Math.cos(now * 2.5 + i * 0.8)) : 0;
+      const key = fly.toFixed(4) + q.toFixed(4) + conv.toFixed(4) + drop.toFixed(2) + sag.toFixed(2) + S.k;
+      const s = lerp(r.rs, 1, fly);
+      if (key !== r.last) {
+        r.last = key;
+        let d;
+        if (fly < 1) {
+          // On the rack, in the bundle, or in flight to the form, turning to the form's angle; the
+          // strap starts pulling on the way, so a long rod never crosses the page dead straight.
+          const sx = lerp(r.rack[0], r.bundle[0], conv), sy = lerp(r.rack[1], r.bundle[1], conv) + drop;
+          const ax = lerp(sx, r.A[0], fly), ay = lerp(sy, r.A[1], fly) - Math.sin(Math.PI * fly) * S.lift;
+          const ang = lerp(r.r0, r.A[2], fly);
+          d = q > 0 ? wrap(r, q, r.a, { x: ax, y: ay, rot: ang - r.A[2], s }) : line(r, s, r.a, ax, ay, ang, sag);
+        } else d = wrap(r, q, r.a);
+        r.path.setAttribute('d', d);
+        const sw = r.w * s * 0.8; // the photographed members are a little slimmer than the traced width
+        r.e.style.strokeWidth = sw.toFixed(2); r.b.style.strokeWidth = (sw * 0.74).toFixed(2); r.h.style.strokeWidth = (sw * 0.26).toFixed(2);
+        r.h.setAttribute('transform', 'translate(' + (-sw * 0.15).toFixed(2) + ' ' + (-sw * 0.15).toFixed(2) + ')');
+      }
+      // Set: once every rod is on its form, a drying front sweeps down the chair; behind it the drawn
+      // wet rod IS the photographed member (each member's traced shape is a window in the photo's mask,
+      // the same front masks the drawing out). Crossing members dry together, nothing tears or floats.
+      const win = p >= DRY0 ? 1 : 0, u = win;
+      const wkey = win ? 'on' : '';
+      if (wkey !== r.wkey) { r.wkey = wkey; r.m.style.display = win ? '' : 'none'; }
+      if (win > 0) anySet = true;
+    });
+    const front = lerp(150 - FEATHER, 1250, inOut(range(p, DRY0, DRY1))), fk = front.toFixed(1);
+    if (fk !== S.fk) { S.fk = fk; dryG.forEach((gr) => { gr.setAttribute('y1', (front - FEATHER / 2).toFixed(1)); gr.setAttribute('y2', (front + FEATHER / 2).toFixed(1)); });
+      // the photographed side of the front: the members' windows, cut by the same front (CSS mask layers, intersected)
+      const a = ((front - FEATHER / 2) / 13.8).toFixed(2), b = ((front + FEATHER / 2) / 13.8).toFixed(2), m = 'url(#psc-reveal), linear-gradient(#000 ' + a + '%, transparent ' + b + '%)';
+      maskImg.style.webkitMaskImage = m; maskImg.style.maskImage = m; }
+    allSet = p >= DRY1;
+    const wm = p >= DRY0; if (wm !== S.wm) { S.wm = wm; if (wm) gWet.setAttribute('mask', 'url(#psc-wet)'); else gWet.removeAttribute('mask'); }
+    // Set: the clamps close one after another (a short overshoot, from outside the curve), hold
+    // while the parts dry, then come off before the seat is woven in.
+    clamps.forEach((c) => {
+      const t0 = CLAMP0 + c.n * CLAMP_GAP, on = range(p, t0, t0 + 0.012), off = clamp((front - c.y - 30) / 140, 0, 1);
+      const e = on > 0 ? backOut(on) : 0, vis = on > 0 && off < 1;
+      const key = vis ? e.toFixed(3) + off.toFixed(3) + S.k : '';
+      if (key === c.last) return; c.last = key;
+      c.g.style.display = vis ? 'inline' : 'none'; if (!vis) return;
+      // closing: the collar comes in open and wide and snaps shut; released: it opens and lifts off
+      const sy = 1 + (1 - e) * 0.9 + off * 0.6, dy = -off * c.w * 1.6;
+      c.g.setAttribute('transform', 'translate(' + c.x.toFixed(1) + ' ' + c.y.toFixed(1) + ') rotate(' + c.deg.toFixed(1) + ') translate(0 ' + dy.toFixed(2) + ') scale(1 ' + sy.toFixed(3) + ')');
+      c.g.style.opacity = (Math.min(1, on * 2.5) * (1 - off)).toFixed(3);
+    });
+    const rv = inOut(range(p, 0.6, 0.645));
+    const rk = rv.toFixed(3);
+    if (rk !== S.rk) { S.rk = rk; photo.style.display = rv > 0 ? 'block' : 'none'; const m = rv < 1 ? 'radial-gradient(circle at 46% 56%, #000 ' + (rv * 125 - 22).toFixed(1) + '%, transparent ' + (rv * 125).toFixed(1) + '%)' : 'none'; photo.style.webkitMaskImage = m; photo.style.maskImage = m; }
+    maskImg.style.display = anySet && rv < 1 ? 'block' : 'none';
+    gRods.style.display = allSet ? 'none' : '';
+    shadow.style.display = p > 0.6 ? '' : 'none';
+    shadow.style.opacity = range(p, 0.6, 0.665) * (document.documentElement.dataset.theme === 'dark' ? 0.55 : 1);
+    // Camera keys: rest -> slow drift while the photo sets -> push-in on the joint -> pull back.
+    const dr = range(p, 0.4, 0.645), j = inOut(range(p, 0.645, 0.745)), x = inOut(range(p, 0.8, 0.93));
+    const D = S.drift, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const rest = [1, 0, 0], drift = mix(rest, D, dr), push = [S.push, S.pushT[0], S.pushT[1]], exit = [S.exitS, S.exitT[0], S.exitT[1]];
+    const [sc, tx, ty] = x > 0 ? mix(push, exit, x) : mix(drift, push, j);
+    cam.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
+    // The joint the push-in lands on gets a callout, pinned to the joint as the camera moves.
+    const co = range(p, 0.705, 0.735) * (1 - range(p, 0.79, 0.815));
+    callout.style.opacity = co;
+    const jx = S.fx + tx + sc * S.L[0], jy = S.fy + ty + sc * S.L[1];
+    callout.style.transform = co ? 'translate3d(' + jx.toFixed(1) + 'px,' + jy.toFixed(1) + 'px,0)' : 'translate3d(-999px,0,0)';
+    // The card never leaves the screen: while the camera is still travelling the leader shortens.
+    if (co) { const ring = S.phone ? 22 : 30, cw = S.phone ? 136 : 252, r = clamp(jx - cw - S.pad, ring + 12, S.phone ? 48 : 94); callout.style.setProperty('--lead', r.toFixed(1) + 'px'); }
+    callout.classList.toggle('is-on', co > 0.5);
+  }
+
+  const idle = { amp: 0 };
+  function opening(tl) {
+    // The headline rises through its line masks as one block (no line ever sits over another), the
+    // cut list draws on beside it, the intro follows once the headline has landed.
+    const lis = root.querySelectorAll('.psc-li');
+    gsap.set(lis, { yPercent: 112, visibility: 'hidden' });
+    tl.set(lis, { visibility: 'inherit' }, 0)
+      .to(lis, { yPercent: 0, duration: 0.85, ease: 'power4.out' }, 0)
+      .from(fadeHead, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0.6)
+      .fromTo(rods.map((r) => r.g), { attr: { 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.9, ease: 'power3.inOut', stagger: 0.05 }, 0.1)
+      .from(tags, { opacity: 0, duration: 0.5, ease: 'power1.out', stagger: 0.06, clearProps: 'opacity' }, 0.25)
+      .to(idle, { amp: 1, duration: 0.9, ease: 'sine.inOut' }, 0.6);
+  }
+
+  const api = PS.init({ root, length: 5, scrub: 0.8, openingDelay: 0.05, steps: [0.045, 0.2, 0.47, 0.645], exitAt: 0.87, layout, render, opening });
+  // The idle sag runs on the GSAP ticker only while the rack is on screen and untouched.
+  if (api.mode === 'live' || api.mode === 'idle') {
+    let onScreen = true;
+    new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(root);
+    gsap.ticker.add(() => { if (onScreen && idle.amp > 0 && api.p < 0.04 && api.state.k) render(api.p, api.state); });
+  }
+})();
+</script>
+</body>
+</html>

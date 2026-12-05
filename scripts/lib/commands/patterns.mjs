@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from '../args.mjs';
-import { checkPage, describe, indexTable, loadPatterns, pickPatterns, PATTERNS_DIR, validatePattern } from '../patterns.mjs';
+import { checkPage, composeProblems, describe, indexTable, loadPatterns, pickPatterns, PATTERNS_DIR, validatePattern } from '../patterns.mjs';
 
 const USAGE = `Usage:
   patterns list [--json]                         the library: proven building blocks to adapt (skills/screens/patterns/)
@@ -10,12 +10,15 @@ const USAGE = `Usage:
                                                  the 1-3 patterns whose tags fit the brief; read their READMEs before building
   patterns check <file|dir> [--json]             fails pattern-unadapted when a page ships a pattern with its demo look
                                                  (demo copy, assets, or demo type plus palette)
+  patterns compose <a,b,...> | --all [--json]    what breaks when these patterns share one page: shared class names, roots,
+                                                 ids or global tokens, two Lenis, one asset name with other bytes (fails),
+                                                 plus notes (libraries to load once, global CSS, per-pattern asset folders)
   patterns validate [--json]                     every pattern has a demo, README sections, knobs, fingerprint, pinned CDNs
   patterns index [--write]                       the library's index table (--write puts it into its README.md)
   (--dir <library> on any of them points at another library folder)`;
 
 export async function run(argv) {
-  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'type', 'limit', 'dir'], boolean: ['json', 'write'] });
+  const { flags, positionals } = parseArgs(argv, { string: ['brief', 'type', 'limit', 'dir'], boolean: ['json', 'write', 'all'] });
   const [sub, arg] = positionals;
   const dir = flags.dir || PATTERNS_DIR;
   const out = (o, text) => console.log(flags.json ? JSON.stringify(o, null, 2) : text);
@@ -27,7 +30,9 @@ export async function run(argv) {
   if (sub === 'show') {
     const p = loadPatterns(dir).find((x) => x.name === arg);
     if (!p) { console.error(`patterns: no pattern "${arg}". Try: patterns list`); return 2; }
-    out({ ...p.meta, dir: p.dir, readme: p.readme }, `${p.readme}\n---\nFolder: ${p.dir}\nDemo: ${p.demo}\nCore: ${join(p.dir, 'pattern.css')}, ${join(p.dir, 'pattern.js')}`);
+    const c = p.meta.contract;
+    const contract = c ? `\nContract: root ${c.root}; slots ${(c.slots || []).map((x) => x.name).join(', ')}; tokens ${(c.tokens || []).map((x) => x.name).join(', ')}\n  scroll ${c.globals?.scroll || '?'}; global CSS ${(c.globals?.css || []).join(', ') || 'none'}; window/document ${(c.globals?.js || []).join(', ') || 'none'}\n  budget ${c.budget?.assetsKB} KB assets, long tasks ≤ ${c.budget?.longTaskMs} ms, ≤ ${c.budget?.droppedPct}% dropped at 4× CPU${c.budget?.webgl ? ', WebGL' : ''}\n  (the full contract is in pattern.json; patterns compose a,b checks two patterns on one page)` : '\nContract: none yet';
+    out({ ...p.meta, dir: p.dir, readme: p.readme }, `${p.readme}\n---\nFolder: ${p.dir}\nDemo: ${p.demo}\nCore: ${join(p.dir, 'pattern.css')}, ${join(p.dir, 'pattern.js')}${contract}`);
     return 0;
   }
   if (sub === 'pick') {
@@ -48,6 +53,15 @@ export async function run(argv) {
     if (!r.findings.length) lines.push('passed: no pattern ships with its demo look');
     out(r, lines.join('\n'));
     return r.findings.length ? 1 : 0;
+  }
+  if (sub === 'compose') {
+    const lib = loadPatterns(dir);
+    const names = flags.all ? lib.map((p) => p.name) : (arg || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const missing = names.filter((n) => !lib.some((p) => p.name === n));
+    if (names.length < 2 || missing.length) { console.error(missing.length ? `patterns compose: no pattern ${missing.join(', ')}` : USAGE); return 2; }
+    const r = composeProblems(names.map((n) => lib.find((p) => p.name === n)));
+    out(r, [`patterns compose ${names.join(', ')}`, ...r.conflicts.map((x) => `FAIL ${x}`), ...r.notes.map((x) => `note ${x}`), r.conflicts.length ? '' : 'passed: no conflicts'].filter(Boolean).join('\n'));
+    return r.conflicts.length ? 1 : 0;
   }
   if (sub === 'validate') {
     const lib = loadPatterns(dir);

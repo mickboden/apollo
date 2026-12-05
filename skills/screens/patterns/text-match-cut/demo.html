@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skua · Every seat is a window seat</title>
+<script>(()=>{const d=document.documentElement;if(d.dataset.theme)return;const q=new URLSearchParams(location.search).get('theme');d.dataset.theme=q==='dark'||q==='light'?q:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500..800&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/geikie.webp">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  /* the page around the pattern (the pattern's own tokens live on .tmc) */
+  :root { --page-font-display: "Big Shoulders Display", "Arial Narrow", sans-serif; --page-font-text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --page-margin: clamp(16px, 2.9vw, 44px); }
+  html[data-theme="light"] { --page-ground: #dce0e2; --page-ink: #1f2126; --page-ink-soft: #4b5059; }
+  html[data-theme="dark"] { --page-ground: #1b1e23; --page-ink: #e6e7e3; --page-ink-soft: #a2a8ae; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page-ground); color: var(--page-ink); font-family: var(--page-font-text);
+    font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  p { margin: 0; }
+  a { color: inherit; }
+
+  .site-head { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: baseline; gap: 22px;
+    padding: calc(var(--page-margin) * .7) var(--page-margin); }
+  .mark { font-family: var(--page-font-display); font-weight: 800; font-size: 30px; line-height: 1; text-decoration: none; letter-spacing: .01em; }
+  .head-line { color: var(--page-ink-soft); font-size: 15px; }
+  .head-link { margin-left: auto; font-size: 15px; font-weight: 600; text-decoration: none; padding: 10px 0 10px 12px;
+    background: linear-gradient(currentColor, currentColor) 12px 100% / calc(100% - 12px) 1px no-repeat; }
+  .head-link:hover { color: var(--page-ink-soft); }
+
+  .tmc-label { font-size: clamp(15px, 1.15vw, 17px); font-weight: 500; color: var(--p-ink-soft); margin-bottom: clamp(18px, 2.6svh, 30px); }
+  .tmc-under { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: clamp(22px, 3.2svh, 40px); }
+  .tmc-lede { font-size: clamp(18px, 1.45vw, 22px); line-height: 1.38; max-width: 44ch; font-weight: 500; }
+  .tmc-rise--lede { text-wrap: balance; }
+  .tmc-cue { font-size: 14px; color: var(--p-ink-soft); white-space: nowrap; }
+
+  .tmc-caption .tmc-cap-title { margin: 0 0 clamp(12px, 2svh, 22px); }
+  .tmc-cap-line { font-size: clamp(18px, 1.6vw, 25px); font-weight: 500; line-height: 1.38; max-width: 44ch; }
+
+  .tmc-close .tmc-label { font-size: clamp(15px, 1.45vw, 22px); margin-bottom: clamp(20px, 3.4svh, 36px); }
+  /* the time on the left, the booking column on the right, both on the digits' baseline */
+  .close-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); column-gap: clamp(28px, 3.4vw, 60px); align-items: end; }
+  .close-aside { display: grid; justify-items: start; row-gap: clamp(18px, 2.6svh, 28px); padding-bottom: .2em; }
+  .close-text { font-size: clamp(18px, 1.75vw, 27px); line-height: 1.38; font-weight: 500; text-wrap: pretty; }
+  .btn { display: inline-grid; justify-self: start; font: 600 clamp(16px, 1.2vw, 18px)/1 var(--p-font-text); color: var(--p-button-ink); background: var(--p-button);
+    border: 0; border-radius: 6px; padding: 1.1em 1.5em 1.05em; cursor: pointer; transition: transform .14s cubic-bezier(.2,.7,.3,1), background-color .2s; }
+  .btn:hover { background: color-mix(in srgb, var(--p-button) 86%, var(--p-ground)); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid var(--p-ink); outline-offset: 3px; }
+  .credit { max-width: 32ch; font-size: clamp(13px, .95vw, 14px); color: var(--p-ink-soft); margin-top: clamp(4px, 1.4svh, 18px); }
+  .tmc-anchor { position: absolute; left: 0; bottom: 0; width: 1px; height: 100svh; }
+
+  @media (max-width: 600px) {
+    .head-line { display: none; }
+    .tmc-under { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .close-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(18px, 3svh, 28px); }
+    .close-aside { row-gap: 16px; padding-bottom: 0; }
+    .credit { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <a class="mark" href="#top">Skua</a>
+  <p class="head-line">Island flights, East Greenland</p>
+  <a class="head-link" href="#book">Book</a>
+</header>
+
+<main id="top">
+  <section class="tmc" id="scene" data-pattern="text-match-cut" aria-label="Window seats">
+    <div class="tmc-stage">
+      <div class="tmc-photo">
+        <img src="assets/geikie.webp" width="2000" height="1333" decoding="async" alt="Snow-covered peaks of the Geikie Plateau, East Greenland, seen from an aircraft window">
+        <img class="tmc-photo-b" src="assets/sea-ice.webp" width="2000" height="1325" decoding="async" loading="eager" alt="A flat-topped island in a fjord of breaking sea ice, seen from the air">
+      </div>
+
+      <div class="tmc-open" data-motion="opening">
+        <p class="tmc-label tmc-fade"><span class="tmc-mask"><span class="tmc-rise">Seat preference</span></span></p>
+        <h1 class="tmc-word" data-from="AISLE" data-to="WIN|DOW" data-window="4" data-signature data-motion="signature">WINDOW</h1>
+        <div class="tmc-under tmc-fade">
+          <p class="tmc-lede">
+            <span class="tmc-mask"><span class="tmc-rise tmc-rise--lede" data-i="0">Every Skua flight seats nine, one seat to a row.</span></span>
+            <span class="tmc-mask"><span class="tmc-rise tmc-rise--lede" data-i="1">There is no aisle seat to choose.</span></span>
+          </p>
+          <p class="tmc-cue"><span class="tmc-mask"><span class="tmc-rise tmc-rise--cue">Scroll to look out</span></span></p>
+        </div>
+      </div>
+
+      <div class="tmc-caption">
+        <h2 class="tmc-cap-title" data-from="GEIKIE |PLATEAU" data-to="SEA |ICE" data-window="3">Geikie Plateau, then the sea ice</h2>
+        <div class="tmc-cap-body">
+          <div class="tmc-cap-set">
+            <p class="tmc-cap-line"><span>Twenty minutes out of Constable Point, at 1,200 metres.</span></p>
+            <p class="tmc-cap-line"><span>The peaks stay off the left wing for a quarter of an hour.</span></p>
+          </div>
+          <div class="tmc-cap-set">
+            <p class="tmc-cap-line"><span>Then east, low over the fjord, where the ice breaks up in June.</span></p>
+            <p class="tmc-cap-line"><span>Seals haul out on the floes. The pilot points them out.</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tmc-close">
+        <div class="close-grid">
+          <div class="close-main">
+            <p class="tmc-label tmc-fade">Tomorrow, from Constable Point</p>
+            <p class="tmc-time" data-to="07:|40" data-window="0 4">07:40</p>
+          </div>
+          <div class="close-aside tmc-fade">
+            <p class="close-text">The Geikie loop: 85 minutes, there and back. Three of nine windows are still free.</p>
+            <button class="btn" type="button" id="hold"><span class="btn-label">Book a window</span></button>
+            <p class="credit">Skua is a fictional airline. Photos: NASA / Operation IceBridge.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="tmc-anchor" id="book"></span>
+  </section>
+</main>
+
+<script src="./pattern.js"></script>
+<script>
+  TextMatchCut.init(document.getElementById('scene'));
+  (function () {
+    var btn = document.getElementById('hold');
+    btn.addEventListener('click', function () {
+      if (btn.dataset.held) return;
+      btn.dataset.held = '1';
+      TextMatchCut.swapLabel(btn.querySelector('.btn-label'), 'Window 3 held');
+    });
+  })();
+</script>
+</body>
+</html>

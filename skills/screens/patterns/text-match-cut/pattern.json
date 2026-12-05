@@ -1,0 +1,263 @@
+{
+  "name": "text-match-cut",
+  "title": "Text match cut",
+  "summary": "A giant word turns into another letter by letter, then scroll flies the camera through the counter of one letter into a photograph, through the letters of a caption title into a second scene, and lands back inside the counters of a closing time.",
+  "covers": [
+    "text-match-cut",
+    "scroll-story",
+    "pinned-scrub",
+    "opening",
+    "micro-motion"
+  ],
+  "tags": [
+    "text match cut",
+    "letter morph",
+    "kinetic type",
+    "zoom through",
+    "scroll story",
+    "travel",
+    "airline",
+    "photography",
+    "landscape",
+    "big type",
+    "headline",
+    "match cut",
+    "window",
+    "letter turn",
+    "type window",
+    "fly-through"
+  ],
+  "types": [
+    "landing",
+    "editorial",
+    "opening",
+    "poster"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Lusion",
+      "url": "https://lusion.co"
+    }
+  ],
+  "libraries": [],
+  "motion": "showcase",
+  "phone": "full",
+  "fingerprint": {
+    "copy": [
+      "Every Skua flight seats nine, one seat to a row",
+      "There is no aisle seat to choose",
+      "Twenty minutes out of Constable Point",
+      "The peaks stay off the left wing for a quarter of an hour",
+      "Then east, low over the fjord, where the ice breaks up in June",
+      "Three of nine windows are still free",
+      "Tomorrow, from Constable Point"
+    ],
+    "colors": [
+      "#dce0e2",
+      "#1f2126",
+      "#4b5059",
+      "#1d1f23",
+      "#3a3e45",
+      "#f0f1ee",
+      "#eef0f1",
+      "#1b1e23",
+      "#e6e7e3",
+      "#a2a8ae"
+    ],
+    "fonts": [
+      "Big Shoulders Display",
+      "Hanken Grotesk"
+    ],
+    "assets": [
+      "geikie.webp",
+      "sea-ice.webp"
+    ]
+  },
+  "rating": {
+    "score": 5,
+    "scale": 7,
+    "by": "rater",
+    "status": "kept"
+  },
+  "contract": {
+    "root": ".tmc",
+    "slots": [
+      {
+        "name": "opening word",
+        "what": "h1.tmc-word with data-from (word shown first), data-to (word it turns into; | = phone-only break) and data-window (index of the to-letter with a closed counter the camera flies through)",
+        "required": true,
+        "limits": "4–7 letters per word; the window letter needs a big closed counter (O, D, A in a condensed face)"
+      },
+      {
+        "name": "label, lede, cue",
+        "what": "p.tmc-label, p.tmc-lede with 1–2 .tmc-rise lines, p.tmc-cue, each wrapped in .tmc-mask spans",
+        "required": false,
+        "limits": "lede ≤ 2 lines of ≤ 50 chars; their typography lives in the page (demo.html), copy it"
+      },
+      {
+        "name": "photos",
+        "what": "two wide photos: img in .tmc-photo and img.tmc-photo-b",
+        "required": true,
+        "limits": "≥ 1800 px wide, sRGB, one grade, a calm area bottom-left for the caption; ≤ 260 KB each as WebP"
+      },
+      {
+        "name": "caption title",
+        "what": "h2.tmc-cap-title with data-from / data-to (two place names) and data-window (index of the to-letter to fly through; a stem letter such as I works best)",
+        "required": true,
+        "limits": "≤ 2 words per name, ≤ 9 letters per word"
+      },
+      {
+        "name": "caption lines",
+        "what": "two .tmc-cap-set blocks of p.tmc-cap-line > span",
+        "required": true,
+        "limits": "2 lines per set, ≤ 64 chars per line"
+      },
+      {
+        "name": "closing time",
+        "what": "p.tmc-time with data-to and data-window (indices of letters with closed counters; the first is where the camera lands), plus the label and a button (#hold in the demo, label turned by TextMatchCut.swapLabel)",
+        "required": true,
+        "limits": "≤ 6 glyphs; digits 0, 4, 6, 8, 9 have usable counters"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-font-display",
+        "role": "display face of the opening word, caption title and closing time (a condensed face with round closed counters)",
+        "default": "\"Big Shoulders Display\", \"Arial Narrow\", sans-serif"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "text face of labels, lede, caption lines and the button",
+        "default": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "name": "--p-weight",
+        "role": "weight of the opening word and caption title",
+        "default": "650"
+      },
+      {
+        "name": "--p-time-weight",
+        "role": "weight of the closing time; lighter = wider counters = bigger windows",
+        "default": "560"
+      },
+      {
+        "name": "--p-word-size",
+        "role": "maximum size of the opening word (it is fitted to the width)",
+        "default": "min(60svh, 40vw)"
+      },
+      {
+        "name": "--p-close-size",
+        "role": "maximum size of the closing time",
+        "default": "min(62svh, 60vw)"
+      },
+      {
+        "name": "--p-margin",
+        "role": "outer margin of the opening, caption and close",
+        "default": "clamp(16px, 2.9vw, 44px)"
+      },
+      {
+        "name": "--p-length",
+        "role": "scroll length of the whole scene; not under 420svh or the zoom lurches",
+        "default": "560svh"
+      },
+      {
+        "name": "--p-photo-position",
+        "role": "object-position of the first photo",
+        "default": "46% 40%"
+      },
+      {
+        "name": "--p-photo-b-position",
+        "role": "object-position of the second photo",
+        "default": "50% 45%"
+      },
+      {
+        "name": "--p-cap-edge",
+        "role": "edge stroke of the photo letters so they hold over a bright first scene",
+        "default": "1.5px"
+      },
+      {
+        "name": "--p-cap-size",
+        "role": "maximum size of the caption title",
+        "default": "min(28vw, 44svh)"
+      },
+      {
+        "name": "--p-ground",
+        "role": "ground of the scene (light/dark per html[data-theme] .tmc)",
+        "default": "#dce0e2"
+      },
+      {
+        "name": "--p-ink",
+        "role": "main ink on the ground",
+        "default": "#1f2126"
+      },
+      {
+        "name": "--p-ink-soft",
+        "role": "secondary ink (label, cue)",
+        "default": "#4b5059"
+      },
+      {
+        "name": "--p-photo-ink",
+        "role": "caption ink over the first photo",
+        "default": "#1d1f23"
+      },
+      {
+        "name": "--p-photo-ink-soft",
+        "role": "secondary caption ink over the first photo",
+        "default": "#3a3e45"
+      },
+      {
+        "name": "--p-photo-ink-b",
+        "role": "caption ink over the second photo",
+        "default": "#f0f1ee"
+      },
+      {
+        "name": "--p-button",
+        "role": "closing button fill",
+        "default": "#1f2126"
+      },
+      {
+        "name": "--p-button-ink",
+        "role": "closing button label",
+        "default": "#eef0f1"
+      }
+    ],
+    "perBrand": [
+      "display face (and text face): the counters are the windows, so pick a face whose O/0/4 counters are big",
+      "both photos and their grade, and the ground/ink palette sampled from them",
+      "all copy: the two opening words, the place names, caption lines, closing time and button",
+      "the window letters (data-window) to match the new words",
+      "the Skua / Constable Point travel story: never ship it"
+    ],
+    "motion": {
+      "allowed": [
+        "opening (first 2 s): the word turns letter by letter, lede rises",
+        "pinned scrub inside the root: fly through the counter, caption title turns, fly through the caption letter, fly back out into the closing time's counters",
+        "button label turn on click"
+      ],
+      "reduced": "no scrub and no opening: the scene becomes four still frames in normal flow (word, first photo with the first caption set, second photo with the second set, closing time)",
+      "owns": [
+        "page scroll through the 560svh section (CSS sticky pin; the page scrolls natively)",
+        "nothing else: no pointer, wheel or key handling"
+      ]
+    },
+    "budget": {
+      "assetsKB": 409,
+      "longTaskMs": 50,
+      "droppedPct": 1,
+      "webgl": false,
+      "notes": "Measured at 4× CPU throttle, software GL (no GPU), artifacts/patterns-v2/tools/budget.mjs: 1440×900 light, 2 runs: opening 0–0.6% dropped, no long tasks; wheel scroll through the scene 0.4–1% dropped, worst frame 33–50 ms, at most one 50 ms long task. 390×844 dpr 2 dark: 0% dropped, no long tasks. Assets: geikie.webp 172 KB + sea-ice.webp 246 KB; fonts from Google Fonts are extra."
+    },
+    "globals": {
+      "css": [],
+      "scroll": "native, with a CSS-sticky pin (.tmc-stage position: sticky inside the tall .tmc); no Lenis, no ScrollTrigger",
+      "js": [
+        "TextMatchCut: the window.TextMatchCut global (init, reshaper, findCounter, swapLabel)",
+        "TextMatchCut: TextMatchCut.init(section, opts) returns { refresh, destroy }; destroy() removes everything below",
+        "TextMatchCut: one passive window scroll listener per scene (reads window.scrollY against the section top)",
+        "TextMatchCut: ResizeObserver on the stage and IntersectionObserver on the root",
+        "TextMatchCut: document.fonts.load for the display face and a document.fonts loadingdone listener (re-measures after late fonts; not removed by destroy)",
+        "TextMatchCut: SVG clipPath ids generated per scene inside the root"
+      ]
+    }
+  }
+}

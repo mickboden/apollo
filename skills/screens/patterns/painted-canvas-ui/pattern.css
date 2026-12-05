@@ -1,0 +1,321 @@
+/* painted-canvas-ui: a painted scene as the whole ground of a product screen, with a chrome-free UI layer on it.
+   Knobs are the --p-* custom properties below. Themes only through html[data-theme]. */
+.pc {
+  --p-font: "Onest", ui-sans-serif, sans-serif;
+  --p-paper: #e8dfca;          /* the painting's light colour: type on dark, stripes */
+  --p-ink: #1f243e;            /* the painting's dark colour: type on light */
+  --p-deep: #1f243e;           /* the colour the painting fades into below */
+  --p-accent: #395e98;         /* one supporting tone from the painting */
+  --p-sky-ink: var(--p-ink);   /* type colour over the painting's open area */
+  --p-sky-soft: rgba(31, 36, 62, .86);
+  --p-veil: rgba(232, 223, 202, .74);   /* quiets the painting's texture behind the UI block */
+  --p-water: #1f2339;          /* the print's flat deep water: the page below continues on it */
+  --p-rain-quiet: x .42;       /* where the UI sits on the stage, read by pattern.js: streaks there are dimmed */
+  --p-night: transparent;      /* multiply grade laid over the painting (dark theme) */
+  --p-night-water: transparent; /* the same grade on the water tile below */
+  --p-focus: 0% 40%;           /* object-position of the painting on wide screens: open sky left, subject right */
+  --p-focus-phone: 74% 0%;     /* phone crop: the subject centred */
+  --p-crop-top: 8%;            /* trims the print's dark top band, which reads as a bar behind the header */
+  --p-ui-width: 30rem;
+  --p-ease-in: cubic-bezier(.22, 1, .36, 1);
+  --p-ease-move: cubic-bezier(.65, 0, .35, 1);
+  font-family: var(--p-font);
+  color: var(--p-paper);
+  background: var(--p-deep);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme="dark"] .pc { /* night: a soft neutral multiply, so the cream and the blue of the print survive */
+  --p-deep: #171b30;
+  --p-sky-ink: var(--p-paper);
+  --p-sky-soft: rgba(232, 223, 202, .86);
+  --p-veil: rgba(22, 26, 46, .62);
+  --p-night: #8c8a9c;
+  --p-night-water: #b4b2c2;   /* lighter on the already-dark water, so the page below stays blue, not black */
+}
+
+/* ---------- stage: the painting and its layers ---------- */
+.pc-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 1100px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #8f887a; /* poster colour before the painting decodes */
+}
+.pc-canvas { position: absolute; inset: 0; z-index: 0; overflow: hidden; will-change: transform; }
+.pc-picture { position: absolute; inset: 0; transform-origin: 62% 40%; will-change: transform; }
+.pc-picture img {
+  position: absolute; left: 0; top: calc(-1 * var(--p-crop-top)); width: 100%; height: calc(100% + var(--p-crop-top));
+  object-fit: cover; object-position: var(--p-focus);
+}
+/* the same print with its rain washed out of the sky (sky only, transparent elsewhere): the "clear" weather */
+.pc-picture .pc-after { opacity: 0; transition: opacity 600ms var(--p-ease-move); }
+.pc[data-light="clear"] .pc-after { opacity: 1; }
+.pc-night, .pc-storm, .pc-clear, .pc-veil, .pc-fade, .pc-flash { position: absolute; inset: 0; pointer-events: none; }
+.pc-flash { z-index: 4; opacity: 0; background: #f4ecd8; }
+.pc-night { background: var(--p-night); mix-blend-mode: multiply; z-index: 1; }
+.pc-storm {
+  z-index: 2; opacity: 0; mix-blend-mode: multiply;
+  background: linear-gradient(180deg, #232842 0%, #444b6b 45%, #6a7190 100%);
+  transition: opacity 600ms var(--p-ease-move);
+}
+.pc-clear {
+  z-index: 2; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(75% 65% at 26% 32%, rgba(250, 232, 196, .8), rgba(246, 228, 196, .32) 58%, rgba(244, 234, 208, 0) 88%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 3.5rem, #000 8rem, #000 55%, transparent 70%);
+          mask-image: linear-gradient(180deg, transparent 0, transparent 3.5rem, #000 8rem, #000 55%, transparent 70%);
+  transition: opacity 600ms var(--p-ease-move);
+}
+.pc[data-light="storm"] .pc-storm { opacity: .86; }
+html[data-theme="dark"] .pc[data-light="storm"] .pc-storm { opacity: .6; } /* under the night grade: dark, but the print stays readable */
+/* in the storm the sky goes dark, so the UI turns over: paper type on a dusk veil (both themes) */
+.pc[data-light="storm"] { --p-sky-ink: var(--p-paper); --p-sky-soft: rgba(232, 223, 202, .84); --p-veil: rgba(26, 32, 56, .42); }
+.pc[data-light="clear"] .pc-clear { opacity: 1; }
+.pc-veil { /* quiets the printed rain behind the UI block only: not the print's dark top band, not the water */
+  z-index: 3;
+  background: linear-gradient(90deg, var(--p-veil) 0, var(--p-veil) min(36rem, 52%), transparent min(52rem, 74%));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 2.5rem, #000 10rem, #000 52%, transparent 66%);
+          mask-image: linear-gradient(180deg, transparent 0, transparent 2.5rem, #000 10rem, #000 52%, transparent 66%);
+}
+/* the picture fades into the water tile itself, laid from the stage's bottom edge so it runs on unbroken into .pc-below */
+.pc-fade { z-index: 4; top: auto; height: 24%; background: var(--p-water) url("assets/karasaki-water.webp") 0 100% / 640px 640px repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 92%); mask-image: linear-gradient(180deg, transparent, #000 92%); }
+html[data-theme="dark"] .pc-fade { background-color: var(--p-night-water); background-blend-mode: multiply; }
+
+/* rain: pattern.js adds a canvas to each box and draws thin streaks while the box is on screen.
+   No mask or opacity on the box, so it composites as a plain layer. */
+.pc-rain { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.pc-rain-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- the UI layer ---------- */
+.pc.is-pre .pc-in { opacity: 0; }
+.pc-bar {
+  position: absolute; z-index: 6; left: 0; right: 0; top: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.5rem clamp(1.25rem, 4.4vw, 4rem);
+  color: var(--p-sky-ink);
+  transition: color 600ms var(--p-ease-move);
+}
+.pc[data-light="storm"] .pc-bar { color: var(--p-paper); } /* the storm darkens the sky behind the header */
+.pc-brand { display: flex; align-items: center; gap: .55rem; padding: .5rem 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -.01em; color: inherit; text-decoration: none; }
+.pc-brand svg { width: 1.25rem; height: 1.25rem; }
+.pc-link { /* a small outlined button on its own veil, so it reads on any part of the sky */
+  color: inherit; font-size: .8125rem; font-weight: 500; text-decoration: none; line-height: 1;
+  padding: .625rem 1rem; border: 1px solid currentColor; border-radius: 2px; background: var(--p-veil);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.pc-link:hover { background: color-mix(in srgb, var(--p-veil) 40%, var(--p-paper)); }
+html[data-theme="dark"] .pc-link:hover, .pc[data-light="storm"] .pc-link:hover { background: color-mix(in srgb, var(--p-paper) 16%, transparent); }
+.pc-link:active { transform: scale(.97); }
+.pc-link:focus-visible, .pc-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+
+.pc-ui {
+  position: absolute; z-index: 6;
+  left: clamp(1.25rem, 4.4vw, 4rem);
+  top: clamp(5rem, 12vh, 7rem);
+  width: min(var(--p-ui-width), calc(100% - 2.5rem));
+  color: var(--p-sky-ink);
+}
+.pc-title { margin: 0; font-size: clamp(1.75rem, 1rem + 2.2vw, 2.75rem); line-height: 1.04; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+.pc-sub { margin: .625rem 0 0; font-size: .9375rem; line-height: 1.45; max-width: 44ch; color: var(--p-sky-soft); text-wrap: pretty; }
+
+.pc-figs { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem 1.5rem; margin: 1.375rem 0 0; }
+.pc-figs div { margin: 0; }
+.pc-figs dt { font-size: .8125rem; line-height: 1.3; color: var(--p-sky-soft); letter-spacing: .01em; }
+.pc-figs dd { margin: .25rem 0 0; font-size: 1.375rem; line-height: 1.1; font-weight: 500; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.pc-figs dd small { font-size: .8125rem; font-weight: 400; margin-left: .2em; letter-spacing: 0; }
+
+/* the one chart: months of cover, striped like the painting's rain */
+.pc-chart { margin: 1.25rem 0 0; }
+.pc-cells { position: relative; display: grid; grid-template-columns: repeat(var(--p-cells, 6), 1fr); gap: 3px; height: 3.25rem; }
+.pc-cell {
+  position: relative; overflow: hidden; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: var(--p-sky-ink);
+}
+.pc-cell::before { /* faint rain in an empty month */
+  content: ""; position: absolute; inset: 0; opacity: .3;
+  background: currentColor;
+  -webkit-mask: var(--pc-lines) var(--pc-hx, 0) 0 / 160px 100%; mask: var(--pc-lines) var(--pc-hx, 0) 0 / 160px 100%;
+}
+.pc-fill { /* a covered month: solid in the type colour, the painting's rain cut through it */
+  position: absolute; inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--pc-cut, none) var(--pc-hx, 0) 0 / 160px 100%; mask: var(--pc-cut, none) var(--pc-hx, 0) 0 / 160px 100%;
+  clip-path: inset(0 calc(100% - var(--f, 0) * 100%) 0 0);
+  transition: clip-path 700ms var(--p-ease-move);
+}
+.pc-cell:nth-child(2) .pc-fill { transition-delay: 40ms; }
+.pc-cell:nth-child(2) { --pc-hx: -53px; } .pc-cell:nth-child(3) { --pc-hx: -101px; } .pc-cell:nth-child(4) { --pc-hx: -27px; }
+.pc-cell:nth-child(5) { --pc-hx: -132px; } .pc-cell:nth-child(6) { --pc-hx: -78px; }
+.pc-cell:nth-child(3) .pc-fill { transition-delay: 80ms; }
+.pc-cell:nth-child(4) .pc-fill { transition-delay: 120ms; }
+.pc-cell:nth-child(5) .pc-fill { transition-delay: 160ms; }
+.pc-cell:nth-child(6) .pc-fill { transition-delay: 200ms; }
+.pc-ticks { display: grid; grid-template-columns: repeat(var(--p-cells, 6), 1fr); gap: 3px; margin-top: .4rem; font-size: .75rem; line-height: 1.2; color: var(--p-sky-soft); font-variant-numeric: tabular-nums; }
+.pc-ticks span:last-child { text-align: right; }
+.pc-note { margin: .75rem 0 0; min-height: 1.4em; font-size: .8125rem; line-height: 1.4; color: var(--p-sky-ink); transition: opacity 180ms ease; text-wrap: pretty; }
+.pc-note.is-out { opacity: 0; transition-duration: 120ms; }
+
+/* scenario switch: plain words with one moving rule, no pills */
+.pc-states { position: relative; display: flex; gap: 1.25rem; margin: .625rem 0 0; padding-bottom: .5rem; }
+.pc-state {
+  appearance: none; background: none; border: 0; padding: .5rem 0; margin: 0;
+  font: inherit; font-size: .9375rem; line-height: 1.2; color: var(--p-sky-soft); cursor: pointer;
+  transition: color 150ms ease, transform 120ms ease;
+}
+.pc-state:hover { color: var(--p-sky-ink); }
+.pc-state:active { transform: scale(.97); }
+.pc-state[aria-selected="true"] { color: var(--p-sky-ink); font-weight: 500; }
+.pc-state:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.pc-rule {
+  position: absolute; left: 0; bottom: .3rem; height: 1.5px; width: 100px;
+  background: var(--p-sky-ink); transform-origin: 0 50%;
+  transition: transform 320ms var(--p-ease-move);
+}
+
+@media (max-width: 1180px) and (min-width: 641px), (max-height: 820px) and (min-width: 641px) {
+  .pc-ui { top: clamp(4.5rem, 11vh, 5.5rem); }
+  .pc-figs dd { font-size: 1.25rem; }
+  .pc-cells { height: 2.75rem; }
+}
+
+/* below the painting: the print's own deep water carries on (a tile made from its bottom band), the rain keeps
+   falling on it, and the page is set on the water in the painting's light colour, as the UI is set on its sky. */
+.pc-below {
+  --pc-type: var(--p-paper); --pc-soft: rgba(232, 223, 202, .72); --pc-line: rgba(232, 223, 202, .16);
+  position: relative; z-index: 1; color: var(--pc-type);
+  background: var(--p-water) url("assets/karasaki-water.webp") 0 0 / 640px 640px repeat;
+  padding: clamp(3rem, 6vw, 5.5rem) clamp(1.25rem, 4.4vw, 4rem) clamp(2rem, 4vw, 3rem);
+}
+html[data-theme="dark"] .pc-below { background-color: var(--p-night-water); background-blend-mode: multiply; }
+.pc-below > .pc-rain { position: sticky; inset: auto; top: 0; display: block; height: 100vh; height: 100svh; margin: calc(-1 * clamp(3rem, 6vw, 5.5rem)) calc(-1 * clamp(1.25rem, 4.4vw, 4rem)) calc(clamp(3rem, 6vw, 5.5rem) - 100svh); z-index: 0; }
+.pc-section, .pc-close, .pc-credit { position: relative; z-index: 1; }
+.pc-section { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; max-width: 80rem; }
+/* a detail of the same print, cut square like a museum plate: it bleeds off the page's left edge, a hairline in the
+   paper colour closes the other three sides, and a label sits under it */
+.pc-plate { margin: 0 0 0 calc(-1 * clamp(1.25rem, 4.4vw, 4rem)); position: sticky; top: 1.5rem; }
+.pc-plate-frame {
+  position: relative; overflow: hidden; aspect-ratio: var(--p-plate-ratio, 4 / 3);
+  box-shadow: 0 0 0 1px rgba(232, 223, 202, .42); clip-path: inset(-1px -1px -1px 0); /* hairline on top, right, foot */
+}
+.pc-plate-img { /* the asset (2400 px wide) at --p-plate-scale, never above 1:1 in device pixels; the point --p-plate-x/y
+                  (asset px) sits at the frame centre */
+  position: absolute; inset: 0; --s: var(--p-plate-scale, .8);
+  background: url("assets/night-rain-karasaki.webp") calc(50% + (1200px - var(--p-plate-x, 1600px)) * var(--s)) clamp(100%, calc(50% + (710px - var(--p-plate-y, 1110px)) * var(--s)), 0%) / calc(2400px * var(--s)) auto no-repeat;
+  /* y is clamped so the print always reaches the frame's foot (a tall tablet frame left an empty band there) */
+}
+html[data-theme="dark"] .pc-plate-img::after { content: ""; position: absolute; inset: 0; background: var(--p-night); mix-blend-mode: multiply; }
+.pc-plate figcaption { margin: .875rem 0 0 clamp(1.25rem, 4.4vw, 4rem); position: relative; font-size: .8125rem; line-height: 1.45; color: var(--pc-soft); max-width: 40ch; }
+.pc-plate figcaption b { display: block; font-weight: 500; color: var(--pc-type); }
+.pc-ledger-wrap { padding-top: clamp(1rem, 3vw, 2.5rem); }
+.pc-ledger-wrap .pc-lede { margin-bottom: 2rem; }
+.pc-h2 { margin: 0; font-size: clamp(1.375rem, 1.1rem + .7vw, 1.75rem); line-height: 1.15; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.pc-lede { margin: .75rem 0 0; font-size: .9375rem; line-height: 1.5; color: var(--pc-soft); max-width: 34ch; text-wrap: pretty; }
+
+.pc-ledger { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--pc-line); font-variant-numeric: tabular-nums; }
+.pc-row {
+  display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) 5.75rem 6rem 1.75rem; align-items: center; gap: 1rem;
+  padding: 1rem 0; border-top: 1px solid var(--pc-line); font-size: .9375rem;
+  transition: opacity 200ms ease;
+}
+.pc-ledger:hover .pc-row:not(:hover) { opacity: .42; }
+.pc-row:focus-visible { outline: 2px solid var(--pc-type); outline-offset: 2px; }
+/* pointing at an entry changes the plate's weather: a dip darkens it, a top-up clears it */
+.pc-plate-frame::before, .pc-plate-frame::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 600ms var(--p-ease-move); }
+.pc-plate-frame::before { background: linear-gradient(180deg, #3a3f5c, #7c829c); mix-blend-mode: multiply; }
+.pc-plate-frame::after { background: radial-gradient(80% 70% at 30% 20%, rgba(244, 234, 208, .55), rgba(244, 234, 208, 0) 80%); mix-blend-mode: screen; }
+.pc-section:has(.is-dip:hover, .is-dip:focus-visible) .pc-plate-frame::before { opacity: .7; }
+.pc-section:has(.is-topup:hover, .is-topup:focus-visible) .pc-plate-frame::after { opacity: 1; }
+.pc-when { font-size: .8125rem; color: var(--pc-soft); }
+.pc-what { min-width: 0; }
+.pc-what small { display: block; font-size: .75rem; color: var(--pc-soft); margin-top: .1rem; }
+.pc-amt { text-align: right; font-weight: 500; }
+.pc-amt.is-dip { color: var(--pc-soft); }
+.pc-row .pc-cells { height: .875rem; gap: 2px; color: var(--pc-type); }
+.pc-row .pc-cell { box-shadow: inset 0 0 0 1px currentColor; border-radius: 1px; color: var(--pc-type); }
+.pc-row .pc-fill { transition: none; }
+.pc-mo { text-align: right; font-size: .8125rem; color: var(--pc-soft); }
+
+/* the close: one big line on the water */
+.pc-close {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title title" "small cta"; align-items: end; gap: 1.25rem 2rem;
+  max-width: 80rem; margin-top: clamp(3.5rem, 7vw, 5.5rem);
+}
+.pc-close-title { grid-area: title; margin: 0; font-size: clamp(2rem, 1.1rem + 2.9vw, 3.75rem); line-height: 1.02; font-weight: 600; letter-spacing: -.035em; max-width: 16ch; text-wrap: balance; }
+.pc-close .pc-small { grid-area: small; }
+.pc-cta {
+  grid-area: cta; justify-self: end;
+  display: inline-flex; align-items: center; gap: .6rem; height: 3.25rem; padding: 0 1.6rem; border-radius: 2px;
+  background: var(--p-paper); color: var(--p-ink); font: inherit; font-size: 1rem; font-weight: 500; text-decoration: none;
+  transition: transform 120ms ease, background-color 150ms ease;
+}
+.pc-cta:hover { background: color-mix(in srgb, var(--p-paper) 70%, #fff); }
+.pc-cta:active { transform: scale(.97); }
+.pc-cta:focus-visible { outline: 2px solid var(--pc-type); outline-offset: 3px; }
+.pc-cta svg { width: 1rem; height: 1rem; transition: transform 200ms var(--p-ease-in); }
+.pc-cta:hover svg { transform: translateX(3px); }
+.pc-small { margin: 0; font-size: .9375rem; color: var(--pc-soft); }
+.pc-credit { max-width: 80rem; margin: clamp(3rem, 6vw, 4.5rem) 0 0; font-size: .75rem; line-height: 1.5; color: var(--pc-soft); }
+.pc-credit a { color: inherit; }
+
+@media (max-width: 1100px) {
+  .pc-section { grid-template-columns: 1fr; }
+  .pc-plate { position: relative; top: auto; max-width: 44rem; }
+}
+
+/* ---------- phone: the painting becomes the top of the screen, the UI sits on its water ---------- */
+@media (max-width: 640px), (max-aspect-ratio: 1/1) {
+  .pc-stage { height: auto; min-height: 0; max-height: none; background: var(--p-water) url("assets/karasaki-water.webp") 0 100% / 640px 640px repeat; }
+  .pc-stage > .pc-rain { z-index: 5; } /* over the water the UI stands on, under the UI */
+  html[data-theme="dark"] .pc-stage { background-color: var(--p-night-water); background-blend-mode: multiply; }
+  .pc { --p-rain-quiet: y .62; }
+  .pc { --p-parallax: 0; }
+  .pc-canvas { bottom: auto; height: var(--p-phone-picture, 54svh); min-height: 380px; }
+  .pc-canvas img { object-position: var(--p-focus-phone); }
+  .pc-night, .pc-storm, .pc-clear { bottom: auto; height: max(var(--p-phone-picture, 54svh), 380px); }
+  .pc-veil { display: none; }
+  .pc-stage .pc-fade { /* from mid-picture to the stage's foot, so its tile lines up with the stage's and the page's */
+    display: block; top: calc(max(var(--p-phone-picture, 54svh), 380px) * .56); bottom: 0; height: auto;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(max(var(--p-phone-picture, 54svh), 380px) * .4));
+            mask-image: linear-gradient(180deg, transparent 0, #000 calc(max(var(--p-phone-picture, 54svh), 380px) * .4));
+  }
+  .pc-flash { bottom: auto; height: max(var(--p-phone-picture, 54svh), 380px); }
+  .pc-bar { padding: 1rem 1.25rem; }
+  .pc-ui {
+    position: relative; left: auto; top: auto; width: auto;
+    padding: calc(max(var(--p-phone-picture, 54svh), 380px) - 4.5rem) 1.25rem 1.5rem;
+    max-width: 36rem;
+    --p-sky-ink: var(--p-paper); --p-sky-soft: rgba(232, 223, 202, .74);
+  }
+  .pc-figs { gap: .875rem 1rem; margin-top: 1.25rem; }
+  .pc-figs dd { font-size: 1.125rem; }
+  .pc-chart { margin-top: 1.375rem; }
+  .pc-cells { height: 2.75rem; }
+  .pc-states { gap: 1rem; justify-content: space-between; }
+  .pc-section { grid-template-columns: 1fr; gap: 2.25rem; }
+  .pc-plate { position: relative; top: auto; margin-right: calc(-1 * clamp(1.25rem, 4.4vw, 4rem)); }
+  .pc-plate-img { --p-plate-scale: .5; --p-plate-y: 1020px; }
+  .pc-plate-frame { --p-plate-ratio: 1 / 1; }
+  .pc-plate-frame { clip-path: inset(-1px 0 -1px 0); } /* bleeds off both phone edges */
+  .pc-close { grid-template-columns: 1fr; grid-template-areas: "title" "small" "cta"; margin-top: 3rem; }
+  .pc-row { grid-template-columns: 3.25rem minmax(0, 1fr) auto; grid-template-areas: "when what amt" "when what mo"; gap: .15rem .75rem; align-items: baseline; font-size: .9375rem; }
+  .pc-when { grid-area: when; } .pc-what { grid-area: what; } .pc-amt { grid-area: amt; }
+  .pc-row .pc-cells { display: none; } /* on a phone the row keeps its number; the chart above carries the picture */
+  .pc-mo { grid-area: mo; font-size: .75rem; }
+  .pc-mo::after { content: " mo"; }
+  .pc-cta { justify-self: stretch; justify-content: center; }
+}
+
+@media (min-width: 641px) and (max-aspect-ratio: 1/1) {
+  .pc-states { justify-content: flex-start; gap: 1.75rem; }
+  .pc-ui, .pc-bar { padding-left: 2.5rem; padding-right: 2.5rem; }
+}
+
+/* ---------- reduced motion: final states, no movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pc-rain { display: none; }
+  .pc-canvas, .pc-canvas img { transform: none !important; }
+  .pc-fill, .pc-rule, .pc-state, .pc-note, .pc-storm, .pc-clear, .pc-after, .pc-bar { transition: none !important; }
+}

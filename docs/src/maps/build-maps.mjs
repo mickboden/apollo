@@ -26,7 +26,7 @@ const INSPECT = {};
 function node(id, d, { k = '', cls = '', extra = '' } = {}) {
   INSPECT[id] = { kind: KINDNAME[d.kind], title: d.title, sub: d.sub, detail: d.detail, src: d.src };
   return `<button type="button" class="n k-${d.kind} ${cls}" id="${id}" data-d="${id}" aria-haspopup="dialog">
-<span class="k">${k}${icon(d.kind)}</span><span class="t">${esc(d.title)}</span><span class="s">${esc(d.sub)}</span>${extra}</button>`;
+<span class="k">${k}${d.kind === 'human' ? icon('human') : ''}</span><span class="t">${esc(d.title)}</span><span class="s">${esc(d.sub)}</span>${extra}</button>`;
 }
 const D = (id, opts = {}) => node(id, details[id], opts);
 const chip = (s, cls = '') => `<span class="chip ${cls}">${s}</span>`;
@@ -43,24 +43,19 @@ const FAN = {
     return `<div class="g w100" data-tick><div class="lanes">${L}</div><div class="lanecap">unattended budget per lane · this map follows <b style="font-weight:500;color:var(--ink)">New</b> with a closed brief: 40 min</div></div>`;
   },
   taste: () => `
-<div class="g w100 gframe" data-tick><div class="gt">read before anything is built</div><div class="frow">
-<div class="g w-s">${D('st-profile', { cls: 'k-store sm wide', extra: `<span class="stack"><span>base taste</span><span>personal</span><span>brand</span><span>project</span></span>` })}</div>
-<div class="g w-s" style="display:flex;flex-direction:column;gap:12px">${D('st-bar', { cls: 'sm wide', extra: '<span class="cnt">2–3 per artifact type</span>' })}${D('st-principles', { cls: 'sm wide', extra: '<span class="cnt">why each move works</span>' })}</div>
-<div class="g" style="flex:0 1 170px">${D('h-board', { cls: 'sm wide', extra: '<span class="cnt">Refine, Explore</span>' })}</div></div></div>`,
-  compose: () => {
-    const fams = ['Openings', 'Scroll stories', '3D and objects', 'Type-led', 'Photo treatments', 'Product imagery', 'Sections between', 'Product UI', 'Posters, editorial', 'Micro-interactions', 'Page skeletons'];
-    return `<div class="g w-a" data-tick>${D('st-library', { cls: 'sm wide', extra: `<span class="fams">${fams.map((f) => `<span>${f}</span>`).join('')}</span>` })}</div>
-<div class="g w-b selfloop" data-tick data-self>${D('n-move', { cls: 'sm wide' })}</div>`;
-  },
-  build: () => `<div class="g" data-tick style="flex:0 1 auto"><div class="gt">plugin agents</div><div style="display:flex;gap:10px;flex-wrap:wrap">${D('a-screens', { cls: 'sm' })}${D('a-motion', { cls: 'sm' })}</div></div>`,
+<div class="g w100 gframe" data-tick><div class="gt">read before anything is built</div><div class="quad">
+${D('st-profile', { cls: 'sm wide', extra: '<span class="cnt">4 layers</span>' })}${D('st-bar', { cls: 'sm wide', extra: '<span class="cnt">2–3 per type</span>' })}${D('st-principles', { cls: 'sm wide', extra: '<span class="cnt">why moves work</span>' })}${D('h-board', { cls: 'sm wide', extra: '<span class="cnt">Refine, Explore</span>' })}</div></div>`,
+  compose: () => `<div class="g c1" data-tick>${D('st-library', { cls: 'sm wide', extra: '<span class="cnt"><span class="nw">15 patterns ·</span> <span class="nw">11 families</span></span>' })}</div>
+<div class="g c3 selfloop" data-tick data-self>${D('n-move', { cls: 'sm wide', extra: '<span class="cnt">scored alone</span><span class="loopnote auto">' + LOOPICO + '<span>rebuilt until 5, then joins Compose</span></span>' })}</div>`,
+  build: () => `<div class="g w100" data-tick><div class="tiers">${D('a-screens', { cls: 'sm wide', extra: '<span class="cnt">plugin agent</span>' })}${D('a-motion', { cls: 'sm wide', extra: '<span class="cnt">plugin agent</span>' })}</div></div>`,
   gates: () => `<div class="g w100" data-tick><div class="tiers">
-<div class="tier">${D('g-hard', { cls: 'sm wide k-gate', extra: '<span class="cnt">6 gates</span>' })}</div>
+<div class="tier">${D('g-hard', { cls: 'sm wide', extra: '<span class="cnt">6 gates</span>' })}</div>
 <div class="tier">${D('g-check', { cls: 'sm wide', extra: '<span class="cnt">5 gates</span>' })}</div>
 <div class="tier">${D('g-adv', { cls: 'sm wide', extra: '<span class="cnt">4 checks</span>' })}</div>
 </div></div>`,
   judge: () => `<div class="g pair" data-tick>${D('j-critics', { cls: 'sm wide', extra: '<span class="cnt">7 critics</span>' })}${D('j-self', { cls: 'sm wide', extra: '<span class="cnt">scores 1–7</span>' })}${D('j-joins', { cls: 'sm wide', extra: '<span class="cnt">per stretch</span>' })}</div>`,
   handover: () => `<div class="g w100" data-tick><div class="steps">${[
-    ['1', 'The ask, the lane'], ['2', 'Score, top three flaws, overrides'], ['3', 'Screenshots, motion'], ['4', 'Gates, one line each'], ['5', 'What changed, next'],
+    ['1', 'Ask, lane'], ['2', 'Score, flaws'], ['3', 'Shots, motion'], ['4', 'Gates'], ['5', 'What’s next'],
   ].map(([i, s]) => `<span><i>${i}</i>${s}</span>`).join('')}</div></div>`,
 };
 // these node kinds are set by the content; gates sub-tiers show as gates
@@ -79,20 +74,28 @@ function map1() {
     const idx = String(i + 1).padStart(2, '0');
     const notes = (LOOPNOTE[r.id] || []).map(([t, s]) => `<span class="loopnote ${t}">${LOOPICO}<span>${esc(s.replace(/^↺ /, ''))}</span></span>`).join('');
     const prevMin = i ? m1.rows[i - 1].min : null;
-    const mins = i ? `<span class="min-m">&nbsp;· <span class="mw">min </span>${prevMin}–${r.min}</span>` : '';
+    const mins = i ? `<span class="min-m">&nbsp;· <span class="mw">min </span>${prevMin}–${r.min}<span class="mw2"> min</span></span>` : '';
     const n = node(r.id, r.node, { k: `<span>${idx} · ${r.stage}${mins}</span>`, extra: notes });
     return `<div class="row" data-row="${r.id}"${r.next ? ` data-next="${esc(r.next)}"` : ''}${FEED_IN.has(r.id) ? ' data-in' : ''}>
-${n}<div class="fan${r.fan === 'compose' ? ' gap-l' : ''}">${FAN[r.fan]()}</div></div>`;
+${n}<div class="fan${r.fan === 'compose' ? ' grid3' : ''}">${FAN[r.fan]()}</div></div>`;
   }).join('\n');
   return `<div class="m1" id="m1">${rows}</div>`;
 }
 
+// phone only: map 2's loops back become notes on the node instead of rails at the screen edge
+const LOOPNOTE2 = {
+  next: ['auto', 'next round: back to 01'],
+  calib: ['auto', 'calibration files → 03’s judges'],
+  princ: ['feed', 'read by 10, the next run'],
+  spot: ['human', 'samples 5 from Auto-admit; sends back new bars'],
+};
+const note2 = (id) => LOOPNOTE2[id] ? `<span class="loopnote ${LOOPNOTE2[id][0]}">${LOOPICO}<span>${esc(LOOPNOTE2[id][1])}</span></span>` : '';
 function map2() {
-  const ring = m2.ring.map((d) => node(d.id, d, { k: `<span><b>${d.no.padStart(2, '0')}</b><span class="kw">&nbsp;· ${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span></span>`, cls: '', extra: '' }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
+  const ring = m2.ring.map((d) => node(d.id, d, { k: `<span><b>${d.no.padStart(2, '0')}</b><span class="kw">&nbsp;· ${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span></span>`, cls: '', extra: note2(d.id) }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
   const SCALE = `<div class="scale" style="grid-area:scale" aria-label="Auto-admit thresholds"><div class="gt">auto-admit · judge score</div>
 <div class="sbar">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<span class="${v < 4 ? 'z0' : v === 4 ? 'z1' : 'z2'}">${v}</span>`).join('')}</div>
 <div class="slab"><span style="grid-column:1/4">dropped</span><span style="grid-column:4/5;text-align:center">candidate</span><span style="grid-column:5/8;text-align:right">kept</span></div></div>`;
-  const fac = m2.factory.map((d) => node(d.id, d, { k: `<span class="kw">${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span>`, cls: 'sm', extra: '' }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
+  const fac = m2.factory.map((d) => node(d.id, d, { k: `<span class="kw">${KINDNAME[d.kind].replace(/ \(automatic\)/, '')}</span>`, cls: 'sm', extra: note2(d.id) }).replace('class="n', `style="grid-area:${d.id}" class="n`)).join('\n');
   return `<div class="m2" id="m2">${ring}
 <div class="fac" id="fac"><div class="ft"><span><b>Pattern factory</b> · between rounds, unattended</span><span class="fb">in batches</span></div>${fac}${SCALE}</div></div>`;
 }
@@ -100,34 +103,39 @@ function map2() {
 function timeView() {
   const max = 80;
   const pct = (m) => (m / max * 100).toFixed(3) + '%';
-  let prev = 0;
-  const segs = time.plan.map(([name, m], i) => {
-    const s = `<i class="seg" style="left:${pct(prev)};width:${pct(m - prev)};background:${i % 2 ? '#4A4A52' : 'var(--ink)'}"></i>
-<span class="seglab ${i % 2 ? 'dn' : 'up'}" style="left:${pct(prev)}">${name} <span style="color:var(--ink3)">${prev}–${m}</span></span>`;
-    prev = m; return s;
-  }).join('');
-  const plan = `<div class="trow"><div class="lab"><b>The plan</b><span>New, closed brief · minutes per step</span></div>
-<div class="track" style="--h:64px"><div style="position:absolute;left:0;right:0;top:22px;height:18px">${segs}
-<span class="bv" style="left:calc(${pct(40)} + 8px)">40 <span>min budget</span></span></div><div class="seglist">${time.plan.map(([name, m], i) => `<span><i style="background:${i % 2 ? '#4A4A52' : 'var(--ink)'}"></i>${name} <b>${i ? time.plan[i - 1][1] : 0}–${m}</b></span>`).join('')}</div></div></div>`;
+  const P = time.plan.map(([name, m], i) => ({ n: i + 1, name, a: i ? time.plan[i - 1][1] : 0, b: m }));
+  const total = P[P.length - 1].b;
+  // the plan: outlined, numbered steps; the client moves a label outside (with a leader) when it does not fit
+  const segs = P.map((q) => `<i class="seg" data-n="${q.n}" style="left:${pct(q.a)};width:calc(${pct(q.b - q.a)} - 2px)"><span class="si"><b>${q.n}</b><span class="nm"> ${q.name}</span><span class="rg"> ${q.a}–${q.b}</span></span></i>
+<span class="sout" data-n="${q.n}"><b>${q.n}</b> ${q.name} <span>${q.a}–${q.b}</span></span>`).join('');
+  const vlist = P.map((q) => `<span class="pr"><span class="pt"><i class="pb" style="left:${pct(total)}"></i><i style="left:${pct(q.a)};width:${pct(q.b - q.a)}"></i><span class="pl" style="left:calc(${pct(q.b)} + 6px)"><b>${q.n}</b> ${q.name} <em>${q.a}–${q.b}</em></span></span></span>`).join('');
+  const plan = `<div class="trow"><div class="lab"><b>The plan</b><span>New, closed brief</span></div>
+<div class="track plan"><div class="pbar">${segs}</div><span class="bv pend" style="left:calc(${pct(total)} + 8px)">${total} <span>min budget</span></span>
+<div class="pv" aria-label="The plan, minutes per step">${vlist}<span class="pax"><span>0</span><span style="position:absolute;left:${pct(total)};transform:translateX(-50%)">${total}</span><span>${max} min</span></span></div></div></div>`;
   const rounds = time.rounds.map((r) => {
-    const wh = r.range ? `<i class="whisk" style="left:${pct(r.range[0])};width:${pct(r.range[1] - r.range[0])};top:25px"></i>` : '';
-    const pol = r.label === 'Round 9' ? `<i class="polish" style="left:${pct(69 - 31)};width:${pct(31)};top:3px"></i>` : '';
-    return `<div class="trow"><div class="lab"><b>${r.label}</b><span>measured, mean per page</span></div>
-<div class="track" style="--h:${r.label === 'Round 9' ? 74 : 58}px"><i class="bud" style="left:${pct(40)}"></i>
-<i class="bar1" style="top:3px;width:${pct(r.apollo)}"></i>${pol}${wh}<span class="bv" style="top:3px;left:calc(${pct(r.range ? r.range[1] : r.apollo)} + 8px)">${r.apollo} <span>Apollo${r.range ? ` · range ${r.range[0]}–${r.range[1]}` : ''}</span></span>
-<i class="bar1 base" style="top:29px;width:${pct(r.base)}"></i><span class="bv" style="top:29px;left:calc(${pct(r.base)} + 8px)">${r.base} <span>no Apollo</span></span>
-${r.label === 'Round 9' ? `<span class="tnote" style="position:absolute;top:52px;left:${pct(46)}">↑ hatched: 31 min of polish loops; the score moved once in 12</span>` : ''}
-</div></div>`;
+    const r9 = r.label === 'Round 9';
+    // percentages inside the bar are of the bar's own width; the range runs through the bar's centre
+    const inb = (m) => (m / r.apollo * 100).toFixed(3) + '%';
+    const wh = '';
+    const who = r.range ? `<i class="whisk rng" style="left:${pct(r.range[0])};width:${pct(r.range[1] - r.range[0])}"></i>` : '';
+    const pol = r9 ? `<i class="polish" style="left:${inb(r.apollo - 31)};width:${inb(31)}"></i>` : '';
+    const after = r.range ? r.range[1] : r.apollo;
+    const note = r9 ? `<i class="lead" style="left:${pct(r.apollo - 31 / 2)}"></i><span class="tnote" style="left:${pct(r.apollo - 31)}">Hatched: 31 minutes of polish loops. The score moved once in&nbsp;12&nbsp;loops.</span>` : '';
+    return `<div class="trow${r9 ? ' r9' : ''}${r.range ? ' rg' : ''}"><div class="lab"><b>${r.label}</b><span>measured, mean<br>per page</span></div>
+<div class="track"><i class="bud" style="left:${pct(40)}"></i>
+<i class="bar1" style="width:${pct(r.apollo)}">${pol}${wh}${r9 ? '' : `<span class="in">${r.apollo}</span>`}</i>${who}<span class="bv a${r.range ? ' rg' : ''}" style="left:calc(${pct(after)} + 8px)">${r9 ? `<b>${r.apollo}</b> ` : ''}<span class="nm">Apollo</span>${r.range ? `<span class="nm"> · </span>range ${r.range[0]}–${r.range[1]}` : ''}</span>
+<i class="bar1 base" style="width:${pct(r.base)}"><span class="in">${r.base}</span></i><span class="bv b" style="left:calc(${pct(r.base)} + 8px)"><span class="nm">no Apollo</span></span>
+${note}</div></div>`;
   }).join('');
   const ticks = [0, 10, 20, 30, 40, 50, 60, 70, 80].map((m) => `<span style="left:${pct(m)}">${m}</span>`).join('');
-  return `<div class="tkeys"><span><i style="background:var(--ink)"></i>Apollo</span><span><i style="background:#BDBCB6"></i>same model, no Apollo</span><span><i style="background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#55555B 3px 6px)"></i>polish loops</span><span><i style="width:0;border-left:1px dashed #9A9AA0;height:12px;border-radius:0"></i>40-minute budget</span></div>
-${plan}${rounds}<div class="axis">${ticks}</div><div class="tkeys" style="margin-top:8px;color:var(--ink3);font-family:var(--mono);font-size:10.5px">minutes per page</div>`;
+  return `<div class="tkeys"><span><i class="kp"></i>planned step</span><span><i style="background:var(--ink)"></i>Apollo</span><span><i style="background:#BDBCB6"></i>same model, no Apollo</span><span><i style="background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#6A6A70 3px 6px)"></i>polish loops</span><span><i class="kw"></i>range across pages</span><span><i style="width:0;border-left:1px dashed #9A9AA0;height:12px;border-radius:0"></i>40-minute budget</span></div>
+${plan}${rounds}<div class="axis">${ticks}<span class="unit">minutes per page</span></div>`;
 }
 
 const legend = `<div class="legend" aria-label="Legend">
-<span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
+<span class="lgg"><span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
 <span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
-<span class="sep"></span><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></div>`;
+</span><span class="sep"></span><span class="lgg"><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></span></div>`;
 
 const font = `
 @font-face{font-family:"Plex";src:url(data:font/woff2;base64,${b64('sub-sans.woff2')}) format("woff2");font-weight:100 700;font-display:swap}
@@ -154,14 +162,13 @@ ${css}</style></head>
 
 <section class="view" id="works">
 <div class="vhead"><div><span class="no">01 · One request</span><h2>How Apollo works</h2><p>Drawn for a New page, the longest lane. Other lanes skip steps: Tweak goes straight to a one-step change and two checks; Review stops at a report.</p></div><span class="hint">click a box · Esc closes</span></div>
-<div class="panel"><div class="panel-in">${M1}</div></div>${legend}
+${legend}<div class="panel"><div class="panel-in">${M1}</div></div>
 </section>
 
 <section class="view" id="improves">
 <div class="vhead"><div><span class="no">02 · Between jobs</span><h2>How Apollo improves</h2><p>Every round is blind. A judge does the first pass, the owner confirms or corrects it, and the corrections calibrate the judge. Inside the loop, the pattern factory grows the library unattended.</p></div><span class="hint">orange = needs the owner</span></div>
-<div class="panel"><div class="panel-in">${M2}</div></div>
-<div class="owner-strip"><span class="lbl">The owner’s part</span><ol><li>Rates each blind round <span>· live pages, about an hour</span></li><li>Spot-checks about 5 patterns a batch <span>· recalibrates the pattern judge</span></li><li>Test-runs before anything merges</li></ol></div>
-${legend}
+${legend}<div class="panel"><div class="panel-in">${M2}</div></div>
+<div class="owner-strip"><span class="lbl">The owner’s part</span><ol><li>Rates each blind round<i class="sep">&nbsp;· </i><span>live pages, about an hour</span></li><li>Spot-checks about 5 patterns a batch<i class="sep">&nbsp;· </i><span>recalibrates the pattern judge</span></li><li>Test-runs before anything merges</li></ol></div>
 </section>
 
 <section class="view" id="time">
@@ -171,7 +178,7 @@ ${legend}
 
 <footer><span>Drawn from <code>${BUILT.compose}</code> and <code>${BUILT.factory}</code></span><span>Regenerate: <code>npm run maps</code></span></footer>
 </div>
-<aside class="insp" id="insp" role="dialog" aria-live="polite" aria-label="Detail"><div class="ik"><span id="ik"></span><button class="x" id="ix" type="button">close · esc</button></div><h3 id="it"></h3><p class="is" id="is"></p><ul id="il"></ul><div class="src" id="isrc"></div></aside>
+<aside class="insp" id="insp" role="dialog" aria-live="polite" aria-label="Detail"><i class="ptr" aria-hidden="true"></i><div class="ik"><span id="ik"></span><span class="nav"><button class="x" id="ipv" type="button" aria-label="Previous step">← prev</button><button class="x" id="inx" type="button" aria-label="Next step">next →</button><button class="x" id="ix" type="button">close<span class="esc"> · esc</span></button></span></div><h3 id="it"></h3><p class="is" id="is"></p><ul id="il"></ul><div class="src" id="isrc"></div></aside>
 <script>const INSPECT=${JSON.stringify(INSPECT)};
 ${js}</script>
 </body></html>`;

@@ -9,7 +9,7 @@
 :root{
   --bg:#F4F3EF; --panel:#FBFBF9; --card:#FFFFFF;
   --ink:#141416; --ink2:#55555B; --ink3:#6E6E74; --line:#CFCEC8; --hair:#E4E3DE; --dot:#DCDBD5;
-  --blue:#2446D8; --blue-bg:#EEF1FD; --orange:#E2531E; --orange-bg:#FDF0EA;
+  --blue:#2446D8; --blue-bg:#EEF1FD; --orange:#E2531E;--orange-ink:#B23A0E; --orange-bg:#FDF0EA;
   --sans:"Plex",ui-sans-serif,system-ui,sans-serif; --mono:"PlexMono",ui-monospace,monospace;
   --pad:clamp(20px,5.6vw,100px);
 }
@@ -48,16 +48,16 @@ section.view{padding-top:76px}
 .panel-in{position:relative;padding:44px 40px 48px}
 
 /* legend */
-.legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 0 0;font-size:12.5px;color:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:0 0 14px;font-size:12.5px;color:var(--ink2)}
 .legend .li{display:flex;align-items:center;gap:9px}
 .legend i{display:block;flex:none}
 .lg-step{width:22px;height:15px;border:1.25px solid var(--ink);border-radius:3px;background:#fff}
 .lg-agent{width:24px;height:15px;border:1.25px solid var(--ink);border-radius:8px;background:#fff}
-.lg-judge{width:24px;height:15px;border:1.25px solid var(--blue);border-radius:8px;background:var(--blue-bg)}
-.lg-gate{width:24px;height:15px;background:var(--blue);clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);position:relative}
-.lg-gate::after{content:"";position:absolute;inset:1.25px;background:#fff;clip-path:polygon(4.4px 0,calc(100% - 4.4px) 0,100% 4.4px,100% calc(100% - 4.4px),calc(100% - 4.4px) 100%,4.4px 100%,0 calc(100% - 4.4px),0 4.4px)}
+.lg-judge{width:24px;height:15px;border:1.25px solid var(--ink);border-radius:8px;background:#fff;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3.1px var(--ink)}
+.lg-gate{width:24px;height:15px;background:var(--ink);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);position:relative}
+.lg-gate::after{content:"";position:absolute;inset:1.3px;background:#fff;clip-path:polygon(5.4px 0,calc(100% - 5.4px) 0,100% 5.4px,100% calc(100% - 5.4px),calc(100% - 5.4px) 100%,5.4px 100%,0 calc(100% - 5.4px),0 5.4px)}
 .lg-store{width:22px;height:15px;border:1.25px solid var(--ink);border-radius:3px;background:#fff;position:relative}
-.lg-store::before{content:"";position:absolute;left:0;right:0;top:3px;border-top:1.25px solid var(--ink);opacity:.55}
+.lg-store::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-bottom:1.25px solid var(--ink);background:#E9E8E2}
 .lg-human{width:22px;height:15px;border:1.5px solid var(--orange);border-radius:3px;background:var(--orange-bg)}
 .lg-line{width:20px;height:0;border-top:1.25px solid var(--ink)}
 .lg-auto{width:20px;height:0;border-top:2px solid var(--blue)}
@@ -66,30 +66,35 @@ section.view{padding-top:76px}
 .legend .sep{width:1px;height:16px;background:var(--line)}
 
 /* nodes */
-.n{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;
-  background:var(--card);border:1.25px solid var(--ink);border-radius:4px;padding:10px 14px 12px;cursor:pointer;
-  min-width:0;transition:box-shadow .18s ease,transform .18s ease}
+.n{--bd:var(--ink);position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;
+  background:var(--card);border:1.25px solid var(--bd);border-radius:4px;padding:10px 14px 12px;cursor:pointer;
+  min-width:0;transition:box-shadow .18s ease,opacity .2s ease,outline-color .18s ease}
 .n:hover{box-shadow:0 0 0 4px rgba(20,20,22,.06)}
-.n:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.n.sel{box-shadow:0 0 0 4px rgba(36,70,216,.16)}
+.n:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.n.sel,.lane.sel{outline:2.5px solid var(--ink);outline-offset:3px}
+.n.k-human.sel{outline-color:var(--orange)}
+.has-sel .n:not(.sel),.has-sel .lane:not(.sel){opacity:.45}
+.lane{transition:opacity .2s ease}
 .n .k{display:flex;align-items:center;gap:8px;width:100%;font:400 11px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
 .n .k .ico{margin-left:auto}
 .n .t{font-weight:500;font-size:14.5px;line-height:1.3;letter-spacing:-.005em}
 .n .s{font-size:12.5px;line-height:1.4;color:var(--ink2)}
 .n.k-agent{border-radius:16px}
-.n.k-judge{border-radius:16px;border-color:var(--blue);background:var(--blue-bg)}
-.n.k-judge .k{color:var(--blue)}
+.n.k-judge{border-radius:16px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px var(--bd)}
+.n.k-judge:hover{box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px var(--bd),0 0 0 4px rgba(20,20,22,.06)}
 .n.k-human{border-color:var(--orange);border-width:1.5px;background:var(--orange-bg)}
-.n.k-human .k{color:var(--orange)}
-.n.k-decision{border-width:1.25px;box-shadow:inset 3px 0 0 var(--ink)}
-.n.k-decision:hover{box-shadow:inset 3px 0 0 var(--ink),0 0 0 4px rgba(20,20,22,.06)}
-.n.k-gate{border:0;background:var(--blue);--c:9px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));padding:11px 15px 13px}
-.n.k-gate::before{content:"";position:absolute;inset:1.4px;background:#fff;z-index:0;--c2:8.4px;clip-path:polygon(var(--c2) 0,calc(100% - var(--c2)) 0,100% var(--c2),100% calc(100% - var(--c2)),calc(100% - var(--c2)) 100%,var(--c2) 100%,0 calc(100% - var(--c2)),0 var(--c2))}
+.n.k-human .k{color:var(--orange-ink)}
+.n.k-decision{border-width:1.25px;box-shadow:inset 5px 0 0 var(--bd);padding-left:19px}
+.n.k-decision:hover{box-shadow:inset 5px 0 0 var(--bd),0 0 0 4px rgba(20,20,22,.06)}
+.n.k-gate{border:0;background:var(--bd);--c:14px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));padding:11px 15px 13px}
+.n.k-gate::before{content:"";position:absolute;inset:1.4px;background:#fff;z-index:0;--c2:13.4px;clip-path:polygon(var(--c2) 0,calc(100% - var(--c2)) 0,100% var(--c2),100% calc(100% - var(--c2)),calc(100% - var(--c2)) 100%,var(--c2) 100%,0 calc(100% - var(--c2)),0 var(--c2))}
 .n.k-gate>*{position:relative;z-index:1}
-.n.k-gate .k{color:var(--blue)}
-.n.k-gate:hover{box-shadow:none;filter:drop-shadow(0 0 3px rgba(36,70,216,.25))}
+.n.k-gate:hover{box-shadow:none;filter:drop-shadow(0 0 3px rgba(20,20,22,.18))}
+.n.k-gate.sel{outline:0}
+.n.k-gate.sel::before{inset:3px;--c2:12.6px}
+.n.k-gate{padding-left:20px;padding-right:20px}
 .n.k-store{border-radius:6px;padding-top:20px}
-.n.k-store::before{content:"";position:absolute;left:0;right:0;top:6px;border-top:1.25px solid currentColor;opacity:.55;pointer-events:none}
+.n.k-store::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;border-bottom:1.25px solid var(--bd);background:#E9E8E2;border-radius:5px 5px 0 0;pointer-events:none}
 .ico{display:block;flex:none}
 
 /* ---------- map 1 ---------- */
@@ -107,7 +112,6 @@ section.view{padding-top:76px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font:400 12px/1.2 var(--mono);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
 .chip.sq{border-radius:4px}
-.chip.blue{border-color:rgba(36,70,216,.35);color:var(--blue);background:var(--blue-bg)}
 .chip .ar{color:var(--ink3)}
 button.chip{cursor:pointer}
 button.chip:hover{border-color:var(--ink)}
@@ -123,15 +127,14 @@ button.chip:hover{border-color:var(--ink)}
 .stack{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;width:100%}
 .stack span{display:block;font:400 11px/1 var(--mono);padding:5px 8px;border-radius:3px;background:var(--bg);color:var(--ink2);border:1px solid var(--hair)}
 .stack span:last-child{background:var(--ink);color:#fff;border-color:var(--ink)}
-.fams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;width:100%}
-.fams span{font:400 11px/1.2 var(--sans);color:var(--ink2);background:var(--bg);border:1px solid var(--hair);border-radius:3px;padding:5px 6px;min-height:34px;display:flex;align-items:flex-end}
 .n.k-store.wide{width:100%}
 .n.sm{padding:8px 12px 10px}
 .n.sm .t{font-size:13.5px}
 .n.sm .s{font-size:12px}
 .n.k-store.sm{padding-top:18px}
-.n.k-store.sm::before{top:5px}
 .n.k-store.sm{border-radius:6px}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.quad>.n{width:100%}
 .gframe{border:1px dashed var(--line);border-radius:10px;padding:10px 12px 12px;background:rgba(255,255,255,.55)}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
 .tier .chips{margin-top:8px}
@@ -140,10 +143,12 @@ button.chip:hover{border-color:var(--ink)}
 .steps i{display:block;font:normal 400 11px var(--mono);color:var(--ink3);margin-bottom:2px}
 .selfloop{position:relative}
 .w100{width:100%}
-.w-a{flex:1 1 300px}
-.w-b{flex:1 1 220px}
+.w-a{flex:1 1 170px;max-width:300px}
+.w-b{flex:1 1 160px;max-width:240px}
 .w-s{flex:0 1 250px}
-.fan.gap-l{column-gap:64px;row-gap:34px}
+.fan.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+.fan.grid3 .c1{grid-column:1}.fan.grid3 .c3{grid-column:3}
+.fan.grid3 .n{width:100%}
 .fan .g.critics{flex:1 1 100%}
 
 /* ---------- map 2 ---------- */
@@ -157,7 +162,7 @@ button.chip:hover{border-color:var(--ink)}
 .fac .ft{position:absolute;left:22px;top:14px;right:22px;display:flex;justify-content:space-between;gap:10px;font:400 11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
 .fac .ft b{font-weight:500;color:var(--ink)}
 .owner-strip{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start;margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--orange-bg);border:1px solid rgba(226,83,30,.25);font-size:13.5px}
-.owner-strip .lbl{font:400 11px/1.7 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--orange)}
+.owner-strip .lbl{font:400 11px/1.7 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--orange-ink)}
 .owner-strip ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 26px}
 .owner-strip li{color:var(--ink)}
 .owner-strip li span{color:var(--ink2)}
@@ -173,7 +178,7 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .elbl{position:absolute;z-index:3;font:400 11px/1.25 var(--mono);color:var(--ink2);white-space:nowrap;pointer-events:none}
 .elbl.bg{background:var(--panel);padding:1px 4px}
 .elbl.auto{color:var(--blue)}
-.elbl.human{color:var(--orange)}
+.elbl.human{color:var(--orange-ink)}
 .elbl.loop{white-space:normal;text-align:right}
 .elbl.loop{font-family:var(--sans)}
 .elbl.loop b{display:block;font:500 12.5px/1.25 var(--sans)}
@@ -181,45 +186,75 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .elbl.c{text-align:center;white-space:normal}
 
 /* ---------- time ---------- */
-.tv{padding:34px 40px 40px}
-.trow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center;padding:16px 0;border-top:1px solid var(--hair)}
+.tv{padding:22px 32px 22px}
+.trow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center;padding:12px 0;border-top:1px solid var(--hair)}
 .trow:first-of-type{border-top:0}
 .trow .lab b{display:block;font-weight:500;font-size:14px}
 .trow .lab span{font-size:12px;color:var(--ink2)}
-.track{position:relative;height:var(--h,52px)}
-.bar1{position:absolute;left:0;height:18px;border-radius:2px;background:var(--ink)}
-.bar1.base{background:#BDBCB6}
-.bar1 + .v,.bar1 .v{font:400 11.5px var(--mono)}
-.bv{position:absolute;font:400 11.5px/18px var(--mono);color:var(--ink);white-space:nowrap}
-.bv span{color:var(--ink3)}
-.whisk{position:absolute;height:1.5px;background:var(--ink)}
-.whisk::before,.whisk::after{content:"";position:absolute;top:-3px;width:1.5px;height:7.5px;background:var(--ink)}
-.whisk::before{left:0}.whisk::after{right:0}
-.seg{position:absolute;top:0;height:18px;border-right:1.5px solid var(--panel)}
-.seglab{position:absolute;font:400 11px/1.2 var(--mono);color:var(--ink2);white-space:nowrap}
-.seglab::before{content:"";position:absolute;left:0;width:1px;background:var(--line)}
-.seglab.up{top:-20px}.seglab.dn{top:24px}
-.axis{position:relative;height:22px;margin-left:174px;border-top:1px solid var(--line)}
-.axis span{position:absolute;top:5px;transform:translateX(-50%);font:400 11px var(--mono);color:var(--ink3)}
-.polish{position:absolute;top:0;height:18px;background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#55555B 3px 6px)}
-.tnote{font-size:12.5px;color:var(--ink2);margin-top:6px;z-index:2;background:var(--panel);padding:0 4px}
-.seglist{display:none;flex-direction:column;gap:3px;padding-top:50px;font:400 11px/1.4 var(--mono);color:var(--ink2)}
-.seglist b{font-weight:400;color:var(--ink3)}
-.tkeys{display:flex;gap:20px;font-size:12px;color:var(--ink2);margin:0 0 6px 174px}
+.track{position:relative;height:50px}
+.track.plan{height:auto;min-height:26px}
+.trow.r9 .track{height:84px}
+.pbar{position:relative;height:26px}
+.seg{position:absolute;top:0;height:26px;border:1.25px solid var(--ink);border-radius:2px;background:var(--card);overflow:hidden}
+.si{display:inline-block;vertical-align:top;padding:0 7px;font:400 11px/23.5px var(--mono);color:var(--ink);white-space:nowrap}
+.si b{font-weight:400;color:var(--ink3)}
+.si .rg{color:var(--ink3)}
+.seg.fn .rg,.seg.fo .nm,.seg.fo .rg{display:none}
+.seg.fo .si{padding:0;width:100%;text-align:center}
+.sout{position:absolute;display:none;font:400 11px/1.2 var(--mono);color:var(--ink);white-space:nowrap}
+.sout b{font-weight:400;color:var(--ink3)}
+.sout span{color:var(--ink3)}
+.sout::before{content:"";position:absolute;left:3.5px;bottom:100%;height:var(--lh,8px);border-left:1px solid var(--ink3)}
+.sout.on{display:block}
+.pv{display:none}
+.bar1{position:absolute;left:0;height:20px;border-radius:2px;background:var(--ink)}
+.bar1{top:2px}.bar1.base{top:28px;background:#BDBCB6}
+.bar1 .in{position:absolute;right:0;top:0;font:400 11.5px/20px var(--mono);color:#fff;background:var(--ink);padding:0 6px;border-radius:0 2px 2px 0;z-index:3}
+.bar1.base .in{color:var(--ink);background:#BDBCB6}
+.bv{position:absolute;font:400 11.5px/20px var(--mono);color:var(--ink3);white-space:nowrap}
+.bv.a{top:2px}.bv.b{top:28px}
+.bv.pend{top:3px;color:var(--ink)}
+.bv.pend span{color:var(--ink3)}
+.whisk{position:absolute;top:9px;height:2px;background:#fff;z-index:2}
+.whisk.rng{top:-8px;height:1.5px;background:var(--ink);z-index:2}
+.whisk.rng::before,.whisk.rng::after{content:"";position:absolute;top:-3px;width:1.5px;height:7.5px;background:var(--ink)}
+.whisk.rng::before{left:0}.whisk.rng::after{right:0}
+.bv.a b{font-weight:400;color:var(--ink)}
+.polish{position:absolute;top:0;height:20px;background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#6A6A70 3px 6px)}
+.lead{position:absolute;top:22px;height:34px;width:0;border-left:1px solid var(--ink3)}
+.lead::after{content:"";position:absolute;left:-3px;top:-1px;width:5px;height:5px;border-radius:50%;background:var(--ink3);display:none}
+.tnote{position:absolute;top:58px;font-size:12.5px;line-height:1.35;color:var(--ink2);max-width:62ch;background:var(--panel);padding:0 6px 0 0;z-index:2}
+.axis{position:relative;height:30px;margin-left:174px;border-top:1px solid var(--line);margin-top:4px}
+.axis>span{position:absolute;top:5px;transform:translateX(-50%);font:400 11px var(--mono);color:var(--ink3)}
+.axis .unit{left:auto!important;right:0;top:auto;bottom:-6px;transform:none;display:none}
+.tkeys{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--ink2);margin:0 0 8px 174px}
 .tkeys i{display:inline-block;width:14px;height:9px;border-radius:1px;margin-right:6px;vertical-align:0}
+.tkeys i.kp{border:1.25px solid var(--ink);background:var(--card);height:10px}
+.tkeys i.kw{height:0;border-top:2px solid var(--ink);width:16px;vertical-align:3px;position:relative}
+.bud{position:absolute;top:-8px;bottom:-8px;width:0;border-left:1px dashed #9A9AA0;z-index:0}
+.bar1,.polish{z-index:1}
 
-/* ---------- inspector ---------- */
-.insp{position:fixed;right:20px;bottom:20px;width:min(380px,calc(100vw - 40px));z-index:50;background:var(--card);border:1px solid var(--ink);border-radius:12px;
-  box-shadow:0 18px 50px -20px rgba(20,20,22,.35);padding:18px 20px 18px;transform:translateY(12px);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
-.insp.open{opacity:1;transform:none;pointer-events:auto}
+/* ---------- inspector: a popover anchored to the clicked box ---------- */
+.insp{position:absolute;left:0;top:0;width:360px;z-index:50;background:var(--card);border:1px solid var(--ink);border-radius:10px;
+  box-shadow:0 18px 50px -20px rgba(20,20,22,.35);padding:16px 18px 16px;opacity:0;pointer-events:none;visibility:hidden;transform:translateX(var(--dx,0)) translateY(var(--dy,0));transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}
+.insp.open{opacity:1;pointer-events:auto;visibility:visible;transform:none;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.insp .ptr{position:absolute;width:12px;height:12px;background:var(--card);border:1px solid var(--ink);transform:rotate(45deg);display:block}
+.insp.side-r .ptr{left:-7px;border-top:0;border-right:0;top:var(--py,24px)}
+.insp.side-l .ptr{right:-7px;border-bottom:0;border-left:0;top:var(--py,24px)}
+.insp.side-b .ptr{top:-7px;border-right:0;border-bottom:0;left:var(--px,24px)}
+.insp.side-r{--dx:-6px}.insp.side-l{--dx:6px}.insp.side-b{--dy:-6px}
 .insp .ik{font:400 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);display:flex;justify-content:space-between}
 .insp h3{margin:6px 0 2px;font:500 18px/1.25 var(--sans);letter-spacing:-.01em}
 .insp .is{color:var(--ink2);font-size:13.5px;margin:0 0 10px}
 .insp ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--hair)}
 .insp li{font-size:13.5px;line-height:1.45;padding:8px 0;border-bottom:1px solid var(--hair)}
-.insp .src{margin-top:10px;font:400 11px/1.4 var(--mono);color:var(--ink3)}
+.insp .src{margin-top:10px;font:400 11px/1.4 var(--mono);color:var(--ink3);text-wrap:pretty}
+.insp li code{font:400 12px/1.3 var(--mono);background:var(--bg);border:1px solid var(--hair);border-radius:3px;padding:0 4px;white-space:nowrap}
+.has-sel svg.edges,.has-sel .elbl{opacity:.3;transition:opacity .2s ease}
+svg.edges,.elbl{transition:opacity .2s ease}
 .insp .x{border:0;background:none;cursor:pointer;font:400 11px var(--mono);color:var(--ink3);padding:0}
 .insp .x:hover{color:var(--ink)}
+.insp .nav{display:flex;gap:14px}
 
 footer{margin:88px 0 0;padding:16px 0 48px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font:400 11.5px/1.6 var(--mono);color:var(--ink3)}
 footer code{color:var(--ink2);font:inherit}
@@ -227,18 +262,22 @@ footer code{color:var(--ink2);font:inherit}
 /* ---------- 1024-ish ---------- */
 @media (max-width:1200px){
   .mw{display:none}
-  .seglab>span{display:none}
+  .mw2{display:inline}
   .m1{--gut:156px;--spine:244px}
   .m1 .fan{padding-left:44px}
   .panel-in{padding:40px 28px 44px}
   .lanes{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .fams{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .quad{grid-template-columns:repeat(2,minmax(0,1fr))}
   .m2{column-gap:48px}
   .m2 .kw{display:none}
   .fac{column-gap:40px;padding-left:14px;padding-right:14px;margin:0 -14px}
   .fac .ft{left:16px;right:16px}
   .tiers{gap:10px}
-  .steps span{padding:8px 8px;font-size:11.5px}
+  .steps span{padding:8px 8px;font-size:11.5px;white-space:nowrap}
+  .steps{grid-template-columns:repeat(5,auto)}
+  .tv{padding:20px 24px 20px}
+  .trow{grid-template-columns:120px minmax(0,1fr);gap:18px}
+  .axis,.tkeys{margin-left:138px}
 }
 /* ---------- phone ---------- */
 @media (max-width:759px){
@@ -258,33 +297,48 @@ footer code{color:var(--ink2);font:inherit}
 
   .m1 .min-m{display:inline}
   .loopnote{display:flex;gap:6px;align-items:baseline;margin-top:6px;font:400 11px/1.35 var(--mono);color:var(--blue)}
-  .loopnote.human{color:var(--orange)}
+  .loopnote.human{color:var(--orange-ink)}
   .lanes{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fams{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiers{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
-  .w-a,.w-b{flex:1 1 100%}
+  .w-a,.w-b{flex:1 1 100%;max-width:none}
+  .fan.grid3{display:flex}
+  .fan.grid3 .n{width:auto}
+  .fan.grid3 .c1 .n{width:100%}
   .fan>*{flex:1 1 100%}
   .m2{grid-template-columns:minmax(0,1fr);row-gap:38px;column-gap:0;padding-left:30px;padding-right:12px;
     grid-template-areas:"cases" "runs" "prefill" "rate" "score" "calib" "fixes" "tests" "merge" "next" "fac"}
   .fac{grid-template-columns:minmax(0,1fr);row-gap:38px;padding:44px 14px 18px;margin:0 -4px 0 0;
-    grid-template-areas:"scout" "fbuild" "fjudge" "admit" "spot" "lib" "princ" "scale"}
+    grid-template-areas:"scout" "fbuild" "fjudge" "admit" "lib" "princ" "spot" "scale"}
   .fac{padding-top:60px}
   .fac .ft{left:40px}
   .fac .ft .fb{display:none}
   .owner-strip{grid-template-columns:1fr}
   .m2 .kw{display:inline}
-  .tv{padding:22px 16px 26px}
-  .trow{grid-template-columns:1fr;gap:10px}
+  .tv{padding:18px 14px 20px}
+  .trow{grid-template-columns:1fr;gap:8px}
   .axis,.tkeys{margin-left:0}
-  .bv>span{display:none}
-  .seglab{display:none}
-  .seglist{display:flex}
-  .trow .track[style*="--h:64px"]{min-height:0}
-  .tkeys{flex-wrap:wrap;gap:6px 16px}
+  .tkeys{gap:6px 14px}
   .tkeys span{white-space:nowrap}
-  .tnote{position:relative!important;left:0!important;top:auto!important;display:block;padding-top:54px;margin-top:0;background:none}
-  .track{height:auto;min-height:var(--h,52px)}
+  .pbar,.bv.pend,.sout{display:none!important}
+  .pv{display:grid;gap:5px}
+  .pr{display:block}
+  .pl{position:absolute;top:50%;transform:translateY(-50%);padding:0 3px;background:var(--card);font:400 11px/1.3 var(--mono);color:var(--ink);white-space:nowrap}
+  .pl b,.pl em{font-weight:400;font-style:normal;color:var(--ink3)}
+  .pt{position:relative;display:block;height:16px;border-left:1px solid var(--line)}
+  .pt i.pb{border:0;border-left:1px dashed #9A9AA0;border-radius:0;background:none;width:0;top:-3px;bottom:-3px}
+  .pt i{position:absolute;top:0;bottom:0;border:1.25px solid var(--ink);border-radius:2px;background:var(--card)}
+  .pax{position:relative;display:flex;justify-content:space-between;margin-left:0;font:400 11px var(--mono);color:var(--ink3)}
+  .pax>span:nth-child(2){position:absolute}
+  .bv .nm{display:none}
+  .trow.r9 .track{height:auto;padding-bottom:0}
+  .trow.r9 .track::before{content:"";display:block;height:50px}
+  .lead{display:none}
+  .tnote{position:relative;left:0!important;top:auto;display:block;margin-top:6px;padding:0}
+  .insp{position:fixed!important;left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:1px 0 0;max-height:70vh;overflow:auto;--dx:0!important;--dy:14px!important}
+  .insp .ptr{display:none}
+  .fac .loopnote,.m2 .loopnote{margin-top:6px}
+  .loopnote.feed{color:var(--ink3)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -306,11 +360,10 @@ footer code{color:var(--ink2);font:inherit}
 .m1 .row>.n{padding:13px 18px 15px;border-width:1.5px}
 .m1 .row>.n .t{font-size:16.5px;letter-spacing:-.012em}
 .m1 .row>.n .s{font-size:13px}
-.m1 .row>.n.k-gate{padding:14px 19px 16px}
-.m1 .fan .n:not(.k-human):not(.k-judge):not(.k-gate){border-color:#A3A29C}
-.m1 .fan .n.k-store::before{border-color:#A3A29C}
-.cnt{margin-top:6px;font:400 11px/1 var(--mono);letter-spacing:.04em;color:var(--ink3);border-top:1px solid var(--hair);padding-top:6px;width:100%}
-.k-gate .cnt,.k-judge .cnt{border-top-color:rgba(36,70,216,.18)}
+.m1 .row>.n.k-gate{padding:14px 22px 16px}
+.m1 .fan .n:not(.k-human){--bd:#A3A29C}
+.cnt{margin-top:6px;font:400 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--ink3);border-top:1px solid var(--hair);padding-top:6px;width:100%}
+
 .elbl.stack{text-align:right;line-height:1.5}
 
 /* less text: satellites show titles only; detail is one click away */
@@ -327,15 +380,54 @@ footer code{color:var(--ink2);font:inherit}
 .slab span{min-width:0;white-space:nowrap}
 .snote{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--ink2);max-width:40ch}
 
-.seglist i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
-.seglist span{white-space:nowrap}
 
 .lgh{font:500 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-right:-12px}
-.lg-dec{width:22px;height:15px;border:1.25px solid var(--ink);border-radius:3px;background:#fff;box-shadow:inset 3px 0 0 var(--ink)}
+.lg-dec{width:22px;height:15px;border:1.25px solid var(--ink);border-radius:3px;background:#fff;box-shadow:inset 4px 0 0 var(--ink)}
 .loopnote>span{text-wrap:pretty}
 @media (min-width:1201px){.frow{flex-wrap:nowrap}}
 
 .n .k>span{white-space:nowrap}
+.nw{white-space:nowrap}
+.lgg{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+@media (max-width:759px){.legend{flex-direction:column;align-items:flex-start;gap:10px}.legend .sep{display:none}.lgg{gap:8px 16px}}
+@media (min-width:760px){.legend>.lgg{flex:none;flex-wrap:nowrap}}
+@media (max-width:1200px) and (min-width:760px){.owner-strip ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 22px}.owner-strip li span{display:block}}
+.sgrp{position:absolute;display:block;font:400 11px/1.2 var(--mono);color:var(--ink);white-space:nowrap}
+.sgrp i{display:block;height:5px;border:1px solid var(--ink3);border-top:0;margin-bottom:4px}
+.sgrp b{font-weight:400;color:var(--ink3)}.sgrp span span{color:var(--ink3)}.sgrp em{font-style:normal;color:var(--ink3)}
+
+.elbl.loop span{white-space:nowrap}
+.owner-strip .sep{font-style:normal}
+@media (max-width:1200px) and (min-width:760px){.owner-strip .sep{display:none}}
+.bv.a.rg{top:-18px}
+.trow .lab span{text-wrap:balance}
+.trow.rg{padding-top:30px}
+.tnote{text-wrap:pretty}
+/* two tiers: the spine carries the weight, satellites recede */
+.m1 .row>.n .t{font-size:18px;letter-spacing:-.016em}
+.m1 .fan .n:not(.k-human):not(.k-gate),.m1 .quad .n:not(.k-human){background:rgba(255,255,255,.35)}
+.m1 .fan .n .t{font-size:13.5px}
+
+.mw2{display:none}
+.elbl.stk{text-align:right;line-height:1.5}
+@media (max-width:759px){
+  .insp .nav{gap:4px}
+  .insp .x{min-height:40px;padding:0 10px;border:1px solid var(--hair);border-radius:8px}
+}
+@media (max-width:1200px){.mw2{display:inline}}
+@media (max-width:759px),(pointer:coarse){.insp .esc{display:none}}
+/* phone: side items sit as compact chips beside their step, not full-width cards */
+@media (max-width:759px){
+  .m1 .tiers,.m1 .pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .m1 .tiers .n,.m1 .pair .n{padding:8px 9px 9px}
+  .m1 .tiers .n.k-gate{--c:9px;padding:8px 10px 9px}
+  .m1 .tiers .n.k-gate::before{--c2:8.4px}
+  .m1 .tiers .n .t,.m1 .pair .n .t{font-size:12.5px;line-height:1.25}
+  .m1 .tiers .n .cnt,.m1 .pair .n .cnt{font-size:10.5px}
+  .steps{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 10px}
+  .steps span{padding:0;box-shadow:none;font-size:12px;white-space:nowrap}
+  .steps i{display:inline;margin:0 5px 0 0}
+}
 </style></head>
 <body><div class="wrap">
 <header class="top">
@@ -347,133 +439,128 @@ footer code{color:var(--ink2);font:inherit}
 
 <section class="view" id="works">
 <div class="vhead"><div><span class="no">01 · One request</span><h2>How Apollo works</h2><p>Drawn for a New page, the longest lane. Other lanes skip steps: Tweak goes straight to a one-step change and two checks; Review stops at a report.</p></div><span class="hint">click a box · Esc closes</span></div>
-<div class="panel"><div class="panel-in"><div class="m1" id="m1"><div class="row" data-row="r1" data-next="restated in one line">
+<div class="legend" aria-label="Legend">
+<span class="lgg"><span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
+<span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
+</span><span class="sep"></span><span class="lgg"><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></span></div><div class="panel"><div class="panel-in"><div class="m1" id="m1"><div class="row" data-row="r1" data-next="one line">
 <button type="button" class="n k-human " id="r1" data-d="r1" aria-haspopup="dialog">
 <span class="k"><span>01 · Ask</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">A request</span><span class="s">In the person’s own words</span></button><div class="fan"><div class="g"><div class="gt">said, for example</div><div class="chips" style="gap:10px">
 <span class="quote">“make the greeting a little bigger”</span><span class="quote">“a new page for our folding kayak”</span><span class="quote">“what’s wrong with this?”</span></div></div></div></div>
-<div class="row" data-row="r2" data-next="lane + one-line brief">
+<div class="row" data-row="r2" data-next="lane + brief">
 <button type="button" class="n k-decision " id="r2" data-d="r2" aria-haspopup="dialog">
-<span class="k"><span>02 · Route<span class="min-m">&nbsp;· <span class="mw">min </span>0–2</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.8 12.2 7 7 12.2 1.8 7Z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Pick exactly one lane</span><span class="s">“Lane: New. Say if you meant something else.”</span></button><div class="fan"><div class="g w100" data-tick><div class="lanes"><button type="button" class="lane" data-d="lane-tweak"><b>Tweak</b><span>5 min</span></button><button type="button" class="lane" data-d="lane-refine"><b>Refine</b><span>30 min</span></button><button type="button" class="lane on" data-d="lane-new"><b>New</b><span>40–42 min</span></button><button type="button" class="lane" data-d="lane-explore"><b>Explore</b><span>25 min</span></button><button type="button" class="lane" data-d="lane-fix"><b>Fix</b><span>15 min</span></button><button type="button" class="lane" data-d="lane-review"><b>Review</b><span>10 min</span></button><button type="button" class="lane" data-d="lane-replicate"><b>Replicate</b><span>30 min</span></button></div><div class="lanecap">unattended budget per lane · this map follows <b style="font-weight:500;color:var(--ink)">New</b> with a closed brief: 40 min</div></div></div></div>
-<div class="row" data-row="r3" data-next="a written Direction" data-in>
+<span class="k"><span>02 · Route<span class="min-m">&nbsp;· <span class="mw">min </span>0–2<span class="mw2"> min</span></span></span></span><span class="t">Pick exactly one lane</span><span class="s">“Lane: New. Say if you meant something else.”</span></button><div class="fan"><div class="g w100" data-tick><div class="lanes"><button type="button" class="lane" data-d="lane-tweak"><b>Tweak</b><span>5 min</span></button><button type="button" class="lane" data-d="lane-refine"><b>Refine</b><span>30 min</span></button><button type="button" class="lane on" data-d="lane-new"><b>New</b><span>40–42 min</span></button><button type="button" class="lane" data-d="lane-explore"><b>Explore</b><span>25 min</span></button><button type="button" class="lane" data-d="lane-fix"><b>Fix</b><span>15 min</span></button><button type="button" class="lane" data-d="lane-review"><b>Review</b><span>10 min</span></button><button type="button" class="lane" data-d="lane-replicate"><b>Replicate</b><span>30 min</span></button></div><div class="lanecap">unattended budget per lane · this map follows <b style="font-weight:500;color:var(--ink)">New</b> with a closed brief: 40 min</div></div></div></div>
+<div class="row" data-row="r3" data-next="Direction" data-in>
 <button type="button" class="n k-step " id="r3" data-d="r3" aria-haspopup="dialog">
-<span class="k"><span>03 · Read<span class="min-m">&nbsp;· <span class="mw">min </span>2–7</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Taste and Direction</span><span class="s">Profile merged, style read from the brief</span></button><div class="fan">
-<div class="g w100 gframe" data-tick><div class="gt">read before anything is built</div><div class="frow">
-<div class="g w-s"><button type="button" class="n k-store k-store sm wide" id="st-profile" data-d="st-profile" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Taste profile</span><span class="s">Four stacked layers</span><span class="stack"><span>base taste</span><span>personal</span><span>brand</span><span>project</span></span></button></div>
-<div class="g w-s" style="display:flex;flex-direction:column;gap:12px"><button type="button" class="n k-store sm wide" id="st-bar" data-d="st-bar" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Bar references</span><span class="s">Two or three per artifact type</span><span class="cnt">2–3 per artifact type</span></button><button type="button" class="n k-store sm wide" id="st-principles" data-d="st-principles" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">principles.md</span><span class="s">Why each library move works</span><span class="cnt">why each move works</span></button></div>
-<div class="g" style="flex:0 1 170px"><button type="button" class="n k-human sm wide" id="h-board" data-d="h-board" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">The board</span><span class="s">The person picks between options</span><span class="cnt">Refine, Explore</span></button></div></div></div></div></div>
-<div class="row" data-row="r4" data-next="patterns + skeleton" data-in>
+<span class="k"><span>03 · Read<span class="min-m">&nbsp;· <span class="mw">min </span>2–7<span class="mw2"> min</span></span></span></span><span class="t">Taste and Direction</span><span class="s">Profile merged, style read from the brief</span></button><div class="fan">
+<div class="g w100 gframe" data-tick><div class="gt">read before anything is built</div><div class="quad">
+<button type="button" class="n k-store sm wide" id="st-profile" data-d="st-profile" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Taste profile</span><span class="s">Four stacked layers</span><span class="cnt">4 layers</span></button><button type="button" class="n k-store sm wide" id="st-bar" data-d="st-bar" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Bar references</span><span class="s">Two or three per artifact type</span><span class="cnt">2–3 per type</span></button><button type="button" class="n k-store sm wide" id="st-principles" data-d="st-principles" aria-haspopup="dialog">
+<span class="k"></span><span class="t">principles.md</span><span class="s">Why each library move works</span><span class="cnt">why moves work</span></button><button type="button" class="n k-human sm wide" id="h-board" data-d="h-board" aria-haspopup="dialog">
+<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">The board</span><span class="s">The person picks between options</span><span class="cnt">Refine, Explore</span></button></div></div></div></div>
+<div class="row" data-row="r4" data-next="the skeleton" data-in>
 <button type="button" class="n k-step " id="r4" data-d="r4" aria-haspopup="dialog">
-<span class="k"><span>04 · Compose<span class="min-m">&nbsp;· <span class="mw">min </span>7–19</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Compose from the library</span><span class="s">Keep 2–4 patterns, plan one skeleton</span></button><div class="fan gap-l"><div class="g w-a" data-tick><button type="button" class="n k-store sm wide" id="st-library" data-d="st-library" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Pattern library</span><span class="s">15 patterns · 127 slots in 11 families</span><span class="fams"><span>Openings</span><span>Scroll stories</span><span>3D and objects</span><span>Type-led</span><span>Photo treatments</span><span>Product imagery</span><span>Sections between</span><span>Product UI</span><span>Posters, editorial</span><span>Micro-interactions</span><span>Page skeletons</span></span></button></div>
-<div class="g w-b selfloop" data-tick data-self><button type="button" class="n k-judge sm wide" id="n-move" data-d="n-move" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Signature move first</span><span class="s">Built alone, judged alone to 5</span></button></div></div></div>
+<span class="k"><span>04 · Compose<span class="min-m">&nbsp;· <span class="mw">min </span>7–19<span class="mw2"> min</span></span></span></span><span class="t">Compose from the library</span><span class="s">Keep 2–4 patterns, plan one skeleton</span></button><div class="fan grid3"><div class="g c1" data-tick><button type="button" class="n k-store sm wide" id="st-library" data-d="st-library" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Pattern library</span><span class="s">15 patterns in 11 families</span><span class="cnt"><span class="nw">15 patterns ·</span> <span class="nw">11 families</span></span></button></div>
+<div class="g c3 selfloop" data-tick data-self><button type="button" class="n k-judge sm wide" id="n-move" data-d="n-move" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Signature move first</span><span class="s">Built alone, judged alone to 5</span><span class="cnt">scored alone</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>rebuilt until 5, then joins Compose</span></span></button></div></div></div>
 <div class="row" data-row="r5" data-next="build files">
 <button type="button" class="n k-agent " id="r5" data-d="r5" aria-haspopup="dialog">
-<span class="k"><span>05 · Build<span class="min-m">&nbsp;· <span class="mw">min </span>19–28</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Specialists build</span><span class="s">Briefed with taste, contract, Direction</span></button><div class="fan"><div class="g" data-tick style="flex:0 1 auto"><div class="gt">plugin agents</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="n k-agent sm" id="a-screens" data-d="a-screens" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">screens</span><span class="s">Web, app and native UI</span></button><button type="button" class="n k-agent sm" id="a-motion" data-d="a-motion" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">motion</span><span class="s">Animation, transitions, openings</span></button></div></div></div></div>
-<div class="row" data-row="r6" data-next="passes, then judged">
+<span class="k"><span>05 · Build<span class="min-m">&nbsp;· <span class="mw">min </span>19–28<span class="mw2"> min</span></span></span></span><span class="t">Specialists build</span><span class="s">Briefed with taste, contract, Direction</span></button><div class="fan"><div class="g w100" data-tick><div class="tiers"><button type="button" class="n k-agent sm wide" id="a-screens" data-d="a-screens" aria-haspopup="dialog">
+<span class="k"></span><span class="t">screens</span><span class="s">Web, app and native UI</span><span class="cnt">plugin agent</span></button><button type="button" class="n k-agent sm wide" id="a-motion" data-d="a-motion" aria-haspopup="dialog">
+<span class="k"></span><span class="t">motion</span><span class="s">Animation, transitions, openings</span><span class="cnt">plugin agent</span></button></div></div></div></div>
+<div class="row" data-row="r6" data-next="all pass">
 <button type="button" class="n k-gate " id="r6" data-d="r6" aria-haspopup="dialog">
-<span class="k"><span>06 · Measure<span class="min-m">&nbsp;· <span class="mw">min </span>28–32</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.8 1.8h4.4l3 3v4.4l-3 3H4.8l-3-3V4.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 7h4.8" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Measured gates</span><span class="s">Three at a time, in about a minute</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>a gate fails: fix loop back to Build, ≤ 2</span></span></button><div class="fan"><div class="g w100" data-tick><div class="tiers">
-<div class="tier"><button type="button" class="n k-gate sm wide k-gate" id="g-hard" data-d="g-hard" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.8 1.8h4.4l3 3v4.4l-3 3H4.8l-3-3V4.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 7h4.8" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Hard gates</span><span class="s">Block the hand-over</span><span class="cnt">6 gates</span></button></div>
+<span class="k"><span>06 · Measure<span class="min-m">&nbsp;· <span class="mw">min </span>28–32<span class="mw2"> min</span></span></span></span><span class="t">Measured gates</span><span class="s">Three at a time, in about a minute</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>a gate fails: fix loop back to Build, ≤ 2</span></span></button><div class="fan"><div class="g w100" data-tick><div class="tiers">
+<div class="tier"><button type="button" class="n k-gate sm wide" id="g-hard" data-d="g-hard" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Hard gates</span><span class="s">Block the hand-over</span><span class="cnt">6 gates</span></button></div>
 <div class="tier"><button type="button" class="n k-gate sm wide" id="g-check" data-d="g-check" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.8 1.8h4.4l3 3v4.4l-3 3H4.8l-3-3V4.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 7h4.8" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Check gates</span><span class="s">Fix, or override in writing</span><span class="cnt">5 gates</span></button></div>
+<span class="k"></span><span class="t">Check gates</span><span class="s">Fix, or override in writing</span><span class="cnt">5 gates</span></button></div>
 <div class="tier"><button type="button" class="n k-gate sm wide" id="g-adv" data-d="g-adv" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.8 1.8h4.4l3 3v4.4l-3 3H4.8l-3-3V4.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 7h4.8" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Advisory</span><span class="s">Judged by eye</span><span class="cnt">4 checks</span></button></div>
+<span class="k"></span><span class="t">Advisory</span><span class="s">Judged by eye</span><span class="cnt">4 checks</span></button></div>
 </div></div></div></div>
-<div class="row" data-row="r7" data-next="score + top flaws">
+<div class="row" data-row="r7" data-next="score + flaws">
 <button type="button" class="n k-judge " id="r7" data-d="r7" aria-haspopup="dialog">
-<span class="k"><span>07 · Judge<span class="min-m">&nbsp;· <span class="mw">min </span>32–36</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Critics and self-judge</span><span class="s">Fresh eyes, never the build history</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>top three flaws: one polish loop in Build</span></span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>weak join: rebuilt in Compose</span></span></button><div class="fan"><div class="g pair" data-tick><button type="button" class="n k-agent sm wide" id="j-critics" data-d="j-critics" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Critics</span><span class="s">Isolated from the build</span><span class="cnt">7 critics</span></button><button type="button" class="n k-judge sm wide" id="j-self" data-d="j-self" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Self-judge</span><span class="s">Solo, fresh context, 1–7</span><span class="cnt">scores 1–7</span></button><button type="button" class="n k-judge sm wide" id="j-joins" data-d="j-joins" aria-haspopup="dialog">
-<span class="k"><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Joins judge</span><span class="s">Every stretch below the fold</span><span class="cnt">per stretch</span></button></div></div></div>
+<span class="k"><span>07 · Judge<span class="min-m">&nbsp;· <span class="mw">min </span>32–36<span class="mw2"> min</span></span></span></span><span class="t">Critics and self-judge</span><span class="s">Fresh eyes, never the build history</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>top three flaws: one polish loop in Build</span></span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>weak join: rebuilt in Compose</span></span></button><div class="fan"><div class="g pair" data-tick><button type="button" class="n k-agent sm wide" id="j-critics" data-d="j-critics" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Critics</span><span class="s">Isolated from the build</span><span class="cnt">7 critics</span></button><button type="button" class="n k-judge sm wide" id="j-self" data-d="j-self" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Self-judge</span><span class="s">Solo, fresh context, 1–7</span><span class="cnt">scores 1–7</span></button><button type="button" class="n k-judge sm wide" id="j-joins" data-d="j-joins" aria-haspopup="dialog">
+<span class="k"></span><span class="t">Joins judge</span><span class="s">Every stretch below the fold</span><span class="cnt">per stretch</span></button></div></div></div>
 <div class="row" data-row="r8">
 <button type="button" class="n k-step " id="r8" data-d="r8" aria-haspopup="dialog">
-<span class="k"><span>08 · Hand over<span class="min-m">&nbsp;· <span class="mw">min </span>36–40</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">An honest hand-over</span><span class="s">Score and flaws first, never buried</span><span class="loopnote human"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ratings and corrections: saved to a profile layer (Read)</span></span></button><div class="fan"><div class="g w100" data-tick><div class="steps"><span><i>1</i>The ask, the lane</span><span><i>2</i>Score, top three flaws, overrides</span><span><i>3</i>Screenshots, motion</span><span><i>4</i>Gates, one line each</span><span><i>5</i>What changed, next</span></div></div></div></div></div></div></div><div class="legend" aria-label="Legend">
-<span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
-<span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
-<span class="sep"></span><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></div>
+<span class="k"><span>08 · Hand over<span class="min-m">&nbsp;· <span class="mw">min </span>36–40<span class="mw2"> min</span></span></span></span><span class="t">An honest hand-over</span><span class="s">Score and flaws first, never buried</span><span class="loopnote human"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ratings and corrections: saved to a profile layer (Read)</span></span></button><div class="fan"><div class="g w100" data-tick><div class="steps"><span><i>1</i>Ask, lane</span><span><i>2</i>Score, flaws</span><span><i>3</i>Shots, motion</span><span><i>4</i>Gates</span><span><i>5</i>What’s next</span></div></div></div></div></div></div></div>
 </section>
 
 <section class="view" id="improves">
 <div class="vhead"><div><span class="no">02 · Between jobs</span><h2>How Apollo improves</h2><p>Every round is blind. A judge does the first pass, the owner confirms or corrects it, and the corrections calibrate the judge. Inside the loop, the pattern factory grows the library unattended.</p></div><span class="hint">orange = needs the owner</span></div>
-<div class="panel"><div class="panel-in"><div class="m2" id="m2"><button type="button" style="grid-area:cases" class="n k-store " id="cases" data-d="cases" aria-haspopup="dialog">
-<span class="k"><span><b>01</b><span class="kw">&nbsp;· Data store</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Two tracks of cases</span><span class="s">8 fixed · fresh creative each round</span></button>
+<div class="legend" aria-label="Legend">
+<span class="lgg"><span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
+<span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
+</span><span class="sep"></span><span class="lgg"><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></span></div><div class="panel"><div class="panel-in"><div class="m2" id="m2"><button type="button" style="grid-area:cases" class="n k-store " id="cases" data-d="cases" aria-haspopup="dialog">
+<span class="k"><span><b>01</b><span class="kw">&nbsp;· Data store</span></span></span><span class="t">Two tracks of cases</span><span class="s">8 fixed · fresh creative each round</span></button>
 <button type="button" style="grid-area:runs" class="n k-step " id="runs" data-d="runs" aria-haspopup="dialog">
-<span class="k"><span><b>02</b><span class="kw">&nbsp;· Step</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Blind runs</span><span class="s">Both arms, same prompt, unattended</span></button>
+<span class="k"><span><b>02</b><span class="kw">&nbsp;· Step</span></span></span><span class="t">Blind runs</span><span class="s">Both arms, same prompt, unattended</span></button>
 <button type="button" style="grid-area:prefill" class="n k-judge " id="prefill" data-d="prefill" aria-haspopup="dialog">
-<span class="k"><span><b>03</b><span class="kw">&nbsp;· Judge</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Judge pre-fills</span><span class="s">One fresh judge per case</span></button>
+<span class="k"><span><b>03</b><span class="kw">&nbsp;· Judge</span></span></span><span class="t">Judge pre-fills</span><span class="s">One fresh judge per case</span></button>
 <button type="button" style="grid-area:rate" class="n k-human " id="rate" data-d="rate" aria-haspopup="dialog">
 <span class="k"><span><b>04</b><span class="kw">&nbsp;· The person</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">Owner rates, blind</span><span class="s">Live pages in one HTML rater</span></button>
 <button type="button" style="grid-area:score" class="n k-step " id="score" data-d="score" aria-haspopup="dialog">
-<span class="k"><span><b>05</b><span class="kw">&nbsp;· Step</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Score and ledger</span><span class="s">Key revealed, judge measured</span></button>
+<span class="k"><span><b>05</b><span class="kw">&nbsp;· Step</span></span></span><span class="t">Score and ledger</span><span class="s">Key revealed, judge measured</span></button>
 <button type="button" style="grid-area:calib" class="n k-judge " id="calib" data-d="calib" aria-haspopup="dialog">
-<span class="k"><span><b>06</b><span class="kw">&nbsp;· Judge</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Calibrate the judge</span><span class="s">Owner scores become examples</span></button>
+<span class="k"><span><b>06</b><span class="kw">&nbsp;· Judge</span></span></span><span class="t">Calibrate the judge</span><span class="s">Owner scores become examples</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>calibration files → 03’s judges</span></span></button>
 <button type="button" style="grid-area:fixes" class="n k-step " id="fixes" data-d="fixes" aria-haspopup="dialog">
-<span class="k"><span><b>07</b><span class="kw">&nbsp;· Step</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Fixes and new rules</span><span class="s">Each miss traced to its cause</span></button>
+<span class="k"><span><b>07</b><span class="kw">&nbsp;· Step</span></span></span><span class="t">Fixes and new rules</span><span class="s">Each miss traced to its cause</span></button>
 <button type="button" style="grid-area:tests" class="n k-gate " id="tests" data-d="tests" aria-haspopup="dialog">
-<span class="k"><span><b>08</b><span class="kw">&nbsp;· Gate</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.8 1.8h4.4l3 3v4.4l-3 3H4.8l-3-3V4.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 7h4.8" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Tests and privacy</span><span class="s">Then pushed to a work branch</span></button>
+<span class="k"><span><b>08</b><span class="kw">&nbsp;· Gate</span></span></span><span class="t">Tests and privacy</span><span class="s">Then pushed to a work branch</span></button>
 <button type="button" style="grid-area:merge" class="n k-human " id="merge" data-d="merge" aria-haspopup="dialog">
 <span class="k"><span><b>09</b><span class="kw">&nbsp;· The person</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">Owner test-runs it</span><span class="s">Nothing merges before that</span></button>
 <button type="button" style="grid-area:next" class="n k-step " id="next" data-d="next" aria-haspopup="dialog">
-<span class="k"><span><b>10</b><span class="kw">&nbsp;· Step</span></span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Apollo’s next run</span><span class="s">Picks from the library, reads principles.md</span></button>
+<span class="k"><span><b>10</b><span class="kw">&nbsp;· Step</span></span></span><span class="t">Apollo’s next run</span><span class="s">Picks from the library, reads principles.md</span><span class="loopnote auto"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>next round: back to 01</span></span></button>
 <div class="fac" id="fac"><div class="ft"><span><b>Pattern factory</b> · between rounds, unattended</span><span class="fb">in batches</span></div><button type="button" style="grid-area:scout" class="n k-store sm" id="scout" data-d="scout" aria-haspopup="dialog">
-<span class="k"><span class="kw">Data store</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Scout queue</span><span class="s">Gaps first, moves from real jobs</span></button>
+<span class="k"><span class="kw">Data store</span></span><span class="t">Scout queue</span><span class="s">Gaps first, moves from real jobs</span></button>
 <button type="button" style="grid-area:fbuild" class="n k-agent sm" id="fbuild" data-d="fbuild" aria-haspopup="dialog">
-<span class="k"><span class="kw">Agent</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Build to spec</span><span class="s">In staging, two presets, real material</span></button>
+<span class="k"><span class="kw">Agent</span></span><span class="t">Build to spec</span><span class="s">In staging, two presets, real material</span></button>
 <button type="button" style="grid-area:fjudge" class="n k-judge sm" id="fjudge" data-d="fjudge" aria-haspopup="dialog">
-<span class="k"><span class="kw">Judge</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.8" fill="currentColor"/></svg></span><span class="t">Verify, then judge</span><span class="s">Machine checks, fresh judge 1–7</span></button>
+<span class="k"><span class="kw">Judge</span></span><span class="t">Verify, then judge</span><span class="s">Machine checks, fresh judge 1–7</span></button>
 <button type="button" style="grid-area:admit" class="n k-decision sm" id="admit" data-d="admit" aria-haspopup="dialog">
-<span class="k"><span class="kw">Decision</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.8 12.2 7 7 12.2 1.8 7Z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Auto-admit</span><span class="s">Generic, surprise and novelty checks</span></button>
+<span class="k"><span class="kw">Decision</span></span><span class="t">Auto-admit</span><span class="s">Generic, surprise and novelty checks</span></button>
 <button type="button" style="grid-area:lib" class="n k-store sm" id="lib" data-d="lib" aria-haspopup="dialog">
-<span class="k"><span class="kw">Data store</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">Pattern library</span><span class="s">15 patterns · 127 slots</span></button>
+<span class="k"><span class="kw">Data store</span></span><span class="t">Pattern library</span><span class="s">15 patterns · 127 slots</span></button>
 <button type="button" style="grid-area:princ" class="n k-store sm" id="princ" data-d="princ" aria-haspopup="dialog">
-<span class="k"><span class="kw">Data store</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="3.6" rx="4.6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 3.6v6.8c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="t">principles.md</span><span class="s">Why each move works</span></button>
+<span class="k"><span class="kw">Data store</span></span><span class="t">principles.md</span><span class="s">Why each move works</span><span class="loopnote feed"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>read by 10, the next run</span></span></button>
 <button type="button" style="grid-area:spot" class="n k-human sm" id="spot" data-d="spot" aria-haspopup="dialog">
-<span class="k"><span class="kw">The person</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">Owner spot checks</span><span class="s">About 5 per batch, in the gallery</span></button><div class="scale" style="grid-area:scale" aria-label="Auto-admit thresholds"><div class="gt">auto-admit · judge score</div>
+<span class="k"><span class="kw">The person</span><svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4" fill="currentColor"/><path d="M2.6 12.4c.5-2.6 2.2-3.8 4.4-3.8s3.9 1.2 4.4 3.8Z" fill="currentColor"/></svg></span><span class="t">Owner spot checks</span><span class="s">About 5 per batch, in the gallery</span><span class="loopnote human"><svg class="lico" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 4.2A4 4 0 1 0 10 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.2 1.6v2.9H7.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>samples 5 from Auto-admit; sends back new bars</span></span></button><div class="scale" style="grid-area:scale" aria-label="Auto-admit thresholds"><div class="gt">auto-admit · judge score</div>
 <div class="sbar"><span class="z0">1</span><span class="z0">2</span><span class="z0">3</span><span class="z1">4</span><span class="z2">5</span><span class="z2">6</span><span class="z2">7</span></div>
 <div class="slab"><span style="grid-column:1/4">dropped</span><span style="grid-column:4/5;text-align:center">candidate</span><span style="grid-column:5/8;text-align:right">kept</span></div></div></div></div></div></div>
-<div class="owner-strip"><span class="lbl">The owner’s part</span><ol><li>Rates each blind round <span>· live pages, about an hour</span></li><li>Spot-checks about 5 patterns a batch <span>· recalibrates the pattern judge</span></li><li>Test-runs before anything merges</li></ol></div>
-<div class="legend" aria-label="Legend">
-<span class="lgh">Boxes</span><span class="li"><i class="lg-step"></i>Step</span><span class="li"><i class="lg-dec"></i>Decision</span><span class="li"><i class="lg-agent"></i>Agent</span><span class="li"><i class="lg-judge"></i>Judge</span>
-<span class="li"><i class="lg-gate"></i>Gate</span><span class="li"><i class="lg-store"></i>Data store</span><span class="li"><i class="lg-human"></i>The person</span>
-<span class="sep"></span><span class="lgh">Lines</span><span class="li"><i class="lg-line"></i>Main path</span><span class="li"><i class="lg-auto"></i>Unattended</span><span class="li"><i class="lg-hum"></i>Needs a person</span><span class="li"><i class="lg-feed"></i>Reads from</span></div>
+<div class="owner-strip"><span class="lbl">The owner’s part</span><ol><li>Rates each blind round<i class="sep">&nbsp;· </i><span>live pages, about an hour</span></li><li>Spot-checks about 5 patterns a batch<i class="sep">&nbsp;· </i><span>recalibrates the pattern judge</span></li><li>Test-runs before anything merges</li></ol></div>
 </section>
 
 <section class="view" id="time">
 <div class="vhead"><div><span class="no">03 · Minutes</span><h2>Where a page’s time goes</h2><p>Round 9 spent most of its time in polish loops that barely moved the score. The plan now protects the build and allows one polish loop.</p></div><span class="hint">round 10 from the run notes</span></div>
-<div class="panel" style="background-image:none"><div class="tv"><div class="tkeys"><span><i style="background:var(--ink)"></i>Apollo</span><span><i style="background:#BDBCB6"></i>same model, no Apollo</span><span><i style="background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#55555B 3px 6px)"></i>polish loops</span><span><i style="width:0;border-left:1px dashed #9A9AA0;height:12px;border-radius:0"></i>40-minute budget</span></div>
-<div class="trow"><div class="lab"><b>The plan</b><span>New, closed brief · minutes per step</span></div>
-<div class="track" style="--h:64px"><div style="position:absolute;left:0;right:0;top:22px;height:18px"><i class="seg" style="left:0.000%;width:2.500%;background:var(--ink)"></i>
-<span class="seglab up" style="left:0.000%">route <span style="color:var(--ink3)">0–2</span></span><i class="seg" style="left:2.500%;width:6.250%;background:#4A4A52"></i>
-<span class="seglab dn" style="left:2.500%">read <span style="color:var(--ink3)">2–7</span></span><i class="seg" style="left:8.750%;width:15.000%;background:var(--ink)"></i>
-<span class="seglab up" style="left:8.750%">compose <span style="color:var(--ink3)">7–19</span></span><i class="seg" style="left:23.750%;width:11.250%;background:#4A4A52"></i>
-<span class="seglab dn" style="left:23.750%">build <span style="color:var(--ink3)">19–28</span></span><i class="seg" style="left:35.000%;width:5.000%;background:var(--ink)"></i>
-<span class="seglab up" style="left:35.000%">measure <span style="color:var(--ink3)">28–32</span></span><i class="seg" style="left:40.000%;width:5.000%;background:#4A4A52"></i>
-<span class="seglab dn" style="left:40.000%">judge <span style="color:var(--ink3)">32–36</span></span><i class="seg" style="left:45.000%;width:5.000%;background:var(--ink)"></i>
-<span class="seglab up" style="left:45.000%">hand over <span style="color:var(--ink3)">36–40</span></span>
-<span class="bv" style="left:calc(50.000% + 8px)">40 <span>min budget</span></span></div><div class="seglist"><span><i style="background:var(--ink)"></i>route <b>0–2</b></span><span><i style="background:#4A4A52"></i>read <b>2–7</b></span><span><i style="background:var(--ink)"></i>compose <b>7–19</b></span><span><i style="background:#4A4A52"></i>build <b>19–28</b></span><span><i style="background:var(--ink)"></i>measure <b>28–32</b></span><span><i style="background:#4A4A52"></i>judge <b>32–36</b></span><span><i style="background:var(--ink)"></i>hand over <b>36–40</b></span></div></div></div><div class="trow"><div class="lab"><b>Round 10</b><span>measured, mean per page</span></div>
-<div class="track" style="--h:58px"><i class="bud" style="left:50.000%"></i>
-<i class="bar1" style="top:3px;width:45.000%"></i><i class="whisk" style="left:31.250%;width:22.500%;top:25px"></i><span class="bv" style="top:3px;left:calc(53.750% + 8px)">36 <span>Apollo · range 25–43</span></span>
-<i class="bar1 base" style="top:29px;width:20.000%"></i><span class="bv" style="top:29px;left:calc(20.000% + 8px)">16 <span>no Apollo</span></span>
-
-</div></div><div class="trow"><div class="lab"><b>Round 9</b><span>measured, mean per page</span></div>
-<div class="track" style="--h:74px"><i class="bud" style="left:50.000%"></i>
-<i class="bar1" style="top:3px;width:86.250%"></i><i class="polish" style="left:47.500%;width:38.750%;top:3px"></i><span class="bv" style="top:3px;left:calc(86.250% + 8px)">69 <span>Apollo</span></span>
-<i class="bar1 base" style="top:29px;width:31.250%"></i><span class="bv" style="top:29px;left:calc(31.250% + 8px)">25 <span>no Apollo</span></span>
-<span class="tnote" style="position:absolute;top:52px;left:57.500%">↑ hatched: 31 min of polish loops; the score moved once in 12</span>
-</div></div><div class="axis"><span style="left:0.000%">0</span><span style="left:12.500%">10</span><span style="left:25.000%">20</span><span style="left:37.500%">30</span><span style="left:50.000%">40</span><span style="left:62.500%">50</span><span style="left:75.000%">60</span><span style="left:87.500%">70</span><span style="left:100.000%">80</span></div><div class="tkeys" style="margin-top:8px;color:var(--ink3);font-family:var(--mono);font-size:10.5px">minutes per page</div></div></div>
+<div class="panel" style="background-image:none"><div class="tv"><div class="tkeys"><span><i class="kp"></i>planned step</span><span><i style="background:var(--ink)"></i>Apollo</span><span><i style="background:#BDBCB6"></i>same model, no Apollo</span><span><i style="background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#6A6A70 3px 6px)"></i>polish loops</span><span><i class="kw"></i>range across pages</span><span><i style="width:0;border-left:1px dashed #9A9AA0;height:12px;border-radius:0"></i>40-minute budget</span></div>
+<div class="trow"><div class="lab"><b>The plan</b><span>New, closed brief</span></div>
+<div class="track plan"><div class="pbar"><i class="seg" data-n="1" style="left:0.000%;width:calc(2.500% - 2px)"><span class="si"><b>1</b><span class="nm"> route</span><span class="rg"> 0–2</span></span></i>
+<span class="sout" data-n="1"><b>1</b> route <span>0–2</span></span><i class="seg" data-n="2" style="left:2.500%;width:calc(6.250% - 2px)"><span class="si"><b>2</b><span class="nm"> read</span><span class="rg"> 2–7</span></span></i>
+<span class="sout" data-n="2"><b>2</b> read <span>2–7</span></span><i class="seg" data-n="3" style="left:8.750%;width:calc(15.000% - 2px)"><span class="si"><b>3</b><span class="nm"> compose</span><span class="rg"> 7–19</span></span></i>
+<span class="sout" data-n="3"><b>3</b> compose <span>7–19</span></span><i class="seg" data-n="4" style="left:23.750%;width:calc(11.250% - 2px)"><span class="si"><b>4</b><span class="nm"> build</span><span class="rg"> 19–28</span></span></i>
+<span class="sout" data-n="4"><b>4</b> build <span>19–28</span></span><i class="seg" data-n="5" style="left:35.000%;width:calc(5.000% - 2px)"><span class="si"><b>5</b><span class="nm"> measure</span><span class="rg"> 28–32</span></span></i>
+<span class="sout" data-n="5"><b>5</b> measure <span>28–32</span></span><i class="seg" data-n="6" style="left:40.000%;width:calc(5.000% - 2px)"><span class="si"><b>6</b><span class="nm"> judge</span><span class="rg"> 32–36</span></span></i>
+<span class="sout" data-n="6"><b>6</b> judge <span>32–36</span></span><i class="seg" data-n="7" style="left:45.000%;width:calc(5.000% - 2px)"><span class="si"><b>7</b><span class="nm"> hand over</span><span class="rg"> 36–40</span></span></i>
+<span class="sout" data-n="7"><b>7</b> hand over <span>36–40</span></span></div><span class="bv pend" style="left:calc(50.000% + 8px)">40 <span>min budget</span></span>
+<div class="pv" aria-label="The plan, minutes per step"><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:0.000%;width:2.500%"></i><span class="pl" style="left:calc(2.500% + 6px)"><b>1</b> route <em>0–2</em></span></span></span><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:2.500%;width:6.250%"></i><span class="pl" style="left:calc(8.750% + 6px)"><b>2</b> read <em>2–7</em></span></span></span><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:8.750%;width:15.000%"></i><span class="pl" style="left:calc(23.750% + 6px)"><b>3</b> compose <em>7–19</em></span></span></span><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:23.750%;width:11.250%"></i><span class="pl" style="left:calc(35.000% + 6px)"><b>4</b> build <em>19–28</em></span></span></span><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:35.000%;width:5.000%"></i><span class="pl" style="left:calc(40.000% + 6px)"><b>5</b> measure <em>28–32</em></span></span></span><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:40.000%;width:5.000%"></i><span class="pl" style="left:calc(45.000% + 6px)"><b>6</b> judge <em>32–36</em></span></span></span><span class="pr"><span class="pt"><i class="pb" style="left:50.000%"></i><i style="left:45.000%;width:5.000%"></i><span class="pl" style="left:calc(50.000% + 6px)"><b>7</b> hand over <em>36–40</em></span></span></span><span class="pax"><span>0</span><span style="position:absolute;left:50.000%;transform:translateX(-50%)">40</span><span>80 min</span></span></div></div></div><div class="trow rg"><div class="lab"><b>Round 10</b><span>measured, mean<br>per page</span></div>
+<div class="track"><i class="bud" style="left:50.000%"></i>
+<i class="bar1" style="width:45.000%"><span class="in">36</span></i><i class="whisk rng" style="left:31.250%;width:22.500%"></i><span class="bv a rg" style="left:calc(53.750% + 8px)"><span class="nm">Apollo</span><span class="nm"> · </span>range 25–43</span>
+<i class="bar1 base" style="width:20.000%"><span class="in">16</span></i><span class="bv b" style="left:calc(20.000% + 8px)"><span class="nm">no Apollo</span></span>
+</div></div><div class="trow r9"><div class="lab"><b>Round 9</b><span>measured, mean<br>per page</span></div>
+<div class="track"><i class="bud" style="left:50.000%"></i>
+<i class="bar1" style="width:86.250%"><i class="polish" style="left:55.072%;width:44.928%"></i></i><span class="bv a" style="left:calc(86.250% + 8px)"><b>69</b> <span class="nm">Apollo</span></span>
+<i class="bar1 base" style="width:31.250%"><span class="in">25</span></i><span class="bv b" style="left:calc(31.250% + 8px)"><span class="nm">no Apollo</span></span>
+<i class="lead" style="left:66.875%"></i><span class="tnote" style="left:47.500%">Hatched: 31 minutes of polish loops. The score moved once in&nbsp;12&nbsp;loops.</span></div></div><div class="axis"><span style="left:0.000%">0</span><span style="left:12.500%">10</span><span style="left:25.000%">20</span><span style="left:37.500%">30</span><span style="left:50.000%">40</span><span style="left:62.500%">50</span><span style="left:75.000%">60</span><span style="left:87.500%">70</span><span style="left:100.000%">80</span><span class="unit">minutes per page</span></div></div></div>
 </section>
 
 <footer><span>Drawn from <code>langdock/apollo-compose @ 9a12ff1</code> and <code>langdock/apollo-pattern-factory @ ec2aa28</code></span><span>Regenerate: <code>npm run maps</code></span></footer>
 </div>
-<aside class="insp" id="insp" role="dialog" aria-live="polite" aria-label="Detail"><div class="ik"><span id="ik"></span><button class="x" id="ix" type="button">close · esc</button></div><h3 id="it"></h3><p class="is" id="is"></p><ul id="il"></ul><div class="src" id="isrc"></div></aside>
-<script>const INSPECT={"r1":{"kind":"The person","title":"A request","sub":"In the person’s own words","detail":["“A little bigger”, “a new page for our kayak”, “what’s wrong with this?”","First a resume check: an unfinished run for the same request continues from its next step.","An ambiguous target is restated in one line before anything else."],"src":"skills/director/SKILL.md §1–2"},"r2":{"kind":"Decision","title":"Pick exactly one lane","sub":"“Lane: New. Say if you meant something else.”","detail":["Seven lanes, each with its own steps, rigor and time budget.","Small but vague (“make it nicer”) is Refine, not Tweak.","The run is checkpointed in .design/progress.json after every phase."],"src":"skills/director/SKILL.md §2, §3a"},"lane-tweak":{"kind":"Lane","title":"Tweak · 5 min","sub":"One named change in one place.","detail":["One step (about 15–25%) on one value; the old value kept in a comment.","Lint and render the touched area. No critics, one fix loop at most.","Hand-over in three lines: old → new value, screenshot, gates."],"src":"skills/director/references/lanes/tweak.md"},"lane-refine":{"kind":"Lane","title":"Refine · 30 min","sub":"Improve a page, keep its identity.","detail":["Quick critique, then 2–3 options that each change one axis, rated on the board.","Removes the start page’s AI patterns rather than tidying them.","Composition-first build, gates, joins pass and self-judge."],"src":"skills/director/references/lanes/refine.md"},"lane-new":{"kind":"Lane","title":"New · 40–42 min","sub":"A new page, app, opening, deck or figure.","detail":["The path drawn on this map.","Closed brief (names its move or look): 40 minutes, one direction.","Open brief: 42 minutes, best of three first screens first."],"src":"skills/director/references/lanes/new.md · time.md"},"lane-explore":{"kind":"Lane","title":"Explore · 25 min","sub":"References and directions, no build.","detail":["About 10 references spanning a real style range, rated on the board.","Optional: three concept mockups plus a wild card.","Closes with the next step, usually “take it into New”."],"src":"skills/director/references/lanes/explore.md"},"lane-fix":{"kind":"Lane","title":"Fix · 15 min","sub":"Something is broken.","detail":["Reproduce with a measurement, find the root cause, fix the cause.","Measure again with the same command; render the whole page.","One combined critic; at most two fix loops."],"src":"skills/director/references/lanes/fix.md"},"lane-review":{"kind":"Lane","title":"Review · 10 min","sub":"Critique or audit; report only.","detail":["Render, lint and motion, then the critics in parallel; never skipped.","UX heuristic scores from the screens agent.","A structured report; offers the next lane, starts nothing."],"src":"skills/director/references/lanes/review.md"},"lane-replicate":{"kind":"Lane","title":"Replicate · 30 min","sub":"Rebuild a real UI 1:1.","detail":["Measure the real thing, rebuild the measured values exactly.","Side by side at the same size until no visible difference is left.","One combined critic, then one honest twist, only after a yes."],"src":"skills/director/references/lanes/replicate.md"},"r3":{"kind":"Step","title":"Taste and Direction","sub":"Profile merged, style read from the brief","detail":["cli.mjs context merges the taste layers into dials, a never-list, the top reference and lessons; every agent gets it.","The Direction: ground, colour, type, tools and one WHY line, checked by cli.mjs direction.","The palette comes from a named source and is sampled; an AI-default palette fails."],"src":"skills/director/SKILL.md §1 · references/style.md"},"st-profile":{"kind":"Data store","title":"Taste profile","sub":"Four stacked layers","detail":["Base taste (in the package), then personal, brand and project layers; the nearer layer wins.","Private layers live outside the package, in the person’s profile folder.","Corrections and “always / never” are saved to the right layer with cli.mjs learn."],"src":"skills/director/references/profiles.md"},"st-bar":{"kind":"Data store","title":"Bar references","sub":"Two or three per artifact type","detail":["cli.mjs bar <type> names best-in-class references for the artifact type.","Specialists write the moves to borrow and one ownable move into the contract’s Bar section.","critic-bar later puts the build next to two of them."],"src":"skills/director/references/bar/README.md"},"st-principles":{"kind":"Data store","title":"principles.md","sub":"Why each library move works","detail":["Collected from every pattern’s “Why it works”: the principle, the surprise, the generic version it beats.","Read on every New and Refine job, with or without a pattern.","When no pattern fits: name the subject’s own physics, pick two or three principles, design one non-default move."],"src":"skills/screens/patterns/principles.md (pattern-factory branch)"},"h-board":{"kind":"The person","title":"The board","sub":"The person picks between options","detail":["Refine and Explore put truly different options on a local rating board (♥ / ✕ / 1–5 / note).","In a Refine round each option changes one axis.","Mixed picks are normal and go into the contract."],"src":"skills/director/SKILL.md §6 · references/board.md"},"r4":{"kind":"Step","title":"Compose from the library","sub":"Keep 2–4 patterns, plan one skeleton","detail":["patterns pick ranks the library by fit and says why the rest can’t share the page.","Each kept pattern has one reason tied to the subject; none when none fits. Product UI gets only the quiet ones.","One first-screen owner, one or two signature motions, held scroll within 600vh.","Adapted deeply: type, palette, imagery, copy, proportions, timing. Never the demo look."],"src":"skills/director/references/compose.md"},"st-library":{"kind":"Data store","title":"Pattern library","sub":"15 patterns · 127 slots in 11 families","detail":["Every folder with a pattern.json is in the library; nothing is picked by hand-written name.","Each pattern carries a composition contract: root, slots, tokens, per-brand changes, motion, budget, layout.","The taxonomy has 127 slots in 11 families; 20 are filled so far."],"src":"skills/screens/patterns/ · TAXONOMY.md"},"n-move":{"kind":"Judge (automatic)","title":"Signature move first","sub":"Built alone, judged alone to 5","detail":["The brief’s own core move starts from a library pattern rated 5 or kept at 4 (patterns pick --move).","A parallel move builder starts it at minute 2; it has a 12-minute box.","A fresh judge scores it alone; it joins the page at 5. A move built from scratch is offered to the library at 5."],"src":"skills/director/references/lanes/new.md §4b · compose.md"},"r5":{"kind":"Agent","title":"Specialists build","sub":"Briefed with taste, contract, Direction","detail":["Every brief carries the context output, the request, the contract and core task, the Direction and the Patterns line.","Specialists never see critic briefs, only the findings to fix.","Independent agents run in parallel; lean mode does the work in-thread.","Routed to upstream skills when installed: decks → pptx, figures → anatomy, Figma → Figma MCP, images → imagery order, copy → humanizer."],"src":"skills/director/SKILL.md §5 · references/upstream.md"},"a-screens":{"kind":"Agent","title":"screens","sub":"Web, app and native UI","detail":["Builds from the built-in screens core (a modified Impeccable fork) plus base taste.","Reads upstream UI skills when installed; base taste wins any conflict."],"src":"agents/screens.md · skills/screens/"},"a-motion":{"kind":"Agent","title":"motion","sub":"Animation, transitions, openings","detail":["Follows the motion standard: motion only where it serves the subject, works everywhere or not at all.","Pinned GSAP, ScrollTrigger, Lenis and Three.js versions."],"src":"agents/motion.md · references/motion-standard.md"},"r6":{"kind":"Gate (automatic)","title":"Measured gates","sub":"Three at a time, in about a minute","detail":["cli.mjs gates runs the lane’s gates three at a time, then the timing-sensitive ones alone, and records each result.","Hard gates block the hand-over. Check gates are fixed or overridden in writing. Advisory gates are judged by eye.","No silent overrides: each one needs a written reason and is listed at hand-over."],"src":"skills/director/references/gates.md · time.md"},"g-hard":{"kind":"Gate (automatic)","title":"Hard gates","sub":"Block the hand-over","detail":["flow (the core task walked on a phone), mount (hidden 0×0 start, resize), scroll (reveals fire at 1440/1024/390), render basics, imagery, the patterns gate.","Flow and minimal-diff are never overridden; duplicate ids, a library loaded twice and two Lenis are refused."],"src":"skills/director/references/gates.md · compose.md §6"},"g-check":{"kind":"Gate (automatic)","title":"Check gates","sub":"Fix, or override in writing","detail":["first screen (dated-slide), density (overload), finish, lint fails, style and palette (default-palette), change --structure on a Refine."],"src":"skills/director/references/gates.md"},"g-adv":{"kind":"Gate (automatic)","title":"Advisory","sub":"Judged by eye","detail":["scenes, signature (timid), the opening on a slow laptop, dim photos, lint warnings, the quiet pass on showcase and story pages.","Never a reason to strip a page plain."],"src":"skills/director/SKILL.md §3"},"r7":{"kind":"Judge (automatic)","title":"Critics and self-judge","sub":"Fresh eyes, never the build history","detail":["Critics get screenshots, paths, dials and the contract, never the conversation.","New: one combined critic on the final build, alongside the self-judge. “Thorough” or Review: the full panel.","The self-judge scores the whole page 1–7 with its top three flaws; one polish loop fixes them."],"src":"skills/director/SKILL.md §3, §5 · references/gates.md"},"j-critics":{"kind":"Agent","title":"Critics","sub":"Isolated from the build","detail":["critic-slop (AI tells), critic-motion, critic-break (worst-case data, zoom), critic-contract, critic-core-task (a cold 390 read), critic-tone, critic-bar (next to two references).","A failed bar check buys a craft loop: composition, type, imagery."],"src":"agents/critic-*.md"},"j-self":{"kind":"Judge (automatic)","title":"Self-judge","sub":"Solo, fresh context, 1–7","detail":["A blind judge sees only the page, the request and the core task (cli.mjs judge-brief).","Scores on the rater’s scale and names the top three flaws.","One polish loop; a flat score stops it, a score that fell is restored, never handed over."],"src":"agents/judge.md · lanes/new.md 7b"},"j-joins":{"kind":"Judge (automatic)","title":"Joins judge","sub":"Every stretch below the fold","detail":["Scores each stretch below the first screen on its own: a page scores at most one above its weakest stretch.","Under 4 fails; under 3 is never overridden: rebuilt from section patterns or cut."],"src":"skills/director/references/compose.md §5"},"r8":{"kind":"Step","title":"An honest hand-over","sub":"Score and flaws first, never buried","detail":["progress verify fails a missing or failed gate without an override, and any result older than the files.","Order: the ask and lane; self-judge score and top three flaws, weakest join, every override; then screenshots, motion, gates, changes.","Push or publish only on an explicit go."],"src":"skills/director/SKILL.md §8"},"cases":{"kind":"Data store","title":"Two tracks of cases","sub":"8 fixed · fresh creative each round","detail":["Regression: 8 fixed cases, never edited, Apollo against its own earlier rounds.","Creative A/B: fresh cases from a seeded generator (17 artifact types, about 40 odd domains), Apollo against no Apollo.","Prompts give facts only; concept and direction are left to the designer."],"src":"evals/README.md · evals/creative/generate.mjs"},"runs":{"kind":"Step","title":"Blind runs","sub":"Both arms, same prompt, unattended","detail":["run-blind.mjs runs both arms; collect.mjs gathers the pages.","Markers only one arm writes are stripped from the judged copies.","Run notes that describe a concept stay out of the repository until the owner has rated."],"src":"evals/run-blind.mjs · collect.mjs"},"prefill":{"kind":"Judge (automatic)","title":"Judge pre-fills","sub":"One fresh judge per case","detail":["Spawned with no parent context so it can never learn the sides.","Looks at 1440, 1024 and 390: opening frames, the full scroll, the core task clicked through.","Writes winner, both weak, 1–7 per side, chips, would-ship and a note."],"src":"evals/SELF-IMPROVING-LOOP.md · agents/judge.md · judge-look.mjs"},"rate":{"kind":"The person","title":"Owner rates, blind","sub":"Live pages in one HTML rater","detail":["One self-contained rater per round: live pages, blind A/B, Space flips, side by side, 1440 / 1024 / 390, a Before view on Fix.","Judge values show in blue; the owner keeps or changes them. Only confirmed values count.","The export text is pasted back."],"src":"evals/rater.mjs · evals/rater/app.html"},"score":{"kind":"Step","title":"Score and ledger","sub":"Key revealed, judge measured","detail":["rater.mjs score reveals the key and tallies wins, both weak, ship and means per scale.","It also measures the judge against the owner: winner agreement, score error, signed bias, chip overlap.","One line per round in evals/ledger/*.jsonl."],"src":"evals/rater.mjs · evals/ledger/"},"calib":{"kind":"Judge (automatic)","title":"Calibrate the judge","sub":"Owner scores become examples","detail":["Each rated round becomes evals/judge-calibration/round-N.json, read by every later judge and critic-bar.","Bias above +0.75 or more than two missed winners: the misses are named in agents/judge.md.","Judge-only rounds need two rated rounds at 85% winners, error ≤ 0.75, bias ≤ +0.5. Not reached yet."],"src":"evals/SELF-IMPROVING-LOOP.md · evals/lib/judge.mjs"},"fixes":{"kind":"Step","title":"Fixes and new rules","sub":"Each miss traced to its cause","detail":["A miss is traced to a rule, a step, a gate or a missing ability, and fixed there.","A blind round runs after each ability milestone, not only at the end."],"src":"evals/SELF-IMPROVING-LOOP.md · project AGENTS.md"},"tests":{"kind":"Gate (automatic)","title":"Tests and privacy","sub":"Then pushed to a work branch","detail":["npm test with Chrome, then cli.mjs privacy before every commit.","Work goes on a langdock/ branch; never main, never a force-push."],"src":"AGENTS.md"},"merge":{"kind":"The person","title":"Owner test-runs it","sub":"Nothing merges before that","detail":["Nothing is merged until the owner has test-run it."],"src":"project AGENTS.md"},"next":{"kind":"Step","title":"Apollo’s next run","sub":"Picks from the library, reads principles.md","detail":["The next version of Apollo builds the next round’s pages.","It picks from the library and reads principles.md on every New and Refine."],"src":"skills/director/references/compose.md"},"scout":{"kind":"Data store","title":"Scout queue","sub":"Gaps first, moves from real jobs","detail":["patterns scout ranks the queue by coverage gaps.","Sources: the owner’s reference list, public galleries (CC0 / MIT only), and signature moves a self-judge gave 5 alone in real jobs."],"src":"skills/screens/patterns/FACTORY.md §11 · scout-queue.json"},"fbuild":{"kind":"Agent","title":"Build to spec","sub":"In staging, two presets, real material","detail":["One SPEC.md per pattern: the gap, the move in one sentence, real CC0 material, two contrasting presets, AI-look traps.","Scaffolded outside the library so the library stays green.","Phone designed, 60 fps at 4× CPU, mounts hidden then shown, reduced motion readable."],"src":"FACTORY.md §2–4 · scripts/lib/factory-template/"},"fjudge":{"kind":"Judge (automatic)","title":"Verify, then judge","sub":"Machine checks, fresh judge 1–7","detail":["patterns verify: validation, the checklist, then per preset mount, opening and scroll in Chrome. All green first.","A fresh judge that has not seen the build scores contact sheets at 1440 / 1024 / 390.","Its error on patterns is about 0.5 against the owner."],"src":"FACTORY.md §5–6"},"admit":{"kind":"Decision","title":"Auto-admit","sub":"Generic, surprise and novelty checks","detail":["Gates, then the generic check (any AI-look signal drops it), the surprise criterion (a 5 needs a named non-default decision), novelty (too close becomes a variant).","Thresholds in admit.json: kept at 5+, candidate at 4, dropped below with the reason."],"src":"FACTORY.md §7 · scripts/lib/admit.mjs"},"lib":{"kind":"Data store","title":"Pattern library","sub":"15 patterns · 127 slots","detail":["Admitted patterns are copied in; the index, TAXONOMY.md and principles.md are regenerated.","11 families, from openings to whole-page skeletons; 20 of 127 slots filled."],"src":"skills/screens/patterns/"},"princ":{"kind":"Data store","title":"principles.md","sub":"Why each move works","detail":["Every pattern’s principle, its surprise and the generic version it beats.","Read on every New and Refine, so Apollo can invent a move when no pattern fits."],"src":"skills/screens/patterns/principles.md"},"spot":{"kind":"The person","title":"Owner spot checks","sub":"About 5 per batch, in the gallery","detail":["A seeded sample of about five patterns per batch, judge scores pre-filled in blue.","Confirmed scores are written into pattern.json (5+ kept, 4 candidate, below 4 leaves) and into the judge’s calibration.","Judge minus owner above 0.5 over three batches raises the thresholds to 6 and 5."],"src":"FACTORY.md §8–9"}};
+<aside class="insp" id="insp" role="dialog" aria-live="polite" aria-label="Detail"><i class="ptr" aria-hidden="true"></i><div class="ik"><span id="ik"></span><span class="nav"><button class="x" id="ipv" type="button" aria-label="Previous step">← prev</button><button class="x" id="inx" type="button" aria-label="Next step">next →</button><button class="x" id="ix" type="button">close<span class="esc"> · esc</span></button></span></div><h3 id="it"></h3><p class="is" id="is"></p><ul id="il"></ul><div class="src" id="isrc"></div></aside>
+<script>const INSPECT={"r1":{"kind":"The person","title":"A request","sub":"In the person’s own words","detail":["“A little bigger”, “a new page for our kayak”, “what’s wrong with this?”","First a resume check: an unfinished run for the same request continues from its next step.","An ambiguous target is restated in one line before anything else."],"src":"skills/director/SKILL.md §1–2"},"r2":{"kind":"Decision","title":"Pick exactly one lane","sub":"“Lane: New. Say if you meant something else.”","detail":["Seven lanes, each with its own steps, rigor and time budget.","Small but vague (“make it nicer”) is Refine, not Tweak.","The run is checkpointed in .design/progress.json after every phase."],"src":"skills/director/SKILL.md §2, §3a"},"lane-tweak":{"kind":"Lane","title":"Tweak · 5 min","sub":"One named change in one place.","detail":["One step (about 15–25%) on one value; the old value kept in a comment.","Lint and render the touched area. No critics, one fix loop at most.","Hand-over in three lines: old → new value, screenshot, gates."],"src":"skills/director/references/lanes/tweak.md"},"lane-refine":{"kind":"Lane","title":"Refine · 30 min","sub":"Improve a page, keep its identity.","detail":["Quick critique, then 2–3 options that each change one axis, rated on the board.","Removes the start page’s AI patterns rather than tidying them.","Composition-first build, gates, joins pass and self-judge."],"src":"skills/director/references/lanes/refine.md"},"lane-new":{"kind":"Lane","title":"New · 40–42 min","sub":"A new page, app, opening, deck or figure.","detail":["The path drawn on this map.","Closed brief (names its move or look): 40 minutes, one direction.","Open brief: 42 minutes, best of three first screens first."],"src":"skills/director/references/lanes/new.md · time.md"},"lane-explore":{"kind":"Lane","title":"Explore · 25 min","sub":"References and directions, no build.","detail":["About 10 references spanning a real style range, rated on the board.","Optional: three concept mockups plus a wild card.","Closes with the next step, usually “take it into New”."],"src":"skills/director/references/lanes/explore.md"},"lane-fix":{"kind":"Lane","title":"Fix · 15 min","sub":"Something is broken.","detail":["Reproduce with a measurement, find the root cause, fix the cause.","Measure again with the same command; render the whole page.","One combined critic; at most two fix loops."],"src":"skills/director/references/lanes/fix.md"},"lane-review":{"kind":"Lane","title":"Review · 10 min","sub":"Critique or audit; report only.","detail":["Render, lint and motion, then the critics in parallel; never skipped.","UX heuristic scores from the screens agent.","A structured report; offers the next lane, starts nothing."],"src":"skills/director/references/lanes/review.md"},"lane-replicate":{"kind":"Lane","title":"Replicate · 30 min","sub":"Rebuild a real UI 1:1.","detail":["Measure the real thing, rebuild the measured values exactly.","Side by side at the same size until no visible difference is left.","One combined critic, then one honest twist, only after a yes."],"src":"skills/director/references/lanes/replicate.md"},"r3":{"kind":"Step","title":"Taste and Direction","sub":"Profile merged, style read from the brief","detail":["cli.mjs context merges the taste layers into dials, a never-list, the top reference and lessons; every agent gets it.","The Direction: ground, colour, type, tools and one WHY line, checked by cli.mjs direction.","The palette comes from a named source and is sampled; an AI-default palette fails."],"src":"skills/director/SKILL.md §1 · references/style.md"},"st-profile":{"kind":"Data store","title":"Taste profile","sub":"Four stacked layers","detail":["Base taste (in the package), then personal, brand and project layers; the nearer layer wins.","Private layers live outside the package, in the person’s profile folder.","Corrections and “always / never” are saved to the right layer with cli.mjs learn."],"src":"skills/director/references/profiles.md"},"st-bar":{"kind":"Data store","title":"Bar references","sub":"Two or three per artifact type","detail":["cli.mjs bar <type> names best-in-class references for the artifact type.","Specialists write the moves to borrow and one ownable move into the contract’s Bar section.","critic-bar later puts the build next to two of them."],"src":"skills/director/references/bar/README.md"},"st-principles":{"kind":"Data store","title":"principles.md","sub":"Why each library move works","detail":["Collected from every pattern’s “Why it works”: the principle, the surprise, the generic version it beats.","Read on every New and Refine job, with or without a pattern.","When no pattern fits: name the subject’s own physics, pick two or three principles, design one non-default move."],"src":"skills/screens/patterns/principles.md (pattern-factory branch)"},"h-board":{"kind":"The person","title":"The board","sub":"The person picks between options","detail":["Refine and Explore put truly different options on a local rating board (♥ / ✕ / 1–5 / note).","In a Refine round each option changes one axis.","Mixed picks are normal and go into the contract."],"src":"skills/director/SKILL.md §6 · references/board.md"},"r4":{"kind":"Step","title":"Compose from the library","sub":"Keep 2–4 patterns, plan one skeleton","detail":["patterns pick ranks the library by fit and says why the rest can’t share the page.","Each kept pattern has one reason tied to the subject; none when none fits. Product UI gets only the quiet ones.","One first-screen owner, one or two signature motions, held scroll within 600vh.","Adapted deeply: type, palette, imagery, copy, proportions, timing. Never the demo look."],"src":"skills/director/references/compose.md"},"st-library":{"kind":"Data store","title":"Pattern library","sub":"15 patterns in 11 families","detail":["Every folder with a pattern.json is in the library; nothing is picked by hand-written name.","Each pattern carries a composition contract: root, slots, tokens, per-brand changes, motion, budget, layout.","The taxonomy has 127 slots in 11 families; 20 are filled so far.","Families: openings, scroll stories, 3D and objects, type-led, photo treatments, product imagery, sections between, product UI, posters and editorial, micro-interactions, page skeletons."],"src":"skills/screens/patterns/ · TAXONOMY.md"},"n-move":{"kind":"Judge (automatic)","title":"Signature move first","sub":"Built alone, judged alone to 5","detail":["The brief’s own core move starts from a library pattern rated 5 or kept at 4 (patterns pick --move).","A parallel move builder starts it at minute 2; it has a 12-minute box.","A fresh judge scores it alone; it joins the page at 5. A move built from scratch is offered to the library at 5."],"src":"skills/director/references/lanes/new.md §4b · compose.md"},"r5":{"kind":"Agent","title":"Specialists build","sub":"Briefed with taste, contract, Direction","detail":["Every brief carries the context output, the request, the contract and core task, the Direction and the Patterns line.","Specialists never see critic briefs, only the findings to fix.","Independent agents run in parallel; lean mode does the work in-thread.","Routed to upstream skills when installed: decks → pptx, figures → anatomy, Figma → Figma MCP, images → imagery order, copy → humanizer."],"src":"skills/director/SKILL.md §5 · references/upstream.md"},"a-screens":{"kind":"Agent","title":"screens","sub":"Web, app and native UI","detail":["Builds from the built-in screens core (a modified Impeccable fork) plus base taste.","Reads upstream UI skills when installed; base taste wins any conflict."],"src":"agents/screens.md · skills/screens/"},"a-motion":{"kind":"Agent","title":"motion","sub":"Animation, transitions, openings","detail":["Follows the motion standard: motion only where it serves the subject, works everywhere or not at all.","Pinned GSAP, ScrollTrigger, Lenis and Three.js versions."],"src":"agents/motion.md · references/motion-standard.md"},"r6":{"kind":"Gate (automatic)","title":"Measured gates","sub":"Three at a time, in about a minute","detail":["cli.mjs gates runs the lane’s gates three at a time, then the timing-sensitive ones alone, and records each result.","Hard gates block the hand-over. Check gates are fixed or overridden in writing. Advisory gates are judged by eye.","No silent overrides: each one needs a written reason and is listed at hand-over."],"src":"skills/director/references/gates.md · time.md"},"g-hard":{"kind":"Gate (automatic)","title":"Hard gates","sub":"Block the hand-over","detail":["flow (the core task walked on a phone), mount (hidden 0×0 start, resize), scroll (reveals fire at 1440/1024/390), render basics, imagery, the patterns gate.","Flow and minimal-diff are never overridden; duplicate ids, a library loaded twice and two Lenis are refused."],"src":"skills/director/references/gates.md · compose.md §6"},"g-check":{"kind":"Gate (automatic)","title":"Check gates","sub":"Fix, or override in writing","detail":["first screen (dated-slide), density (overload), finish, lint fails, style and palette (default-palette), change --structure on a Refine."],"src":"skills/director/references/gates.md"},"g-adv":{"kind":"Gate (automatic)","title":"Advisory","sub":"Judged by eye","detail":["scenes, signature (timid), the opening on a slow laptop, dim photos, lint warnings, the quiet pass on showcase and story pages.","Never a reason to strip a page plain."],"src":"skills/director/SKILL.md §3"},"r7":{"kind":"Judge (automatic)","title":"Critics and self-judge","sub":"Fresh eyes, never the build history","detail":["Critics get screenshots, paths, dials and the contract, never the conversation.","New: one combined critic on the final build, alongside the self-judge. “Thorough” or Review: the full panel.","The self-judge scores the whole page 1–7 with its top three flaws; one polish loop fixes them."],"src":"skills/director/SKILL.md §3, §5 · references/gates.md"},"j-critics":{"kind":"Agent","title":"Critics","sub":"Isolated from the build","detail":["critic-slop (AI tells), critic-motion, critic-break (worst-case data, zoom), critic-contract, critic-core-task (a cold 390 read), critic-tone, critic-bar (next to two references).","A failed bar check buys a craft loop: composition, type, imagery."],"src":"agents/critic-*.md"},"j-self":{"kind":"Judge (automatic)","title":"Self-judge","sub":"Solo, fresh context, 1–7","detail":["A blind judge sees only the page, the request and the core task (cli.mjs judge-brief).","Scores on the rater’s scale and names the top three flaws.","One polish loop; a flat score stops it, a score that fell is restored, never handed over."],"src":"agents/judge.md · lanes/new.md 7b"},"j-joins":{"kind":"Judge (automatic)","title":"Joins judge","sub":"Every stretch below the fold","detail":["Scores each stretch below the first screen on its own: a page scores at most one above its weakest stretch.","Under 4 fails; under 3 is never overridden: rebuilt from section patterns or cut."],"src":"skills/director/references/compose.md §5"},"r8":{"kind":"Step","title":"An honest hand-over","sub":"Score and flaws first, never buried","detail":["progress verify fails a missing or failed gate without an override, and any result older than the files.","Order: the ask and lane; self-judge score and top three flaws, weakest join, every override; then screenshots, motion, gates, changes.","Push or publish only on an explicit go."],"src":"skills/director/SKILL.md §8"},"cases":{"kind":"Data store","title":"Two tracks of cases","sub":"8 fixed · fresh creative each round","detail":["Regression: 8 fixed cases, never edited, Apollo against its own earlier rounds.","Creative A/B: fresh cases from a seeded generator (17 artifact types, about 40 odd domains), Apollo against no Apollo.","Prompts give facts only; concept and direction are left to the designer."],"src":"evals/README.md · evals/creative/generate.mjs"},"runs":{"kind":"Step","title":"Blind runs","sub":"Both arms, same prompt, unattended","detail":["run-blind.mjs runs both arms; collect.mjs gathers the pages.","Markers only one arm writes are stripped from the judged copies.","Run notes that describe a concept stay out of the repository until the owner has rated."],"src":"evals/run-blind.mjs · collect.mjs"},"prefill":{"kind":"Judge (automatic)","title":"Judge pre-fills","sub":"One fresh judge per case","detail":["Spawned with no parent context so it can never learn the sides.","Looks at 1440, 1024 and 390: opening frames, the full scroll, the core task clicked through.","Writes winner, both weak, 1–7 per side, chips, would-ship and a note."],"src":"evals/SELF-IMPROVING-LOOP.md · agents/judge.md · judge-look.mjs"},"rate":{"kind":"The person","title":"Owner rates, blind","sub":"Live pages in one HTML rater","detail":["One self-contained rater per round: live pages, blind A/B, Space flips, side by side, 1440 / 1024 / 390, a Before view on Fix.","Judge values show in blue; the owner keeps or changes them. Only confirmed values count.","The export text is pasted back."],"src":"evals/rater.mjs · evals/rater/app.html"},"score":{"kind":"Step","title":"Score and ledger","sub":"Key revealed, judge measured","detail":["rater.mjs score reveals the key and tallies wins, both weak, ship and means per scale.","It also measures the judge against the owner: winner agreement, score error, signed bias, chip overlap.","One line per round in evals/ledger/*.jsonl."],"src":"evals/rater.mjs · evals/ledger/"},"calib":{"kind":"Judge (automatic)","title":"Calibrate the judge","sub":"Owner scores become examples","detail":["Each rated round becomes evals/judge-calibration/round-N.json, read by every later judge and critic-bar.","Bias above +0.75 or more than two missed winners: the misses are named in agents/judge.md.","Judge-only rounds need two rated rounds at 85% winners, error ≤ 0.75, bias ≤ +0.5. Not reached yet."],"src":"evals/SELF-IMPROVING-LOOP.md · evals/lib/judge.mjs"},"fixes":{"kind":"Step","title":"Fixes and new rules","sub":"Each miss traced to its cause","detail":["A miss is traced to a rule, a step, a gate or a missing ability, and fixed there.","A blind round runs after each ability milestone, not only at the end."],"src":"evals/SELF-IMPROVING-LOOP.md · project AGENTS.md"},"tests":{"kind":"Gate (automatic)","title":"Tests and privacy","sub":"Then pushed to a work branch","detail":["npm test with Chrome, then cli.mjs privacy before every commit.","Work goes on a langdock/ branch; never main, never a force-push."],"src":"AGENTS.md"},"merge":{"kind":"The person","title":"Owner test-runs it","sub":"Nothing merges before that","detail":["Nothing is merged until the owner has test-run it."],"src":"project AGENTS.md"},"next":{"kind":"Step","title":"Apollo’s next run","sub":"Picks from the library, reads principles.md","detail":["The next version of Apollo builds the next round’s pages.","It picks from the library and reads principles.md on every New and Refine."],"src":"skills/director/references/compose.md"},"scout":{"kind":"Data store","title":"Scout queue","sub":"Gaps first, moves from real jobs","detail":["patterns scout ranks the queue by coverage gaps.","Sources: the owner’s reference list, public galleries (CC0 / MIT only), and signature moves a self-judge gave 5 alone in real jobs."],"src":"skills/screens/patterns/FACTORY.md §11 · scout-queue.json"},"fbuild":{"kind":"Agent","title":"Build to spec","sub":"In staging, two presets, real material","detail":["One SPEC.md per pattern: the gap, the move in one sentence, real CC0 material, two contrasting presets, AI-look traps.","Scaffolded outside the library so the library stays green.","Phone designed, 60 fps at 4× CPU, mounts hidden then shown, reduced motion readable."],"src":"FACTORY.md §2–4 · scripts/lib/factory-template/"},"fjudge":{"kind":"Judge (automatic)","title":"Verify, then judge","sub":"Machine checks, fresh judge 1–7","detail":["patterns verify: validation, the checklist, then per preset mount, opening and scroll in Chrome. All green first.","A fresh judge that has not seen the build scores contact sheets at 1440 / 1024 / 390.","Its error on patterns is about 0.5 against the owner."],"src":"FACTORY.md §5–6"},"admit":{"kind":"Decision","title":"Auto-admit","sub":"Generic, surprise and novelty checks","detail":["Gates, then the generic check (any AI-look signal drops it), the surprise criterion (a 5 needs a named non-default decision), novelty (too close becomes a variant).","Thresholds in admit.json: kept at 5+, candidate at 4, dropped below with the reason."],"src":"FACTORY.md §7 · scripts/lib/admit.mjs"},"lib":{"kind":"Data store","title":"Pattern library","sub":"15 patterns · 127 slots","detail":["Admitted patterns are copied in; the index, TAXONOMY.md and principles.md are regenerated.","11 families, from openings to whole-page skeletons; 20 of 127 slots filled."],"src":"skills/screens/patterns/"},"princ":{"kind":"Data store","title":"principles.md","sub":"Why each move works","detail":["Every pattern’s principle, its surprise and the generic version it beats.","Read on every New and Refine, so Apollo can invent a move when no pattern fits."],"src":"skills/screens/patterns/principles.md"},"spot":{"kind":"The person","title":"Owner spot checks","sub":"About 5 per batch, in the gallery","detail":["A seeded sample of about five patterns per batch, judge scores pre-filled in blue.","Confirmed scores are written into pattern.json (5+ kept, 4 candidate, below 4 leaves) and into the judge’s calibration.","Judge minus owner above 0.5 over three batches raises the thresholds to 6 and 5."],"src":"FACTORY.md §8–9"}};
 (() => {
 const NS = 'http://www.w3.org/2000/svg';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -595,12 +682,25 @@ function drawM1() {
   if (self && lib) {
     const a = R(lib), b = R(self);
     if (b.l > a.r) { const y = b.t + Math.min(30, b.h / 2); C.line([[a.r, y], [b.l, y]], 'ink'); C.label('best fit', (a.r + b.l) / 2, y - 5, 'c', 'cb'); }
-    else if (b.t > a.b) { const x = b.l + 34; C.line([[x, a.b], [x, b.t]], 'ink'); C.label('best fit', x + 10, (a.b + b.t) / 2, 'bg', 'lm'); }
+    else if (b.t > a.b) { const x = b.l + 34; C.line([[x, a.b], [x, b.t]], 'ink'); C.label('best fit', x + 10, (a.b + b.t) / 2, '', 'lm'); }
+  }
+  const comp = document.getElementById('r4');
+  if (self && lib && comp && !phone) {
+    // the finished move goes back into Compose: under the library, up the connector lane, into the box
+    const a = R(lib), b = R(self), c = R(comp), yb = Math.max(a.b, b.b, c.b) + 13, xl = (c.r + a.l) / 2 + 6, ye = c.b - 18;
+    if (b.l > a.r) {
+      C.line([[b.cx, b.b], [b.cx, yb], [xl, yb], [xl, ye], [c.r, ye]], 'ink', { rad: 7 });
+      C.label('joins the page at 5', (a.r + b.l) / 2, yb - 3, 'c', 'cb');
+    }
   }
   if (self) {
     const s = R(self); const x = s.r, y1 = s.t + 14, y2 = s.b - 14, o = phone ? 14 : 22;
     C.line([[x, y2], [x + o, y2], [x + o, y1], [x, y1]], 'auto', { trace: true, rad: 7 });
-    if (!phone) C.label('rebuilt until 5', x + o + 6, (y1 + y2) / 2, 'auto', 'lm');
+    if (!phone) {
+      const e = C.label('rebuilt until 5', x + o + 6, (y1 + y2) / 2, 'auto', 'lm');
+      const room = root.closest('.panel').getBoundingClientRect().right - root.getBoundingClientRect().left - 10;
+      if (e.offsetLeft + e.offsetWidth > room) { e.style.top = (s.b + 5) + 'px'; let L = Math.max(s.cx + 8, x + o - e.offsetWidth); if (L + e.offsetWidth > room) { e.textContent = 'until 5'; L = Math.max(s.cx + 8, x + o - e.offsetWidth); } e.style.left = L + 'px'; } // no room at the side: under the loop, right-aligned
+    }
   }
   // loops in the gutter
   const first = R(nodeOf(rows[0]));
@@ -613,7 +713,7 @@ function drawM1() {
   for (const L of LOOPS) {
     const f = byRow[L.from], t = byRow[L.to], x = chX[L.ch];
     const yf = L.at < 0 ? f.b + L.at : f.t + L.at, yt = t.t + (phone ? (L.inY ? L.inY - 4 : 16) : (L.inY ?? 20));
-    C.line([[f.l, yf], [x, yf], [x, yt], [t.l, yt]], L.tone, { trace: true, rad: phone ? 5 : 10 });
+    C.line([[f.l, yf], [x, yf], [x, yt], [t.l, yt]], L.tone, { trace: true, rad: phone ? 5 : 10, dash: L.dash });
     const key = L.ch + ':' + L.to;
     if (drawn[key]) C.dot(x, yf, L.tone, 2.8); drawn[key] = 1;
     C.dot(f.l, yf, L.tone, 2.4);
@@ -621,10 +721,10 @@ function drawM1() {
   }
 }
 const LOOPS = [
-  { from: 'r8', to: 'r3', ch: 0, at: 38, tone: 'human', title: 'learn', sub: 'ratings → a profile layer' },
-  { from: 'r7', to: 'r4', ch: 1, at: -16, below: true, tone: 'auto', title: 'weak join', sub: 'rebuilt from sections' },
-  { from: 'r7', to: 'r5', ch: 2, at: 26, inY: 16, tone: 'auto', title: 'polish loop', sub: 'top three flaws, once' },
-  { from: 'r6', to: 'r5', ch: 3, at: 40, inY: 36, tone: 'auto', title: 'fix loop', sub: 'a gate fails, up to 2' },
+  { from: 'r8', to: 'r3', ch: 0, at: 38, tone: 'human', dash: true, title: 'learn, for the next job', sub: 'ratings → profile' },
+  { from: 'r7', to: 'r4', ch: 1, at: -16, tone: 'auto', title: 'weak join', sub: 'from sections' },
+  { from: 'r7', to: 'r5', ch: 2, at: 26, inY: 16, tone: 'auto', title: 'polish loop', sub: 'top 3 flaws, once' },
+  { from: 'r6', to: 'r5', ch: 3, at: 40, inY: 36, tone: 'auto', title: 'fix loop', sub: 'gate fails, ≤ 2' },
 ];
 
 // ---------- map 2 ----------
@@ -657,7 +757,7 @@ function drawM2() {
     H(n.runs, n.prefill, 'blinded', 'auto');
     H(n.prefill, n.rate, 'judge’s scores', 'auto');
     V(n.rate, n.score, 'pasted back', 'human', { slack: 26 });
-    V(n.score, n.calib, 'judge vs owner', 'auto', { slack: 26 });
+    V(n.score, n.calib, 'judge vs owner', 'auto', { slack: 26, maxw: Math.max(60, root.clientWidth + 26 - n.score.cx - 12) });
     const yb3 = n.calib.t + 44;
     H(n.calib, n.fixes, 'misses', 'auto', { y: yb3 });
     H(n.fixes, n.tests, 'on a branch', 'auto', { y: yb3 });
@@ -666,9 +766,14 @@ function drawM2() {
     V(n.next, n.cases, 'next round', 'auto', { x: n.next.cx });
     // calibration feeds the next round's judges
     const gx = (Math.max(n.prefill.r, n.fac.r) + n.rate.l) / 2, gy = n.prefill.b + 26;
-    const ys = n.calib.t + 12;
+    const ys = n.calib.t + Math.min(26, n.calib.h / 2 - 8);
     C.line([[n.calib.l, ys], [gx, ys], [gx, gy], [n.prefill.cx, gy], [n.prefill.cx, n.prefill.b]], 'auto', { trace: true });
-    C.label('calibration files → next round’s judges', n.prefill.cx - 4, gy + 6, 'auto', 'r');
+    // label rides the top run of the route, under the line (one line, never through it)
+    const runC = gx - n.prefill.cx - 16;
+    for (const t of ['calibration files → 03’s judges', 'calibration → 03', 'calibration']) {
+      const lc = C.label(t, (gx + n.prefill.cx) / 2, gy + 5, 'auto', 'c');
+      if (lc.offsetWidth <= runC) break; lc.remove();
+    }
     // factory internals
     H(n.scout, n.fbuild, '', 'auto');
     H(n.fbuild, n.fjudge, '', 'auto');
@@ -679,91 +784,149 @@ function drawM2() {
     C.line([[xa, n.admit.b], [xa, n.spot.t]], 'human');
     C.line([[xb, n.spot.t], [xb, n.admit.b]], 'human', { trace: true });
     const ym = (n.admit.b + n.spot.t) / 2;
-    C.label('sample of 5', xa - 8, ym, 'human', 'rm');
+    const sl = C.label('sample of 5', xa - 8, ym, 'human', 'rm');
     const tl = C.label('new bars', xb + 8, ym, 'human', 'lm');
-    if (tl.offsetLeft + tl.offsetWidth > n.fac.r - 6) { tl.remove(); C.label('sample of 5<br>new bars', xa - 8, ym, 'human stack', 'rm'); }
+    if (tl.offsetLeft + tl.offsetWidth > n.fac.r - 6) { tl.remove(); sl.remove(); C.label('sample of 5<br>new bars', xa - 8, ym, 'human stk', 'rm'); }
     // next run → scout queue: straight across when the rows allow it
     const sy = n.scout.t + 30;
-    if (sy > n.next.t + 12 && sy < n.next.b - 12) C.line([[n.next.r, sy], [n.scout.l, sy]], 'auto');
+    if (sy > n.next.t + 12 && sy < n.next.b - 12) { C.line([[n.next.r, sy], [n.scout.l, sy]], 'auto'); const mx = (n.next.r + n.fac.l) / 2, room = n.fac.l - n.next.r - 8; const e = C.label('moves from real jobs', mx, sy - 5, 'c auto', 'cb'); if (e.offsetWidth > room) { e.innerHTML = 'moves from<br>real jobs'; e.classList.add('stk'); e.style.textAlign = 'center'; e.style.top = (sy - 5 - e.offsetHeight) + 'px'; e.style.left = (mx - e.offsetWidth / 2) + 'px'; if (e.offsetWidth > room + 4) e.remove(); } }
     else { const gx = (n.next.r + n.fac.l) / 2; C.line([[n.next.r, n.next.t + 26], [gx, n.next.t + 26], [gx, sy], [n.scout.l, sy]], 'auto'); }
     // library and principles.md are read by the next run: one dashed return into its foot
     const rx = n.next.cx + Math.min(46, n.next.w / 4), yp = n.princ.t + 30;
     C.line([[n.princ.l, yp], [rx, yp], [rx, n.next.b]], 'feed');
     C.label('read by the next run', rx + 8, (n.next.b + yp) / 2, 'bg', 'lm');
   } else {
+    // phone: one straight column; loops back are notes on their nodes, not rails at the screen edge
     const seq = ['cases', 'runs', 'prefill', 'rate', 'score', 'calib', 'fixes', 'tests', 'merge', 'next'];
     const labs = ['both arms', 'blinded', 'judge’s scores', 'pasted back', 'judge vs owner', 'misses', 'on a branch', 'green', 'merged'];
     seq.slice(0, -1).forEach((k, i) => V(n[k], n[seq[i + 1]], labs[i], ['rate', 'merge'].includes(k) ? 'human' : 'auto'));
     V(n.next, n.scout, '', 'auto', { x: n.next.l + 22 });
-    ['scout', 'fbuild', 'fjudge', 'admit', 'spot'].forEach((k, i, a) => a[i + 1] && V(n[k], n[a[i + 1]], ['', '', 'scored 1–7', 'sample of 5'][i], k === 'admit' ? 'human' : 'auto'));
-    V(n.lib, n.princ, 'why it works', 'auto');
-    const x0 = n.cases.l - 22, x1 = n.cases.l - 11;
-    // next round: next → cases
-    C.line([[n.next.l, n.next.t + 18], [x0, n.next.t + 18], [x0, n.cases.t + 18], [n.cases.l, n.cases.t + 18]], 'auto', { rad: 5 });
-    C.line([[n.calib.l, n.calib.t + 18], [x1, n.calib.t + 18], [x1, n.prefill.t + 30], [n.prefill.l, n.prefill.t + 30]], 'auto', { rad: 5, trace: true });
-    // spot → admit, lib → principles, principles → next
-    const fx = n.admit.l - 9;
-    C.line([[n.spot.l, n.spot.cy], [fx, n.spot.cy], [fx, n.admit.t + 18], [n.admit.l, n.admit.t + 18]], 'human', { rad: 5, trace: true });
-    const rx = n.admit.r + 8;
-    C.line([[n.admit.r, n.admit.cy], [rx, n.admit.cy], [rx, n.lib.t + 18], [n.lib.r, n.lib.t + 18]], 'auto', { rad: 5 });
-    C.label('admitted', rx - 6, (n.spot.b + n.lib.t) / 2, 'bg', 'r');
-    C.line([[n.princ.l, n.princ.b - 16], [x0, n.princ.b - 16], [x0, n.next.b - 16], [n.next.l, n.next.b - 16]], 'feed', { rad: 5 });
+    const fseq = ['scout', 'fbuild', 'fjudge', 'admit', 'lib', 'princ'];
+    const flab = ['', '', 'scored 1–7', 'admitted', 'why it works'];
+    fseq.slice(0, -1).forEach((k, i) => V(n[k], n[fseq[i + 1]], flab[i], 'auto'));
+    // spot checks branch off Auto-admit down the right margin
+    const xs = n.admit.r + 7;
+    C.line([[n.admit.r, n.admit.t + 18], [xs, n.admit.t + 18], [xs, n.spot.t + 18], [n.spot.r, n.spot.t + 18]], 'human', { rad: 5 });
   }
 }
 
 // ---------- trace once on view ----------
 const seen = new WeakSet();
 function trace(root) {
-  if (reduce || seen.has(root)) return;
+  if (reduce || seen.has(root) || document.body.classList.contains('has-sel')) return;
   seen.add(root);
   root.querySelectorAll('path.trace').forEach((p, i) => {
     const L = p.getTotalLength(); const dash = p.classList.contains('dash');
-    if (dash) { p.style.opacity = 0; p.style.transition = `opacity .6s ease ${0.25 + i * 0.12}s`; requestAnimationFrame(() => requestAnimationFrame(() => (p.style.opacity = 1))); return; }
+    if (dash) { p.style.opacity = 0; p.style.transition = `opacity .35s ease ${0.1 + i * 0.05}s`; requestAnimationFrame(() => requestAnimationFrame(() => (p.style.opacity = 1))); return; }
     const mk = p.getAttribute('marker-end'), ms = p.getAttribute('marker-start');
     p.removeAttribute('marker-end'); p.removeAttribute('marker-start'); // arrowheads arrive with their line
     p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
     p.getBoundingClientRect();
-    p.style.transition = `stroke-dashoffset 1.1s cubic-bezier(.45,.05,.2,1) ${0.2 + i * 0.14}s`;
+    p.style.transition = `stroke-dashoffset .5s cubic-bezier(.45,.05,.2,1) ${0.1 + i * 0.06}s`;
     requestAnimationFrame(() => (p.style.strokeDashoffset = 0));
     p.addEventListener('transitionend', () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; mk && p.setAttribute('marker-end', mk); ms && p.setAttribute('marker-start', ms); }, { once: true });
   });
 }
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { trace(e.target); io.unobserve(e.target); } }), { threshold: 0.25 }) : null;
 
-function drawAll() { drawM1(); drawM2(); }
+// ---------- time view: plan labels inside when they fit, else outside on staggered leaders ----------
+function fitPlan() {
+  const bar = document.querySelector('.pbar'); if (!bar || !bar.offsetWidth) return;
+  const track = bar.parentElement;
+  const out = [];
+  bar.querySelectorAll('.seg').forEach((seg) => {
+    seg.classList.remove('fn', 'fo');
+    const si = seg.querySelector('.si'), room = seg.clientWidth;
+    if (si.offsetWidth > room) { seg.classList.add('fn'); if (si.offsetWidth > room) { seg.classList.add('fo'); out.push(seg); } }
+  });
+  // steps too narrow for their name are grouped under one bracket with one caption: one tier, no leaders
+  track.querySelectorAll('.sgrp').forEach((e) => e.remove());
+  const groups = [];
+  out.forEach((seg) => { const g = groups[groups.length - 1]; if (g && g[g.length - 1].nextElementSibling?.nextElementSibling === seg) g.push(seg); else groups.push([seg]); });
+  let lastR = -1e9, tiers = 0;
+  groups.forEach((g) => {
+    const x0 = g[0].offsetLeft, x1 = g[g.length - 1].offsetLeft + g[g.length - 1].offsetWidth;
+    const lab = document.createElement('span'); lab.className = 'sgrp';
+    lab.innerHTML = `<i style="width:${x1 - x0}px"></i><span>${g.map((seg) => track.querySelector(`.sout[data-n="${seg.dataset.n}"]`).innerHTML).join('<em> · </em>')}</span>`;
+    track.appendChild(lab);
+    const tier = x0 < lastR + 12 ? 1 : 0; tiers = Math.max(tiers, tier);
+    lab.style.left = x0 + 'px'; lab.style.top = (30 + tier * 17) + 'px';
+    lastR = x0 + lab.querySelector('span').offsetWidth;
+  });
+  track.style.minHeight = (26 + (groups.length ? 24 + tiers * 17 : 0)) + 'px';
+}
+function drawAll() { fitPlan(); drawM1(); drawM2(); placeInsp(); }
 let raf = 0, lastW = 0;
 function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawAll); }
 function start() {
   drawAll();
   lastW = innerWidth;
   ['m1', 'm2'].forEach((id) => { const el = document.getElementById(id); if (el && io) io.observe(el); });
-  if ('ResizeObserver' in window) { const ro = new ResizeObserver(schedule); ['m1', 'm2'].forEach((id) => { const el = document.getElementById(id); el && ro.observe(el); }); }
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(schedule); ['m1', 'm2'].forEach((id) => { const el = document.getElementById(id); el && ro.observe(el); }); const pb = document.querySelector('.pbar'); pb && ro.observe(pb); }
   addEventListener('resize', schedule);
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 if (document.readyState !== 'loading') {} 
 
-// ---------- inspector ----------
+// ---------- inspector: a popover beside the clicked box (a bottom sheet on phones) ----------
 const insp = document.getElementById('insp');
 let cur = null;
+function placeInsp() {
+  if (!cur || !insp.classList.contains('open')) return;
+  insp.classList.remove('side-r', 'side-l', 'side-b');
+  if (isPhone()) { insp.style.left = insp.style.top = ''; return; }
+  const r = cur.getBoundingClientRect(), W = document.documentElement.clientWidth, gap = 14, m = 12;
+  const w = insp.offsetWidth, h = insp.offsetHeight, sx = scrollX, sy = scrollY;
+  let side, L, T;
+  if (r.right + gap + w <= W - m) { side = 'r'; L = r.right + gap; }
+  else if (r.left - gap - w >= m) { side = 'l'; L = r.left - gap - w; }
+  else side = 'b';
+  if (side === 'b') {
+    L = Math.min(Math.max(m, r.left + r.width / 2 - w / 2), W - m - w); T = r.bottom + gap;
+    insp.style.setProperty('--px', Math.min(Math.max(16, r.left + r.width / 2 - L - 6), w - 28) + 'px');
+  } else {
+    // top aligned with the box, kept inside the viewport where possible
+    T = Math.max(m, Math.min(r.top - 6, innerHeight - m - h));
+    if (T + h < r.top + 20) T = r.top - 6;
+    insp.style.setProperty('--py', Math.min(Math.max(14, r.top + Math.min(22, r.height / 2) - T - 6), h - 28) + 'px');
+  }
+  insp.classList.add('side-' + side);
+  insp.style.left = (L + sx) + 'px'; insp.style.top = (T + sy) + 'px';
+}
+// commands and file names read as code, so a sentence that starts with one does not look broken
+const code = (s) => s.replace(/(cli\.mjs [a-z-]+(?: &lt;type&gt;)?|patterns (?:pick|scout|verify)(?: --move)?|progress verify|rater\.mjs score|npm test|cli\.mjs privacy|\b[\w./-]+\.(?:mjs|json|jsonl|md)\b|\.design\/progress\.json)/g, '<code>$1</code>').replace(/<code>(<code>)?([^<]*)(<\/code>)?<\/code>/g, '<code>$2</code>');
 function openInsp(id, el) {
   const v = INSPECT[id]; if (!v) return;
   document.getElementById('ik').textContent = v.kind;
   document.getElementById('it').textContent = v.title;
   document.getElementById('is').textContent = v.sub;
-  document.getElementById('il').innerHTML = v.detail.map((s) => `<li>${s.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
-  document.getElementById('isrc').textContent = 'Source · ' + v.src;
+  document.getElementById('il').innerHTML = v.detail.map((s) => `<li>${code(s.replace(/&/g, '&amp;').replace(/</g, '&lt;'))}</li>`).join('');
+  document.getElementById('isrc').textContent = 'Source\u00a0· ' + v.src.replace(/ · /g, '\u00a0· ').replace(/ §/g, '\u00a0§');
   cur && cur.classList.remove('sel'); cur = el; el.classList.add('sel');
-  insp.classList.add('open');
+  document.body.classList.add('has-sel');
+  const was = insp.classList.contains('open');
+  if (!was) insp.style.transition = 'none';
+  insp.classList.add('open'); placeInsp();
+  if (!was) { insp.classList.remove('open'); insp.getBoundingClientRect(); insp.style.transition = ''; insp.classList.add('open'); }
 }
-function closeInsp() { insp.classList.remove('open'); cur && cur.classList.remove('sel'); cur = null; }
+function closeInsp() { insp.classList.remove('open'); document.body.classList.remove('has-sel'); cur && cur.classList.remove('sel'); cur = null; }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-d]');
   if (t) { if (cur === t) closeInsp(); else openInsp(t.dataset.d, t); return; }
   if (!e.target.closest('#insp')) closeInsp();
 });
 document.getElementById('ix').addEventListener('click', closeInsp);
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInsp(); });
+// walk the steps of the same diagram without closing the detail
+function stepInsp(d) {
+  if (!cur) return;
+  const list = [...(cur.closest('section') || document).querySelectorAll('[data-d]')].filter((e) => e.offsetParent);
+  const nx = list[(list.indexOf(cur) + d + list.length) % list.length]; if (!nx) return;
+  const r = nx.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) nx.scrollIntoView({ block: 'center' });
+  openInsp(nx.dataset.d, nx);
+}
+document.getElementById('ipv').addEventListener('click', (e) => { e.stopPropagation(); stepInsp(-1); });
+document.getElementById('inx').addEventListener('click', (e) => { e.stopPropagation(); stepInsp(1); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInsp(); else if (cur && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) { e.preventDefault(); stepInsp(1); } else if (cur && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) { e.preventDefault(); stepInsp(-1); } });
 })();
 </script>
 </body></html>

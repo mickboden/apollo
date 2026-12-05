@@ -175,7 +175,8 @@ decide admission besides the score (agents/judge.md, rule 6):
 - **Surprise:** would a design-literate viewer find something here they did not expect? Name the one memorable,
   non-default decision in \`surprise\`. A 5 needs one; a tidy, expected section caps at 4. Leave it "" if there is none.
 - **Cheap core material:** a primitive or "plastic" 3D model, clipart or an icon grid where the subject should be
-  shown, or faked or recoloured photos: name it in \`cheapCore\` ("" when there is none). It caps the demo at 2.
+  shown, faked or stand-in photos, or a recolour that comes out muddy or unnatural (real, licensed photos with one
+  consistent grade are fine): name it in \`cheapCore\` ("" when there is none). It caps the demo at 2.
 - **Generic:** go down skills/director/references/ai-patterns.md and skills/director/references/slop-list.md. Any AI-look
   or template signal you can see goes in \`aiLook\` (empty list when clear). Any signal blocks admission.
 
@@ -201,7 +202,7 @@ export function readGates(name, { gatesDir = GATES_DIR } = {}) {
 export function recordJudge(p, { file, batch = '', ledger = LEDGER, minutes, gates, lib = loadPatterns(PATTERNS_DIR), config = admitConfig() } = {}) {
   const j0 = readJson(file);
   if (!j0 || !Number.isInteger(j0.score)) throw new Error(`${file}: no integer score`);
-  // Cheap core material (a primitive or plastic 3D model, clipart, an icon grid, faked or recoloured photos) caps the
+  // Cheap core material (a primitive or plastic 3D model, clipart, an icon grid, faked or stand-in photos, a muddy recolour) caps the
   // demo at 2 whatever its idea, so it is dropped (caps.mjs).
   const cap = capCheapCore(j0.score, j0.cheapCore); const j = cap.capped ? { ...j0, score: cap.score, flaws: [`cheap core material: ${cap.cheap}`, ...(j0.flaws || [])] } : j0;
   const g = gates || readGates(p.name);

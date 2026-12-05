@@ -26,7 +26,7 @@ test('mergeOrders: each order picks the page it read first → tie (round 10, ca
 });
 
 test('mergeOrders: the winner never scores below the loser', () => {
-  assert.equal(mergeOrders(j('A', 3, 3), j('B', 3, 3)).winner, 'A'); // equal scores with a winner are fine
+  assert.equal(mergeOrders(j('A', 3, 3), j('B', 3, 3)).winner, 'tie'); // equal merged scores are a tie (owner decision)
   const n = mergeOrders(j('A', 2, 4), j('B', 3, 2)); // both pick key-A, but it merges to 2 against 3
   assert.equal(n.A.score, 2); assert.equal(n.B.score, 3); assert.equal(n.winner, 'tie');
 });

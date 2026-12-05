@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ISSUES, parseSide, splitIssues } from './rater.mjs';
-import { capCheapCore, cheapCoreOf, CHEAP_CORE_CAP } from '../../scripts/lib/caps.mjs';
+import { capCheapCore, cheapCoreOf, CHEAP_CORE_CAP, uncappedAtEqual } from '../../scripts/lib/caps.mjs';
 
 // The nine fields the rater confirms per case. The case's ship is not one of them: it follows the winner's would-ship.
 export const FIELDS = ['winner', 'both-weak', 'note', 'score-a', 'chips-a', 'ship-a', 'score-b', 'chips-b', 'ship-b'];
@@ -27,7 +27,7 @@ export function judgeToAi(j, { scale = 7, issues = ISSUES } = {}) {
   const A = side(j.A), B = side(j.B);
   return { winner: capWinner(normWinner(j.winner), A, B), bothWeak: capBothWeak(!!j.bothWeak, A, B), note: String(j.note || '').replace(/\s+/g, ' ').trim(), A, B };
 }
-const capWinner = (w, A, B) => (!(A.capped || B.capped) ? w : w === 'A' && A.score < B.score ? 'B' : w === 'B' && B.score < A.score ? 'A' : w);
+const capWinner = (w, A, B) => (!(A.capped || B.capped || A.cheapCore || B.cheapCore) ? w : w === 'A' && A.score < B.score ? 'B' : w === 'B' && B.score < A.score ? 'A' : uncappedAtEqual(A, B) || w);
 const capBothWeak = (bw, A, B) => (!(A.capped || B.capped) ? bw : !!(A.score && B.score && A.score <= 2 && B.score <= 2));
 
 // Position bias (round 10). Over rounds 7–10 the judge picked A in 18 of 24 cases and called no tie, against the
@@ -61,6 +61,9 @@ export function mergeOrders(first, swapped, { scale = 7 } = {}) {
   const anyCap = !!(cA || cB);
   if (winner === 'A' && A < B) winner = anyCap ? 'B' : 'tie'; if (winner === 'B' && B < A) winner = anyCap ? 'A' : 'tie';
   if (winner === 'tie' && anyCap && A !== B) winner = A > B ? 'A' : 'B';
+  // Equal merged scores are a tie (owner decision after round 10: the rater ties at equal scores, the judge never
+  // did), except a capped page against an uncapped one: the uncapped page wins.
+  if (A === B) winner = (A && uncappedAtEqual({ score: A, capped: !!cA }, { score: B, capped: !!cB })) || 'tie';
   const bothWeak = anyCap ? A <= 2 && B <= 2 : s1.bothWeak || s2.bothWeak || (winner === 'tie' && A <= 2 && B <= 2);
   const side = (x, y, sc, c) => ({ score: sc, ship: !!(x?.ship && y?.ship) && sc >= scale - 1, issues: [...new Set([...(x?.issues || []), ...(y?.issues || [])])], ...(c && { cheapCore: c }) });
   const note = agree ? first.note : `${first.note || ''} (order check: the two reading orders picked ${s1.winner || '?'} and ${s2.winner || '?'}, so tie)`.trim();

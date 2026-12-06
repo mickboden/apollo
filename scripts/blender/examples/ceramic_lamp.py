@@ -119,7 +119,7 @@ def _set_time(ctx, t):
     for n in ctx.bulb_mat.node_tree.nodes:
         if n.type == 'EMISSION': n.inputs['Strength'].default_value = 6.0 * lamp_on
     sc = bpy.context.scene
-    factors = {'Window sun': 1.0 - 1.0 * dusk, 'Window soft': 1.0 - 0.9 * dusk, 'Warm bounce': 1.0 - 0.94 * dusk}
+    factors = {'Window sun': 1.0 - 1.0 * dusk, 'Window soft': 1.0 - 0.7 * dusk, 'Warm bounce': 1.0 - 0.94 * dusk}
     for name, f in factors.items():
         ob = sc.objects.get(name)
         if not ob: continue
@@ -169,4 +169,8 @@ def realtime(ctx):
     _set_time(ctx, 1.0)
     cord = bpy.data.objects.get('Cord')
     if cord: cord.hide_render = True
+    # the slub streaks are sub-millimetre across: an atlas texel can't hold them and they alias into blotches,
+    # so the real-time shade keeps the scanned weave (normal, roughness) and drops the slubs from the colour
+    shade = bpy.data.objects.get('Shade')
+    if shade: M.assign(shade, M.linen('Linen shade rt', '#e6dccb', translucency=0.45, weave=520, slub=0.0, transmit=0.3))
     return [ctx.pivot]

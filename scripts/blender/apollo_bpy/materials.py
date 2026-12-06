@@ -250,16 +250,17 @@ def ash_glaze(name='Ash glaze', height=0.27, shoulder=0.62, glaze_line=0.035, cl
     # where each run stops, and the glaze piles into a bead just above that point
     mp = n.new('ShaderNodeMapping'); n.set(mp, 'Scale', (95.0, 95.0, 1.5)); n.set(mp, 'Location', (seed, seed * 0.7, 0)); n.link(obj, mp.inputs['Vector'])
     st = n.noise(scale=1.0, detail=2, rough=0.45, coord=mp.outputs[0])
-    mask = n.maprange(st.outputs['Fac'], 0.53, 0.6, 0.0, runs)
+    mask = n.maprange(st.outputs['Fac'], 0.5, 0.62, 0.0, runs)
+    mask.interpolation_type = 'SMOOTHERSTEP'  # a run's edge is a rounded meniscus; a hard step bumps into an ink outline
     mp2 = n.new('ShaderNodeMapping'); n.set(mp2, 'Scale', (60.0, 60.0, 0.5)); n.set(mp2, 'Location', (3.1 + seed, 1.7, 0)); n.link(obj, mp2.inputs['Vector'])
     en = n.noise(scale=1.0, detail=1, rough=0.4, coord=mp2.outputs[0])
     end = n.maprange(en.outputs['Fac'], 0.3, 0.7, glaze_line + 0.004, zs - 0.02)
     above = n.math('SUBTRACT', z, end.outputs[0])
-    alive = n.maprange(above, -0.001, 0.004, 0.0, 1.0)
-    bead = n.maprange(above, 0.0, 0.008, 1.0, 0.0)
+    alive = n.maprange(above, -0.004, 0.003, 0.0, 1.0); alive.interpolation_type = 'SMOOTHERSTEP'  # rounded tip
+    bead = n.maprange(above, -0.002, 0.016, 1.0, 0.0); bead.interpolation_type = 'SMOOTHSTEP'  # a soft darker tip, not a line
     below_sh = n.maprange(zr, zs + 0.03, zs - 0.01, 0.0, 1.0)
     t_run = n.math('MULTIPLY', n.math('MULTIPLY', mask.outputs[0], alive.outputs[0]),
-                   n.math('MULTIPLY', below_sh.outputs[0], n.math('ADD', n.math('MULTIPLY', bead.outputs[0], 0.9), 0.6)))
+                   n.math('MULTIPLY', below_sh.outputs[0], n.math('ADD', n.math('MULTIPLY', bead.outputs[0], 0.32), 0.6)))
     # throwing rings: pool in the grooves, break on the ridges (Pointiness; Cycles)
     ridge = n.maprange(geo.outputs['Pointiness'], 0.495, 0.53, -1.0, 1.0)
     pool = n.math('MULTIPLY', ridge.outputs[0], -0.07)

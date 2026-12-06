@@ -256,6 +256,18 @@ def glb(objs, path, texture_size=1024, budget_kb=2500, max_tris=110000, progress
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
     col, flat = _flatten(objs)
     groups = _split_by_group(flat)
+    # bakes see the whole scene: the source objects sit exactly where their copies are (coincident faces
+    # turn the AO bake into binary blotches) and the set (wall, table) darkens it, so only the copies render
+    keep = set(groups.values())
+    hidden = [o for o in sc.objects if o not in keep and not o.hide_render]
+    for o in hidden: o.hide_render = True
+    # contact-scale AO: a few percent of the product's size, not the world default of 10 m
+    pts = [ob.matrix_world @ v.co for ob in keep for v in ob.data.vertices]
+    diag = (max(p.x for p in pts) - min(p.x for p in pts)) ** 2 + (max(p.y for p in pts) - min(p.y for p in pts)) ** 2 + \
+        (max(p.z for p in pts) - min(p.z for p in pts)) ** 2 if pts else 1.0
+    world = sc.world
+    ao_dist = world.light_settings.distance if world else None
+    if world: world.light_settings.distance = max(0.005, 0.05 * diag ** 0.5)
     info = {'groups': {}, 'textures': []}
     for g, ob in groups.items():
         core.write_progress(progress, {'mode': 'glb', 'state': f'baking {g}', 'elapsed': round(time.time() - t0, 1)})
@@ -276,6 +288,8 @@ def glb(objs, path, texture_size=1024, budget_kb=2500, max_tris=110000, progress
         _rebuild_material(ob, g, imgs)
         for k, im in imgs.items(): info['textures'].append({'group': g, 'map': k.lower(), 'size': size})
         info['groups'][g] = {'triangles': tris, 'bake_seconds': round(time.time() - tb, 1)}
+    for o in hidden: o.hide_render = False
+    if world and ao_dist is not None: world.light_settings.distance = ao_dist
     bpy.ops.object.select_all(action='DESELECT')
     for ob in groups.values(): ob.select_set(True)
     kw = dict(filepath=os.path.abspath(path), export_format='GLB', use_selection=True, export_apply=True,

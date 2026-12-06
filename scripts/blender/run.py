@@ -154,7 +154,8 @@ def main():
                                                  'last_seconds': round(secs, 1), 'avg_seconds': round(sum(times) / len(times), 1)})
                 print(f'[apollo] {name} frame {f}/{n} {secs:.1f}s', flush=True)
             report['outputs'].append({'size': name, 'width': w, 'height': h, 'dir': d, 'frames': n,
-                                      'seconds': round(sum(times), 1), 'avg_frame_seconds': round(sum(times) / len(times), 1) if times else None})
+                                      'seconds': round(sum(times), 1), 'avg_frame_seconds': round(sum(times) / len(times), 1) if times else None,
+                                      'samples': bpy.context.scene.cycles.samples, 'skipped_existing': len(times) == 0})
     elif a.mode == 'glb':
         from apollo_bpy import export
         objs = scene_mod.realtime(ctx) if hasattr(scene_mod, 'realtime') else ctx.subject

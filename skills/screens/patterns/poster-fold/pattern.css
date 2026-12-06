@@ -1,0 +1,169 @@
+/* Poster fold: every rule hangs from .pf; tokens live on the root, per preset and theme.
+   Each case is a full-bleed panel in its poster's own colour; the poster is folded in quarters and opens in two
+   spring-hinged stages as its panel slides over the last one. */
+.pf {
+  --p-ground: #eceef1;
+  --p-ink: #17161a;
+  --p-paper: #fbfbf9;
+  --p-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --p-show: .17;              /* how much print shows through the paper's back: faint ink, never a grey plate */
+  --p-crease: .42;            /* deepest shade on a face turned edge-on */
+  --p-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --p-font-text: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --p-display-wght: 800;
+  --p-display-wdth: 100;
+  --p-display-track: -0.035em;
+  --p-pad: clamp(18px, 3.2cqi, 48px);
+  --p-gap: clamp(14px, 2cqi, 28px);
+  --p-case-top: clamp(56px, 6cqi, 96px);   /* room above each panel's content: add a fixed nav's height here */
+  --p-dwell: 60svh;           /* how long each panel stays parked (the poster opens here) before the next slides over it */
+  --p-spring-k: 170;
+  --p-spring-c: 16;
+  --p-panel-1: #bcd6e6; --p-panel-1-ink: #14202b;
+  --p-panel-2: #f2b48a; --p-panel-2-ink: #2a1406;
+  --p-panel-3: #b9dcae; --p-panel-3-ink: #12230f;
+  --p-panel-4: #1d2747; --p-panel-4-ink: #f1ede2;
+  --p-panel-5: #f3c3d2; --p-panel-5-ink: #2a0f1d;
+  --p-stamp: #c8361c;
+  --p-edge: #ddd8cc;          /* the paper's cut edge, seen as a sliver below-right of an open poster */
+  background: var(--p-ground);
+  color: var(--p-ink);
+  font-family: var(--p-font-text);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+html[data-theme="dark"] .pf { --p-ground: #16151a; --p-ink: #f1efe9; --p-paper: #ece8df; }
+/* Signal: white paper and one loud colour, a condensed grotesk, square corners, snappy springs without bounce */
+html[data-preset="signal"] .pf {
+  --p-ground: #ffffff;
+  --p-ink: #0b0b0b;
+  --p-paper: #ffffff;
+  --p-show: .15;
+  --p-crease: .3;
+  --p-font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --p-font-text: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --p-display-wght: 900;
+  --p-display-wdth: 62;
+  --p-display-track: -0.01em;
+  --p-pad: clamp(14px, 2.2cqi, 32px);
+  --p-gap: clamp(10px, 1.4cqi, 20px);
+  --p-spring-k: 300;
+  --p-spring-c: 35;
+  --p-panel-1: #ff4a1c; --p-panel-1-ink: #0b0b0b;
+  --p-panel-2: #ffffff; --p-panel-2-ink: #0b0b0b;
+  --p-panel-3: #ff4a1c; --p-panel-3-ink: #0b0b0b;
+  --p-panel-4: #ffffff; --p-panel-4-ink: #0b0b0b;
+  --p-panel-5: #ff4a1c; --p-panel-5-ink: #0b0b0b;
+  --p-stamp: #ff4a1c;
+  --p-edge: #d6d6d6;
+  font-size: 16px;
+}
+html[data-preset="signal"][data-theme="dark"] .pf { --p-ground: #0b0b0b; --p-ink: #fff; --p-panel-2: #0b0b0b; --p-panel-2-ink: #fff; --p-panel-4: #0b0b0b; --p-panel-4-ink: #fff; }
+
+.pf *, .pf *::before, .pf *::after { box-sizing: border-box; }
+.pf h2, .pf h3, .pf p { margin: 0; }
+.pf button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.pf :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.pf h2, .pf h3 {
+  font-family: var(--p-font-display); font-weight: var(--p-display-wght); font-stretch: calc(var(--p-display-wdth) * 1%);
+  font-variation-settings: "wdth" var(--p-display-wdth), "opsz" 96; letter-spacing: var(--p-display-track); line-height: .95;
+}
+
+.pf-work { position: relative; container-type: inline-size; }
+.pf-head { padding: clamp(72px, 9cqi, 150px) var(--p-pad) clamp(40px, 6cqi, 90px); }
+.pf-head-h { font-size: clamp(34px, 6.4cqi, 104px); max-width: 13ch; }
+
+/* each case: a sticky full-bleed panel in its poster's colours; the next one slides over it */
+.pf-case {
+  position: sticky; top: 0; min-height: 100svh; margin-bottom: var(--p-dwell);
+  background: var(--case-bg); color: var(--case-fg);
+  box-shadow: 0 -30px 60px -40px rgba(0,0,0,.45);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--p-gap); align-items: center;
+  padding: var(--p-case-top) var(--p-pad) var(--p-pad);
+}
+.pf-case:nth-of-type(5n+1) { --case-bg: var(--p-panel-1); --case-fg: var(--p-panel-1-ink); }
+.pf-case:nth-of-type(5n+2) { --case-bg: var(--p-panel-2); --case-fg: var(--p-panel-2-ink); }
+.pf-case:nth-of-type(5n+3) { --case-bg: var(--p-panel-3); --case-fg: var(--p-panel-3-ink); }
+.pf-case:nth-of-type(5n+4) { --case-bg: var(--p-panel-4); --case-fg: var(--p-panel-4-ink); }
+.pf-case:nth-of-type(5n+5) { --case-bg: var(--p-panel-5); --case-fg: var(--p-panel-5-ink); }
+html[data-preset="signal"] .pf-case { box-shadow: 0 -1.5px 0 var(--p-ink); }
+/* the last panel hands over: no dwell after it, the poster is fully open the moment it parks, then it leaves with the page */
+.pf-case:last-of-type { margin-bottom: 0; }
+/* the panel behind dims away as the next slides over it, so no cropped strip is left under a header */
+.pf-case::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--case-bg); opacity: clamp(0, (var(--cov, 0) - .35) * 2.7, 1); }
+.pf-case:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.pf-case:nth-of-type(even) .pf-case-text { order: 2; }
+.pf-case-text { align-self: end; display: grid; gap: 18px; max-width: 34em; padding-bottom: 1vh; }
+.pf-case-title { font-size: clamp(38px, 5.6cqi, 92px); max-width: 9ch; }
+html[data-preset="signal"] .pf-case-title { max-width: 11ch; }
+.pf-case-body { font-size: clamp(17px, 1.45cqi, 21px); max-width: 30em; }
+.pf-case-credit { font-size: 14px; opacity: .78; max-width: 36em; }
+.pf-case-credit b { font-weight: 700; }
+
+/* the fold poster */
+.pf-fp { justify-self: center; width: min(100%, calc((100svh - var(--p-case-top) - 8svh) / var(--ar)), 46cqi); aspect-ratio: 1 / var(--ar); position: relative; perspective: 1800px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; border-radius: 0; }
+.pf-fp-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pf-fp.is-built .pf-fp-img { position: absolute; opacity: 0; pointer-events: none; }
+.pf-fp-stage { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.pf-fp-q { position: absolute; width: 50%; height: 50%; transform-style: preserve-3d; }
+.pf-fp-q.tl { left: 0; top: 0; }
+.pf-fp-q.tr { left: 50%; top: 0; transform-origin: 0 50%; }
+.pf-fp-q.bl { left: 0; top: 50%; transform-origin: 50% 0; }
+.pf-fp-q.br { left: 0; top: 100%; width: 100%; height: 100%; transform-origin: 50% 0; }
+.pf-fp-f, .pf-fp-b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.pf-fp-f { background: var(--img) no-repeat; background-size: 200% 200%; }
+.tl > .pf-fp-f { background-position: 0 0; }
+.tr > .pf-fp-f { background-position: 100% 0; }
+.bl > .pf-fp-f { background-position: 0 100%; }
+.br > .pf-fp-f { background-position: 100% 100%; }
+/* the back of each flap is the same sheet seen from behind: paper with the print showing through, mirrored */
+.pf-fp-b { background: var(--p-paper) var(--p-grain); background-size: 180px 180px; color: #1d1b18; }
+.tr > .pf-fp-b { transform: rotateY(180deg); }
+.bl > .pf-fp-b, .br > .pf-fp-b { transform: rotateX(180deg); }
+.pf-fp-b::before { content: ""; position: absolute; inset: 0; background: var(--img) no-repeat; background-size: 200% 200%; opacity: var(--p-show); mix-blend-mode: multiply; filter: grayscale(.35) contrast(1.15) blur(.7px); }
+.tr > .pf-fp-b::before { background-position: 100% 0; transform: scaleX(-1); }
+.bl > .pf-fp-b::before { background-position: 0 100%; transform: scaleY(-1); }
+.br > .pf-fp-b::before { background-position: 100% 100%; transform: scaleY(-1); }
+.pf-fp-b::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%, rgba(0,0,0,.06)); pointer-events: none; }
+/* crease: valley shadow + highlight along the inner edges of each front, kept when the poster lies flat */
+.pf-fp-f::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+/* each crease is a sharp fold line: one dark pixel on the valley side, one light pixel on the ridge, a narrow shade beside it */
+.tl > .pf-fp-f::after { background: linear-gradient(90deg, transparent calc(100% - 6px), rgba(0,0,0,.08) calc(100% - 1px), rgba(0,0,0,.34) calc(100% - 1px)), linear-gradient(180deg, transparent calc(100% - 6px), rgba(0,0,0,.08) calc(100% - 1px), rgba(0,0,0,.34) calc(100% - 1px)); }
+.tr > .pf-fp-f::after { background: linear-gradient(270deg, transparent calc(100% - 4px), rgba(255,255,255,.12) calc(100% - 1px), rgba(255,255,255,.6) calc(100% - 1px)), linear-gradient(180deg, transparent calc(100% - 6px), rgba(0,0,0,.08) calc(100% - 1px), rgba(0,0,0,.34) calc(100% - 1px)); }
+.bl > .pf-fp-f::after { background: linear-gradient(0deg, transparent calc(100% - 4px), rgba(255,255,255,.12) calc(100% - 1px), rgba(255,255,255,.6) calc(100% - 1px)), linear-gradient(90deg, transparent calc(100% - 6px), rgba(0,0,0,.08) calc(100% - 1px), rgba(0,0,0,.34) calc(100% - 1px)); }
+.br > .pf-fp-f::after { background: linear-gradient(0deg, transparent calc(100% - 4px), rgba(255,255,255,.12) calc(100% - 1px), rgba(255,255,255,.6) calc(100% - 1px)), linear-gradient(270deg, transparent calc(100% - 4px), rgba(255,255,255,.12) calc(100% - 1px), rgba(255,255,255,.6) calc(100% - 1px)); }
+.pf-fp-sh { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.pf-fp-shadow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; box-shadow: 0 22px 44px -22px rgba(0,0,0,.4), 0 3px 8px -2px rgba(0,0,0,.14); }
+.pf-fp-cover { position: absolute; inset: 0; padding: 9% 10%; display: flex; flex-direction: column; justify-content: space-between; }
+.pf-fp-cap { position: relative; font-family: var(--p-font-display); font-weight: 700; font-variation-settings: "wdth" var(--p-display-wdth), "opsz" 24; font-size: clamp(13px, 1.2cqi, 17px); line-height: 1.15; color: #1d1b18; }
+.pf-fp-cap small { display: block; font-family: var(--p-font-text); font-weight: 700; font-size: .8em; color: var(--p-stamp); margin-top: 4px; }
+
+@media (min-width: 1100px) {
+  .pf-case { padding-top: clamp(70px, 5.6cqi, 92px); padding-bottom: clamp(18px, 2cqi, 30px); }
+  .pf-fp { width: min(100%, calc((100svh - clamp(70px, 5.6cqi, 92px) - 6svh) / var(--ar)), 52cqi); }
+}
+/* phone: text over poster inside each panel; a panel taller than the screen sticks by its bottom edge (JS) */
+@container (max-width: 640px) {
+  .pf-head-h { font-size: 12cqi; }
+  .pf-case, .pf-case:nth-of-type(even) { grid-template-columns: 1fr; align-content: start; gap: 22px; padding-top: clamp(40px, var(--p-case-top), 74px); }
+  .pf-case:nth-of-type(even) .pf-case-text { order: 0; }
+  .pf-case-text { gap: 10px; }
+  .pf-case-title { font-size: 11cqi; max-width: 12ch; }
+  .pf-case-body { font-size: 16px; }
+  .pf-fp { width: min(88%, calc(54svh / var(--ar))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf *, .pf *::before, .pf *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  .pf-case::after { display: none; }
+}
+
+/* paper edge and thickness: every face carries a hairline edge, and the sheet a sliver of paper edge below-right,
+   so white paper still reads on a white panel */
+.pf-fp-f, .pf-fp-b { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.16); }
+.tr > .pf-fp-b { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2), inset -1px -1.5px 0 rgba(0,0,0,.07); }
+.tl > .pf-fp-f, .bl > .pf-fp-f { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.16), inset 1px 0 0 rgba(255,255,255,.25); }
+.pf-fp::before { content: ""; position: absolute; inset: 0; transform: translate(1.5px, 2px); background: var(--p-edge); box-shadow: 0 0 0 .5px rgba(0,0,0,.18); opacity: var(--edge-o, 0); pointer-events: none; }
+/* the panel keeps its poster: shadows and a held-up fold stay inside it, and nothing runs past the section's end */
+.pf-case { overflow: clip; }

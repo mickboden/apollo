@@ -1,0 +1,362 @@
+{
+  "name": "poster-fold",
+  "title": "Poster fold",
+  "summary": "A work section where every case is a real poster folded in quarters: each case is a sticky full-bleed panel in its poster's own colours that slides over the last, and as it rises the poster opens in two spring-hinged stages (the top-right half swings open, then the bottom flaps drop), its flaps showing the print through the back of the paper; a tap or sideways drag folds it shut or open again.",
+  "family": "sections",
+  "slots": [
+    "case-study-row"
+  ],
+  "covers": [
+    "case-study-row"
+  ],
+  "tags": [
+    "work",
+    "case studies",
+    "portfolio",
+    "projects",
+    "selected work",
+    "studio",
+    "agency",
+    "posters",
+    "print",
+    "paper",
+    "fold",
+    "folding",
+    "origami",
+    "sticky panels",
+    "stacking cards",
+    "scroll",
+    "colour blocks",
+    "identity",
+    "festival",
+    "culture",
+    "museum",
+    "design studio",
+    "motion studio",
+    "3d flip",
+    "spring"
+  ],
+  "types": [
+    "portfolio",
+    "brand",
+    "editorial"
+  ],
+  "inspiredBy": [
+    {
+      "name": "Pentagram",
+      "url": "https://www.pentagram.com/"
+    },
+    {
+      "name": "Library of Congress WPA poster collection",
+      "url": "https://www.loc.gov/pictures/collection/wpapos/"
+    }
+  ],
+  "libraries": [],
+  "motion": "expressive",
+  "phone": "full",
+  "presets": [
+    {
+      "id": "candy",
+      "label": "Candy",
+      "theme": "light",
+      "brief": "a small, playful design or motion studio (posters, identities, kids' and culture clients): pale panel tints sampled from each poster, a bouncy variable display grotesk (Bricolage) and springy paper with overshoot"
+    },
+    {
+      "id": "signal",
+      "label": "Signal",
+      "theme": "light",
+      "brief": "a sharper studio or type foundry: white paper and one loud colour (signal orange panels alternating with white), a condensed grotesk (Archivo 62 wdth), square corners, an ink hairline on each panel edge and snappy springs without bounce"
+    }
+  ],
+  "fingerprint": {
+    "copy": [
+      "Every job leaves the studio folded in four.",
+      "A pool turns a hundred",
+      "Three nights of boats and brass",
+      "One panda, nine posters",
+      "Titles cut to the organ",
+      "Signs for a slope",
+      "re-cut as the pool's centenary identity"
+    ],
+    "colors": [
+      "#bcd6e6",
+      "#f2b48a",
+      "#b9dcae",
+      "#1d2747",
+      "#f3c3d2",
+      "#eceef1",
+      "#17161a",
+      "#fbfbf9",
+      "#c8361c",
+      "#ff4a1c",
+      "#0b0b0b",
+      "#ffffff"
+    ],
+    "fonts": [
+      "Bricolage Grotesque",
+      "Schibsted Grotesk",
+      "Archivo"
+    ],
+    "assets": [
+      "poster-swim.webp",
+      "poster-carnival.webp",
+      "poster-panda.webp",
+      "poster-skate.webp",
+      "poster-bobsled.webp"
+    ]
+  },
+  "contract": {
+    "root": ".pf",
+    "slots": [
+      {
+        "name": "head",
+        "what": ".pf-head with one .pf-head-h line that says what the work is (no kicker, no 'Selected work' label)",
+        "required": false,
+        "limits": "≤ 60 characters"
+      },
+      {
+        "name": "cases",
+        "what": "article.pf-case × n: .pf-case-text (h3.pf-case-title, p.pf-case-body, p.pf-case-credit with <b>Client</b>, kind, year and the image credit) and button.pf-fp with data-stamp (client, printed on the folded cover), data-year, style --img:url(…) and --ar (height / width), holding an <img class=\"pf-fp-img\"> with real alt text",
+        "required": true,
+        "limits": "3–7 cases; every image a real portrait print, poster, cover or flat artwork (not a photo of a room) at ≥ 700 px wide, aspect 1.2–1.7; title ≤ 32 characters and never repeated as the body's first words; body ≤ 160 characters"
+      },
+      {
+        "name": "panel colours",
+        "what": "--p-panel-1…5 and their -ink pairs, cycling per case; sample them from each poster (a pale tint of its ground in candy; one loud colour alternating with the paper in signal)",
+        "required": true,
+        "limits": "text on every panel ≥ 4.5:1; one loud colour per preset in signal-style briefs"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--p-ground",
+        "role": "page ground around the section",
+        "default": "#eceef1 / signal #ffffff"
+      },
+      {
+        "name": "--p-ink",
+        "role": "text",
+        "default": "#17161a / signal #0b0b0b"
+      },
+      {
+        "name": "--p-paper",
+        "role": "the back of the poster paper",
+        "default": "#fbfbf9 / signal #ffffff"
+      },
+      {
+        "name": "--p-show",
+        "role": "how much print shows through the paper back (faint, mirrored)",
+        "default": ".17 / signal .15"
+      },
+      {
+        "name": "--p-crease",
+        "role": "deepest shade on a face turned edge-on",
+        "default": ".42 / signal .3"
+      },
+      {
+        "name": "--p-edge",
+        "role": "the paper's cut edge, a sliver below-right of an open poster",
+        "default": "#ddd8cc / signal #d6d6d6"
+      },
+      {
+        "name": "--p-case-top",
+        "role": "room above each panel's content (add a fixed nav's height)",
+        "default": "clamp(56px, 6cqi, 96px)"
+      },
+      {
+        "name": "--p-dwell",
+        "role": "how long each panel stays parked before the next slides over",
+        "default": "60svh"
+      },
+      {
+        "name": "--p-panel-1",
+        "role": "panel colour for case 1, 5n+1",
+        "default": "candy pale tint of its poster; signal #ff4a1c (panels 1, 3, 5 loud, 2 and 4 white)"
+      },
+      {
+        "name": "--p-panel-1-ink",
+        "role": "text on panel 1",
+        "default": "dark ink (candy panel 4 light #f1ede2); signal #0b0b0b"
+      },
+      {
+        "name": "--p-panel-2",
+        "role": "panel colour for case 2, 5n+2",
+        "default": "candy pale tint of its poster; signal #ff4a1c"
+      },
+      {
+        "name": "--p-panel-2-ink",
+        "role": "text on panel 2",
+        "default": "dark ink (candy panel 4 light #f1ede2); signal #0b0b0b"
+      },
+      {
+        "name": "--p-panel-3",
+        "role": "panel colour for case 3, 5n+3",
+        "default": "candy pale tint of its poster; signal white"
+      },
+      {
+        "name": "--p-panel-3-ink",
+        "role": "text on panel 3",
+        "default": "dark ink (candy panel 4 light #f1ede2); signal #0b0b0b"
+      },
+      {
+        "name": "--p-panel-4",
+        "role": "panel colour for case 4, 5n+4",
+        "default": "candy pale tint of its poster; signal #ff4a1c"
+      },
+      {
+        "name": "--p-panel-4-ink",
+        "role": "text on panel 4",
+        "default": "dark ink (candy panel 4 light #f1ede2); signal #0b0b0b"
+      },
+      {
+        "name": "--p-panel-5",
+        "role": "panel colour for case 5, 5n+5",
+        "default": "candy pale tint of its poster; signal white"
+      },
+      {
+        "name": "--p-panel-5-ink",
+        "role": "text on panel 5",
+        "default": "dark ink (candy panel 4 light #f1ede2); signal #0b0b0b"
+      },
+      {
+        "name": "--p-spring-k",
+        "role": "paper spring stiffness",
+        "default": "170 / signal 300"
+      },
+      {
+        "name": "--p-spring-c",
+        "role": "paper spring damping",
+        "default": "16 / signal 35"
+      },
+      {
+        "name": "--p-font-display",
+        "role": "titles",
+        "default": "Bricolage Grotesque / Archivo"
+      },
+      {
+        "name": "--p-font-text",
+        "role": "body",
+        "default": "Schibsted Grotesk / Archivo"
+      },
+      {
+        "name": "--p-display-wght",
+        "role": "title weight",
+        "default": "800 / 900"
+      },
+      {
+        "name": "--p-display-wdth",
+        "role": "title width",
+        "default": "100 / 62"
+      },
+      {
+        "name": "--p-display-track",
+        "role": "title tracking",
+        "default": "-0.035em / -0.01em"
+      },
+      {
+        "name": "--p-stamp",
+        "role": "reserved accent for a printed stamp on the folded cover",
+        "default": "#c8361c / #ff4a1c"
+      },
+      {
+        "name": "--p-pad",
+        "role": "side padding",
+        "default": "clamp(18px, 3.2cqi, 48px)"
+      },
+      {
+        "name": "--p-gap",
+        "role": "text/poster gap",
+        "default": "clamp(14px, 2cqi, 28px)"
+      },
+      {
+        "name": "--p-grain",
+        "role": "paper tooth on the poster backs",
+        "default": "SVG fractal noise"
+      }
+    ],
+    "perBrand": [
+      "the posters or prints (real artwork, credited) and their aspect",
+      "the panel colours sampled from each print",
+      "the type pair and its width",
+      "spring character (bounce or none)",
+      "whether panels carry an ink hairline edge"
+    ],
+    "motion": {
+      "allowed": [
+        "each panel slides over the last (native sticky scroll)",
+        "the poster opens in two spring-hinged stages as its panel rises: fully open the moment it parks",
+        "a tap folds or unfolds; a sideways drag scrubs the fold and flings to the nearer state",
+        "the panel behind dims away as the next covers it"
+      ],
+      "reduced": "every poster lies open and flat, no springs; panels still stack by native sticky scroll; tap and drag still fold and unfold instantly",
+      "owns": [
+        "pointer tap and horizontal drag on .pf-fp (vertical drag stays scroll, touch-action: pan-y)",
+        "Enter/Space on a focused poster button"
+      ]
+    },
+    "budget": {
+      "assetsKB": 227,
+      "longTaskMs": 50,
+      "droppedPct": 5,
+      "webgl": false,
+      "notes": "five WebP posters (33–64 KB); CSS 3D transforms only, one rAF loop that runs while a spring moves or the scroll changed; geometry cached by a ResizeObserver; fonts from Google Fonts"
+    },
+    "globals": {
+      "css": [
+        "none outside .pf (the demo page sets body margin and color-scheme)"
+      ],
+      "scroll": "native",
+      "js": [
+        "window.initPosterFold({root}) → { destroy() }",
+        "window scroll listener and pointer listeners through one AbortController"
+      ]
+    },
+    "layout": {
+      "firstScreen": false,
+      "pinVh": 0,
+      "signature": true,
+      "z": [
+        0,
+        3
+      ],
+      "productUi": false
+    }
+  },
+  "rating": {
+    "score": 4,
+    "scale": 7,
+    "by": "judge",
+    "status": "candidate"
+  },
+  "judge": {
+    "score": 4,
+    "raw": 4,
+    "note": "nice idea and the posters are great, the two-step unfold actually works. but folded the poster looks faded like a placeholder and open it looks flat, the fold is just a drawn line. signal on white loses the paper.",
+    "presets": {
+      "candy": 4,
+      "signal": 4
+    },
+    "flaws": [
+      "heavy: the closed poster, which is the first thing every case shows, reads as a faded grey placeholder card (mirrored print at low contrast, tiny label); on the first screen it peeks in still and washed out, and in signal it nearly disappears on the white panels",
+      "heavy-ish: once open, the paper looks flat: the folds are a thin drawn hairline cross with no crease shading or light change between the quarters, so the 'real folded poster' stops reading as paper and becomes a picture with a grid on it; the webp prints are slightly soft at desktop size",
+      "signal preset: orange/white alternation has nothing to do with each poster (orange behind the pink Olympic poster and the swim poster clashes), the ink hairline barely shows, and the white panels make the open posters look like images dropped on a blank page"
+    ],
+    "surprise": "the folded poster shows its own print mirrored through the back of the paper on the closed face and on the flaps as they swing, and it opens in two hinged stages (half, then the bottom flaps) as its panel rises",
+    "generic": "clear",
+    "date": "2026-12-06"
+  },
+  "admit": {
+    "status": "candidate",
+    "reason": "judge 4: candidate (kept needs 5)",
+    "nearest": {
+      "name": "object-morph",
+      "structure": 0.723,
+      "motion": 0.5,
+      "look": 0.121
+    },
+    "thresholds": {
+      "kept": 5,
+      "candidate": 4
+    }
+  }
+}

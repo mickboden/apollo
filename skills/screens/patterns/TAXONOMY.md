@@ -5,7 +5,7 @@ A slot is **filled** when a library pattern names it in its `pattern.json` `slot
 pattern is being built or judged in the factory; **batch N** when it is planned; **gap** otherwise. Style tags keep the
 library from one house look: every family needs light, mid and dark slots and more than one character.
 
-**24 of 136 slots filled (18%).**
+**25 of 136 slots filled (18%).**
 
 | Family | Filled | Slots |
 |---|---|---|
@@ -15,7 +15,7 @@ library from one house look: every family needs light, mid and dark slots and mo
 | Type-led moves | 2/10 | 8 open |
 | Image and photo treatments | 3/11 | 8 open |
 | Product imagery without per-variant photos | 1/6 | 5 open |
-| Sections between hero moves | 1/26 | 25 open |
+| Sections between hero moves | 2/26 | 24 open |
 | Product UI | 1/15 | 14 open |
 | Posters and editorial layouts | 1/10 | 9 open |
 | Micro-interactions and state feedback | 1/11 | 10 open |
@@ -154,7 +154,7 @@ _pages stall at 3 on the stretches below the hero: these carry them to the same 
 | `index-list` | A sortable index or list (catalogue, menu, archive) with a letter rail and inline detail | light, dark, editorial | batch 1 |
 | `intro-statement` | Intro statement after the hero: the one paragraph that sets the voice | any | batch deep |
 | `about-bio` | About / bio with portrait, facts and voice | any | batch deep |
-| `case-study-row` | Case-study row or work card that opens into the case | any | batch deep |
+| `case-study-row` | Case-study row or work card that opens into the case | any | filled: poster-fold |
 | `section-join` | Join between two stretches (colour, image or type carries across) | any | batch deep |
 | `contact-block` | Contact / closing block for portfolios | any | batch deep |
 | `colophon-footer` | Colophon footer: credits, type, tools, links | any | batch deep |

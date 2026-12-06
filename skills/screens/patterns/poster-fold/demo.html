@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plooi · work, folded in four</title>
+<!-- Presets: html[data-preset] picks a style preset (tokens only); each preset names its default theme. ?preset= and ?theme= override. -->
+<script>(()=>{const d=document.documentElement,q=new URLSearchParams(location.search),P={"candy":"light","signal":"light"};if(!d.dataset.preset)d.dataset.preset=P[q.get('preset')]?q.get('preset'):Object.keys(P)[0];if(d.dataset.theme)return;const t=q.get('theme');d.dataset.theme=t==='dark'||t==='light'?t:(P[d.dataset.preset]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Schibsted+Grotesk:wght@400..800&family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="./pattern.css">
+<style>
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+<div class="pf" data-pattern="poster-fold">
+<section class="pf-work" id="work">
+  <div class="pf-head">
+    <h2 class="pf-head-h">Every job leaves the studio folded in four.</h2>
+  </div>
+
+  <article class="pf-case" id="case-lido">
+    <div class="pf-case-text">
+      <h3 class="pf-case-title">A pool turns a hundred</h3>
+      <p class="pf-case-body">A 1930s swim poster from the WPA archive, re-cut as the pool's centenary identity: 40 posters, the tickets, and a 12-second loop for the lobby.</p>
+      <p class="pf-case-credit"><b>Lido Noord</b>, centenary identity, 2026. Image: “Learn to swim”, WPA Federal Art Project, Library of Congress, public domain.</p>
+    </div>
+    <button class="pf-fp" type="button" aria-pressed="false" data-stamp="Lido Noord" data-year="2026" style="--img:url(assets/poster-swim.webp);--ar:1.545">
+      <img class="pf-fp-img" src="assets/poster-swim.webp" alt="Swim poster: a diver over blue water, red lettering" width="760" height="1174">
+    </button>
+  </article>
+
+  <article class="pf-case" id="case-carnaval">
+    <div class="pf-case-text">
+      <h3 class="pf-case-title">Three nights of boats and brass</h3>
+      <p class="pf-case-body">A festival on the Leie. We drew the waves once, animated them, then printed them on 2,000 flags.</p>
+      <p class="pf-case-credit"><b>Watercarnaval</b>, festival identity, 2025. Image: “Water carnival”, WPA Federal Art Project, Library of Congress, public domain.</p>
+    </div>
+    <button class="pf-fp" type="button" aria-pressed="false" data-stamp="Watercarnaval" data-year="2025" style="--img:url(assets/poster-carnival.webp);--ar:1.363">
+      <img class="pf-fp-img" src="assets/poster-carnival.webp" alt="Carnival poster: boats and lanterns on dark blue water" width="760" height="1036">
+    </button>
+  </article>
+
+  <article class="pf-case" id="case-zoo">
+    <div class="pf-case-text">
+      <h3 class="pf-case-title">One panda, nine posters</h3>
+      <p class="pf-case-body">A zoo that wanted to be loud: a tram wrap that waves back at you, and the posters to match.</p>
+      <p class="pf-case-credit"><b>Tuin Zoo</b>, campaign, 2025. Image: “Visit the Brookfield Zoo”, WPA Federal Art Project, ca. 1937, public domain.</p>
+    </div>
+    <button class="pf-fp" type="button" aria-pressed="false" data-stamp="Tuin Zoo" data-year="2025" style="--img:url(assets/poster-panda.webp);--ar:1.603">
+      <img class="pf-fp-img" src="assets/poster-panda.webp" alt="Zoo poster: a panda on a green ground" width="760" height="1218">
+    </button>
+  </article>
+
+  <article class="pf-case" id="case-rink">
+    <div class="pf-case-text">
+      <h3 class="pf-case-title">Titles cut to the organ</h3>
+      <p class="pf-case-body">A roller rink's Halloween night: opening titles timed to the organist and projected on the rink floor.</p>
+      <p class="pf-case-credit"><b>Rink Rondo</b>, night-skate titles, 2024. Image: “Halloween roller skating carnival”, WPA Federal Art Project, Library of Congress, public domain.</p>
+    </div>
+    <button class="pf-fp" type="button" aria-pressed="false" data-stamp="Rink Rondo" data-year="2024" style="--img:url(assets/poster-skate.webp);--ar:1.291">
+      <img class="pf-fp-img" src="assets/poster-skate.webp" alt="Roller skating poster: a skater and a moon on night blue" width="760" height="981">
+    </button>
+  </article>
+
+  <article class="pf-case" id="case-kermis">
+    <div class="pf-case-text">
+      <h3 class="pf-case-title">Signs for a slope</h3>
+      <p class="pf-case-body">A winter fair on an old ski slope. Everything had to read at speed, in gloves, in the dark.</p>
+      <p class="pf-case-credit"><b>Winterkermis</b>, wayfinding and posters, 2024. Image: “Lake Placid Olympic bobsled run”, WPA Federal Art Project, ca. 1937, public domain.</p>
+    </div>
+    <button class="pf-fp" type="button" aria-pressed="false" data-stamp="Winterkermis" data-year="2024" style="--img:url(assets/poster-bobsled.webp);--ar:1.509">
+      <img class="pf-fp-img" src="assets/poster-bobsled.webp" alt="Bobsled poster: a sled banking through a pink and blue curve" width="760" height="1147">
+    </button>
+  </article>
+</section>
+</div>
+<script src="./pattern.js"></script>
+<script>window.initPosterFold({ root: document.querySelector('.pf') });</script>
+</body>
+</html>
